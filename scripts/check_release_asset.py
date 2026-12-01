@@ -20,6 +20,9 @@ DOC_SUFFIXES = {".md", ".html", ".htm"}
 REQUIRED = {"README.md", "INSTALL.md", "LICENSE", "RELEASE_NOTES.md", "manage.py", "requirements.txt"}
 PROHIBITED_PREFIXES = (
     "doc/qa/",
+    "doc/design/",
+    "doc/deps/",
+    "doc/postmortem/",
     "scripts/api_gates/",
     "scripts/acceptance_",
     "scripts/verify_",

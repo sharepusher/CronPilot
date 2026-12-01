@@ -257,7 +257,7 @@ def run_live(base, username=None, password=None, role=None, token=None, profile=
                     observe('web.404.' + str(authenticated), not_found, 'web' if authenticated else 'guest', 404)
                 else:
                     scenes.append({'id': 'web.404.True', 'required': True, 'status': 'NOT_RUN', 'reason': 'login_failed'})
-            for path in ('/docs/', '/docs/index.html', '/docs/deps/依赖升级RFC.html'):
+            for path in ('/docs/', '/docs/index.html', '/docs/RELEASE_NOTES.html'):
                 def docs(path=path):
                     response = request(guest, base, path)
                     doc = html(response)

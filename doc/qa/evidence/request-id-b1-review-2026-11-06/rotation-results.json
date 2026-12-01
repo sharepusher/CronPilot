@@ -1,0 +1,19 @@
+{
+  "scope": "Temporary logs, two real processes; force same rollover boundary to reproduce an existing handler concurrency risk. Not a production incident or a new B1 regression.",
+  "workers": 2,
+  "expected_records": [
+    "after-A",
+    "after-B",
+    "before-A",
+    "before-B"
+  ],
+  "retained_records": [
+    "after-A",
+    "after-B"
+  ],
+  "missing_records": [
+    "before-A",
+    "before-B"
+  ],
+  "log_file_count": 2
+}

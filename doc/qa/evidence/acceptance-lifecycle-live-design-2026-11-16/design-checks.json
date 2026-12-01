@@ -1,0 +1,73 @@
+{
+  "phase": "design_only",
+  "date": "2026-11-16",
+  "implementation": "NOT_RUN",
+  "status": "PASS",
+  "checks": [
+    {
+      "command": [
+        ".venv-py311/bin/python",
+        "scripts/html_docs_to_markdown.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output": "OK: all generated doc/*.md match HTML sources\n"
+    },
+    {
+      "command": [
+        ".venv-py311/bin/python",
+        "scripts/check_doc_completeness.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output": "OK: 454 HTML files all registered in index.html, 0 broken refs\n"
+    },
+    {
+      "command": [
+        ".venv-py311/bin/python",
+        "scripts/check_doc_links.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output": "✓ 文档链接检查通过（扫描 3645 个引用，0 broken）。\n"
+    },
+    {
+      "command": [
+        ".venv-py311/bin/python",
+        "scripts/check_opt_consistency.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output": "✓ OPT 编号一致性检查通过（编号无歧义引用，设计文档状态与路线图一致）。\n"
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output": ""
+    }
+  ],
+  "initial_check_reference": "design-checks-initial.json",
+  "reviewed_source_drift": {
+    "file": "scripts/verify_backend_contracts.py",
+    "initial_sha256": "22f562cabb2c86bd1d37f70dece8a2f4db01b878814103f30935c8ef58364566",
+    "rechecked_sha256": "b08e7589b156bea10f6d68c7621a14bdd7c2ed189235ca21ee08872d1d4352bc",
+    "rechecked_mode": 420,
+    "analysis": "MySQL dispatch/matrix added during review; lifecycle remains batch_not_implemented. Re-read current file; design only plans lifecycle delegation, not MySQL modifications. No source was edited by this task."
+  },
+  "unreviewed_source_drift": [],
+  "protected_drift": [],
+  "evidence_boundary": "10 existing tests and transport-double reproduction only; no unsafe acceptance execution, real target login, Docker or remote GitHub.",
+  "document_http_observed": 200,
+  "document_access": {
+    "html_http_status": 200,
+    "markdown_http_status": 200,
+    "browser_opened": true,
+    "visible_title": "旧全量验收资源生命周期与live冒烟判定加固设计",
+    "visible_revision": "rev.1",
+    "implementation": "NOT_RUN"
+  }
+}

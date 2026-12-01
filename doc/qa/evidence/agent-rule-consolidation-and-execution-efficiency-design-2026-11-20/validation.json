@@ -1,0 +1,96 @@
+{
+  "recorded_at": "2026-11-20T16:44:53.008453+08:00",
+  "scope": "design-review-only; governance not implemented",
+  "checks": [
+    {
+      "name": "sync",
+      "command": ".venv-py311/bin/python scripts/html_docs_to_markdown.py --check",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "sync.log"
+    },
+    {
+      "name": "completeness",
+      "command": ".venv-py311/bin/python scripts/check_doc_completeness.py --check",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "completeness.log"
+    },
+    {
+      "name": "links",
+      "command": ".venv-py311/bin/python scripts/check_doc_links.py --check",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "links.log"
+    },
+    {
+      "name": "terminology",
+      "command": ".venv-py311/bin/python scripts/check_terminology.py --check",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "terminology.log"
+    },
+    {
+      "name": "pending",
+      "command": "bash scripts/check_pending_sync.sh",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "pending.log"
+    },
+    {
+      "name": "index-tests",
+      "command": ".venv-py311/bin/python -m unittest tests.test_check_doc_completeness -v",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "index-tests.log"
+    }
+  ],
+  "protected_non_doc_files": {
+    "checked": 511,
+    "changed": []
+  },
+  "design_inputs_changed": [],
+  "index_delta_from_turn_start": {
+    "html": {
+      "added_lines": 1,
+      "removed_lines": 0,
+      "log": "index-delta-html.log"
+    },
+    "md": {
+      "added_lines": 1,
+      "removed_lines": 0,
+      "log": "index-delta-md.log"
+    }
+  },
+  "urls": {
+    "html": {
+      "status": 200,
+      "bytes_match_local": true,
+      "sha256": "a441699d2f0c8f3cddfaff47cad39ebd235df212220f37b9f6684861e57be448",
+      "url": "http://127.0.0.1:5001/docs/design/agent-rule-consolidation-and-execution-efficiency-design-2026-11-20.html"
+    },
+    "md": {
+      "status": 200,
+      "bytes_match_local": true,
+      "sha256": "062e27f0702a935b1b743e92062c88bdbbee12ab4ee468cfbb0bce2ce94c042a",
+      "url": "http://127.0.0.1:5001/docs/design/agent-rule-consolidation-and-execution-efficiency-design-2026-11-20.md"
+    }
+  },
+  "browser": {
+    "status": "PASS",
+    "method": "CUA in-app browser: opened exact HTML URL; accessibility state showed pending confirmation and sections; first-screen screenshot inspected",
+    "tab_kept_as_deliverable": true,
+    "scope": "document rendering only, not product or future governance acceptance"
+  },
+  "development_database": {
+    "table_listing_unchanged": true,
+    "claim_boundary": "schema table names only; no claim of full DB byte or data immutability"
+  },
+  "service": {
+    "restarted": false,
+    "observed_listener_pid": 15669,
+    "login_read_status": 200,
+    "authentication": "documents require no login"
+  },
+  "commit": false
+}

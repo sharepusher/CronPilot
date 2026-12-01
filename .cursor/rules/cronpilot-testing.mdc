@@ -1,0 +1,114 @@
+---
+description: 测试契约、隔离、判定器校准与验收证据边界
+globs: tests/**/*.py,tests/js/*.cjs,scripts/test_preflight.py,scripts/run*gate*.py,scripts/verify*.py,scripts/*visual*.py,scripts/smoke_routes.py,.github/workflows/*.yml
+alwaysApply: false
+---
+
+# 测试质量与验收
+
+## T01 · 测试质量与验收
+
+权威：`doc/qa/测试质量与验收规范.html`；操作入口：`tests/README.md`。
+适用于新增/修改测试与验收声明；不表示全仓既有测试已合规，不授权产品或CI越批迁移。
+
+- 契约明确不变量、角色/数据前置、精确预期、真实生产层、替身与资源所有权。
+- 正向不能用403或任意业务错误放行；负向匹配原因/主体/阶段并观察无越权副作用。
+- 自定义判定器有合法正控和目标负控；关键守卫还须校准关闭目标检查、无关异常不冒充成功。
+- 测生产对象，不在测试中复制算法/NoOp类自证；安全用例不能用helper默认值消除缺键输入。
+- 默认内存SQLite，禁止连接开发/生产资源或导入manage启动模块。临时文件/专用服务例外须按源规范验证所有权、目标与清理。
+- 测试层级按实际边界；静态、JS组件、工厂、HTTP、浏览器、真后端和历史回放不得互相冒称。
+- 截图核对状态/最终路由/页面身份及完整场景，尺寸变化独立失败；基线不能由待测版本自动重建自比。
+- PASS/FAIL/SKIP/NOT_RUN/ERROR分别记录；必需项只有实际PASS满足交付，不能将skip计为通过。
+- 运行前用test_preflight只读核对源码/已安装环境；其PASS不表示测试或资源目标已验证。
+- 先登记清理再初始化，仅清理本次创建的资源；失败不得停止外部服务/项目。
+- 当前命令需可达，planned与历史明确；证据关联当前源码，定向重跑不能称全量。
+- 保留有独立价值测试；合并删除须给替代ID和边界/否定/副作用覆盖依据。
+- 每项修复同批七要素复盘和可重现预防措施；生效规则与HTML/Markdown/索引同步。
+
+- 本地/CI统一入口scripts/run_test_gates.py；JS自动发现，必需矩阵完整；源码变化阻断。候选非审批，比较只读受信任基线；细则见tests/README.md。
+
+- smoke必须拥有全生命周期：配置已导入也只允许内存连接，禁止启动原scheduler/外发；失败后还原原wrapper/作业/日志处理器。回归：`python -m unittest tests.test_smoke_resource_isolation tests.test_ui_test_contract -v`。
+- 后端Docker create回执丢失后查0不能算cleanup PASS；只按本进程创建意图精确协调，容器和镜像声明匿名卷确认消失后才删私有配置。`tests.test_backend_test_resources.TestBackendCreateRecovery`校准；真实两后端用`verify_backend_create_recovery.py`显式已有镜像、新/空输出，缺前置NOT_RUN，不pull。
+- Request ID受审source变更须先审差量、保持caller/route集合，再成对更新fixture/pin；`python -m unittest tests.test_request_id_acceptance -v`保留目标字节、pin及旧runtime来源否定用例。刷新契约不重签历史运行。
+
+- 旧四验收入口只能委托acceptance拥有资源控制器；--local-only不得调用Docker。live显式Web主体/DB角色与独立API Token，禁止302/登录200/非预期403/业务错误算成功；禁止默认明文密码和读开发conf回落。种子用户名admin裁剪不适用于业务admin。资源守卫与HTTP判定的校准分别由tests/test_acceptance_resources.py、tests/test_acceptance_live_contract.py、tests/test_acceptance_lifecycle.py覆盖；真实完整矩阵不足仍非零，不恢复旧流程。
+
+## T02 · 最低门禁与工具定位
+
+- 单元测试：`python -m unittest tests.test_p0_phase_a tests.test_cronpilot_sign -v` 或 `bash scripts/cronpilot.sh test`
+- 集成冒烟：`bash scripts/verify_golden_path.sh`；全量 `bash scripts/verify_all.sh`（Docker 用 `--docker-only --with-compose`）
+- 用例应覆盖真实行为（SSRF、密码、校验、JSON、签名），不写无意义断言。
+- CI 已配置：**Unit tests**、**Docs HTML ↔ Markdown sync**、**Hardcoded color audit**、**Frontend dist freshness**、**Ruff lint**（E/W/F/I 规则）；改 `doc/*.html` 后须 `--check` 通过。
+- Python lint验收触发时执行backend B-LINT（唯一规范展开处）；当前命令与CI定位按该节读取。
+- **顺序**：见project P15。Docker 验收后若需用户手工验证，**保持容器运行**，给出 URL/密码，勿擅自 `docker compose down`。
+产品最低矩阵见project P17，浏览器及受限角色见P19/R09。CI/本地操作入口tests/README.md；部署与安装命令见release规则，不复制进度数量。
+
+## T03 · 测试数据库隔离
+
+**事故根因**：测试代码 `from manage import app, db` 将 `db` 绑定到开发数据库 `datas/job_log.sqlite`，`tearDown` 中 `db.drop_all()` 删除了全部 11 张业务表，导致服务启动后全站 500。测试套件本身因各自独立的内存数据库仍全部通过，掩盖了对磁盘数据库的破坏。
+
+**强制规范**：
+
+| 规则 | 要求 |
+|---|---|
+| **禁止 `from manage import`** | 测试文件中**严禁** `from manage import app` 或 `from manage import db`。`manage.py` 在模块级别执行 `create_app('development')`，导入即绑定开发数据库 |
+| **默认内存与受控例外** | 禁止连接开发/生产目标；默认内存SQLite，确需持久化/迁移/锁时按 `doc/qa/测试质量与验收规范.html` 校验临时文件/专用服务的身份、所有权和清理。既有内存专用守卫不得放宽 |
+| **`drop_all()` 仅在内存上下文** | `tearDown` 中的 `db.drop_all()` 必须在内存 app 的 `app_context()` 中调用 |
+| **测试后验证数据库完整性** | 改动测试文件后，须在测试完成后执行 `sqlite3 datas/job_log.sqlite ".tables"` 确认表未被破坏 |
+| **交付前端到端验证** | 产品Python/模板改动须restart与浏览器POST登录；纯文档/测试工具且产品字节未改时保留原服务并验证文档URL/开发库完整性，详测试权威规范 |
+
+**自检命令**：
+```bash
+# 测试文件中不应出现 from manage import
+grep -r "from manage import" tests/ && echo "FAIL: 测试禁止 from manage import" && exit 1
+```
+
+## T05 · 专项防护定位
+
+smoke生命周期、Docker创建回执丢失协调、受审source/pin及旧入口委托的执行约束见T01；冻结截图与诊断原件归documentation D01。
+旧入口不得回退到按端口kill、默认项目down、根conf/datas备份覆盖或固定容器删除。live-contract入口：python scripts/verify_acceptance.py --profile live-contract --output-dir /private/tmp/acceptance-live-new-empty，自建服务，不操作用户5001。
+后端create恢复的真实两后端入口：python scripts/verify_backend_create_recovery.py --backends mysql redis --output-dir /private/tmp/backend-recovery-new-empty；可显式--mysql-image/--redis-image，只用已有镜像、不pull，缺前置NOT_RUN，不代签数据库功能/安装。资源守卫仍按T01先协调和清理。
+当前边界与历史结果仅定位doc/qa/acceptance-lifecycle-live-delivery-2026-11-16.html、doc/qa/four-findings-repair-delivery-2026-11-20.html及tests/README.md，不将历史PASS当本轮通过。
+
+## T04 · 验证义务、证据复用与失效
+
+实现前按确认设计与全部规则触发条件列唯一义务矩阵：义务ID、触发原因、必需层级/角色/后端/场景、命令、输入依赖、已有证据和失效条件。执行前计算缺口，结束后记录命令/结果/证据；同一个真实流程可映射多个同层义务，不将重复运行相加为独立覆盖。
+复用必须同时满足：实际源码字节（含未跟踪）、测试/夹具/runner、命令参数、解释器/依赖、有效脱敏配置、角色/Scope/数据前置、后端/浏览器、场景全集及受信基线pin均匹配，required实际PASS且原始日志可追溯。只有HEAD相同、口头“测过”、无原件或未知依赖不能复用；不得记录明文凭据。
+依赖改变则重跑受影响义务及规定上层；无法可靠界定依赖就扩大到对应整门禁。鉴权、共享模板、工厂、全局JS、运行器等不能凭单文件路径缩小。产品字节未变也不能免掉修改后的测试工具自身行为验收。
+定向重跑只称定向；最终规定完整门禁必须有覆盖同一完整候选及全部必需矩阵的PASS。已有同候选全矩阵PASS可引用，不为收尾措辞再跑；环境/产品改变重新判定。unit/static/HTTP/browser/MySQL/Redis/deploy/replay不能互相代签，历史截图不冒充本次浏览器。
+现有runner源码稳定规则、指纹范围、受审pin、独立视觉基线及新/空输出目录不变；运行中源码变化整轮ERROR，保留现场并按原规则新目录重跑。文档若属于runner输入，改文档后旧运行不得冒充当前全仓同源；遵守原runner或只声明本轮文档交付，不偷偷缩指纹。
+FAIL/SKIP/NOT_RUN/ERROR不是PASS。重试记录首轮失败与改变条件，不能无条件反复执行凑绿；必需环境不足仍阻断对应完整签收。产品/文档重启判定见project P18，低效治理不授权删测试、降阈值、刷新基线或跳过强制验收。
+
+结束条件由已批准义务及同候选实际结果决定；只读汇总、复盘或提交本身不自动触发全量重跑。依赖未知或改变仍按本条失效，不得缩指纹或删测试。
+
+## T-COMMANDS · 原快速入口的专项定位
+
+以下补充现行README/专项未完整列出的原命令，仅按任务触发读取和执行；新/空输出、角色、拥有资源、镜像与依赖前置均须按源脚本/源规范核对，不表示已经验收。不能因本清单引用就重复执行已有有效验证。
+
+```bash
+bash scripts/cronpilot.sh start --daemon
+bash scripts/cronpilot.sh stop
+python scripts/run_test_gates.py --gates js http browser --output-dir /private/tmp/cronpilot-gates-new-empty
+bash scripts/ensure_business_tables.sh
+bash scripts/verify_docker_compose.sh --keep-running
+bash scripts/verify_all.sh --docker-fresh
+bash scripts/assert_framework_pins.sh
+python scripts/audit_hardcoded_colors.py --mapping
+python scripts/check_dead_css.py --check
+python scripts/check_css_token_reachability.py --check
+python scripts/check_doc_links.py --check
+python scripts/check_opt_consistency.py --check
+python scripts/check_postmortem_completeness.py --check
+python scripts/check_brand_svg_consistency.py --check
+python scripts/smoke_routes.py --live --port 5001 --username test-operator --expected-role operator --profile web --password-env CP_ACCEPTANCE_PASSWORD --check
+python scripts/verify_user_edit_group_preflight.py
+python scripts/verify_user_edit_outcomes_browser.py --output-dir /private/tmp/rbac-outcomes-new
+python -m unittest tests.test_user_edit_sqlite_boundary -q
+python scripts/verify_user_edit_sqlite_boundary.py --output-dir /private/tmp/boundary-new-empty
+```
+
+## T-EDIT · 用户编辑范围保护固定回归
+
+python -m unittest tests.test_user_edit_scope_projection -v 固定单组管理员/多组目标交叉矩阵，资料-only必须零组DML/Token/认证版本副作用；真实MySQL同时验证范围外保留。其它编辑义务见edit-contract原十项及源规范，不能用此回归代签锁或浏览器。
+
+- 三项P2防护：标准日志须当前smoke零泄漏且无关线程可写；删除后查询失败的重试先核对原ID缺席，替身不得对已删容器返回有效inspect；SIGTERM/SIGINT须真实子进程验证结果/退出码和cleanup，命令及真实Docker边界见tests/README.md“三项P2资源防护”。

@@ -1,0 +1,120 @@
+{
+  "revision": "rev.3",
+  "implementation": "NOT_STARTED",
+  "archive_sha_verified": true,
+  "unchanged_original_table_indices": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    8,
+    9
+  ],
+  "only_changed_original_tables": [
+    0,
+    4,
+    7
+  ],
+  "other_batch_rows_unchanged": true,
+  "acceptance_cases": [
+    {
+      "id": "TS4-E01",
+      "input": "正常方法；另以多个全部成功subTest复核",
+      "counts": "1 / 1 / 1",
+      "events": "无",
+      "expected": "PASS / 0；子行不增方法成功数"
+    },
+    {
+      "id": "TS4-E02",
+      "input": "普通方法skip（含缺工具）",
+      "counts": "1 / 1 / 0",
+      "events": "方法skip 1",
+      "expected": "FAIL / 1；归到该方法"
+    },
+    {
+      "id": "TS4-E03",
+      "input": "含两个已选方法的类，setUpClass抛SkipTest",
+      "counts": "2 / 0 / 0",
+      "events": "类fixture skip 1",
+      "expected": "FAIL / 1；未启动2，类/阶段/受影响方法均有记录；不误报选择器错误"
+    },
+    {
+      "id": "TS4-E04",
+      "input": "类装饰器skip，类中两个方法均选中",
+      "counts": "2 / 2 / 0",
+      "events": "方法skip 2",
+      "expected": "FAIL / 1；按真实方法事件计数，与E03区分"
+    },
+    {
+      "id": "TS4-E05",
+      "input": "父方法一行成功、一行subTest skip",
+      "counts": "1 / 1 / 0",
+      "events": "子用例skip 1",
+      "expected": "FAIL / 1；保留参数ID与父方法，实际集合仍仅父方法"
+    },
+    {
+      "id": "TS4-E06",
+      "input": "expectedFailure方法按预期失败",
+      "counts": "1 / 1 / 0",
+      "events": "expectedFailures 1",
+      "expected": "FAIL / 1；即使wasSuccessful为真，不增加成功数"
+    },
+    {
+      "id": "TS4-E07",
+      "input": "expectedFailure方法意外成功",
+      "counts": "1 / 1 / 0",
+      "events": "unexpectedSuccesses 1",
+      "expected": "FAIL / 1；不作为普通addSuccess"
+    },
+    {
+      "id": "TS4-E08",
+      "input": "setUpClass抛普通异常，两个已选方法未启动",
+      "counts": "2 / 0 / 0",
+      "events": "errors 1",
+      "expected": "ERROR / 2；类/阶段及缺项均保留"
+    },
+    {
+      "id": "TS4-E09",
+      "input": "独立方法依次产生断言失败、skip、预期失败、意外成功及错误",
+      "counts": "5 / 5 / 0",
+      "events": "五种事件各1",
+      "expected": "ERROR / 2；所有诊断保留，错误优先"
+    },
+    {
+      "id": "TS4-E10",
+      "input": "两个已选方法，仅启动一个且断言失败，另一个无解释未启动",
+      "counts": "2 / 1 / 0",
+      "events": "failures 1，errors为空",
+      "expected": "FAIL / 1；非成功事件优先于集合缺项"
+    },
+    {
+      "id": "TS4-E11",
+      "input": "合成漏执行/漏成功结果通知，无skip/failure/error等原因",
+      "counts": "2 / 1 / 1；另例1 / 1 / 0",
+      "events": "全部非成功集合为空",
+      "expected": "ERROR / 2；精确指出未启动/未普通成功ID"
+    },
+    {
+      "id": "TS4-E12",
+      "input": "合成重复startTest、重复addSuccess或非预期方法ID",
+      "counts": "重复启动1 / 2 / 1；重复成功1 / 1 / 2（成功唯一数1）；错ID 1 / 1 / 1（集合不同）",
+      "events": "执行记录错误",
+      "expected": "ERROR / 2；不可由集合去重掩盖"
+    }
+  ],
+  "unchanged_sections": [
+    "1. 问题、根因与推荐方案",
+    "2. 六项评审问题的逐项回应",
+    "3. 实施范围与撤回项",
+    "6. 扫描共用、触发与CI去重的有限证明",
+    "7. 具体用例处置与保全",
+    "9. 验收标准、命令与成本",
+    "10. 风险、回滚与预防措施",
+    "附录A：条件方法逐ID矩阵",
+    "附录B：全量测试文件处置缺省表"
+  ],
+  "implementation_bytes_unchanged_since_revision_start": true,
+  "implementation_file_count": 399,
+  "live_document_url_content_verified": true
+}

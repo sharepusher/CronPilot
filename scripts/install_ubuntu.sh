@@ -1,5 +1,5 @@
 #!/bin/bash
-# CronPilot — Ubuntu 20.04 / 22.04 / 24.04 一键安装（非 Docker）
+# CronPilot — Ubuntu 22.04+ 一键安装（非 Docker）
 # 用法: sudo bash scripts/install_ubuntu.sh [--production] [--sqlite]
 set -euo pipefail
 
@@ -33,6 +33,23 @@ if [ ! -f /etc/os-release ] || ! grep -qi ubuntu /etc/os-release; then
   echo "警告: 未检测到 Ubuntu，仍尝试继续…" >&2
 fi
 
+UBUNTU_VER=""
+if [ -f /etc/os-release ]; then
+  # shellcheck disable=SC1091
+  . /etc/os-release
+  UBUNTU_VER="${VERSION_ID:-}"
+fi
+source "$ROOT/scripts/lib/python.sh"
+selected_python=""
+if [ -n "${CRONPILOT_PY_OVERRIDE:-${PY:-}}" ]; then
+  selected_python=$(cronpilot_pick_python) || exit 1
+  selected_python=$(command -v "$selected_python") || exit 1
+fi
+if [ "${ID:-}" != "ubuntu" ] || [[ "$UBUNTU_VER" < "22.04" ]]; then
+  echo "自动安装支持 Ubuntu 22.04+；其它平台请预置 Python 3.10/3.11。" >&2
+  exit 1
+fi
+
 echo "==> 安装系统依赖…"
 export DEBIAN_FRONTEND=noninteractive
 
@@ -41,15 +58,6 @@ echo "==> 检查 apt/dpkg 状态…"
 dpkg --configure -a 2>/dev/null || true
 apt-get install -y -f -qq 2>/dev/null || true
 
-UBUNTU_VER=""
-if [ -f /etc/os-release ]; then
-  # shellcheck disable=SC1091
-  . /etc/os-release
-  UBUNTU_VER="${VERSION_ID:-}"
-fi
-if [ "$UBUNTU_VER" = "18.04" ]; then
-  echo "提示: Ubuntu 18.04 已 EOL，建议 20.04+；将尝试通过 deadsnakes 安装 Python 3.8/3.9…" >&2
-fi
 
 apt-get update -qq
 apt-get install -y -qq software-properties-common
@@ -63,7 +71,7 @@ apt-get install -y -qq \
   libffi-dev libev-dev \
   python3-venv python3-dev python3-pip
 
-# 安装 Python 3.8–3.11（缺则 apt 安装，不再静默跳过）
+# 安装 Python 3.10–3.11（缺则 apt 安装，不再静默跳过）
 bash "$ROOT/scripts/install_python_ubuntu.sh"
 
 # 若系统 redis 包损坏，不阻塞 CronPilot（单机 is_single=1 可不装 Redis）
@@ -74,18 +82,17 @@ fi
 
 # 以部署用户执行 Python 部分（避免 root 创建 venv）
 echo "==> 安装 Python 依赖（用户: $APP_USER）…"
-sudo -u "$APP_USER" bash <<EOSU
+sudo -u "$APP_USER" env CRONPILOT_PY_OVERRIDE="$selected_python" bash <<EOSU
 set -e
 cd "$ROOT"
 export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
-export PY="${CRONPILOT_PY_OVERRIDE:-${PY:-}}"
 bash scripts/check_python_all.sh 2>/dev/null || bash scripts/check_python.sh || true
 bash scripts/bootstrap_venv.sh
 EOSU
 
 if [ "$PRODUCTION" -eq 1 ]; then
   echo "==> 安装生产依赖（gevent + gunicorn）…"
-  sudo -u "$APP_USER" bash -c "cd '$ROOT' && bash scripts/install_production_deps.sh"
+  sudo -u "$APP_USER" env CRONPILOT_PY_OVERRIDE="$selected_python" bash "$ROOT/scripts/install_production_deps.sh"
 fi
 
 if [ ! -f "$ROOT/conf.ini" ]; then
@@ -100,7 +107,7 @@ if [ "$USE_SQLITE" -eq 1 ]; then
   mkdir -p "$DATA_DIR/logs" "$DATA_DIR/prometheus_tmp"
   chmod 700 "$DATA_DIR/prometheus_tmp" 2>/dev/null || true
   chown -R "$APP_USER:$APP_USER" "$DATA_DIR"
-  sudo -u "$APP_USER" bash <<EOSQL
+  sudo -u "$APP_USER" env CRONPILOT_PY_OVERRIDE="$selected_python" bash <<EOSQL
 set -e
 cd "$ROOT"
 # shellcheck source=lib/python.sh

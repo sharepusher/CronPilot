@@ -1,0 +1,125 @@
+{
+  "scope": "Source-verified representative relationships; not exhaustive browser journeys or runtime external targets",
+  "chains": [
+    {
+      "id": "C01",
+      "kind": "route_alias",
+      "entry": [
+        "GET /",
+        "GET /cron_list"
+      ],
+      "relation": "Both map to main.cron_list; no HTTP forwarding between routes",
+      "sources": [
+        "app/main/views.py"
+      ]
+    },
+    {
+      "id": "C02",
+      "kind": "browser_form_flow",
+      "entry": [
+        "GET /cron_add",
+        "POST /cron_add",
+        "GET /cron_list"
+      ],
+      "relation": "Form render, browser POST, then browser follows JSON url/refresh; not direct view-to-view calls",
+      "sources": [
+        "app/main/views.py",
+        "app/static/js/common-redesign.js"
+      ]
+    },
+    {
+      "id": "C03",
+      "kind": "browser_multi_request",
+      "entry": [
+        "POST /update_status",
+        "GET /cron_status_check",
+        "POST /cron_status_apply",
+        "GET /cron_list"
+      ],
+      "relation": "Conditional browser-mediated confirmation/application/refresh; three update_status routes have distinct method/path branches",
+      "sources": [
+        "app/main/views.py",
+        "app/static/js/cron-status.js"
+      ]
+    },
+    {
+      "id": "C04",
+      "kind": "shared_python_service",
+      "entry": [
+        "POST /api/cron",
+        "GET|POST /api/cron/add"
+      ],
+      "relation": "Different protocol wrappers call upsert_cron_by_task_name; no HTTP forwarding from legacy route to new route",
+      "sources": [
+        "app/api/views.py",
+        "app/services/cron_service.py"
+      ]
+    },
+    {
+      "id": "C05",
+      "kind": "browser_redirect",
+      "entry": [
+        "GET /rbac/login",
+        "POST /rbac/login",
+        "GET /rbac/password or safe next_url"
+      ],
+      "relation": "Login may return 302; target GET is issued by browser and has a separate request context",
+      "sources": [
+        "app/rbac/views.py"
+      ]
+    },
+    {
+      "id": "C06",
+      "kind": "batch_python_loop",
+      "entry": [
+        "POST /rbac/registration_review/batch_approve",
+        "POST /rbac/registration_review/batch_reject",
+        "POST /rbac/registration_review/approve",
+        "POST /rbac/registration_review/reject"
+      ],
+      "relation": "Batch routes loop over approve_registration/reject_registration services, not the single-item HTTP routes",
+      "sources": [
+        "app/rbac/views.py",
+        "app/rbac/services.py"
+      ]
+    },
+    {
+      "id": "C07",
+      "kind": "manual_sync_execution_and_outbound",
+      "entry": [
+        "POST /cron_run_now",
+        "configured external HTTP URL",
+        "GET /job_log_detail"
+      ],
+      "relation": "View synchronously calls cron_do then sends external HTTP; JSON url navigation to execution detail is later browser HTTP",
+      "sources": [
+        "app/main/views.py",
+        "app/crons.py",
+        "app/static/js/common-redesign.js"
+      ]
+    },
+    {
+      "id": "C08",
+      "kind": "external_callback",
+      "entry": [
+        "configured external HTTP URL",
+        "POST /api/cron/add_log"
+      ],
+      "relation": "Business system can issue a separate authenticated callback; existing cronpilot_trace_id/JobLog links execution, not automatic HTTP request-id propagation",
+      "sources": [
+        "app/crons.py",
+        "app/api/views.py"
+      ]
+    }
+  ],
+  "source_sha256": {
+    "app/api/views.py": "bb121d910d4c9d9306da3a94b90e85b11467cf37bf86fec69788f53427194e3c",
+    "app/crons.py": "9718a54f892db6052b517948f6b1e8d041ee78627c8ef9e324fcb8633d6bd166",
+    "app/main/views.py": "08a1fcf37c6298f7cc7866861d887ee44bec09bef1bdbcf50ca465a2d88f14ed",
+    "app/rbac/services.py": "7bb2848cd1ca6790a6126c81636e7ddebac874c3c6286fa2b491cb24757c7dcc",
+    "app/rbac/views.py": "e5297cbb1b5db7cf7e3cf956e3acb876fb4b150a536f0c3f029ad3fe0ded729d",
+    "app/services/cron_service.py": "22626a567dba0272fe117693ff7b26eabd6acd910399f3a7e21dd80faec8a731",
+    "app/static/js/common-redesign.js": "e33c3bc927de5f8d8e39446d1ebe67304377c2bb85e2ca9c71dfe49b89d4906f",
+    "app/static/js/cron-status.js": "a88fe425d444e62d49209d70d6e6defe61dde96fde55ad5acdd427260f32c2ca"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "report_revision": 2,
+  "checks": [
+    {
+      "command": [
+        ".venv-py311/bin/python",
+        "scripts/html_docs_to_markdown.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output": "OK: all generated doc/*.md match HTML sources\n"
+    },
+    {
+      "command": [
+        ".venv-py311/bin/python",
+        "scripts/check_doc_completeness.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output": "OK: 452 HTML files all registered in index.html, 0 broken refs\n"
+    },
+    {
+      "command": [
+        ".venv-py311/bin/python",
+        "scripts/check_doc_links.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output": "✓ 文档链接检查通过（扫描 3629 个引用，0 broken）。\n"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "commands": [
+    {
+      "argv": [
+        ".venv-py311/bin/python",
+        "-m",
+        "unittest",
+        "tests.test_timestamp_utils",
+        "tests.test_metrics",
+        "tests.test_ui_mode",
+        "tests.test_ui_test_contract",
+        "tests.test_run_test_gates",
+        "tests.test_test_preflight",
+        "-v"
+      ],
+      "exit_code": 0,
+      "seconds": 9.121,
+      "log": "probe-0.log"
+    }
+  ],
+  "weak_oracle_controls": [
+    {
+      "method": "tests.test_redesign_sidebar.TestRedesignSidebarHTTPAccess.test_operator_allowed_cron_add",
+      "status": 302,
+      "location": "/rbac/login",
+      "body": "unrelated login body",
+      "accepted": true,
+      "boundary": "直接执行现有测试方法；不执行setUp，不运行产品服务；校准断言，不证明产品存在该错误"
+    },
+    {
+      "method": "tests.test_job_log_detail_integration.TestJobLogDetailIntegration.test_job_log_item_list_by_trace_id",
+      "status": 302,
+      "location": "/rbac/login",
+      "body": "unrelated login body",
+      "accepted": true,
+      "boundary": "直接执行现有测试方法；不执行setUp，不运行产品服务；校准断言，不证明产品存在该错误"
+    },
+    {
+      "method": "tests.test_redesign_sidebar.TestRedesignSidebarHTTPAccess.test_operator_allowed_cron_add",
+      "status": 200,
+      "location": null,
+      "body": "unrelated login body",
+      "accepted": true,
+      "boundary": "直接执行现有测试方法；不执行setUp，不运行产品服务；校准断言，不证明产品存在该错误"
+    },
+    {
+      "method": "tests.test_job_log_detail_integration.TestJobLogDetailIntegration.test_job_log_item_list_by_trace_id",
+      "status": 200,
+      "location": null,
+      "body": "unrelated login body",
+      "accepted": true,
+      "boundary": "直接执行现有测试方法；不执行setUp，不运行产品服务；校准断言，不证明产品存在该错误"
+    }
+  ]
+}

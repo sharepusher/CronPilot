@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""OPT-P1-19: Test AJAX partial refresh for v2 operation log and audit logs."""
+"""OPT-P1-19: Test AJAX partial refresh for Redesign operation log and audit logs."""
 import json
 import os
 import sys
@@ -38,11 +38,6 @@ def _make_app():
     app.jinja_env.filters['format_duration'] = format_duration
     app.register_blueprint(main_blueprint)
     app.register_blueprint(rbac_blueprint)
-
-    @app.before_request
-    def _set_ui_version():
-        from flask import g as _g
-        _g.ui_version = 'v2'
 
     return app, db
 

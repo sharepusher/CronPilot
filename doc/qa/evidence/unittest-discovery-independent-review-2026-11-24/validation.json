@@ -1,0 +1,77 @@
+{
+  "status": "INDEPENDENT_REVIEW_COMPLETE_TWO_P2",
+  "findings": [
+    "RDR1",
+    "RDR2"
+  ],
+  "normal_package_methods_passed": 12,
+  "normal_discovery_methods_passed": 12,
+  "normal_meta_methods_passed": 6,
+  "counterexamples": "both independently reproduced with real child processes; safe external-output reproduction verified",
+  "historical_full_suite": "raw archive validated only, not rerun",
+  "original1660_methods_retained": true,
+  "required_ignored193_logs": "exact missing fixture dependency set, archive/current SHA match; missing/restored actual fixture setup checked",
+  "prior_source_and_evidence_paths_verified_unchanged": 3064,
+  "existing_changed_paths": [
+    "doc/index.html",
+    "doc/index.md"
+  ],
+  "own_index_rows_only": true,
+  "new_documents": [
+    "doc/qa/unittest-discovery-independent-review-2026-11-24.html",
+    "doc/qa/unittest-discovery-independent-review-2026-11-24.md"
+  ],
+  "source_sha256": {
+    "tests/test_api_gates_retirement.py": "5ba734dfbe77d227310a853489577f4033706f6f05fdf511bb82330ee84c3597",
+    "tests/test_unittest_discovery_binding.py": "1c50ad282856bfe34707ad3de375fd14e5922ae75f43857d804fbf495aceb58b"
+  },
+  "read_only_table_names_unchanged": true,
+  "document_checks": [
+    {
+      "name": "markdown",
+      "command": ".venv-py311/bin/python scripts/html_docs_to_markdown.py --check",
+      "exit_code": 0
+    },
+    {
+      "name": "index",
+      "command": ".venv-py311/bin/python scripts/check_doc_completeness.py --check",
+      "exit_code": 0
+    },
+    {
+      "name": "links",
+      "command": ".venv-py311/bin/python scripts/check_doc_links.py --check",
+      "exit_code": 0
+    },
+    {
+      "name": "terminology",
+      "command": ".venv-py311/bin/python scripts/check_terminology.py --check",
+      "exit_code": 0
+    },
+    {
+      "name": "pending",
+      "command": "bash scripts/check_pending_sync.sh",
+      "exit_code": 0
+    },
+    {
+      "name": "index-tests",
+      "command": ".venv-py311/bin/python -m unittest tests.test_check_doc_completeness -v",
+      "exit_code": 0
+    },
+    {
+      "name": "diff",
+      "command": "git diff --check -- doc/index.html doc/index.md",
+      "exit_code": 0
+    }
+  ],
+  "own_HTML_local_links_checked": 17,
+  "HTTP": {
+    "html": 200,
+    "markdown": 200,
+    "bytes_match_local": true,
+    "IAB_tab": 17
+  },
+  "implementation_edits": false,
+  "staged_entries": 0,
+  "commit_created": false,
+  "push_performed": false
+}

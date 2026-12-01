@@ -1,0 +1,624 @@
+{
+  "date": "2026-11-16",
+  "batch": "B4.4 lifecycle scope",
+  "accepted": true,
+  "github_contacted": false,
+  "lifecycle": {
+    "status": "PASS",
+    "scenes": [
+      {
+        "id": "process.config_exists",
+        "required": true,
+        "status": "PASS",
+        "observed_exit": 0,
+        "observed_status": "PASS",
+        "observed_cleanup": "PASS",
+        "outer_config_database_pid_preserved": true,
+        "boundary": "real private source/file SQLite/child handles; phase faults injected by observation wrapper"
+      },
+      {
+        "id": "process.config_missing",
+        "required": true,
+        "status": "PASS",
+        "observed_exit": 0,
+        "observed_status": "PASS",
+        "observed_cleanup": "PASS",
+        "outer_config_database_pid_preserved": true,
+        "boundary": "real private source/file SQLite/child handles; phase faults injected by observation wrapper"
+      },
+      {
+        "id": "process.config_concurrent",
+        "required": true,
+        "status": "PASS",
+        "observed_exit": 0,
+        "observed_status": "PASS",
+        "observed_cleanup": "PASS",
+        "outer_config_database_pid_preserved": true,
+        "boundary": "real private source/file SQLite/child handles; phase faults injected by observation wrapper"
+      },
+      {
+        "id": "process.interrupt_ready",
+        "required": true,
+        "status": "PASS",
+        "observed_exit": 130,
+        "observed_status": "ERROR",
+        "observed_cleanup": "PASS",
+        "outer_config_database_pid_preserved": true,
+        "boundary": "real private source/file SQLite/child handles; phase faults injected by observation wrapper"
+      },
+      {
+        "id": "process.terminate_initializing",
+        "required": true,
+        "status": "PASS",
+        "observed_exit": 143,
+        "observed_status": "ERROR",
+        "observed_cleanup": "PASS",
+        "outer_config_database_pid_preserved": true,
+        "boundary": "real private source/file SQLite/child handles; phase faults injected by observation wrapper"
+      },
+      {
+        "id": "process.startup_fail",
+        "required": true,
+        "status": "PASS",
+        "observed_exit": 2,
+        "observed_status": "ERROR",
+        "observed_cleanup": "PASS",
+        "outer_config_database_pid_preserved": true,
+        "boundary": "real private source/file SQLite/child handles; phase faults injected by observation wrapper"
+      },
+      {
+        "id": "process.restart_fail",
+        "required": true,
+        "status": "PASS",
+        "observed_exit": 2,
+        "observed_status": "ERROR",
+        "observed_cleanup": "PASS",
+        "outer_config_database_pid_preserved": true,
+        "boundary": "real private source/file SQLite/child handles; phase faults injected by observation wrapper"
+      },
+      {
+        "id": "process.ready_timeout",
+        "required": true,
+        "status": "PASS",
+        "observed_exit": 2,
+        "observed_status": "ERROR",
+        "observed_cleanup": "PASS",
+        "outer_config_database_pid_preserved": true,
+        "boundary": "real private source/file SQLite/child handles; phase faults injected by observation wrapper"
+      },
+      {
+        "id": "process.primary_cleanup_fail",
+        "required": true,
+        "status": "PASS",
+        "observed_exit": 2,
+        "observed_status": "ERROR",
+        "observed_cleanup": "ERROR",
+        "outer_config_database_pid_preserved": true,
+        "boundary": "real private source/file SQLite/child handles; phase faults injected by observation wrapper"
+      },
+      {
+        "id": "process.preallocation_wrappers",
+        "status": "PASS",
+        "required": true,
+        "three_real_entries_exit": 2,
+        "outputs_not_created": true,
+        "external_sentinel_alive": true,
+        "boundary": "real CLI rejection; zero allocator calls separately calibrated in unit controls"
+      },
+      {
+        "id": "process.concurrent_wrappers",
+        "required": true,
+        "status": "PASS",
+        "distinct_workspaces": [
+          "/private/var/folders/9s/vb2p40tn0c53xs0dl5xsmy1c0000gn/T/cronpilot-acceptance-v7czxwlg",
+          "/private/var/folders/9s/vb2p40tn0c53xs0dl5xsmy1c0000gn/T/cronpilot-acceptance-c17y10uq"
+        ],
+        "external_sentinel_alive": true,
+        "boundary": "all entry explicitly selects golden; does not certify default installation/full unit"
+      },
+      {
+        "id": "process.occupied_port",
+        "required": true,
+        "status": "PASS",
+        "observed_status": "ERROR",
+        "observed_exit": 2,
+        "external_sentinel_alive": true,
+        "boundary": "real bind to a test-owned busy port; never binds or kills user port 5001"
+      },
+      {
+        "id": "process.interrupt_initializing",
+        "status": "PASS",
+        "required": true,
+        "observed_exit": 130,
+        "observed_cleanup": "PASS",
+        "external_sentinel_alive": true
+      },
+      {
+        "id": "process.terminate_ready",
+        "status": "PASS",
+        "required": true,
+        "observed_exit": 143,
+        "observed_cleanup": "PASS",
+        "external_sentinel_alive": true
+      },
+      {
+        "id": "process.interrupt_restarting",
+        "status": "PASS",
+        "required": true,
+        "observed_exit": 130,
+        "observed_cleanup": "PASS",
+        "external_sentinel_alive": true
+      },
+      {
+        "id": "process.terminate_restarting",
+        "status": "PASS",
+        "required": true,
+        "observed_exit": 143,
+        "observed_cleanup": "PASS",
+        "external_sentinel_alive": true
+      },
+      {
+        "id": "process.child_exit",
+        "status": "PASS",
+        "required": true,
+        "observed_exit": 2,
+        "observed_cleanup": "PASS",
+        "external_sentinel_alive": true
+      },
+      {
+        "id": "container.docker.start_restart_keeper",
+        "required": true,
+        "status": "PASS",
+        "fresh": true,
+        "persisted": true,
+        "boundary": "existing runtime with current source mount; not root Dockerfile or installation"
+      },
+      {
+        "id": "container.docker.startup_failure",
+        "required": true,
+        "status": "PASS",
+        "failure_detected": true,
+        "boundary": "real private runtime; readiness deadline shortened only for deliberately unready fixture"
+      },
+      {
+        "id": "container.docker.ready_timeout",
+        "required": true,
+        "status": "PASS",
+        "failure_detected": true,
+        "boundary": "real private runtime; readiness deadline shortened only for deliberately unready fixture"
+      },
+      {
+        "id": "container.docker.preexisting_name",
+        "required": true,
+        "status": "PASS",
+        "external_default_project_alive": true
+      },
+      {
+        "id": "container.docker.lost_response",
+        "required": true,
+        "status": "PASS",
+        "reconciled_exact_owned_id": true
+      },
+      {
+        "id": "container.docker.identity_and_cleanup_failure",
+        "required": true,
+        "status": "PASS",
+        "wrong_id_refused": true,
+        "pinned_context": true,
+        "cleanup_error_preserved": true,
+        "boundary": "actual daemon/resources; wrong expected identity and rm failure injected, then original handle recovers"
+      },
+      {
+        "id": "container.docker-initializing-SIGINT",
+        "required": true,
+        "status": "PASS",
+        "observed_exit": 130,
+        "cleanup": "PASS",
+        "external_sentinel_alive": true
+      },
+      {
+        "id": "container.docker-initializing-SIGTERM",
+        "required": true,
+        "status": "PASS",
+        "observed_exit": 143,
+        "cleanup": "PASS",
+        "external_sentinel_alive": true
+      },
+      {
+        "id": "container.docker-ready-SIGINT",
+        "required": true,
+        "status": "PASS",
+        "observed_exit": 130,
+        "cleanup": "PASS",
+        "external_sentinel_alive": true
+      },
+      {
+        "id": "container.docker-ready-SIGTERM",
+        "required": true,
+        "status": "PASS",
+        "observed_exit": 143,
+        "cleanup": "PASS",
+        "external_sentinel_alive": true
+      },
+      {
+        "id": "container.docker-restarting-SIGINT",
+        "required": true,
+        "status": "PASS",
+        "observed_exit": 130,
+        "cleanup": "PASS",
+        "external_sentinel_alive": true
+      },
+      {
+        "id": "container.docker-restarting-SIGTERM",
+        "required": true,
+        "status": "PASS",
+        "observed_exit": 143,
+        "cleanup": "PASS",
+        "external_sentinel_alive": true
+      },
+      {
+        "id": "container.compose.start_restart_keeper",
+        "required": true,
+        "status": "PASS",
+        "fresh": true,
+        "persisted": true,
+        "boundary": "existing runtime with current source mount; not root Dockerfile or installation"
+      },
+      {
+        "id": "container.compose.startup_failure",
+        "required": true,
+        "status": "PASS",
+        "failure_detected": true,
+        "boundary": "real private runtime; readiness deadline shortened only for deliberately unready fixture"
+      },
+      {
+        "id": "container.compose.ready_timeout",
+        "required": true,
+        "status": "PASS",
+        "failure_detected": true,
+        "boundary": "real private runtime; readiness deadline shortened only for deliberately unready fixture"
+      },
+      {
+        "id": "container.compose.preexisting_name",
+        "required": true,
+        "status": "PASS",
+        "external_default_project_alive": true
+      },
+      {
+        "id": "container.compose.lost_response",
+        "required": true,
+        "status": "PASS",
+        "reconciled_exact_owned_id": true
+      },
+      {
+        "id": "container.compose.identity_and_cleanup_failure",
+        "required": true,
+        "status": "PASS",
+        "wrong_id_refused": true,
+        "pinned_context": true,
+        "cleanup_error_preserved": true,
+        "boundary": "actual daemon/resources; wrong expected identity and rm failure injected, then original handle recovers"
+      },
+      {
+        "id": "container.compose.external_network",
+        "required": true,
+        "status": "PASS",
+        "external_attachment_blocks_removal": true,
+        "explicit_detach_then_owned_cleanup": true,
+        "network_id": "a5b739506c25631fbe5cda44a45a9e95edc5611dadceead7e9581dac584048e1",
+        "container_id": "1fcafefd333bb3eaf00211d7afb5e434f875510f6860d3afc86c728e4bb1987f"
+      },
+      {
+        "id": "container.compose-initializing-SIGINT",
+        "required": true,
+        "status": "PASS",
+        "observed_exit": 130,
+        "cleanup": "PASS",
+        "external_sentinel_alive": true
+      },
+      {
+        "id": "container.compose-initializing-SIGTERM",
+        "required": true,
+        "status": "PASS",
+        "observed_exit": 143,
+        "cleanup": "PASS",
+        "external_sentinel_alive": true
+      },
+      {
+        "id": "container.compose-ready-SIGINT",
+        "required": true,
+        "status": "PASS",
+        "observed_exit": 130,
+        "cleanup": "PASS",
+        "external_sentinel_alive": true
+      },
+      {
+        "id": "container.compose-ready-SIGTERM",
+        "required": true,
+        "status": "PASS",
+        "observed_exit": 143,
+        "cleanup": "PASS",
+        "external_sentinel_alive": true
+      },
+      {
+        "id": "container.compose-restarting-SIGINT",
+        "required": true,
+        "status": "PASS",
+        "observed_exit": 130,
+        "cleanup": "PASS",
+        "external_sentinel_alive": true
+      },
+      {
+        "id": "container.compose-restarting-SIGTERM",
+        "required": true,
+        "status": "PASS",
+        "observed_exit": 143,
+        "cleanup": "PASS",
+        "external_sentinel_alive": true
+      },
+      {
+        "id": "container.compose.wrapper_preconditions_retained",
+        "required": true,
+        "status": "PASS",
+        "observed_exit": 2,
+        "observed_status": "NOT_RUN",
+        "root_dockerfile_installation": "NOT_RUN",
+        "boundary": "calibrates preserved non-PASS full-entry obligation"
+      },
+      {
+        "id": "container.external_default_project_sentinel",
+        "required": true,
+        "status": "PASS",
+        "survived_all_tested_runs": true,
+        "boundary": "sentinel created by this driver; no user container adopted or changed"
+      }
+    ],
+    "exit_code": 0,
+    "cleanup": "PASS",
+    "local": 17,
+    "containers": 27,
+    "source_stable": true,
+    "exact_sources_match_current": true
+  },
+  "origin": {
+    "source_kind": "git_worktree",
+    "head": "764a3ad117eb0cff4335eb4bb843144d949937f7",
+    "dirty": true
+  },
+  "execution_source_kind": "extracted_source",
+  "origin_mapping": "real-accepted-inputs.json",
+  "unit": {
+    "status": "PASS",
+    "tests": 136,
+    "failures": 0,
+    "skipped": 0,
+    "command": "unit-accepted-command.json"
+  },
+  "preservation": {
+    "watched": 1395,
+    "original_evidence_changes": [],
+    "product_changes": [],
+    "workflow_changes": [],
+    "original_assertions": [
+      {
+        "path": "tests/test_acceptance_resources.py",
+        "original": 21,
+        "current": 42,
+        "preserved": true
+      },
+      {
+        "path": "tests/test_acceptance_lifecycle.py",
+        "original": 30,
+        "current": 30,
+        "preserved": true
+      }
+    ],
+    "three_wrapper_bytes_unchanged": true
+  },
+  "receipts": {
+    "private_fixture_records": 14,
+    "controller_locations": 31,
+    "all_workspaces_removed": true
+  },
+  "negative_children": [
+    {
+      "path": ".artifacts/b4.4-20261116/real-accepted/child_exit/result.json",
+      "status": "ERROR",
+      "exit_code": 2,
+      "cleanup": "PASS",
+      "primary": "owned_server_start_failed:no_diagnostic"
+    },
+    {
+      "path": ".artifacts/b4.4-20261116/real-accepted/compose-initializing-SIGINT/result.json",
+      "status": "ERROR",
+      "exit_code": 130,
+      "cleanup": "PASS",
+      "primary": "cancelled"
+    },
+    {
+      "path": ".artifacts/b4.4-20261116/real-accepted/compose-initializing-SIGTERM/result.json",
+      "status": "ERROR",
+      "exit_code": 143,
+      "cleanup": "PASS",
+      "primary": "cancelled"
+    },
+    {
+      "path": ".artifacts/b4.4-20261116/real-accepted/compose-ready-SIGINT/result.json",
+      "status": "ERROR",
+      "exit_code": 130,
+      "cleanup": "PASS",
+      "primary": "cancelled"
+    },
+    {
+      "path": ".artifacts/b4.4-20261116/real-accepted/compose-ready-SIGTERM/result.json",
+      "status": "ERROR",
+      "exit_code": 143,
+      "cleanup": "PASS",
+      "primary": "cancelled"
+    },
+    {
+      "path": ".artifacts/b4.4-20261116/real-accepted/compose-real-wrapper/result.json",
+      "status": "NOT_RUN",
+      "exit_code": 2,
+      "cleanup": "PASS",
+      "primary": null
+    },
+    {
+      "path": ".artifacts/b4.4-20261116/real-accepted/compose-restarting-SIGINT/result.json",
+      "status": "ERROR",
+      "exit_code": 130,
+      "cleanup": "PASS",
+      "primary": "cancelled"
+    },
+    {
+      "path": ".artifacts/b4.4-20261116/real-accepted/compose-restarting-SIGTERM/result.json",
+      "status": "ERROR",
+      "exit_code": 143,
+      "cleanup": "PASS",
+      "primary": "cancelled"
+    },
+    {
+      "path": ".artifacts/b4.4-20261116/real-accepted/docker-initializing-SIGINT/result.json",
+      "status": "ERROR",
+      "exit_code": 130,
+      "cleanup": "PASS",
+      "primary": "cancelled"
+    },
+    {
+      "path": ".artifacts/b4.4-20261116/real-accepted/docker-initializing-SIGTERM/result.json",
+      "status": "ERROR",
+      "exit_code": 143,
+      "cleanup": "PASS",
+      "primary": "cancelled"
+    },
+    {
+      "path": ".artifacts/b4.4-20261116/real-accepted/docker-ready-SIGINT/result.json",
+      "status": "ERROR",
+      "exit_code": 130,
+      "cleanup": "PASS",
+      "primary": "cancelled"
+    },
+    {
+      "path": ".artifacts/b4.4-20261116/real-accepted/docker-ready-SIGTERM/result.json",
+      "status": "ERROR",
+      "exit_code": 143,
+      "cleanup": "PASS",
+      "primary": "cancelled"
+    },
+    {
+      "path": ".artifacts/b4.4-20261116/real-accepted/docker-restarting-SIGINT/result.json",
+      "status": "ERROR",
+      "exit_code": 130,
+      "cleanup": "PASS",
+      "primary": "cancelled"
+    },
+    {
+      "path": ".artifacts/b4.4-20261116/real-accepted/docker-restarting-SIGTERM/result.json",
+      "status": "ERROR",
+      "exit_code": 143,
+      "cleanup": "PASS",
+      "primary": "cancelled"
+    },
+    {
+      "path": ".artifacts/b4.4-20261116/real-accepted/interrupt_initializing/result.json",
+      "status": "ERROR",
+      "exit_code": 130,
+      "cleanup": "PASS",
+      "primary": "cancelled"
+    },
+    {
+      "path": ".artifacts/b4.4-20261116/real-accepted/interrupt_restarting/result.json",
+      "status": "ERROR",
+      "exit_code": 130,
+      "cleanup": "PASS",
+      "primary": "cancelled"
+    },
+    {
+      "path": ".artifacts/b4.4-20261116/real-accepted/occupied-port/result.json",
+      "status": "ERROR",
+      "exit_code": 2,
+      "cleanup": "PASS",
+      "primary": "owned_server_start_failed:no_diagnostic"
+    },
+    {
+      "path": ".artifacts/b4.4-20261116/real-accepted/process-interrupt_ready/result.json",
+      "status": "ERROR",
+      "exit_code": 130,
+      "cleanup": "PASS",
+      "primary": "cancelled"
+    },
+    {
+      "path": ".artifacts/b4.4-20261116/real-accepted/process-primary_cleanup_fail/result.json",
+      "status": "ERROR",
+      "exit_code": 2,
+      "cleanup": "ERROR",
+      "primary": "AssertionError"
+    },
+    {
+      "path": ".artifacts/b4.4-20261116/real-accepted/process-ready_timeout/result.json",
+      "status": "ERROR",
+      "exit_code": 2,
+      "cleanup": "PASS",
+      "primary": "owned_server_ready_timeout"
+    },
+    {
+      "path": ".artifacts/b4.4-20261116/real-accepted/process-restart_fail/result.json",
+      "status": "ERROR",
+      "exit_code": 2,
+      "cleanup": "PASS",
+      "primary": "owned_server_start_failed:no_diagnostic"
+    },
+    {
+      "path": ".artifacts/b4.4-20261116/real-accepted/process-startup_fail/result.json",
+      "status": "ERROR",
+      "exit_code": 2,
+      "cleanup": "PASS",
+      "primary": "owned_server_start_failed:no_diagnostic"
+    },
+    {
+      "path": ".artifacts/b4.4-20261116/real-accepted/process-terminate_initializing/result.json",
+      "status": "ERROR",
+      "exit_code": 143,
+      "cleanup": "PASS",
+      "primary": "cancelled"
+    },
+    {
+      "path": ".artifacts/b4.4-20261116/real-accepted/terminate_ready/result.json",
+      "status": "ERROR",
+      "exit_code": 143,
+      "cleanup": "PASS",
+      "primary": "cancelled"
+    },
+    {
+      "path": ".artifacts/b4.4-20261116/real-accepted/terminate_restarting/result.json",
+      "status": "ERROR",
+      "exit_code": 143,
+      "cleanup": "PASS",
+      "primary": "cancelled"
+    }
+  ],
+  "preserved_runs": {
+    "real-first": "FAIL: inherited signal mask",
+    "real-second": "ERROR: source_changed despite 38 scenes PASS",
+    "real-third": "PASS: 44 scenes, pre-journal/pull strengthening; cwd record corrected separately",
+    "real-final": "FAIL: I/O library translated InterruptedError cancellation",
+    "real-accepted": "PASS: final corrected frozen source"
+  },
+  "not_run": [
+    "offline installation/new venv/wheelhouse",
+    "current root Dockerfile build and production/pins matrix",
+    "default complete all-entry acceptance",
+    "SIGKILL recovery CLI and real cross-daemon migration",
+    "remote Actions by user restriction"
+  ],
+  "compose_complete_entry": {
+    "status": "NOT_RUN",
+    "exit_code": 2,
+    "required_root_installation": "NOT_RUN"
+  },
+  "archive": {
+    "status": "PASS",
+    "members": 1023
+  },
+  "evidence_limit": "First run has source manifest, baseline and original output, no full frozen input archive; no retrospective snapshot fabricated"
+}

@@ -3,6 +3,7 @@
 import json
 import os
 import unittest
+from contextvars import copy_context
 from unittest.mock import MagicMock, patch
 
 from flask import Flask
@@ -38,6 +39,11 @@ class _RedirectingSession:
 
 
 class TestCronExecutionTransport(unittest.TestCase):
+    def run(self, result=None):
+        # These legacy body tests deliberately bypass single_task's scope.
+        # Keep their ContextVar writes inside the test, including on failure.
+        return copy_context().run(super().run, result)
+
     def setUp(self):
         self.app = Flask(
             __name__,

@@ -14,7 +14,7 @@
 | **编辑与局部更新开发规范** | 意图/权限/并发/范围外保留/事务副作用；附官方依据与验收 | [HTML](arch/编辑与局部更新开发规范.html) | [MD](arch/编辑与局部更新开发规范.md) |
 | **交付状态与路线图（权威）** | 已交付 vs 待确认 vs 未开始 · 发行版 **v2.7.0** | [HTML](交付状态与路线图.html) | [MD](交付状态与路线图.md) |
 | **需求编号与缩写规范（权威）** | OPT / Tier / Phase / DEC 四轨读法 | [HTML](需求编号与缩写规范.html) | [MD](需求编号与缩写规范.md) |
-| **Release Notes** | 版本变更日志（面向用户 / 运维） | [HTML](RELEASE_NOTES.html) | [doc MD](RELEASE_NOTES.md) · [仓库根](../RELEASE_NOTES.md) |
+| **Release Notes** | v4.3.0 候选 · v4.2.0 已发布（面向用户 / 运维） | [HTML](RELEASE_NOTES.html) | [doc MD](RELEASE_NOTES.md) · [仓库根](../RELEASE_NOTES.md) |
 | 项目总览与技术文档 | 定位、架构图、模块导航（推荐首读） | [HTML](arch/项目总览与技术文档.html) | [MD](arch/项目总览与技术文档.md) |
 | 仓库拆分与 Git 方案 | 独立仓库与发布说明 | [HTML](arch/新建项目与分支合并方案.html) | [MD](arch/新建项目与分支合并方案.md) |
 
@@ -37,6 +37,17 @@
 
 | 文档 | 说明 | HTML | Markdown |
 |------|------|------|----------|
+| **v4.3.0 MySQL 断连锁与 Ubuntu 独立安装验证最小修复设计（rev.1，两项专项通过，发布仍阻塞）** | MySQL 子进程委托、Ubuntu 镜像安装检查、两版完整单测与分批复验 | [HTML](design/v4.3.0-mysql-lock-and-ubuntu-verification-repair-2026-12-01.html) | [MD](design/v4.3.0-mysql-lock-and-ubuntu-verification-repair-2026-12-01.md) |
+| **v4.3.0发布阻塞项最小收口设计（rev.2，本地验收通过，发布仍阻塞）** | Python3.10–3.11与现有依赖版本；N3统一入口拒绝；两版 Python 支持、整体功能与证据复用 | [HTML](design/v4.3.0-release-blocker-closure-design-2026-12-01.html) | [MD](design/v4.3.0-release-blocker-closure-design-2026-12-01.md) |
+| **unittest discovery最小修复与验证收敛设计（rev.1，已实施）** | 固定源码准入替代通用AST归因；保留原断言/异常图/消费/强制验收，C0–C4完成；1676项及46角色PASS；含工作方法复盘与行为/流程规范已落地§11–18 | [HTML](design/unittest-discovery-minimal-convergence-design-2026-11-25.html) | [MD](design/unittest-discovery-minimal-convergence-design-2026-11-25.md) |
+| **RRA1/RRA2正式修订设计（rev.1已验证）** | F0–F4完成，1676集合/24原skip及40角色审计通过，含逐项证据与七要素，未commit | [HTML](design/unittest-discovery-rra1-rra2-revision-design-2026-11-25.html) | [MD](design/unittest-discovery-rra1-rra2-revision-design-2026-11-25.md) |
+| **unittest discovery RDR1/RDR2正式修订设计（rev.1已验证）** | E0–E4完成，1676项、24旧skip及补充绑定审计通过，未commit | [HTML](design/unittest-discovery-rdr1-rdr2-revision-design-2026-11-24.html) | [MD](design/unittest-discovery-rdr1-rdr2-revision-design-2026-11-24.md) |
+| **默认unittest discovery模块绑定与守卫校准修复设计（rev.1已验证）** | 双加载实际命中、无关异常及失活回归、稳定完整unit验收，B0–B3完成，未commit | [HTML](design/unittest-discovery-module-binding-repair-design-2026-11-24.html) | [MD](design/unittest-discovery-module-binding-repair-design-2026-11-24.md) |
+| **Agent规则治理最小前置提交范围方案（rev.1待Review）** | 10项核心原件、外部依赖不自动准入、隔离下界及分批提交方案，未暂存/提交 | [HTML](design/agent-rule-minimal-prerequisite-commit-plan-2026-11-24.html) | [MD](design/agent-rule-minimal-prerequisite-commit-plan-2026-11-24.md) |
+| **Agent规则RR1/RR2来源绑定修订设计（rev.1本轮验收完成）** | 实际overlay批准绑定、元数据读取/解析/快照一致性；分批验收完成；44项及同字节重放通过 | [HTML](design/agent-rule-rr1-rr2-source-binding-revision-design-2026-11-23.html) | [MD](design/agent-rule-rr1-rr2-source-binding-revision-design-2026-11-23.md) |
+| **Agent规则RV1/RV2修订与整合设计（rev.1本轮验收完成）** | 两项P2逐项验收；精确入口/规范集合及并行文字整合起点 | [HTML](design/agent-rule-revision-rv1-rv2-integration-design-2026-11-23.html) | [MD](design/agent-rule-revision-rv1-rv2-integration-design-2026-11-23.md) |
+| **Agent规则治理五项审查修复设计（rev.1本轮隔离候选验收完成）** | R1–R5；保留旧账与证据、安全复验及逐项正反验收 | [HTML](design/agent-rule-five-findings-repair-design-2026-11-20.html) | [MD](design/agent-rule-five-findings-repair-design-2026-11-20.md) |
+| **Agent规则收敛与执行效率治理设计（rev.1.1已实施验证）** | 重复/冲突梳理；决策、等待与证据复用；规则收敛与Hook提示已写入 | [HTML](design/agent-rule-consolidation-and-execution-efficiency-design-2026-11-20.html) | [MD](design/agent-rule-consolidation-and-execution-efficiency-design-2026-11-20.md) |
 | **v4.2.0 版本归档与最终候选验收方案**（待确认） | 冻结提交、验收及手动发布 | [HTML](design/v4.2.0-release-finalization-2026-11-04.html) | [MD](design/v4.2.0-release-finalization-2026-11-04.md) |
 | **用户授权编辑提交后读取故障分析与修复设计**（待确认） | 稳定 ID、缓存与故障验收 | [HTML](design/rbac-user-edit-postcommit-2026-11-04.html) | [MD](design/rbac-user-edit-postcommit-2026-11-04.md) |
 | **发布 job 仓库上下文缺失分析与修复设计**（待确认） | GH_REPO 作用域及发布防护 | [HTML](design/release-publish-repository-context-2026-11-04.html) | [MD](design/release-publish-repository-context-2026-11-04.md) |
@@ -67,7 +78,25 @@
 | **全量测试全绿修复设计（2026-09）**（待确认） | 90 项失败/错误分簇：Session fixture、离线 DNS、旧 schema 与 ORM 门禁 | [HTML](design/全量测试全绿修复设计-2026-09.html) | [MD](design/全量测试全绿修复设计-2026-09.md) |
 | **统一人工操作错误处理设计（2026-09）**（历史草案） | 已拆分为 P0-A2、P0-S、P0-B 与 P0-C 子方案，仅作决策溯源 | [HTML](design/统一人工操作错误处理设计-2026-09.html) | [MD](design/统一人工操作错误处理设计-2026-09.md) |
 | **统一错误处理治理路线图（2026-09）**（待确认） | 权威层级、P0/P1 优先级、依赖、确认边界与拆分导航 | [HTML](design/统一错误处理P0实施计划-2026-09.html) | [MD](design/统一错误处理P0实施计划-2026-09.md) |
-| **P0-A-lite Request ID 协议设计（2026-10）**（待确认） | UUID v4 Header、端点登记、双 ID、缓存与原子发布 | [HTML](design/P0-A-lite-Request-ID协议设计-2026-10.html) | [MD](design/P0-A-lite-Request-ID协议设计-2026-10.md) |
+| **Request ID 合作方接入与发布验证指南** | 触发/异步/进度同T及部署回退门槛 | [HTML](ops/request-id-partner-and-release-guide-2026-11-13.html) | [MD](ops/request-id-partner-and-release-guide-2026-11-13.md) |
+| **N3 触发请求保留字段冲突：评估与最小修复设计**（待确认，未实施） | POST/GET歧义、两个精确保留键、保存/执行双边界及页面对比 | [HTML](design/request-id-n3-reserved-parameters-design-2026-11-17.html) | [MD](design/request-id-n3-reserved-parameters-design-2026-11-17.md) |
+| **N2 当前候选制品与完整回退：必要性评估及最小方案**（并入下次发布，暂缓独立实施） | 按低风险发布准备处理；原独立工具/演练暂缓，未运行不计PASS | [HTML](design/request-id-n2-artifact-rollback-design-2026-11-16.html) | [MD](design/request-id-n2-artifact-rollback-design-2026-11-16.md) |
+| **Request ID 后续未完成项评估与最小收口方案**（N1收口实施） | N1专项已完成；N2并入下次发布；当前遗留清单已更新，N3原方案待简化 | [HTML](design/request-id-remaining-work-review-2026-11-16.html) | [MD](design/request-id-remaining-work-review-2026-11-16.md) |
+| **双进程共享日志轮转丢失：评估与修复设计**（受控验收通过，生产待验） | rev.2.2：Docker恢复，真实Linux双worker轮转及正负控通过；生产部署待验证 | [HTML](design/multiprocess-log-rotation-assessment-2026-11-13.html) | [MD](design/multiprocess-log-rotation-assessment-2026-11-13.md) |
+| **Request ID B8 整体验收评估与收口设计**（本地交付，整体部分验收） | 覆盖核销、缓存与回退；日志修复受控通过；N1当前结果与生产部署/合作方/完整制品回退待办分别登记 | [HTML](design/request-id-b8-overall-acceptance-2026-11-12.html) | [MD](design/request-id-b8-overall-acceptance-2026-11-12.md) |
+| **Request ID B7 执行链路评估与实施设计**（本地已验收，生产待验证） | 十项评估、执行scope/出站透传及可控异步回传；生产合作待验证 | [HTML](design/request-id-b7-execution-assessment-2026-11-12.html) | [MD](design/request-id-b7-execution-assessment-2026-11-12.md) |
+| **Request ID B6 管理、审批、标签与查询** | 动态表单、审批循环、标签双POST及独立查询；按a/b/c逐批验收 | [HTML](design/request-id-b6-management-2026-11-12.html) | [MD](design/request-id-b6-management-2026-11-12.md) |
+| **Request ID B5b 状态与生命周期按钮** | 状态check/apply、人工重试、下线与重新调度的动作上下文；状态见主计划§7 | [HTML](design/request-id-b5b-status-actions-2026-11-11.html) | [MD](design/request-id-b5b-status-actions-2026-11-11.md) |
+| **Request ID B5a 立即执行链评估与实施** | 列表Toast与详情XHR/结果导航的独立动作上下文；当前状态见主计划§7 | [HTML](design/request-id-b5a-run-now-2026-11-10.html) | [MD](design/request-id-b5a-run-now-2026-11-10.md) |
+| **Request ID B4a 独立管理表单推广评估与实施** | 六表单历史验收及原失败边界；后续关闭见B4b，当前状态见计划§7 | [HTML](design/request-id-b4a-form-rollout-2026-11-09.html) | [MD](design/request-id-b4a-form-rollout-2026-11-09.md) |
+| **Request ID B4b 认证导航链实施设计** | 认证入口/承接、完成交接与前置失败关闭；本批已验收，当前状态见计划§7 | [HTML](design/request-id-b4b-auth-chain-2026-11-09.html) | [MD](design/request-id-b4b-auth-chain-2026-11-09.md) |
+| **Request ID B3 浏览器公共能力与新增任务试点** | 显式表单上下文、真实新增链/文件日志及恢复边界；当前状态见计划§7 | [HTML](design/request-id-b3-browser-pilot-2026-11-06.html) | [MD](design/request-id-b3-browser-pilot-2026-11-06.md) |
+| **Request ID B2 URL、Q1与next评估及实施** | 源码评估、工具合同、七入口隔离与安全返回；当前状态见计划§7 | [HTML](design/request-id-b2-url-q1-2026-11-06.html) | [MD](design/request-id-b2-url-q1-2026-11-06.md) |
+| **Request ID P2验证守卫与状态修正** | 失败归因/-O防护/历史证据；当前进度见计划§7 | [HTML](design/request-id-p2-guard-status-fix-2026-11-06.html) | [MD](design/request-id-p2-guard-status-fix-2026-11-06.md) |
+| **Request ID B1最终响应P1修复**（P1已修） | WSGI出口评估、47项测试、94条兼容、86路由及复盘 | [HTML](design/request-id-b1-final-response-fix-2026-11-06.html) | [MD](design/request-id-b1-final-response-fix-2026-11-06.md) |
+| **Request ID B1评估与实施详设**（B1完成） | 公共接收/响应/日志/上下文；验收与七项复盘 | [HTML](design/request-id-b1-implementation-2026-11-05.html) | [MD](design/request-id-b1-implementation-2026-11-05.md) |
+| **Request ID 实施步骤与验收计划（2026-11-05）**（分批实施） | 当前状态见§7；当前/历史验收入口见§5；P3文档修正与复盘见§8 | [HTML](design/request-id-implementation-plan-2026-11-05.html#tracking) | [MD](design/request-id-implementation-plan-2026-11-05.md) |
+| **P0-A-lite Request ID 协议设计（2026-10）**（待确认） | rev.11协议；实施/复审状态统一见计划§7 | [HTML](design/P0-A-lite-Request-ID协议设计-2026-10.html) | [MD](design/P0-A-lite-Request-ID协议设计-2026-10.md) |
 | **P1-A2 JSON 错误信封设计（2026-10）**（待确认） | P1：输出兼容快照、入口适配与稳定错误码（保留旧路径） | [HTML](design/P0-A2-JSON错误信封设计-2026-10.html) | [MD](design/P0-A2-JSON错误信封设计-2026-10.md) |
 | **P0-S 异常脱敏与输出 Sink 设计（2026-10）**（待确认） | P0 安全前置：sink 台账、统一 sanitizer 与 HTTP/日志/通知输出面 | [HTML](design/P0-S-异常脱敏与输出Sink设计-2026-10.html) | [MD](design/P0-S-异常脱敏与输出Sink设计-2026-10.md) |
 | **P1-B 错误交互与表单回显设计（2026-10）**（待确认） | P1：页面级字段错误、表单回显、无障碍与真实页面对比 | [HTML](design/P0-B-错误交互与表单回显设计-2026-10.html) | [MD](design/P0-B-错误交互与表单回显设计-2026-10.md) |
@@ -214,8 +243,25 @@
 
 ## ⑧ 验收、工程与合规
 
+- 接口文档与接口下线门禁规范（v1.0 规范提案）：[HTML](qa/api-documentation-and-retirement-gates.html) · [Markdown](qa/api-documentation-and-retirement-gates.md)
+
 | 文档 | 说明 | HTML | Markdown |
 |------|------|------|----------|
+| **下一版本发布评估（2026-12-01）** | 本地代码文档已提交；建议v4.3.0，当前未发布就绪，列明兼容/验收/制品与现场边界 | [HTML](qa/next-release-assessment-2026-12-01.html) | [MD](qa/next-release-assessment-2026-12-01.md) |
+| **F1/F2实施修复独立Bugbot复审（2026-12-01）** | 无新增可行动缺陷；3.11闭包与线程证据充分，四版本整体仍阻塞；未提交 | [HTML](qa/api-gates-f1-f2-implementation-independent-bugbot-review-2026-12-01.html) | [MD](qa/api-gates-f1-f2-implementation-independent-bugbot-review-2026-12-01.md) |
+| **API门禁rev.3最小修复方案独立复评（2026-11-30）** | 无新增阻断；R1/R2设计收敛、F2三级边界一致、A4准确；未实施 | [HTML](qa/api-gates-rev3-minimal-repair-independent-review-2026-11-30.html) | [MD](qa/api-gates-rev3-minimal-repair-independent-review-2026-11-30.md) |
+| **API门禁rev.2最小修复方案独立评审（2026-11-30）** | 1项P1/1项P2：四版本前置阻塞、依赖触发路径；线程验收充分，未实施 | [HTML](qa/api-gates-rev2-minimal-repair-independent-review-2026-11-30.html) | [MD](qa/api-gates-rev2-minimal-repair-independent-review-2026-11-30.md) |
+| **v4.2.0之后代码与文档审查及项目质量评估（2026-11-30）** | 五提交路径盘点；1项P1/1项P2、文档漂移与待验边界，未修复 | [HTML](qa/post-release-bugbot-quality-review-2026-11-30.html) | [MD](qa/post-release-bugbot-quality-review-2026-11-30.md) |
+| **Agent规则治理关闭与提交范围核对（rev.1）** | 用户确认关闭；前置基线/精确后像提交冲突，未commit/push | [HTML](qa/agent-rule-governance-closeout-and-commit-scope-2026-11-24.html) | [MD](qa/agent-rule-governance-closeout-and-commit-scope-2026-11-24.md) |
+| **N0–N3规范落地独立审查（1项P3非阻断）** | 四段一致、无逐命令填卡；验收/退役/历史/暂存保全，建议限定查询措辞 | [HTML](qa/behavior-workflow-n0-n3-independent-review-2026-11-26.html) | [MD](qa/behavior-workflow-n0-n3-independent-review-2026-11-26.md) |
+| **unittest discovery收敛修复独立审查（无新增阻断）** | 固定源码/统一入口/各守卫/46角色及1676项、193日志、历史隔离核对通过；不扩框架 | [HTML](qa/unittest-discovery-convergence-independent-review-2026-11-25.html) | [MD](qa/unittest-discovery-convergence-independent-review-2026-11-25.md) |
+| **RRA1/RRA2修复独立审查（1项P2）** | RRS1物理行与AST索引不一致；三类失活/40角色/历史与隔离核对，未修复 | [HTML](qa/unittest-discovery-rra1-rra2-independent-review-2026-11-25.html) | [MD](qa/unittest-discovery-rra1-rra2-independent-review-2026-11-25.md) |
+| **RDR1/RDR2修复独立审查（2项P2）** | RRA1同一行AST归因、RRA2假值异常链；字节/历史/隔离核对通过，未修复 | [HTML](qa/unittest-discovery-rdr1-rdr2-independent-review-2026-11-25.html) | [MD](qa/unittest-discovery-rdr1-rdr2-independent-review-2026-11-25.md) |
+| **unittest discovery修复独立审查（2项P2）** | 同方法错因、父SHA绑定及原方法/历史依赖核对，未修复 | [HTML](qa/unittest-discovery-independent-review-2026-11-24.html) | [MD](qa/unittest-discovery-independent-review-2026-11-24.md) |
+| **Agent规则RR1/RR2修复独立审查（rev.1）** | 无新增阻断；11独立探针/14定向；批准绑定、快照与历史保全核对 | [HTML](qa/agent-rule-rr1-rr2-independent-review-2026-11-23.html) | [MD](qa/agent-rule-rr1-rr2-independent-review-2026-11-23.md) |
+| **Agent规则RV1/RV2修复独立审查（rev.1）** | 2项P2：实际overlay绑定与加载漂移；义务/历史保全及处理建议，未修复 | [HTML](qa/agent-rule-rv1-rv2-independent-review-2026-11-23.html) | [MD](qa/agent-rule-rv1-rv2-independent-review-2026-11-23.md) |
+| **Agent规则五项修复独立审查（rev.1）** | 2项P2；义务核对、候选差异与T-EDIT阻断建议，未实施 | [HTML](qa/agent-rule-five-findings-independent-review-2026-11-23.html) | [MD](qa/agent-rule-five-findings-independent-review-2026-11-23.md) |
+| **Agent规则治理G1–G4独立审查** | 4项P2、1项P3；未修复、未commit | [HTML](qa/agent-rule-consolidation-independent-review-2026-11-20.html) | [MD](qa/agent-rule-consolidation-independent-review-2026-11-20.md) |
 | **发布包运行时模板字节保护修复设计** | 发布阻断，待确认 | [HTML](design/release-runtime-template-preservation-2026-11-04.html) | [MD](design/release-runtime-template-preservation-2026-11-04.md) |
 | **v4.2.0 发布评估与手动命令** | 候选准备、无截图安装包验证 | [HTML](qa/v4.2.0-release-assessment-2026-11-04.html) | [MD](qa/v4.2.0-release-assessment-2026-11-04.md) |
 | **v4.1.1 后全部提交 Bugbot 复审（HEAD 0e31f8f）** | 六个提交、当前复核与验证边界 | [HTML](qa/post-v4.1.1-bugbot-review-head-0e31f8f-2026-11-04.html) | [MD](qa/post-v4.1.1-bugbot-review-head-0e31f8f-2026-11-04.md) |
@@ -363,6 +409,67 @@
 - 统一错误处理拆分文档专业评审（2026-10-09）：[HTML](qa/error-handling-split-review-2026-10-09.html) · [Markdown](qa/error-handling-split-review-2026-10-09.md)
 
 - 统一调度状态机制对现有实现的改动评估：[HTML](qa/统一调度状态机制对现有实现的改动评估-2026-11-03.html) · [Markdown](qa/统一调度状态机制对现有实现的改动评估-2026-11-03.md)
+- Request ID B4A/B4B 深入审查与Bugbot（2026-11-10）：当前未提交实现；主审及独立Bugbot未发现确认的新缺陷，复验与边界见报告；[HTML](qa/request-id-b4-review-2026-11-10.html) · [Markdown](qa/request-id-b4-review-2026-11-10.md)
+- 请求追踪恢复窗口真实路径验证（2026-11-09）：实际返回未复现串号；缓存对照未命中，可达性未知；暂不阻断、不改业务；[HTML](qa/request-id-restore-reachability-2026-11-09.html) · [Markdown](qa/request-id-restore-reachability-2026-11-09.md)
+- 发现模式校准测试修复设计（2026-11-24，已确认）：[HTML](design/test-discovery-calibration-repair-design-2026-11-24.html) · [Markdown](design/test-discovery-calibration-repair-design-2026-11-24.md)
+- 三项P2分批修复、验证与复盘（2026-11-20）：rev.2；最终稳定门禁1项范围外失败，未签收；[HTML](qa/three-p2-repair-delivery-2026-11-20.html) · [Markdown](qa/three-p2-repair-delivery-2026-11-20.md)
+- 三项P2补充修复设计（2026-11-20，已确认）：rev.1已确认；按批实施；未commit；[HTML](design/three-p2-repair-design-2026-11-20.html) · [Markdown](design/three-p2-repair-design-2026-11-20.md)
+- 四项修复复审与 Bugbot（2026-11-20）：3项P2；110项回归通过，日志隔离/清理重试/SIGTERM待修复；未commit；[HTML](qa/four-findings-repair-review-2026-11-20.html) · [Markdown](qa/four-findings-repair-review-2026-11-20.md)
+- 四项审查问题分批修复、验证与复盘（2026-11-20）：rev.3；保留原验收事实，后续复审3项P2待修复；[HTML](qa/four-findings-repair-delivery-2026-11-20.html) · [Markdown](qa/four-findings-repair-delivery-2026-11-20.md)
+- 四项审查问题正式修复设计（2026-11-20，已确认）：四项根因、范围、分批、正负控与验收标准；按rev.1实施；[HTML](design/four-findings-repair-design-2026-11-20.html) · [Markdown](design/four-findings-repair-design-2026-11-20.md)
+- 未提交代码与文档全面审查及Bugbot（2026-11-20）：4项确认问题，隔离风险、资源清理及两项冻结门禁冲突；只审查未修复；[HTML](qa/uncommitted-full-review-2026-11-20.html) · [Markdown](qa/uncommitted-full-review-2026-11-20.md)
+- 未提交代码与文档全面审查及Bugbot（2026-11-09）：原P2调整为组件边界候选；真实用户路径未复现，不阻断；原始分析保留；[HTML](qa/uncommitted-full-review-2026-11-09.html) · [Markdown](qa/uncommitted-full-review-2026-11-09.md)
+- 未提交代码与文档全面审查（2026-11-06）：历史B1/B2审查与Bugbot无新发现；后续B3审查另见11月9日报告；[HTML](qa/uncommitted-full-review-2026-11-06.html#current-review) · [Markdown](qa/uncommitted-full-review-2026-11-06.md)
+- Request ID P2（F2/F3）修正方案评估（2026-11-06）：历史评估；后续修复另有记录，当前状态见计划§7；[HTML](qa/request-id-p2-solution-assessment-2026-11-06.html) · [Markdown](qa/request-id-p2-solution-assessment-2026-11-06.md)
+- Request ID B0/B1完成部分复审（2026-11-06）：历史复审；当前关闭情况见计划§7；[HTML](qa/request-id-b1-completed-work-review-2026-11-06.html) · [Markdown](qa/request-id-b1-completed-work-review-2026-11-06.md)
+- Request ID B0评估与开工基线（2026-11-05）：[HTML](qa/request-id-b0-assessment-and-baseline-2026-11-05.html) · [Markdown](qa/request-id-b0-assessment-and-baseline-2026-11-05.md)
+- Request ID rev.9 独立深度评审（2026-11-05）：[HTML](qa/request-id-rev9-technical-review-2026-11-05.html) · [Markdown](qa/request-id-rev9-technical-review-2026-11-05.md)
+- Request ID rev.7 深度技术评估（2026-11-05）：[HTML](qa/request-id-rev7-technical-review-2026-11-05.html) · [Markdown](qa/request-id-rev7-technical-review-2026-11-05.md)
+- 统一 Request ID 方案专业评估（rev.3，链路目标校正，2026-11-05）：[HTML](qa/request-id-professional-review-2026-11-05.html) · [Markdown](qa/request-id-professional-review-2026-11-05.md)
+- 调度操作状态机 rev.5 技术方案行业实践评审（关键契约待修订，2026-11-05）：[HTML](qa/scheduling-operation-rev5-technical-review-2026-11-05.html) · [Markdown](qa/scheduling-operation-rev5-technical-review-2026-11-05.md)
+- 调度操作状态机与用户重试简化设计（rev.8 待 Review；原操作表3列、同请求ID人工恢复及六类对比，2026-11-05）：[HTML](design/scheduling-operation-state-machine-2026-11-04.html) · [Markdown](design/scheduling-operation-state-machine-2026-11-04.md)
+- 调度变更统一状态与恢复机制独立专业评估（2026-11-04）：[HTML](qa/scheduling-change-independent-assessment-2026-11-04.html) · [Markdown](qa/scheduling-change-independent-assessment-2026-11-04.md)
 - 调度变更统一状态与恢复机制评估：[HTML](arch/调度变更统一状态与恢复机制评估-2026-11-02.html) · [Markdown](arch/调度变更统一状态与恢复机制评估-2026-11-02.md)
 - D2 完成后下一步与 D3 下线风险评估：[HTML](qa/D2完成后下一步与D3下线风险评估-2026-11-02.html) · [Markdown](qa/D2完成后下一步与D3下线风险评估-2026-11-02.md)
 - W1 预览 test1 未执行原因核查：[HTML](qa/W1-preview-test1未执行原因核查-2026-10-30.html) · [Markdown](qa/W1-preview-test1未执行原因核查-2026-10-30.md)
+
+- 全仓测试与文档代码审查（2026-11-11）：[HTML](qa/test-governance-code-review-2026-11-11.html) · [Markdown](qa/test-governance-code-review-2026-11-11.md)
+
+- 图片原件保全与复盘引用补齐设计（2026-11-11；rev.1已确认，D1–D4专项验收）：[HTML](design/doc-evidence-and-postmortem-reconciliation-design-2026-11-11.html) · [Markdown](design/doc-evidence-and-postmortem-reconciliation-design-2026-11-11.md)
+
+- 测试质量规范与流程治理设计（2026-11-11；B1/B2已验收，后续批次待实施）：[HTML](design/test-governance-process-design-2026-11-11.html) · [Markdown](design/test-governance-process-design-2026-11-11.md)
+
+- 测试质量与验收规范（当前权威）：[HTML](qa/测试质量与验收规范.html) · [Markdown](qa/测试质量与验收规范.md)
+
+- B3 Linux视觉基线候选（12页画面已确认）：[HTML](qa/test-governance-b3-linux-baseline-candidate-2026-11-12.html) · [Markdown](qa/test-governance-b3-linux-baseline-candidate-2026-11-12.md)
+
+- 测试治理B3专业复核、实施与验证（本地收尾；远端未验证，12页画面已确认）：[HTML](qa/test-governance-b3-delivery-2026-11-11.html) · [Markdown](qa/test-governance-b3-delivery-2026-11-11.md)
+- 测试治理B4：真实后端与资源清理边界设计（rev.1已确认，分批验收）：[HTML](design/test-governance-b4-backend-isolation-design-2026-11-13.html) · [Markdown](design/test-governance-b4-backend-isolation-design-2026-11-13.md)
+- 旧验收资源隔离与live判定实施、验证及复盘（分批、整体未签收）：[HTML](qa/acceptance-lifecycle-live-delivery-2026-11-16.html) · [Markdown](qa/acceptance-lifecycle-live-delivery-2026-11-16.md)
+- 旧全量验收资源生命周期与live冒烟判定加固设计（已确认、分批实施）：[HTML](design/acceptance-lifecycle-and-live-smoke-design-2026-11-16.html) · [Markdown](design/acceptance-lifecycle-and-live-smoke-design-2026-11-16.md)
+- 单一Redesign界面测试残留清理设计与准确性评估（已实施与验证）：[HTML](design/single-ui-test-residue-cleanup-design-2026-11-13.html) · [Markdown](design/single-ui-test-residue-cleanup-design-2026-11-13.md)
+- 当前测试用例与门禁全面专业评估（2026-11-13）：[HTML](qa/test-suite-and-gates-assessment-2026-11-13.html) · [Markdown](qa/test-suite-and-gates-assessment-2026-11-13.md)
+- 测试治理B4分批实施与验证（B4.2/MySQL、B4.3/Redis与B4.4生命周期结果，安装/根镜像未验单列）：[HTML](qa/test-governance-b4-delivery-2026-11-13.html) · [Markdown](qa/test-governance-b4-delivery-2026-11-13.md)
+
+- 测试治理B1/B2专业复核、实施与验收：[HTML](qa/test-governance-b1-b2-delivery-2026-11-11.html) · [Markdown](qa/test-governance-b1-b2-delivery-2026-11-11.md)
+
+- Request ID历史图片原件保全与展示台账：[HTML](qa/request-id-image-preservation-2026-11-11.html) · [Markdown](qa/request-id-image-preservation-2026-11-11.md)
+
+- 测试用例与门禁必要性、重复及退出审计（2026-11-16）：[HTML](qa/test-rationalization-audit-2026-11-16.html) · [Markdown](qa/test-rationalization-audit-2026-11-16.md)
+
+- 测试与门禁精简：简明实施清单（2026-11-26，已收尾，24项skip单列；含执行方法复盘、已落实规则补充及历史机制退役已验收）：[HTML](design/test-and-gate-rationalization-design-2026-11-16.html) · [Markdown](design/test-and-gate-rationalization-design-2026-11-16.md)
+
+- 测试与门禁精简方案专业复核（2026-11-16）：[HTML](qa/test-and-gate-rationalization-review-2026-11-16.html) · [Markdown](qa/test-and-gate-rationalization-review-2026-11-16.md)
+
+- 测试与门禁精简设计 rev.2 深入评审（2026-11-17）：[HTML](qa/test-and-gate-rationalization-rev2-review-2026-11-17.html) · [Markdown](qa/test-and-gate-rationalization-rev2-review-2026-11-17.md)
+
+- 测试与门禁精简设计 rev.3 深入评审（2026-11-17）：[HTML](qa/test-and-gate-rationalization-rev3-review-2026-11-17.html) · [Markdown](qa/test-and-gate-rationalization-rev3-review-2026-11-17.md)
+
+- 测试与门禁精简设计 rev.4 深入评审（2026-11-17）：[HTML](qa/test-and-gate-rationalization-rev4-review-2026-11-17.html) · [Markdown](qa/test-and-gate-rationalization-rev4-review-2026-11-17.md)
+
+- 测试与门禁精简 TS0 基线冻结与验收（2026-11-17）：[HTML](qa/test-and-gate-rationalization-ts0-2026-11-17.html) · [Markdown](qa/test-and-gate-rationalization-ts0-2026-11-17.md)
+
+- 下线按钮权限展示准确性评估与修正方案（2026-11-17，已验证）：[HTML](design/retire-button-permission-assessment-2026-11-17.html) · [Markdown](design/retire-button-permission-assessment-2026-11-17.md)
+- 测试与门禁精简 TS0 冻结结果与准入评审（2026-11-17）：[HTML](qa/test-and-gate-rationalization-ts0-review-2026-11-17.html) · [Markdown](qa/test-and-gate-rationalization-ts0-review-2026-11-17.md)
+
+- 接口门禁自动化落地设计（rev.3：3.11局部完成，四版本整体阻塞）：[HTML](design/api-gates-automation-design-2026-11-23.html) · [MD](design/api-gates-automation-design-2026-11-23.md)

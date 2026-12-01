@@ -1,0 +1,27 @@
+{
+  "date": "2026-11-17",
+  "scope": "documentation assessment only",
+  "checks": [
+    {
+      "command": ".venv-py311/bin/python scripts/check_doc_completeness.py --check",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "command": ".venv-py311/bin/python scripts/check_doc_links.py --check",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "command": ".venv-py311/bin/python scripts/html_docs_to_markdown.py --check",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0,
+      "status": "PASS"
+    }
+  ],
+  "business_validation": "NOT_RUN; existing results unchanged"
+}

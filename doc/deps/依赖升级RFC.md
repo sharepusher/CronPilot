@@ -2,6 +2,10 @@
 
 > HTML 版：[依赖升级RFC.html](依赖升级RFC.html) · [文档索引](../index.html) · [索引 Markdown](../index.md)
 
+2026-12-01已确认v4.3.0兼容性政策：Python支持收缩到3.10–3.11，保留当前生产pin；原3.8/3.9及旧SCL/python39自动安装承诺撤销，历史阶段结果不改写。实施/验收及阻塞只归[本轮设计唯一状态](../design/v4.3.0-release-blocker-closure-design-2026-12-01.html#state)；下文旧栈/阶段表为历史演进依据，不是当前安装清单。
+
+2026-11-16：旧验收工具资源隔离与 live 精确判定分批实施；不改变依赖升级签收状态。当前能力、命令和未完成矩阵见[实施验证与复盘](../qa/acceptance-lifecycle-live-delivery-2026-11-16.html)。
+
 [← 文档索引](../index.html)
 RFC依赖运维P2
 
@@ -282,6 +286,8 @@ RBAC 插入点（推荐）:
 | Tier 2 gevent | 无直接冲突 | 调度回归 | RBAC 稳定后 |
 | Tier 3/4 | 可能改 RBAC 查询 | 全站迁移 | RBAC 发布后 |
 
+文档证据保全专项使用独立Python 3.11工具依赖`requirements-doc-evidence.txt`，不修改生产或core依赖pin/Tier状态。复验：`python scripts/check_doc_debt_reconciliation.py --check`及`python -m unittest tests.test_doc_debt_reconciliation -v`；原件与衍生件、真实引用及限制见[确认设计](../design/doc-evidence-and-postmortem-reconciliation-design-2026-11-11.html)。
+
 ### 7.5 RBAC 迁移验收（与 RFC 验收对齐）
 
 在**不升级 Flask 主版本**前提下，RBAC 发布除 [RBAC 详设 §验收](../design/RBAC架构设计方案.html) 外，还须满足：
@@ -359,6 +365,16 @@ SQLite用户编辑局部事务保护已按确认设计实施，无新增依赖�
 - [P0 测试用例与验收手册](../qa/P0测试用例与验收手册.html)
 - [License Audit](../qa/LICENSE-AUDIT.html)
 - 仓库：`requirements.txt`、`requirements-core.txt`、`.github/workflows/unit-tests.yml`、`install-full.yml`
+
+测试治理B3：浏览器专项工具独立锁定于`requirements-test-browser.txt`，仅Python3.11专项CI安装；运行时及支持Python矩阵未变。统一命令、审批基线契约与环境边界见`tests/README.md`和[B3设计复核](../design/test-governance-process-design-2026-11-11.html#b3-review)。这是工具接线，不表示远端执行或Tier升级已验收。
+
+测试治理B4.1：复用现有核心依赖验证文件SQLite及暂停JobStore，资源/场景边界见[分批报告](../qa/test-governance-b4-delivery-2026-11-13.html)与tests/README.md。未升级任何运行时pin；MySQL/Redis后续阶段不得借缺依赖自动安装或称已通过；不表示Tier阶段升级。
+
+测试治理B4.2（2026-11-16）：六工具迁移复用现有SQLAlchemy/PyMySQL与实例CA的TLS，无新增依赖、无认证插件降级、运行时pin不变。早期Docker引擎故障证据保留；恢复后真实MySQL完整矩阵与TLS正反控通过，不是Tier升级完成。具体分项和复盘见上述分批报告§4。
+
+测试治理B4.3（2026-11-16）：复用已有redis-py及本地Redis镜像，真实锁/Lua、过期、装饰器及变异校准通过。无安装/升级/拉取，不改运行时pin，不属于Tier升级；具体来源、首次ERROR和结果见[Redis分批报告](../qa/test-governance-b4-delivery-2026-11-13.html#b43)。
+
+测试治理B4.4（2026-11-16）：当前源码在已有独立运行时中的生命周期44项通过；只读复用已装依赖，未安装/升级/构建/拉取。轮子安装、根Dockerfile新构建、生产命令与pin/扩展依赖矩阵仍NOT\_RUN，不能据此宣称Tier升级或完整安装已验收。见[B4.4分批报告](../qa/test-governance-b4-delivery-2026-11-13.html#b44)。
 
 [Markdown 版](依赖升级RFC.md) · [文档索引](../index.html) · CronPilot RFC v1.1 Draft
 

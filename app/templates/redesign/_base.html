@@ -8,6 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}CronPilot{% endblock %}</title>
   {% if csrf_token %}<meta name="csrf-token" content="{{ csrf_token }}">{% endif %}
+  {% if request.args.getlist('_cp_trace') or request.args.getlist('_cp_form_new') %}<meta name="cp-trace-navigation" content="1">{% endif %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/console-theme.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/redesign-layout.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/redesign-components.css') }}">
@@ -45,6 +46,7 @@
 
   {# Core JS — jQuery (sync, required by inline scripts) + Redesign common #}
   <script src="{{ url_for('static', filename='js/jquery.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='js/request-trace.js') }}"></script>
   <script defer src="{{ url_for('static', filename='js/common-redesign.js') }}"></script>
   {# Redesign JS modules #}
   <script defer src="{{ url_for('static', filename='js/redesign-shell.js') }}"></script>

@@ -1,0 +1,29 @@
+# Install outside /etc/logrotate.d; replace path, service account and unit name.
+# Run ONLY through cronpilot-logrotate (hourly, UTC, dedicated state).
+su www-data www-data
+create 0640 www-data www-data
+missingok
+notifempty
+nocompress
+nocopytruncate
+nodateext
+
+/opt/cronpilot/CronPilot/datas/logs/info.log {
+    hourly
+    rotate 7
+}
+
+/opt/cronpilot/CronPilot/datas/logs/error.log {
+    daily
+    rotate 15
+}
+
+/opt/cronpilot/CronPilot/datas/logs/access.log {
+    daily
+    rotate 7
+    postrotate
+        if /bin/systemctl is-active --quiet cronpilot.service; then
+            /bin/systemctl kill --kill-who=main --signal=USR1 cronpilot.service
+        fi
+    endscript
+}

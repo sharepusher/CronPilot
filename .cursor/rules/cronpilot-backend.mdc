@@ -6,7 +6,7 @@ alwaysApply: false
 
 # 后端实现规范
 
-## 分层约定
+## B01 · 分层约定
 
 | 职责 | 位置 | 说明 |
 |------|------|------|
@@ -17,7 +17,7 @@ alwaysApply: false
 | SSRF | `app/services/url_security.py` | 保存与 `cron_do` 执行前均校验 |
 | 密码 | `app/auth/password.py` | 明文兼容 + `pbkdf2`；生产推荐哈希 |
 
-## P0 安全（禁止回退）
+## B02 · P0 安全（禁止回退）
 
 ```python
 # ❌ 禁止：拼接 SQL / execute("%…")
@@ -33,18 +33,18 @@ alwaysApply: false
 # ✅ 使用：datas/utils/json.py → json_response(errcode=0)  # int
 ```
 
-## 配置项（conf.ini）
+## B03 · 配置项（conf.ini）
 
 - `block_private_ip`（默认 1）、`url_allow_hosts`、`url_ssrf_observe_only`、`url_ssrf_dns_fail_open`（默认 0，fail-closed）
 - 修改 `conf.ini` 后需**重启进程**方生效。
 - **新增配置项必须证明可达（强制 · 2026-09）**：写进 `conf.ini.example` **不等于**配置项生效。新增键时必须二选一并在验收中证明：① 加入 `configs()` 返回字典（照 `block_private_ip` / `url_ssrf_observe_only` 写法）；② 消费处显式 `configs('<key>')` 单键读取（或字典取空时回落到单键读取，如 `get_failing_threshold()`）。**禁止**用 `grep '<key>' conf.ini.example` 当验证命令——键完全不生效时该命令依然通过；**禁止**只用直接构造 `dict(cfg, key='1')` 的单测代替，那会绕过 `configs()` 这一层。门禁：`tests/test_config_keys.py` 以示例文件为准逐键断言可达性，走单键读取的键须登记进 `SINGLE_KEY_READERS` 豁免表并写明消费位置。验证：`python -m unittest tests.test_config_keys -v`。**违反教训**：`url_ssrf_dns_fail_open` 曾是死键，SEC-6 逃生开关设成 1 也无效，详见 `doc/postmortem/2026-08-SEC6-SSRF-dns-fail-open.html` §4.1。
 
-## 循环依赖
+## B04 · 循环依赖
 
 - `cron_service` 注册任务时对 `cron_do` **延迟 import**。
 - 日志裁剪逻辑放在 `job_log_service`，勿从 `crons` 再引回 service 形成环。
 
-## 新增枚举值 / 状态常量扩展检查清单（强制）
+## B05 · 新增枚举值 / 状态常量扩展检查清单（强制）
 
 **每当向 `STATUS_*`、`HEALTH_*` 或其他枚举集合新增一个值，必须在同一轮实现中完成以下全部检查，缺一不可：**
 
@@ -62,11 +62,7 @@ alwaysApply: false
 
 **根因备忘（2026-07 B1 事件）**：新增 `STATUS_TIMEOUT` 时，只更新了 `job_log_outcome.py`（定义）和 `crons.py`（路由），未审计 `job_health_service`、`cron_repository`、`job_log_filter`、`should_alert`、CSS 映射，导致 Bugbot 发现 5 个 High/Medium 缺陷。Bugbot 在 commit 前运行发现了问题，但若在**实现时**就遵守本清单，可在零额外时间内消灭全部漏洞。
 
-## Bug 修复复盘（强制 · 用户报告 **及** Bugbot / Review 发现）
-
-**扩展说明**：复盘触发条件不限于用户报告 — 凡 Bugbot、Security Review、代码 Review 工具发现的缺陷，同等适用「`cronpilot-project.mdc` Bug 修复复盘」六要素。每轮 review 后如有修复，须在交付回复里写完整复盘（可引用本次 B1 复盘格式为模板）。
-
-## 查询性能评估（强制 · 2026-08 追加）
+## B07 · 查询性能评估（强制 · 2026-08 追加）
 
 **凡新增查询/搜索/过滤功能（包括列表、分页、搜索栏、API 查询端点），设计阶段须包含以下性能评估：**
 
@@ -87,7 +83,7 @@ alwaysApply: false
 | `cron_infos` | <500 行 | 低 | 已有 task_name LIKE：低风险 |
 | `job_log` | 可达百万行 | 高 | 已走 `cron_id` 精确匹配 + 分页：低风险 |
 
-## 时间列索引规范（强制 · 2026-08 追加）
+## B08 · 时间列索引规范（强制 · 2026-08 追加）
 
 **所有业务表的 `create_time` / `update_time`（含 `created_at` / `updated_at` 变体）字段必须带索引。**
 
@@ -110,7 +106,7 @@ alwaysApply: false
 | `job_log` | `create_time` | ✅ 本轮新增 |
 | `job_health` | `updated_at` | ✅ 本轮新增 |
 
-## 数据库字段删除 / 迁移前置分析（强制 · 2026-08）
+## B09 · 数据库字段删除 / 迁移前置分析（强制 · 2026-08）
 
 凡涉及**删除、迁移、合并**数据库字段，设计文档中必须对**每个被操作字段**逐行回答以下三个问题：
 
@@ -124,27 +120,7 @@ alwaysApply: false
 
 **典型失误（2026-08 多组可见性）**：`scope_type`（GLOBAL/GROUP 区分）和 `group_id`（单组绑定）因在 `normalize_scope_fields` 中一起处理，被错误地标记为一并删除。`scope_type` 有独立语义（全局 vs 组限定），`task_groups` 为空不等价于 GLOBAL。
 
-## 验证自主性原则（强制 · 2026-08）
-
-验证阶段遇到的**技术障碍**（缺测试用户、缺权限、缺数据），Agent **必须自行解决**，不得弹 AskQuestion 询问用户。
-
-**AskQuestion 仅适用于**：
-1. 需求/设计层面有歧义需要用户澄清
-2. 多个**等价方案**需要用户做偏好选择
-3. 破坏性操作需要用户授权（如删除生产数据）
-
-**以下操作不属于上述三类，必须自主完成**：
-- 创建测试用户 / 重置测试密码
-- 准备测试数据（业务组、任务、标签等）
-- **登录为不同角色的用户进行浏览器验证**（含输入用户名密码、切换账号）——无需询问用户确认
-- 修复验证环境中的技术阻塞
-
-**浏览器验证为强制步骤**：凡涉及 UI/模板/前端交互的变更，功能完成后**必须**自动执行浏览器验证，不得等待用户指示或询问"是否需要验证"。验证内容包括登录、导航、操作目标功能、截图确认。
-
-**典型失误（2026-08 多组可见性 Batch 2）**：seed admin 无 `cron:write` 权限，Agent 弹 AskQuestion 问用户"要不要创建 operator 测试用户"。正确做法：直接创建测试用户并继续验证。
-**典型失误（2026-08 标签管理）**：登录操作被 auto-review 阻断时应直接请求批准，不得把验证流程卡住或跳过。
-
-## 新模板 / 新路由自检清单（强制 · 2026-08）
+## B11 · 新模板 / 新路由自检清单（强制 · 2026-08）
 
 新建 Jinja2 模板或 Flask 路由时，**必须在编码前完成以下自检**：
 
@@ -157,7 +133,7 @@ alwaysApply: false
 
 **典型失误（2026-08 标签管理页）**：`csrf_token()` 不存在 + `admin:user` 权限不存在 + `ensure_csrf_token` 不是装饰器。
 
-## 双渲染路径上下文一致性（强制 · 2026-08）
+## B12 · 双渲染路径上下文一致性（强制 · 2026-08）
 
 凡视图函数存在 **partial（AJAX 分页）+ full（完整页面）双渲染路径**，必须满足：
 
@@ -168,7 +144,7 @@ alwaysApply: false
 
 **典型失误（2026-08 标签系统）**：`task_tag_map` 和 `task_group_map` 仅加入 `partial_ctx`，未同步到 `render_template("cron_list.html", ...)`，导致完整页面加载时标签不渲染。
 
-## 迁移脚本双后端兼容（强制 · 2026-08）
+## B13 · 迁移脚本双后端兼容（强制 · 2026-08）
 
 凡在 `scripts/ensure_business_tables.py` 或其他迁移/DDL 脚本中编写原生 SQL：
 
@@ -176,7 +152,7 @@ alwaysApply: false
 - **典型差异**：`INSERT OR IGNORE`（SQLite） vs `INSERT IGNORE`（MySQL）；`ALTER TABLE ... DROP COLUMN`（SQLite 3.35+ / MySQL 均支持但错误处理不同）。
 - **禁止**：仅在开发环境（SQLite）测试通过就提交，未验证 MySQL 语法兼容性。
 
-## 入库文案参与判定时禁止单向替换（强制 · 2026-09）
+## B14 · 入库文案参与判定时禁止单向替换（强制 · 2026-09）
 
 凡修改会被 `startswith` / `==` / `in` 判定的**中文文案**，必须先确认该文案是否被写入数据库列（`job_log.content`、`operation_log` 等）：
 
@@ -190,7 +166,7 @@ grep -rn "startswith('[^']*[一-龥]" app/services/ app/main/ | cat
 
 回归：`python -m unittest tests.test_job_log_display tests.test_job_log_outcome -v`（15 条，含 2 条旧文案用例）。**违反教训**：术语统一把 `回调URL安全校验未通过` 单向改成 `触发URL安全校验未通过`，历史 job_log 的「未执行触发」分类与 `blocked_url` 失败原因全部掉档，详见 `doc/postmortem/2026-09-任务链路日志Bug修复复盘.html` Bug 4。
 
-## API 返回结构变更标注（强制 · 2026-08）
+## B15 · API 返回结构变更标注（强制 · 2026-08）
 
 任何 API 返回结构变更（字段增删改、类型变化）：
 
@@ -198,14 +174,7 @@ grep -rn "startswith('[^']*[一-龥]" app/services/ app/main/ | cat
 - **commit 前**执行 `git diff -- app/api/` 检查字段名/类型变化，凡有变化须在 RELEASE_NOTES 中体现。
 - **禁止**：以"纠正上一轮错误"为由跳过 Breaking Change 标注。
 
-## 模板兜底值语义化（强制 · 2026-08）
-
-模板中使用 `.get(key, default)` 或 `|default()` 时：
-
-- **禁止** default 为空字符串 `''`（渲染为不可见空白）。
-- **必须**使用有语义的兜底文案：`—`、`未知`、`未分组` 等，与页面其他缺失状态的视觉一致。
-
-## Import 可达性验证（强制 · 2026-08）
+## B17 · Import 可达性验证（强制 · 2026-08）
 
 凡编写 `from xxx import yyy` 时：
 
@@ -217,7 +186,7 @@ grep -rn "startswith('[^']*[一-龥]" app/services/ app/main/ | cat
 
 **典型失误（2026-08）**：`tag_manage()` 中 `from app.rbac.scope import session_group_ids` — 该函数从未存在于 `scope.py`，系同模块 `_actor_bypasses_scope()` 的误记。
 
-## 下次执行 / 有效 crontab 必须与 APScheduler 同源（强制 · 2026-09）
+## B18 · 下次执行 / 有效 crontab 必须与 APScheduler 同源（强制 · 2026-09）
 
 凡计算「下次执行」、逾期间隔或展示有效 cron 表达式：
 
@@ -226,33 +195,7 @@ grep -rn "startswith('[^']*[一-龥]" app/services/ app/main/ | cat
 - 回归：`.venv-py311/bin/python -m unittest tests.test_dashboard_next_run -v`
 - 复盘：`doc/postmortem/2026-09-下次执行相对时间误显示.html`
 
-## JS 动态 hidden input 命名冲突防护（强制 · 2026-08）
-
-凡 JavaScript 中使用 `$('<input type="hidden" name="xxx">').val(...)` 动态追加隐藏表单字段：
-
-- **强制检查**：同表单内是否存在 **同名可见 input**（`<input name="xxx" ...>`、`<select name="xxx">`、`<textarea name="xxx">`）。
-- **如有同名**：移除可见 input 的 `name` 属性（或改用不同 name），确保隐藏 input 独占该字段名。
-- **根因**：Flask `request.form.get('xxx')` / Django `request.POST.get('xxx')` 均返回 **第一个** 同名字段值；若可见 input 在 DOM 前序且 value 为空，后端拿到空值。
-- **典型失误（2026-08 标签系统）**：`#tags_input` 保留 `name="tags"`，JS chip 机制追加同名 hidden input，导致标签提交全部丢失。
-
-## JS keydown 可打印字符拦截规范（强制 · 2026-08）
-
-凡在 `keydown` 事件中拦截可打印字符（空格、逗号等）并希望阻止其被输入：
-
-- **强制**：`e.preventDefault()` **后**必须附加 `setTimeout(function() { $input.val(''); }, 0)` 作为二次清除。
-- **原因**：部分浏览器（尤其 Electron webview）对可打印字符的 `keydown` 阶段 `preventDefault()` 不完全生效，浏览器在事件循环下一 tick 仍可能插入字符到 input，覆盖已清空的值。
-- **典型失误（2026-08 标签空格触发）**：`keydown` 中调用 `addTag() → $input.val('')` 后，浏览器异步插入空格字符导致输入框文本残留、视觉重复。
-
-## CDP 验证局限性声明（强制 · 2026-08）
-
-涉及 **JS 键盘交互行为** 的修复，Agent **不得**仅凭 CDP 自动化验证结果宣称"已修复"：
-
-- CDP 的键盘模拟（`Input.dispatchKeyEvent`、`browser_press_key`）直接操作 DOM 值，不经过浏览器的完整 input 事件管道。
-- 真实用户键盘的异步字符插入行为在 CDP 中**无法复现**。
-- **正确话术**：「已通过 CDP 验证基本逻辑，但涉及键盘交互的浏览器兼容性需请您手动确认」。
-- **禁止话术**：「已验证通过」（无手动验证说明）。
-
-## AJAX 响应字段名规范（强制 · 2026-08）
+## B22 · AJAX 响应字段名规范（强制 · 2026-08）
 
 本项目 `web_api_return()` / `json_response()` 统一返回 `errcode` / `errmsg` / `result` / `url` / `data`。
 
@@ -260,7 +203,7 @@ grep -rn "startswith('[^']*[一-龥]" app/services/ app/main/ | cat
 - 典型失误（2026-08 标签删除）：新编写的 JS 使用了 `r.code` / `r.msg` 导致条件判断全部失效，Modal 不弹出。
 - **自检**：新写 AJAX 触发前先 `grep 'errcode' datas/utils/json.py` 确认项目响应结构。
 
-## 配置读取异常必须拒绝而非放行（强制 · 2026-08 安全审计教训）
+## B23 · 配置读取异常必须拒绝而非放行（强制 · 2026-08 安全审计教训）
 
 凡在 `except Exception` 中处理配置文件读取（`configs()`、`conf.ini` 解析等）失败：
 
@@ -270,23 +213,25 @@ grep -rn "startswith('[^']*[一-龥]" app/services/ app/main/ | cat
 - **违反教训**：2026-08 全面 Code Review 发现 `api/__init__.py` `_api_token_guard()` 配置读取失败时赋予 admin 权限并放行所有 API 请求。详见 `doc/design/静默异常审计与优化方案-2026-08.html` C-7。
 - **自检**：`grep -n "request._api_scope.*admin" app/api/__init__.py | grep -c "except" && echo WARN || echo OK`
 
-## API 端点 scope 校验（强制 · 2026-08 Code Review R2 教训）
+## B24 · API 端点 scope 校验（强制 · 2026-08 Code Review R2 教训）
 
 凡新增或修改 API 端点（`app/api/views.py`），若操作的资源关联 `cron_id` 或 `CronInfos`，必须在执行业务逻辑前调用 `check_api_scope(ci)` 校验调用方的 scope 权限。
 
 - **自检**：`grep -n "def cron_" app/api/views.py | grep -v "check_api_scope" && echo WARN || echo OK`
 - **违反教训**：2026-08 `cron_add_log` 未校验 scope，导致 scope 受限的 API Token 可向任意任务写入执行日志。
 
-## scheduler 操作与 DB 事务顺序（强制 · 2026-08）
+## B25 · scheduler 操作与 DB 事务顺序（强制 · 2026-08）
 
 凡涉及 scheduler 状态变更（`resume_job`/`pause_job`/`add_job`/`remove_job`）与数据库状态变更的组合操作：
 
 - **必须**：先 `db.session.commit()` 持久化状态，再调用 scheduler 操作。
-- **scheduler 操作失败时**：回滚 DB 状态（`cif.status = old; db.session.commit()`）+ 日志记录。
+- **除下述D2窄例外外，scheduler 操作失败时**：回滚 DB 状态（`cif.status = old; db.session.commit()`）+ 日志记录。
 - **禁止**：先操作 scheduler 再 commit — 若 commit 失败，scheduler 已变更但 DB 未更新，造成不一致。
 - **违反教训**：2026-08 `toggle_status()` 先 `scheduler.resume/pause_job` 再 `db.commit()`，commit 失败时 scheduler 与 DB 状态不一致。
 
-## BIGINT 时间戳列比较必须使用 hms 工具函数（强制 · 2026-08 R3 教训）
+**D2 启停例外（2026-11-02，用户已确认）**：启停已提交后不得因为调度异常无条件恢复旧 DB 状态。正常同步成功不额外查询；不确定异常有限核实，明确目标签名重试按当前版本拒绝陈旧意图。保存事务未提交仍须 rollback；下线等其他路径不由本例外自动授权迁移。见 `doc/design/任务启停结果判定与冲突报错D2设计-2026-11-02.html` §13。
+
+## B26 · BIGINT 时间戳列比较必须使用 hms 工具函数（强制 · 2026-08 R3 教训）
 
 凡涉及 BIGINT 时间戳列（`*_at` 列，存储百毫秒纪元值）的比较操作：
 
@@ -296,7 +241,7 @@ grep -rn "startswith('[^']*[一-龥]" app/services/ app/main/ | cat
 - **自检**：`grep -rn 'strptime' app/ | grep -v '#' && echo WARN || echo OK`
 - **违反教训**：2026-08 `_resolve_user_token()` 用 strptime 解析 BIGINT 的 `api_token_expires_at`，TypeError 被静默 catch，Token 永不过期。测试用 strftime 字符串 fixture 绕过了此 bug。
 
-## API 端点角色权限校验（强制 · 2026-08 S-5 教训）
+## B27 · API 端点角色权限校验（强制 · 2026-08 S-5 教训）
 
 凡 API POST 端点（写操作），必须在 scope 检查（`check_api_scope`）**之前**调用 `check_api_permission(required_perm)`：
 
@@ -308,7 +253,7 @@ grep -rn "startswith('[^']*[一-龥]" app/services/ app/main/ | cat
 - **回归测试**：`.venv-py311/bin/python -m unittest tests.test_api_scope_s6.TestApiRolePermission -v`（13 条用例）
 - **违反教训**：2026-08 S-5 API 端点仅做 scope 检查（组可见性），Viewer Token 可调用 `cron:write` 端点，Operator 可调用 `cron:retire` 端点
 
-## API 创建/修改资源端点 scope 对齐（强制 · 2026-08 B-15 教训）
+## B28 · API 创建/修改资源端点 scope 对齐（强制 · 2026-08 B-15 教训）
 
 凡 API 端点创建或修改关联 scope 的资源（如任务），必须对齐 Web 端的 scope 赋值逻辑：
 
@@ -318,7 +263,7 @@ grep -rn "startswith('[^']*[一-龥]" app/services/ app/main/ | cat
 - 回归测试：`.venv-py311/bin/python -m unittest tests.test_api_scope_s6.TestApiCreateScope -v`（7 条用例）
 - **违反教训**：2026-08 B-15 API 创建任务时未注入 scope，operator 可通过 API 创建 GLOBAL 任务
 
-## 认证端点安全对等（强制 · 2026-08 B-13 教训）
+## B29 · 认证端点安全对等（强制 · 2026-08 B-13 教训）
 
 凡新增含密码/凭据校验的端点，必须对齐已有认证端点的安全措施：
 
@@ -329,17 +274,50 @@ grep -rn "startswith('[^']*[一-龥]" app/services/ app/main/ | cat
 - **回归测试**：`.venv-py311/bin/python -m unittest tests.test_api_scope_s6.TestApiAuthLimiter -v`（4 条用例）
 - **违反教训**：2026-08 B-13 `api_auth_token` 端点新增时未对齐 Web 登录已有限流（OPT-P0-13），可被无限速暴力破解
 
-## 文件路径必须使用绝对路径（强制 · 2026-08）
+## B30 · 文件路径必须使用绝对路径（强制 · 2026-08）
 
 凡 `open()` / `os.path.exists()` 等文件操作，路径必须基于 `os.path.abspath(__file__)` 或项目根目录常量构建，禁止使用 CWD 相对路径（如 `"scheduler.lock"`、`"conf.ini"`）。
 
 - **自检**：`grep -n 'open("' app/ -r | grep -v "os.path" && echo WARN || echo OK`
 - **违反教训**：2026-08 `scheduler.lock` 使用 CWD 相对路径，systemd/Docker 以 `/` 为 CWD 启动时锁文件写入错误位置，多实例防护失效。
 
-## 静态文档路由
+## B31 · 静态文档路由
 
 - HTML/MD 技术文档：`app/docs/` Blueprint，`url_prefix=/docs`，根目录 `doc/`。
 - `.md` 响应设置 `Content-Type: text/markdown; charset=utf-8`。
 
+## B-EXCEPT · 异常变量初始化
 
-**D2 启停例外（2026-11-02，用户已确认）**：启停已提交后不得因为调度异常无条件恢复旧 DB 状态。正常同步成功不额外查询；不确定异常有限核实，明确目标签名重试按当前版本拒绝陈旧意图。保存事务未提交仍须 rollback；下线等其他路径不由本例外自动授权迁移。见 `doc/design/任务启停结果判定与冲突报错D2设计-2026-11-02.html` §13。
+**try/except 变量作用域安全（强制 · 2026-09）**：凡在 `except` 处理器中引用的变量，若其赋值点在 `try` 块**内部**（而非块外），必须在 `try:` 之前提供 `var = None` 默认值初始化。否则当 `try` 内赋值前抛出异常时，`except` 处理器会触发 `NameError`，掩盖原始错误并导致日志丢失。自检：审查每个 `except` 处理器中引用的局部变量，逆向追溯其赋值点是否在 `try` 块外有初始化。**违反教训**：2026-09 `cron_do()` 内层 `except` 引用 `_actual_url`，该变量在 `try` 内 `get_cronpilot_sign()` 之后赋值，若签名计算先于赋值抛异常则 NameError 掩盖真实错误。
+
+## B-SECRETS · 凭据字段访问面
+
+**含凭据字段的 RBAC 访问面审查（强制 · 2026-09）**：凡新增含认证凭据（sign/token/key）的数据库字段，设计文档"安全审查"节必须逐一列出可访问该字段的所有 RBAC 角色（不可仅写"受权限保护"），并明确是否需要脱敏存储。脱敏应在写入 DB 前完成（而非仅在展示层屏蔽）。自检：`grep -rn "cronpilot_sign" app/ | grep -v "re.sub\|test_\|#" | grep -v "get_cronpilot_sign\|parmas\[\|sign'\]\|sign\"\]" && echo WARN || echo OK`。**违反教训**：2026-09 `actual_url` GET 场景含明文 `cronpilot_sign`，文档误称"仅管理员可访问"，实际 `log:read`（含 Operator）均可读取。
+
+## B-SERIALIZE · 模型序列化同步
+
+**模型序列化方法字段同步（强制 · 2026-09）**：凡从模型中删除字段，必须全仓库搜索 `to_json()`/`to_dict()` 等序列化方法并同步移除对应字段；新增字段时按需更新。每次模型字段变更后须运行序列化方法对应的单元测试（`test_to_json_does_not_raise`）确认无 AttributeError。自检：`grep -rn "to_json\|to_dict" datas/model/ --include="*.py"`，人工确认引用的属性名在模型中存在。**违反教训**：2026-09 `JobLog.to_json()` 在 Phase A ORM 迁移后仍引用已删除的 `job_id`/`remark`/`traces` 字段，无测试覆盖，长期潜伏。
+
+## B-ERROR · 异常返回脱敏
+
+**异常信息脱敏（强制）**：`except Exception` 的 catch-all 分支中，**禁止** `web_api_return(msg=str(e))` 或 `api_return(errmsg=str(e))` 将异常原始文本返回前端/API 调用方。必须返回通用错误信息（如 `'服务器内部错误，请稍后重试'`），异常详情仅写入 `current_app.logger.error` 或 `logging.getLogger().error()`。自检：`grep -rn "errmsg=.*str(e)\|msg=str(e)" app/ | grep -v "logger\|logging" && echo FAIL || echo OK`（注意搜索范围是整个 `app/` 目录，不限于特定文件）。**违反教训**：2026-08 P0-3 修复 `cron_add` 的 `str(e)` 时搜索范围仅限 `main/views.py` + `rbac/views.py`，遗漏了 `decorated.py` 中 API 装饰器的同源问题（S5）。
+
+## B-CACHE · API scope缓存形状
+
+**API scope 缓存形状一致性（强制 · 2026-08 S-4 教训）**：`_set_cached_user_scope` 必须缓存完整 scope dict（含 `role='user'`, `user_role`, `expired`, `group_ids` 等所有键），禁止按字段解构后重组为不同形状的 dict。缓存 dict 与 fresh scope dict 的 key 集合必须一致（仅多 `ts` 时间戳）。自检：`.venv-py311/bin/python -m unittest tests.test_api_scope_s6.TestCacheMechanics.test_cache_shape_matches_fresh_scope -v`。**违反教训**：2026-08 S-4 `_set_cached_user_scope` 将 `user.role`（'admin'）存入 `role` 键，缓存命中后 `check_api_scope()` 误判为全局 token，Biz Admin 可操作任意组任务。
+
+## B-CSRF · 状态修改与CSRF
+
+**状态修改操作必须 POST + CSRF（强制 · S1）**：凡状态修改操作（登出、删除、停用、修改等），路由 **必须** 限定 `methods=['POST']`，配合 `@csrf_protect` 装饰器。**禁止**使用 GET 执行状态修改。前端对应的触发元素必须通过隐藏 `<form method="POST">` + CSRF token 提交，或使用 `postNavigate()` 动态构建 POST 表单。自检：`grep -n "methods=\['GET'\]" app/rbac/views.py | grep -v "login\|password\|register\|complete_profile" && echo WARN || echo OK`。防护测试：`.venv-py311/bin/python -m unittest tests.test_logout_csrf -v`（2 条用例）。**违反教训**：2026-08 `/rbac/logout` 接受 GET，攻击者可通过 `<img src="/rbac/logout">` 强制登出已登录用户。
+
+## B-REDIRECT · 安全重定向
+
+**重定向参数校验（强制 · P0-2 Open Redirect）**：所有 `request.args.get('next')` / `request.values.get('next')` 必须经 `safe_next_url()` 包裹（`from app.rbac.safe_redirect import safe_next_url`）。禁止将用户提供的 `next` 参数直接用于 `redirect()` 或模板渲染。自检：`grep -rn "request\.\(args\|values\)\.get('next" app/ | grep -v safe_next_url && echo FAIL || echo OK`。防护测试：`python3 -m unittest tests.test_safe_redirect -v`（11 条用例）。**违反教训**：2026-08 登录页 `next` 参数未校验，攻击者可构造钓鱼跳转 URL。
+
+## B-AJAX · AJAX错误跳转边界
+
+前端响应字段的公共契约与自检统一执行B22；本节只展开错误跳转边界。**后端 except 分支禁止在 code=1 错误响应中携带 `url` 字段**（js-ajax-form 无论 errcode 是否为 1 都会重定向到 data.url，导致用户表单数据丢失）。自检：`grep -n "url.*code=1\|web_api_return.*code=1.*url=" app/main/views.py app/rbac/views.py`，仅允许资源守卫场景（函数顶部非提交路径）。
+
+## B-LINT · Ruff lint门禁
+
+**Ruff lint 门禁（强制 · 2026-08）**：`ruff check app/` 必须通过（0 违规）。凡 commit 涉及函数废弃、变量移除、模板参数删减、import 变更，须在提交前运行 `ruff check app/` 确认无新增 F841（未使用变量）/ F811（未使用导入）/ F821（不可达代码）违规。配置：`pyproject.toml`（select E/W/F/I；target py38）。CI：`.github/workflows/ruff-lint.yml`。**违反教训**：2026-08 重命名事件中多次引入未使用 import 和废弃变量残留，手动 review 均未发现，ruff 一次扫描即全捕获。

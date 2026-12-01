@@ -166,36 +166,32 @@ class TestJobLogDetailIntegration(unittest.TestCase):
             'username': username, 'password': 'changeme',
         })
 
-    def test_v1_detail_renders_without_error(self):
-        """v1 详情页渲染无 500。"""
+    def test_detail_renders_current_template(self):
+        """The current detail route renders the Redesign inspector and run identity."""
+        from flask import template_rendered
+
+        templates = []
+
+        def record_template(sender, template, **_context):
+            templates.append(template.name)
+
         with self.app.test_client() as c:
-            c.set_cookie('cp_ui_mode', 'classic')
             self._login(c)
-            r = c.get(f'/job_log_detail?id={self.jl.id}')
+            with template_rendered.connected_to(record_template, self.app):
+                r = c.get(f'/job_log_detail?id={self.jl.id}')
             self.assertEqual(r.status_code, 200)
             html = r.data.decode()
             self.assertIn('Trace ID', html)
             self.assertIn(self.trace_uuid, html)
-            self.assertNotIn('Internal Server Error', html)
-
-    def test_v2_detail_renders_without_error(self):
-        """v2 (redesign) 详情页渲染无 500。"""
-        with self.app.test_client() as c:
-            c.set_cookie('cp_ui_mode', 'console')
-            self._login(c)
-            r = c.get(f'/job_log_detail?id={self.jl.id}')
-            self.assertEqual(r.status_code, 200)
-            html = r.data.decode()
-            self.assertNotIn('Internal Server Error', html)
-            self.assertIn('Trace ID', html)
             self.assertIn(str(self.jl.id), html)
+            self.assertNotIn('Internal Server Error', html)
+            self.assertEqual(templates, ['redesign/run_inspector.html'])
 
     def test_task_detail_preserves_seconds_expression(self):
         """任务详情页展示秒级 Cron 时不得截断为五字段。"""
         self.cif.second = '*/10'
         self.db.session.commit()
         with self.app.test_client() as c:
-            c.set_cookie('cp_ui_mode', 'console')
             self._login(c)
             r = c.get(f'/task_detail?id={self.cif.id}')
             self.assertEqual(r.status_code, 200)
@@ -204,7 +200,6 @@ class TestJobLogDetailIntegration(unittest.TestCase):
     def test_execution_detail_never_renders_configured_url_credentials(self):
         for username in ('admin', 'operator', 'viewer'):
             with self.subTest(role=username), self.app.test_client() as c:
-                c.set_cookie('cp_ui_mode', 'console')
                 self._login_as(c, username)
                 r = c.get(f'/job_log_detail?id={self.jl.id}')
                 self.assertEqual(r.status_code, 200)
@@ -225,7 +220,6 @@ class TestJobLogDetailIntegration(unittest.TestCase):
     def test_timeline_before_request_and_no_raw_detail_json(self):
         for username in ('admin', 'operator', 'viewer'):
             with self.subTest(role=username), self.app.test_client() as c:
-                c.set_cookie('cp_ui_mode', 'console')
                 self._login_as(c, username)
                 r = c.get(f'/job_log_detail?id={self.jl.id}')
                 self.assertEqual(r.status_code, 200)
@@ -247,7 +241,6 @@ class TestJobLogDetailIntegration(unittest.TestCase):
         self.jl.finished_at = None
         self.db.session.commit()
         with self.app.test_client() as c:
-            c.set_cookie('cp_ui_mode', 'console')
             self._login(c)
             r = c.get(f'/job_log_detail?id={self.jl.id}')
             self.assertEqual(r.status_code, 200)
@@ -270,7 +263,6 @@ class TestJobLogDetailIntegration(unittest.TestCase):
                 self.db.session.commit()
                 for username in ('admin', 'operator', 'viewer'):
                     with self.subTest(role=username), self.app.test_client() as c:
-                        c.set_cookie('cp_ui_mode', 'console')
                         self._login_as(c, username)
                         response = c.get(f'/job_log_detail?id={self.jl.id}')
                         self.assertEqual(response.status_code, 200)
@@ -280,7 +272,6 @@ class TestJobLogDetailIntegration(unittest.TestCase):
 
     def test_viewer_hides_business_logs_and_response_body(self):
         with self.app.test_client() as c:
-            c.set_cookie('cp_ui_mode', 'console')
             self._login_as(c, 'viewer')
             r = c.get(f'/job_log_detail?id={self.jl.id}')
             html = r.data.decode()
@@ -295,19 +286,9 @@ class TestJobLogDetailIntegration(unittest.TestCase):
         for forbidden in ('cif.', 'jl.', 'item.', 'event.detail'):
             self.assertNotIn(forbidden, template)
 
-    def test_v1_detail_not_found(self):
-        """v1 不存在的记录不报 500。"""
+    def test_detail_not_found(self):
+        """A missing record has an explicit message without an internal error."""
         with self.app.test_client() as c:
-            c.set_cookie('cp_ui_mode', 'classic')
-            self._login(c)
-            r = c.get('/job_log_detail?id=99999')
-            self.assertEqual(r.status_code, 200)
-            self.assertNotIn('Internal Server Error', r.data.decode())
-
-    def test_v2_detail_not_found(self):
-        """v2 不存在的记录不报 500。"""
-        with self.app.test_client() as c:
-            c.set_cookie('cp_ui_mode', 'console')
             self._login(c)
             r = c.get('/job_log_detail?id=99999')
             self.assertEqual(r.status_code, 200)
@@ -316,14 +297,75 @@ class TestJobLogDetailIntegration(unittest.TestCase):
             self.assertIn('记录不存在', html)
 
     def test_job_log_item_list_by_trace_id(self):
-        """通过 trace_id 查询进度列表不报 500。"""
-        with self.app.test_client() as c:
-            c.set_cookie('cp_ui_mode', 'classic')
-            self._login(c)
-            r = c.get(f'/job_log_item_list?trace_id={self.trace_uuid}')
-            self.assertIn(r.status_code, [200, 302])
-            if r.status_code == 200:
-                self.assertNotIn('Internal Server Error', r.data.decode())
+        """Trace 跳转必须到本记录；Viewer 可读元数据但不能读正文。"""
+        from flask import Response
+
+        target = f'/job_log_detail?id={self.jl.id}'
+
+        def assert_redirect(response):
+            self.assertEqual(response.status_code, 302, 'trace redirect status')
+            self.assertEqual(response.headers.get('Location'), target, 'trace redirect target')
+
+        def assert_detail(response):
+            self.assertEqual(response.status_code, 200, 'detail status')
+            html = response.get_data(as_text=True)
+            self.assertIn(f'<span class="ri-id">执行 #{self.jl.id}\n', html,
+                          'detail record identity')
+            self.assertIn(f'<span class="cfg-value ri-mono-value">{self.trace_uuid}</span>',
+                          html, 'detail trace identity')
+            self.assertIn('<span class="cfg-value">test-task</span>', html,
+                          'detail task identity')
+            return html
+
+        for username in ('admin', 'operator', 'viewer'):
+            with self.subTest(role=username), self.app.test_client() as c:
+                self._login_as(c, username)
+                r = c.get(f'/job_log_item_list?trace_id={self.trace_uuid}')
+                assert_redirect(r)
+                html = assert_detail(c.get(r.headers['Location']))
+                if username == 'viewer':
+                    self.assertIn('无权限查看正文', html)
+                    for secret in ('HTTP 200 OK', 'step 1: done', 'SENSITIVE_STACK_TRACE',
+                                   'secret-value', 'client:password', '业务日志'):
+                        self.assertNotIn(secret, html)
+
+        for location in ('/rbac/login', '/job_log_detail?id=99999',
+                         'https://outside.invalid' + target):
+            with self.subTest(location=location):
+                with self.assertRaisesRegex(AssertionError, 'trace redirect target'):
+                    assert_redirect(Response(status=302, headers={'Location': location}))
+        with self.assertRaisesRegex(AssertionError, 'trace redirect status'):
+            assert_redirect(Response('login page'))
+        for html in ('<h1>登录</h1>', 'Internal Server Error',
+                     '<span class="ri-id">执行 #99999\n'):
+            with self.subTest(body=html):
+                with self.assertRaisesRegex(AssertionError, 'detail record identity'):
+                    assert_detail(Response(html))
+        # A matching numeric ID alone must not hide a wrong trace or task.
+        header = f'<span class="ri-id">执行 #{self.jl.id}\n'
+        with self.assertRaisesRegex(AssertionError, 'detail trace identity'):
+            assert_detail(Response(header + '<span>wrong trace</span>'))
+        with self.assertRaisesRegex(AssertionError, 'detail task identity'):
+            assert_detail(Response(header +
+                          f'<span class="cfg-value ri-mono-value">{self.trace_uuid}</span>'))
+
+        from datas.model.resource_group import ResourceGroup
+        from datas.model.task_group import TaskGroup
+
+        group = ResourceGroup(name='outside-log-group')
+        self.db.session.add(group)
+        self.db.session.flush()
+        self.cif.scope_type = 'GROUP'
+        self.db.session.add(TaskGroup(task_id=self.cif.id, group_id=group.id))
+        self.db.session.commit()
+        for username in ('operator', 'viewer'):
+            with self.subTest(outside_role=username), self.app.test_client() as c:
+                self._login_as(c, username)
+                for url in (f'/job_log_item_list?trace_id={self.trace_uuid}', target):
+                    with self.subTest(url=url):
+                        denied = c.get(url)
+                        self.assertEqual(denied.status_code, 403)
+                        self.assertNotIn(self.trace_uuid, denied.get_data(as_text=True))
 
     def test_repo_method_names_consistent(self):
         """Repo 方法名与 views.py 调用一致。"""

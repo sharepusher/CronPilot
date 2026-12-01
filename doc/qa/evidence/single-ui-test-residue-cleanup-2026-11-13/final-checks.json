@@ -1,0 +1,167 @@
+{
+  "scope_status": "PASS",
+  "all_repository_gates_passed": false,
+  "known_pending": "Version gate retains Unreleased rejection; visual remains NOT_RUN without approved baseline.",
+  "checks": [
+    {
+      "command": [
+        ".venv-py311/bin/python",
+        "scripts/html_docs_to_markdown.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output": "OK: all generated doc/*.md match HTML sources\n"
+    },
+    {
+      "command": [
+        ".venv-py311/bin/python",
+        "scripts/check_doc_completeness.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output": "OK: 453 HTML files all registered in index.html, 0 broken refs\n"
+    },
+    {
+      "command": [
+        ".venv-py311/bin/python",
+        "scripts/check_doc_links.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output": "✓ 文档链接检查通过（扫描 3636 个引用，0 broken）。\n"
+    },
+    {
+      "command": [
+        ".venv-py311/bin/python",
+        "scripts/check_opt_consistency.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output": "✓ OPT 编号一致性检查通过（编号无歧义引用，设计文档状态与路线图一致）。\n"
+    },
+    {
+      "command": [
+        ".venv-py311/bin/python",
+        "scripts/check_doc_image_assets.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output": "documentation image asset check passed\n"
+    },
+    {
+      "command": [
+        ".venv-py311/bin/python",
+        "scripts/check_doc_debt_reconciliation.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output": "PASS:32 original occurrences preserved;32 pixel-equivalent mappings;53 historical references\n"
+    },
+    {
+      "command": [
+        ".venv-py311/bin/python",
+        "scripts/check_postmortem_completeness.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output": "All postmortem documentation checks passed ✓\n"
+    },
+    {
+      "command": [
+        ".venv-py311/bin/python",
+        "scripts/check_terminology.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output": "OK: no deprecated trigger terminology found in first-party files.\n"
+    },
+    {
+      "command": [
+        ".venv-py311/bin/python",
+        "scripts/check_version_consistency.py",
+        "--check"
+      ],
+      "exit_code": 1,
+      "output": "发现 2 个版本一致性问题：\n\n  ✗ [RELEASE_NOTES [Unreleased]] Unreleased 节含 3 个 ### 小节（疑似未合并到正式版本）：### Log file rotation, ### Test validation, ### HTTP request correlation\n  ✗ [RELEASE_NOTES [Unreleased]] Unreleased 节含 22 个实质列表项（疑似未合并）\n\nCI 检查失败：请补全上述缺失项。\n"
+    },
+    {
+      "command": [
+        ".venv-py311/bin/python",
+        "-m",
+        "unittest",
+        "tests.test_check_doc_completeness",
+        "-v"
+      ],
+      "exit_code": 0,
+      "output": "test_accepts_well_formed_list (tests.test_check_doc_completeness.TestIndexStructureGate.test_accepts_well_formed_list) ... ok\ntest_detects_cut_paste_corruption (tests.test_check_doc_completeness.TestIndexStructureGate.test_detects_cut_paste_corruption) ... ok\ntest_detects_unclosed_block_tag (tests.test_check_doc_completeness.TestIndexStructureGate.test_detects_unclosed_block_tag) ... ok\ntest_ignores_attribute_text_inside_code_samples (tests.test_check_doc_completeness.TestIndexStructureGate.test_ignores_attribute_text_inside_code_samples) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.001s\n\nOK\n"
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output": ""
+    },
+    {
+      "command": [
+        "bash",
+        "scripts/check_pending_sync.sh"
+      ],
+      "exit_code": 0,
+      "output": "OK: pending_sync guards\n"
+    },
+    {
+      "command": [
+        "sqlite3",
+        "-readonly",
+        "datas/job_log.sqlite",
+        ".tables"
+      ],
+      "exit_code": 0,
+      "output": "alembic_version                   rbac_audit_logs                 \napscheduler_jobs                  rbac_registration_request_groups\ncp_schema_flags                   rbac_registration_requests      \ncron_infos                        rbac_users                      \njob_health                        resource_groups                 \njob_log                           tags                            \njob_log_events                    task_groups                     \njob_log_items                     task_tags                       \noperation_log                     user_groups                     \n"
+    }
+  ],
+  "report_sha256": {
+    "doc/design/single-ui-test-residue-cleanup-design-2026-11-13.html": "d722ec10836cd291cd16a65f0be6c064be8cef7d17986e4fb634f07329e804e8",
+    "doc/design/single-ui-test-residue-cleanup-design-2026-11-13.md": "c196c72e0502ad8625fa201749f28b825b3bb8bd82caef586e03d4dc238591dd"
+  },
+  "final_status_wording_checks": [
+    {
+      "command": [
+        ".venv-py311/bin/python",
+        "scripts/html_docs_to_markdown.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output": "OK: all generated doc/*.md match HTML sources\n"
+    },
+    {
+      "command": [
+        ".venv-py311/bin/python",
+        "scripts/check_doc_completeness.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output": "OK: 453 HTML files all registered in index.html, 0 broken refs\n"
+    },
+    {
+      "command": [
+        ".venv-py311/bin/python",
+        "scripts/check_doc_links.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output": "✓ 文档链接检查通过（扫描 3636 个引用，0 broken）。\n"
+    }
+  ],
+  "document_access": {
+    "html_http": 200,
+    "markdown_http": 200,
+    "browser_opened": true,
+    "browser_current_result_visible": true,
+    "login_required": false,
+    "url": "http://127.0.0.1:5001/docs/design/single-ui-test-residue-cleanup-design-2026-11-13.html#delivery"
+  }
+}

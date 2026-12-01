@@ -1,5 +1,6 @@
 """Regression tests for the business terminology gate."""
 
+import hashlib
 import io
 import json
 import tempfile
@@ -115,6 +116,24 @@ class TestPreciseEvidenceExceptions(unittest.TestCase):
 
     def test_current_repository_has_no_business_terminology_violations(self):
         self.assertEqual(gate.find_violations(), [])
+
+    def test_request_evidence_masks_only_exact_registered_tokens_and_bytes(self):
+        for path, (fingerprint, tokens) in gate.FROZEN_REQUEST_EVIDENCE.items():
+            original = (gate.ROOT / path).read_text()
+            self.assertEqual(hashlib.sha256(original.encode()).hexdigest(), fingerprint)
+            masked = gate.mask_frozen_request_evidence(path, original)
+            self.assertFalse(any(gate.PATTERN.search(line) for line in masked.splitlines()))
+            self.assertEqual(masked.count('\n'), original.count('\n'))
+            self.assertEqual(gate.mask_frozen_request_evidence('other/' + path, original), original)
+            changed = original + '\nHTTP callback failed'
+            self.assertEqual(gate.mask_frozen_request_evidence(path, changed), changed)
+            self.assertTrue(self.scan(original.replace('\n', '\r\n'), path))
+            # Even a registered fingerprint cannot hide adjacent business text.
+            fixture = tokens[0] + ' HTTP callback failed'
+            with patch.dict(gate.FROZEN_REQUEST_EVIDENCE, {
+                    path: (hashlib.sha256(fixture.encode()).hexdigest(), tokens)}):
+                self.assertTrue(gate.is_business_terminology_violation(
+                    gate.mask_frozen_request_evidence(path, fixture)))
 
 
 if __name__ == "__main__":

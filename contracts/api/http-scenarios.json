@@ -1,0 +1,1283 @@
+{
+  "schema_version": 1,
+  "scenarios": [
+    {
+      "id": "read-test",
+      "method": "GET",
+      "path": "/api/test",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": [],
+      "json": {
+        "errcode": 0
+      }
+    },
+    {
+      "id": "read-query",
+      "method": "GET",
+      "path": "/api/cron/query",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": [],
+      "json": {
+        "errcode": 0
+      }
+    },
+    {
+      "id": "read-logs",
+      "method": "GET",
+      "path": "/api/cron/logs",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": [],
+      "json": {
+        "errcode": 0
+      },
+      "data": {
+        "task_name": "owned-task"
+      }
+    },
+    {
+      "id": "read--api-cron-detail",
+      "method": "GET",
+      "path": "/api/cron/detail",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": [],
+      "data": {
+        "id": "1"
+      },
+      "json": {
+        "errcode": 0
+      }
+    },
+    {
+      "id": "scope--api-cron-detail",
+      "method": "GET",
+      "path": "/api/cron/detail",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": [],
+      "data": {
+        "id": "2"
+      },
+      "json": {
+        "errcode": 1,
+        "errmsg": "任务不存在"
+      }
+    },
+    {
+      "id": "read--api-cron-log-detail",
+      "method": "GET",
+      "path": "/api/cron/log/detail",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": [],
+      "data": {
+        "trace_id": "trace-1"
+      },
+      "json": {
+        "errcode": 0
+      }
+    },
+    {
+      "id": "scope--api-cron-log-detail",
+      "method": "GET",
+      "path": "/api/cron/log/detail",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": [],
+      "data": {
+        "trace_id": "trace-2"
+      },
+      "json": {
+        "errcode": 1,
+        "errmsg": "任务不存在"
+      }
+    },
+    {
+      "id": "bad-limit--api-cron-query",
+      "method": "GET",
+      "path": "/api/cron/query",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": [],
+      "data": {
+        "limit": "0"
+      },
+      "json": {
+        "errcode": 1,
+        "errmsg": "limit 必须在 1-100 之间"
+      }
+    },
+    {
+      "id": "bad-limit--api-cron-logs",
+      "method": "GET",
+      "path": "/api/cron/logs",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": [],
+      "data": {
+        "limit": "0",
+        "task_name": "owned-task"
+      },
+      "json": {
+        "errcode": 1,
+        "errmsg": "limit 必须在 1-100 之间"
+      }
+    },
+    {
+      "id": "unauth--api-test",
+      "method": "GET",
+      "path": "/api/test",
+      "role": "anonymous",
+      "status": 401,
+      "allowed_changes": [],
+      "json": {
+        "errcode": 1,
+        "errmsg": "access_token错误或缺失"
+      }
+    },
+    {
+      "id": "unauth--api-cron-query",
+      "method": "GET",
+      "path": "/api/cron/query",
+      "role": "anonymous",
+      "status": 401,
+      "allowed_changes": [],
+      "json": {
+        "errcode": 1,
+        "errmsg": "access_token错误或缺失"
+      }
+    },
+    {
+      "id": "unauth--api-cron-logs",
+      "method": "GET",
+      "path": "/api/cron/logs",
+      "role": "anonymous",
+      "status": 401,
+      "allowed_changes": [],
+      "json": {
+        "errcode": 1,
+        "errmsg": "access_token错误或缺失"
+      }
+    },
+    {
+      "id": "unauth--api-cron-detail",
+      "method": "GET",
+      "path": "/api/cron/detail",
+      "role": "anonymous",
+      "status": 401,
+      "allowed_changes": [],
+      "json": {
+        "errcode": 1,
+        "errmsg": "access_token错误或缺失"
+      }
+    },
+    {
+      "id": "unauth--api-cron-log-detail",
+      "method": "GET",
+      "path": "/api/cron/log/detail",
+      "role": "anonymous",
+      "status": 401,
+      "allowed_changes": [],
+      "json": {
+        "errcode": 1,
+        "errmsg": "access_token错误或缺失"
+      }
+    },
+    {
+      "id": "auth-missing",
+      "method": "POST",
+      "path": "/api/auth/token",
+      "role": "anonymous",
+      "status": 401,
+      "allowed_changes": [],
+      "json": {
+        "errcode": 1,
+        "errmsg": "缺少 username 或 password"
+      }
+    },
+    {
+      "id": "legacy-positive-GET",
+      "method": "GET",
+      "path": "/api/cron/add",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": [
+        "cron_infos",
+        "task_groups",
+        "operation_log"
+      ],
+      "required_changes": [
+        "cron_infos"
+      ],
+      "data": {
+        "task_name": "legacy-get",
+        "task_keyword": "legacy fixture",
+        "req_url": "https://example.org/task",
+        "minute": "*/5",
+        "group_name": "owned-group-1",
+        "ds_ms": "2"
+      },
+      "json": {
+        "errcode": 0
+      }
+    },
+    {
+      "id": "legacy-deny-GET",
+      "method": "GET",
+      "path": "/api/cron/add",
+      "role": "viewer",
+      "status": 403,
+      "allowed_changes": [],
+      "data": {
+        "task_name": "legacy-get",
+        "task_keyword": "legacy fixture",
+        "req_url": "https://example.org/task",
+        "minute": "*",
+        "group_name": "owned-group-1"
+      },
+      "json": {
+        "errcode": 1,
+        "errmsg": "权限不足"
+      }
+    },
+    {
+      "id": "legacy-positive-POST",
+      "method": "POST",
+      "path": "/api/cron/add",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": [
+        "cron_infos",
+        "task_groups",
+        "operation_log"
+      ],
+      "required_changes": [
+        "cron_infos"
+      ],
+      "data": {
+        "task_name": "legacy-post",
+        "task_keyword": "legacy fixture",
+        "req_url": "https://example.org/task",
+        "minute": "*/5",
+        "group_name": "owned-group-1",
+        "ds_ms": "2"
+      },
+      "json": {
+        "errcode": 0
+      }
+    },
+    {
+      "id": "legacy-deny-POST",
+      "method": "POST",
+      "path": "/api/cron/add",
+      "role": "viewer",
+      "status": 403,
+      "allowed_changes": [],
+      "data": {
+        "task_name": "legacy-post",
+        "task_keyword": "legacy fixture",
+        "req_url": "https://example.org/task",
+        "minute": "*",
+        "group_name": "owned-group-1"
+      },
+      "json": {
+        "errcode": 1,
+        "errmsg": "权限不足"
+      }
+    },
+    {
+      "id": "create-good",
+      "method": "POST",
+      "path": "/api/cron",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": [
+        "cron_infos",
+        "task_groups",
+        "operation_log"
+      ],
+      "required_changes": [
+        "cron_infos"
+      ],
+      "data": {
+        "task_name": "created-task",
+        "task_keyword": "fixture",
+        "req_url": "https://example.org/task",
+        "minute": "*/5",
+        "group_name": "owned-group-1",
+        "ds_ms": "2"
+      },
+      "json": {
+        "errcode": 0
+      }
+    },
+    {
+      "id": "deny--api-cron",
+      "method": "POST",
+      "path": "/api/cron",
+      "role": "viewer",
+      "status": 403,
+      "allowed_changes": [],
+      "data": {
+        "task_name": "created-task",
+        "task_keyword": "fixture",
+        "req_url": "https://example.org/task",
+        "minute": "*",
+        "group_name": "owned-group-1"
+      },
+      "json": {
+        "errcode": 1,
+        "errmsg": "权限不足"
+      }
+    },
+    {
+      "id": "missing--api-cron",
+      "method": "POST",
+      "path": "/api/cron",
+      "role": "operator",
+      "status": 422,
+      "allowed_changes": [],
+      "json": {
+        "errcode": 1,
+        "errmsg": "参数校验失败"
+      }
+    },
+    {
+      "id": "unauth--api-cron",
+      "method": "POST",
+      "path": "/api/cron",
+      "role": "anonymous",
+      "status": 401,
+      "allowed_changes": [],
+      "data": {
+        "task_name": "created-task",
+        "task_keyword": "fixture",
+        "req_url": "https://example.org/task",
+        "minute": "*",
+        "group_name": "owned-group-1"
+      },
+      "json": {
+        "errcode": 1,
+        "errmsg": "access_token错误或缺失"
+      }
+    },
+    {
+      "id": "deny--api-cron-status",
+      "method": "POST",
+      "path": "/api/cron/status",
+      "role": "viewer",
+      "status": 403,
+      "allowed_changes": [],
+      "data": {
+        "task_name": "owned-task",
+        "status": "1"
+      },
+      "json": {
+        "errcode": 1,
+        "errmsg": "权限不足"
+      }
+    },
+    {
+      "id": "missing--api-cron-status",
+      "method": "POST",
+      "path": "/api/cron/status",
+      "role": "operator",
+      "status": 422,
+      "allowed_changes": [],
+      "json": {
+        "errcode": 1,
+        "errmsg": "参数校验失败"
+      }
+    },
+    {
+      "id": "unauth--api-cron-status",
+      "method": "POST",
+      "path": "/api/cron/status",
+      "role": "anonymous",
+      "status": 401,
+      "allowed_changes": [],
+      "data": {
+        "task_name": "owned-task",
+        "status": "1"
+      },
+      "json": {
+        "errcode": 1,
+        "errmsg": "access_token错误或缺失"
+      }
+    },
+    {
+      "id": "deny--api-cron-add_log",
+      "method": "POST",
+      "path": "/api/cron/add_log",
+      "role": "viewer",
+      "status": 403,
+      "allowed_changes": [],
+      "data": {
+        "cronpilot_trace_id": "trace-1",
+        "content": "progress"
+      },
+      "json": {
+        "errcode": 1,
+        "errmsg": "权限不足"
+      }
+    },
+    {
+      "id": "missing--api-cron-add_log",
+      "method": "POST",
+      "path": "/api/cron/add_log",
+      "role": "operator",
+      "status": 422,
+      "allowed_changes": [],
+      "json": {
+        "errcode": 1,
+        "errmsg": "参数校验失败"
+      }
+    },
+    {
+      "id": "unauth--api-cron-add_log",
+      "method": "POST",
+      "path": "/api/cron/add_log",
+      "role": "anonymous",
+      "status": 401,
+      "allowed_changes": [],
+      "data": {
+        "cronpilot_trace_id": "trace-1",
+        "content": "progress"
+      },
+      "json": {
+        "errcode": 1,
+        "errmsg": "access_token错误或缺失"
+      }
+    },
+    {
+      "id": "status-good",
+      "method": "POST",
+      "path": "/api/cron/status",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": [
+        "cron_infos",
+        "operation_log"
+      ],
+      "required_changes": [
+        "cron_infos"
+      ],
+      "data": {
+        "task_name": "owned-task",
+        "status": "1"
+      },
+      "json": {
+        "errcode": 0
+      }
+    },
+    {
+      "id": "status-invalid",
+      "method": "POST",
+      "path": "/api/cron/status",
+      "role": "operator",
+      "status": 422,
+      "allowed_changes": [],
+      "data": {
+        "task_name": "owned-task",
+        "status": "9"
+      },
+      "json": {
+        "errcode": 1,
+        "errmsg": "参数校验失败"
+      }
+    },
+    {
+      "id": "status-outside",
+      "method": "POST",
+      "path": "/api/cron/status",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": [],
+      "data": {
+        "task_name": "outside-task",
+        "status": "1"
+      },
+      "json": {
+        "errcode": 1,
+        "errmsg": "任务不存在"
+      }
+    },
+    {
+      "id": "progress-good",
+      "method": "POST",
+      "path": "/api/cron/add_log",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": [
+        "job_log_items"
+      ],
+      "required_changes": [
+        "job_log_items"
+      ],
+      "data": {
+        "cronpilot_trace_id": "trace-1",
+        "content": "progress"
+      },
+      "json": {
+        "errcode": 0
+      }
+    },
+    {
+      "id": "progress-outside",
+      "method": "POST",
+      "path": "/api/cron/add_log",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": [],
+      "data": {
+        "cronpilot_trace_id": "trace-2",
+        "content": "progress"
+      },
+      "json": {
+        "errcode": 1,
+        "errmsg": "任务不存在"
+      }
+    },
+    {
+      "id": "retire-deny",
+      "method": "POST",
+      "path": "/api/cron/retire",
+      "role": "operator",
+      "status": 403,
+      "allowed_changes": [],
+      "data": {
+        "task_name": "created-task"
+      },
+      "json": {
+        "errcode": 1,
+        "errmsg": "权限不足"
+      }
+    },
+    {
+      "id": "retire-missing",
+      "method": "POST",
+      "path": "/api/cron/retire",
+      "role": "admin",
+      "status": 422,
+      "allowed_changes": [],
+      "json": {
+        "errcode": 1,
+        "errmsg": "参数校验失败"
+      }
+    },
+    {
+      "id": "retire-good",
+      "method": "POST",
+      "path": "/api/cron/retire",
+      "role": "admin",
+      "status": 200,
+      "allowed_changes": [
+        "cron_infos",
+        "operation_log"
+      ],
+      "required_changes": [
+        "cron_infos"
+      ],
+      "data": {
+        "task_name": "created-task",
+        "reason": "fixture retirement"
+      },
+      "json": {
+        "errcode": 0
+      }
+    },
+    {
+      "id": "removed-GET/cron_del",
+      "method": "GET",
+      "path": "/cron_del",
+      "role": "web-viewer",
+      "status": 410,
+      "allowed_changes": [],
+      "data": {
+        "id": "1"
+      },
+      "json": {
+        "errcode": 1,
+        "errmsg": "已禁止删除任务，请使用下线"
+      }
+    },
+    {
+      "id": "removed-POST/cron_del",
+      "method": "POST",
+      "path": "/cron_del",
+      "role": "web-viewer",
+      "status": 410,
+      "allowed_changes": [],
+      "data": {
+        "id": "1"
+      },
+      "json": {
+        "errcode": 1,
+        "errmsg": "已禁止删除任务，请使用下线"
+      }
+    },
+    {
+      "id": "removed-GET/cron_batch_del",
+      "method": "GET",
+      "path": "/cron_batch_del",
+      "role": "web-viewer",
+      "status": 410,
+      "allowed_changes": [],
+      "data": {
+        "id": "1"
+      },
+      "json": {
+        "errcode": 1,
+        "errmsg": "已禁止删除任务，请使用下线"
+      }
+    },
+    {
+      "id": "removed-POST/cron_batch_del",
+      "method": "POST",
+      "path": "/cron_batch_del",
+      "role": "web-viewer",
+      "status": 410,
+      "allowed_changes": [],
+      "data": {
+        "id": "1"
+      },
+      "json": {
+        "errcode": 1,
+        "errmsg": "已禁止删除任务，请使用下线"
+      }
+    },
+    {
+      "id": "web-tags",
+      "method": "GET",
+      "path": "/api/tags/suggest",
+      "role": "web-viewer",
+      "status": 200,
+      "allowed_changes": [],
+      "json_type": "array"
+    },
+    {
+      "id": "web-tags-anonymous",
+      "method": "GET",
+      "path": "/api/tags/suggest",
+      "role": "anonymous",
+      "status": 302,
+      "allowed_changes": []
+    },
+    {
+      "id": "framework-/api/openapi.json",
+      "method": "GET",
+      "path": "/api/openapi.json",
+      "role": "anonymous",
+      "status": 200,
+      "allowed_changes": [],
+      "body_contains": "openapi"
+    },
+    {
+      "id": "framework-/api/swagger",
+      "method": "GET",
+      "path": "/api/swagger",
+      "role": "anonymous",
+      "status": 200,
+      "allowed_changes": [],
+      "body_contains": "<html"
+    },
+    {
+      "id": "framework-/api/swagger/oauth2-redirect",
+      "method": "GET",
+      "path": "/api/swagger/oauth2-redirect",
+      "role": "anonymous",
+      "status": 200,
+      "allowed_changes": [],
+      "body_contains": "<html"
+    },
+    {
+      "id": "metrics-deny",
+      "method": "GET",
+      "path": "/metrics",
+      "role": "anonymous",
+      "status": 403,
+      "allowed_changes": [],
+      "body_contains": "Forbidden"
+    },
+    {
+      "id": "metrics-web",
+      "method": "GET",
+      "path": "/metrics",
+      "role": "web-viewer",
+      "status": 200,
+      "allowed_changes": [],
+      "body_contains": "# HELP"
+    },
+    {
+      "id": "automatic-HEAD/api/openapi.json",
+      "method": "HEAD",
+      "path": "/api/openapi.json",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": []
+    },
+    {
+      "id": "automatic-OPTIONS/api/openapi.json",
+      "method": "OPTIONS",
+      "path": "/api/openapi.json",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": []
+    },
+    {
+      "id": "automatic-HEAD/api/swagger",
+      "method": "HEAD",
+      "path": "/api/swagger",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": []
+    },
+    {
+      "id": "automatic-OPTIONS/api/swagger",
+      "method": "OPTIONS",
+      "path": "/api/swagger",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": []
+    },
+    {
+      "id": "automatic-HEAD/api/swagger/oauth2-redirect",
+      "method": "HEAD",
+      "path": "/api/swagger/oauth2-redirect",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": []
+    },
+    {
+      "id": "automatic-OPTIONS/api/swagger/oauth2-redirect",
+      "method": "OPTIONS",
+      "path": "/api/swagger/oauth2-redirect",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": []
+    },
+    {
+      "id": "automatic-HEAD/api/tags/suggest",
+      "method": "HEAD",
+      "path": "/api/tags/suggest",
+      "role": "web-viewer",
+      "status": 200,
+      "allowed_changes": []
+    },
+    {
+      "id": "automatic-OPTIONS/api/tags/suggest",
+      "method": "OPTIONS",
+      "path": "/api/tags/suggest",
+      "role": "web-viewer",
+      "status": 200,
+      "allowed_changes": []
+    },
+    {
+      "id": "automatic-OPTIONS/api/auth/token",
+      "method": "OPTIONS",
+      "path": "/api/auth/token",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": []
+    },
+    {
+      "id": "automatic-HEAD/api/test",
+      "method": "HEAD",
+      "path": "/api/test",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": []
+    },
+    {
+      "id": "automatic-OPTIONS/api/test",
+      "method": "OPTIONS",
+      "path": "/api/test",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": []
+    },
+    {
+      "id": "automatic-HEAD/api/cron/query",
+      "method": "HEAD",
+      "path": "/api/cron/query",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": []
+    },
+    {
+      "id": "automatic-OPTIONS/api/cron/query",
+      "method": "OPTIONS",
+      "path": "/api/cron/query",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": []
+    },
+    {
+      "id": "automatic-HEAD/api/cron/logs",
+      "method": "HEAD",
+      "path": "/api/cron/logs",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": [],
+      "data": {
+        "task_name": "owned-task"
+      }
+    },
+    {
+      "id": "automatic-OPTIONS/api/cron/logs",
+      "method": "OPTIONS",
+      "path": "/api/cron/logs",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": [],
+      "data": {
+        "task_name": "owned-task"
+      }
+    },
+    {
+      "id": "automatic-HEAD/api/cron/detail",
+      "method": "HEAD",
+      "path": "/api/cron/detail",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": []
+    },
+    {
+      "id": "automatic-OPTIONS/api/cron/detail",
+      "method": "OPTIONS",
+      "path": "/api/cron/detail",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": []
+    },
+    {
+      "id": "automatic-HEAD/api/cron/log/detail",
+      "method": "HEAD",
+      "path": "/api/cron/log/detail",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": []
+    },
+    {
+      "id": "automatic-OPTIONS/api/cron/log/detail",
+      "method": "OPTIONS",
+      "path": "/api/cron/log/detail",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": []
+    },
+    {
+      "id": "automatic-OPTIONS/api/cron/add_log",
+      "method": "OPTIONS",
+      "path": "/api/cron/add_log",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": []
+    },
+    {
+      "id": "automatic-OPTIONS/api/cron/retire",
+      "method": "OPTIONS",
+      "path": "/api/cron/retire",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": []
+    },
+    {
+      "id": "automatic-OPTIONS/api/cron/status",
+      "method": "OPTIONS",
+      "path": "/api/cron/status",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": []
+    },
+    {
+      "id": "automatic-OPTIONS/api/cron",
+      "method": "OPTIONS",
+      "path": "/api/cron",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": []
+    },
+    {
+      "id": "automatic-HEAD/api/cron/add",
+      "method": "HEAD",
+      "path": "/api/cron/add",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": []
+    },
+    {
+      "id": "automatic-OPTIONS/api/cron/add",
+      "method": "OPTIONS",
+      "path": "/api/cron/add",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": []
+    },
+    {
+      "id": "automatic-HEAD/metrics",
+      "method": "HEAD",
+      "path": "/metrics",
+      "role": "web-viewer",
+      "status": 200,
+      "allowed_changes": []
+    },
+    {
+      "id": "automatic-OPTIONS/metrics",
+      "method": "OPTIONS",
+      "path": "/metrics",
+      "role": "web-viewer",
+      "status": 200,
+      "allowed_changes": []
+    },
+    {
+      "id": "auth-good",
+      "method": "POST",
+      "path": "/api/auth/token",
+      "role": "anonymous",
+      "status": 200,
+      "allowed_changes": [
+        "rbac_users"
+      ],
+      "required_changes": [
+        "rbac_users"
+      ],
+      "data": {
+        "username": "owned-viewer",
+        "password": "$PASSWORD"
+      },
+      "json": {
+        "errcode": 0
+      }
+    },
+    {
+      "id": "missing-auth-GET/api/cron/add",
+      "method": "GET",
+      "path": "/api/cron/add",
+      "role": "anonymous",
+      "status": 401,
+      "json": {
+        "errcode": 1,
+        "errmsg": "access_token错误或缺失"
+      },
+      "allowed_changes": []
+    },
+    {
+      "id": "missing-auth-POST/api/cron/add",
+      "method": "POST",
+      "path": "/api/cron/add",
+      "role": "anonymous",
+      "status": 401,
+      "json": {
+        "errcode": 1,
+        "errmsg": "access_token错误或缺失"
+      },
+      "allowed_changes": []
+    },
+    {
+      "id": "missing-auth-POST/api/cron/retire",
+      "method": "POST",
+      "path": "/api/cron/retire",
+      "role": "anonymous",
+      "status": 401,
+      "json": {
+        "errcode": 1,
+        "errmsg": "access_token错误或缺失"
+      },
+      "allowed_changes": []
+    },
+    {
+      "id": "legacy-scope-deny-GET",
+      "method": "GET",
+      "path": "/api/cron/add",
+      "role": "operator",
+      "status": 200,
+      "data": {
+        "task_name": "outside-task",
+        "task_keyword": "scope denied",
+        "req_url": "https://example.org/task",
+        "minute": "*/5",
+        "group_name": "owned-group-1"
+      },
+      "json": {
+        "errcode": 1,
+        "errmsg": "任务不存在"
+      },
+      "allowed_changes": []
+    },
+    {
+      "id": "legacy-scope-deny-POST",
+      "method": "POST",
+      "path": "/api/cron/add",
+      "role": "operator",
+      "status": 200,
+      "data": {
+        "task_name": "outside-task",
+        "task_keyword": "scope denied",
+        "req_url": "https://example.org/task",
+        "minute": "*/5",
+        "group_name": "owned-group-1"
+      },
+      "json": {
+        "errcode": 1,
+        "errmsg": "任务不存在"
+      },
+      "allowed_changes": []
+    },
+    {
+      "id": "reserved-modern-query-cronpilot_trace_id",
+      "method": "POST",
+      "path": "/api/cron",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": [],
+      "data": {
+        "task_name": "n3-modern-query-cronpilot_trace_id",
+        "task_keyword": "owned",
+        "hour": "1",
+        "minute": "0",
+        "req_url": "https://example.org/task?cronpilot_trace_id=not-logged",
+        "req_method": "POST",
+        "req_body": ""
+      },
+      "json": {
+        "errcode": 1,
+        "errmsg": "触发 URL query 不可配置系统保留字段：cronpilot_trace_id"
+      }
+    },
+    {
+      "id": "reserved-modern-body-cronpilot_trace_id",
+      "method": "POST",
+      "path": "/api/cron",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": [],
+      "data": {
+        "task_name": "n3-modern-body-cronpilot_trace_id",
+        "task_keyword": "owned",
+        "hour": "1",
+        "minute": "0",
+        "req_url": "https://example.org/task",
+        "req_method": "POST",
+        "req_body": "{\"cronpilot_trace_id\": \"not-logged\"}"
+      },
+      "json": {
+        "errcode": 1,
+        "errmsg": "请求 JSON Body 不可配置系统保留字段：cronpilot_trace_id"
+      }
+    },
+    {
+      "id": "reserved-modern-query-cronpilot_sign",
+      "method": "POST",
+      "path": "/api/cron",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": [],
+      "data": {
+        "task_name": "n3-modern-query-cronpilot_sign",
+        "task_keyword": "owned",
+        "hour": "1",
+        "minute": "0",
+        "req_url": "https://example.org/task?cronpilot_sign=not-logged",
+        "req_method": "POST",
+        "req_body": ""
+      },
+      "json": {
+        "errcode": 1,
+        "errmsg": "触发 URL query 不可配置系统保留字段：cronpilot_sign"
+      }
+    },
+    {
+      "id": "reserved-modern-body-cronpilot_sign",
+      "method": "POST",
+      "path": "/api/cron",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": [],
+      "data": {
+        "task_name": "n3-modern-body-cronpilot_sign",
+        "task_keyword": "owned",
+        "hour": "1",
+        "minute": "0",
+        "req_url": "https://example.org/task",
+        "req_method": "POST",
+        "req_body": "{\"cronpilot_sign\": \"not-logged\"}"
+      },
+      "json": {
+        "errcode": 1,
+        "errmsg": "请求 JSON Body 不可配置系统保留字段：cronpilot_sign"
+      }
+    },
+    {
+      "id": "reserved-legacy-get-query-cronpilot_trace_id",
+      "method": "GET",
+      "path": "/api/cron/add",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": [],
+      "data": {
+        "task_name": "n3-legacy-get-query-cronpilot_trace_id",
+        "task_keyword": "owned",
+        "hour": "1",
+        "minute": "0",
+        "req_url": "https://example.org/task?cronpilot_trace_id=not-logged",
+        "req_method": "POST",
+        "req_body": ""
+      },
+      "json": {
+        "errcode": 1,
+        "errmsg": "触发 URL query 不可配置系统保留字段：cronpilot_trace_id"
+      }
+    },
+    {
+      "id": "reserved-legacy-get-body-cronpilot_trace_id",
+      "method": "GET",
+      "path": "/api/cron/add",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": [],
+      "data": {
+        "task_name": "n3-legacy-get-body-cronpilot_trace_id",
+        "task_keyword": "owned",
+        "hour": "1",
+        "minute": "0",
+        "req_url": "https://example.org/task",
+        "req_method": "POST",
+        "req_body": "{\"cronpilot_trace_id\": \"not-logged\"}"
+      },
+      "json": {
+        "errcode": 1,
+        "errmsg": "请求 JSON Body 不可配置系统保留字段：cronpilot_trace_id"
+      }
+    },
+    {
+      "id": "reserved-legacy-get-query-cronpilot_sign",
+      "method": "GET",
+      "path": "/api/cron/add",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": [],
+      "data": {
+        "task_name": "n3-legacy-get-query-cronpilot_sign",
+        "task_keyword": "owned",
+        "hour": "1",
+        "minute": "0",
+        "req_url": "https://example.org/task?cronpilot_sign=not-logged",
+        "req_method": "POST",
+        "req_body": ""
+      },
+      "json": {
+        "errcode": 1,
+        "errmsg": "触发 URL query 不可配置系统保留字段：cronpilot_sign"
+      }
+    },
+    {
+      "id": "reserved-legacy-get-body-cronpilot_sign",
+      "method": "GET",
+      "path": "/api/cron/add",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": [],
+      "data": {
+        "task_name": "n3-legacy-get-body-cronpilot_sign",
+        "task_keyword": "owned",
+        "hour": "1",
+        "minute": "0",
+        "req_url": "https://example.org/task",
+        "req_method": "POST",
+        "req_body": "{\"cronpilot_sign\": \"not-logged\"}"
+      },
+      "json": {
+        "errcode": 1,
+        "errmsg": "请求 JSON Body 不可配置系统保留字段：cronpilot_sign"
+      }
+    },
+    {
+      "id": "reserved-legacy-post-query-cronpilot_trace_id",
+      "method": "POST",
+      "path": "/api/cron/add",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": [],
+      "data": {
+        "task_name": "n3-legacy-post-query-cronpilot_trace_id",
+        "task_keyword": "owned",
+        "hour": "1",
+        "minute": "0",
+        "req_url": "https://example.org/task?cronpilot_trace_id=not-logged",
+        "req_method": "POST",
+        "req_body": ""
+      },
+      "json": {
+        "errcode": 1,
+        "errmsg": "触发 URL query 不可配置系统保留字段：cronpilot_trace_id"
+      }
+    },
+    {
+      "id": "reserved-legacy-post-body-cronpilot_trace_id",
+      "method": "POST",
+      "path": "/api/cron/add",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": [],
+      "data": {
+        "task_name": "n3-legacy-post-body-cronpilot_trace_id",
+        "task_keyword": "owned",
+        "hour": "1",
+        "minute": "0",
+        "req_url": "https://example.org/task",
+        "req_method": "POST",
+        "req_body": "{\"cronpilot_trace_id\": \"not-logged\"}"
+      },
+      "json": {
+        "errcode": 1,
+        "errmsg": "请求 JSON Body 不可配置系统保留字段：cronpilot_trace_id"
+      }
+    },
+    {
+      "id": "reserved-legacy-post-query-cronpilot_sign",
+      "method": "POST",
+      "path": "/api/cron/add",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": [],
+      "data": {
+        "task_name": "n3-legacy-post-query-cronpilot_sign",
+        "task_keyword": "owned",
+        "hour": "1",
+        "minute": "0",
+        "req_url": "https://example.org/task?cronpilot_sign=not-logged",
+        "req_method": "POST",
+        "req_body": ""
+      },
+      "json": {
+        "errcode": 1,
+        "errmsg": "触发 URL query 不可配置系统保留字段：cronpilot_sign"
+      }
+    },
+    {
+      "id": "reserved-legacy-post-body-cronpilot_sign",
+      "method": "POST",
+      "path": "/api/cron/add",
+      "role": "operator",
+      "status": 200,
+      "allowed_changes": [],
+      "data": {
+        "task_name": "n3-legacy-post-body-cronpilot_sign",
+        "task_keyword": "owned",
+        "hour": "1",
+        "minute": "0",
+        "req_url": "https://example.org/task",
+        "req_method": "POST",
+        "req_body": "{\"cronpilot_sign\": \"not-logged\"}"
+      },
+      "json": {
+        "errcode": 1,
+        "errmsg": "请求 JSON Body 不可配置系统保留字段：cronpilot_sign"
+      }
+    }
+  ]
+}

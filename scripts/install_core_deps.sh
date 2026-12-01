@@ -1,5 +1,5 @@
 #!/bin/bash
-# 自动匹配 Python 3.8–3.11 并安装核心依赖
+# 自动匹配 Python 3.10–3.11 并安装核心依赖
 set -e
 cd "$(dirname "$0")/.."
 # shellcheck source=lib/python.sh

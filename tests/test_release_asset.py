@@ -125,6 +125,14 @@ class ReleaseAssetTest(unittest.TestCase):
             cwd=self.repo, capture_output=True, text=True, check=False,
         )
 
+    def test_qa_material_rejected_even_if_allowlisted(self):
+        files = {"scripts/test_preflight.py": "pass", "doc/qa/evidence/example.tar.gz": b"example"}
+        self.commit_files(files)
+        result = self.check_archive(self.build("contaminated.tar.gz"))
+        self.assertNotEqual(result.returncode, 0)
+        for path in files:
+            self.assertIn("prohibited package path: " + path, result.stderr)
+
     def test_runtime_files_preserve_git_bytes_and_pagination_renders(self):
         template_path = 'app/templates/redesign/_exec_logs_pagination.html'
         files = {template_path: (ROOT / template_path).read_bytes()}

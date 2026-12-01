@@ -7,6 +7,8 @@
   {% if csrf_token %}<meta name="csrf-token" content="{{ csrf_token }}">{% endif %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/console-theme.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/redesign-auth.css') }}">
+  {% if request.args.getlist('_cp_trace') or request.args.getlist('_cp_form_new') %}<meta name="cp-trace-navigation" content="1">{% endif %}
+  <script defer src="{{ url_for('static', filename='js/request-trace.js') }}"></script>
 </head>
 <body>
   <div class="auth-card auth-card-md">
@@ -22,7 +24,7 @@
     <div class="auth-msg-err">{{ form_msg }}</div>
     {% endif %}
 
-    <form method="post" action="{{ url_for('rbac.complete_profile') }}" id="profile-form" novalidate>
+    <form method="post" {% if cp_trace_form %}data-cp-trace-id="{{ cp_trace_form.id }}" {% endif %}action="{{ cp_trace_action(url_for('rbac.complete_profile')) if cp_trace_action is defined else url_for('rbac.complete_profile') }}" id="profile-form" novalidate>
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
       <div class="auth-field">
@@ -82,7 +84,8 @@
       </div>
     </form>
 
-    <form method="post" action="{{ url_for('rbac.logout') }}" class="auth-logout-form">
+{% set logout_trace = cp_trace_logout('completion-exit') if cp_trace_logout is defined else none %}
+    <form method="post" {% if logout_trace %}data-cp-trace-id="{{ logout_trace.id }}" {% endif %}action="{{ logout_trace.action if logout_trace else url_for('rbac.logout') }}" class="auth-logout-form">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
       <button type="submit" class="auth-btn-secondary">退出登录</button>
     </form>

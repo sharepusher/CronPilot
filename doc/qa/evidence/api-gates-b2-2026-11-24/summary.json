@@ -1,0 +1,68 @@
+{
+  "date": "2026-11-24",
+  "scope": "batch2 tools implemented; overall acceptance blocked by legacy permission response defect",
+  "unit": {
+    "tests": 81,
+    "skips": 0,
+    "status": "PASS"
+  },
+  "http": {
+    "scenarios": 79,
+    "runtime_method_paths": 44,
+    "passed": 77,
+    "failed": [
+      "legacy-deny-GET",
+      "legacy-deny-POST"
+    ],
+    "status": "FAIL",
+    "exit_code": 1,
+    "findings": [
+      {
+        "rule": "HTTP",
+        "path": "legacy-deny-GET",
+        "code": "http_status"
+      },
+      {
+        "rule": "HTTP",
+        "path": "legacy-deny-GET",
+        "code": "json_errmsg"
+      },
+      {
+        "rule": "HTTP",
+        "path": "legacy-deny-POST",
+        "code": "http_status"
+      },
+      {
+        "rule": "HTTP",
+        "path": "legacy-deny-POST",
+        "code": "json_errmsg"
+      }
+    ]
+  },
+  "static_cli": {
+    "synthetic_positive": 0,
+    "shared_removal_negative": 1
+  },
+  "missing_scenario_calibration": "HEAD /api/test rejected as scenario_missing",
+  "stage_authorized": false,
+  "lint": "PASS",
+  "developer_tables_unchanged": true,
+  "artifacts": {
+    "api-b2-http-final.log": "2c166d54f47ffd83c3feafd4e44cc28baed916dd409432e9e4e44dcb1b988384",
+    "api-b2-http-r5.log": "2c166d54f47ffd83c3feafd4e44cc28baed916dd409432e9e4e44dcb1b988384",
+    "api-b2-http-missing.log": "2c166d54f47ffd83c3feafd4e44cc28baed916dd409432e9e4e44dcb1b988384",
+    "api-b2-final-unit.log": "5452f87a48d9749cfce82be8a283f74fe970b57723ca4f55ae4149731e776614",
+    "missing-scenario/report.json": "11aa337edd6a1816528c800ffbba23a7c82ad1b36e882ee204146895fb18f71a",
+    "missing-scenario/COMPLETE": "a21e56dd5980828193a96b7012444d26a2c4e1e561823e2b7b1f7744df88aa91",
+    "missing-scenario/http.json": "271c8a55ee29928019a8f6fc5807c334d8d1c64ec90c25852de853ea948deea3",
+    "static-negative/report.json": "ea19a171391c13ca740f7daa520f1c321f912f460d51a2546a6e059b0b1ab110",
+    "static-negative/COMPLETE": "3aa8fa71b7d50bb92d9d2769d013bd7fe69a66c67e484fb73f883fbb9e7dc9d2",
+    "static-negative/residuals.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "http/report.json": "103aa645d7d5ec371810bf45e13384bea53f7f98b2ee3c700e6725f5cd6754fb",
+    "http/COMPLETE": "002d28747fc60746ea77912c83e4413214a292255005903ca51b5f87b401208c",
+    "http/http.json": "72a5e9357d3078c2d59930299987c18b401172b4557f96289d6c3e79af79bf9d",
+    "static-positive/report.json": "c58621698281ce36246c4518fc86dc9fa1adb0ea7c39d2dfc87558bcc26598dc",
+    "static-positive/COMPLETE": "c8f7079f2d73f1ab28a60d3c8327103bddd3cb3186850c447e7d6ae0d7b961d6",
+    "static-positive/residuals.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+  }
+}

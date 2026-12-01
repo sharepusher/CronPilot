@@ -19,6 +19,13 @@ HTML_LINK_RE = re.compile(r"\b(?:href|src)\s*=\s*['\"](?P<url>[^'\"]+)['\"]", re
 DOC_SUFFIXES = {".md", ".html", ".htm"}
 REQUIRED = {"README.md", "INSTALL.md", "LICENSE", "RELEASE_NOTES.md", "manage.py", "requirements.txt"}
 PROHIBITED_PREFIXES = (
+    "doc/qa/",
+    "scripts/api_gates/",
+    "scripts/acceptance_",
+    "scripts/verify_",
+    "scripts/test_",
+    "scripts/run_test",
+    "scripts/run_unittest",
     "doc/assets/screenshots/",
     "doc/qa/assets/",
     "tests/visual_regression/baseline/",
@@ -74,6 +81,10 @@ def main() -> int:
         screenshot_hashes = {entry["sha256"] for entry in manifest.get("assets", [])}
 
     files: dict[str, bytes] = {}
+    policy = Path(__file__).resolve().parents[1] / "release/package-manifest.txt"
+    explicit_scripts = set(policy.read_text(encoding="utf-8").splitlines())
+    if any(line.startswith("scripts/") and line.endswith("/") for line in explicit_scripts):
+        errors.append("deployment scripts must be listed individually")
     with tarfile.open(args.archive, "r:gz") as archive:
         for member in archive.getmembers():
             path = PurePosixPath(member.name)
@@ -93,6 +104,8 @@ def main() -> int:
                 continue
             data = handle.read()
             files[relative] = data
+            if relative.startswith("scripts/") and relative not in explicit_scripts:
+                errors.append(f"unapproved deployment script: {relative}")
             if any(relative.startswith(prefix) for prefix in PROHIBITED_PREFIXES):
                 errors.append(f"prohibited package path: {relative}")
             if Path(relative).name in PROHIBITED_NAMES or Path(relative).suffix.lower() in PROHIBITED_SUFFIXES:

@@ -6,7 +6,10 @@ import requests
 from app.services.job_log_outcome import (
     STATUS_ERROR,
     STATUS_FAIL,
+    STATUS_PENDING,
+    STATUS_RUNNING,
     STATUS_SUCCESS,
+    STATUS_TIMEOUT,
     evaluate_http_response,
     exception_fail_reason,
     exception_failure_info,
@@ -117,8 +120,19 @@ class TestJobLogOutcome(unittest.TestCase):
         )
 
     def test_should_alert(self):
-        self.assertTrue(should_alert(STATUS_FAIL))
-        self.assertFalse(should_alert(STATUS_SUCCESS))
+        cases = (
+            (STATUS_FAIL, True),
+            (STATUS_ERROR, True),
+            (STATUS_SUCCESS, False),
+            (STATUS_TIMEOUT, True),
+            (STATUS_RUNNING, False),
+            (STATUS_PENDING, False),
+            (None, False),
+            ('bogus', False),
+        )
+        for status, expected in cases:
+            with self.subTest(status=status):
+                self.assertIs(should_alert(status), expected)
 
     def test_fail_on_flag(self):
         self.assertTrue(fail_on_http_4xx_5xx_enabled(None))

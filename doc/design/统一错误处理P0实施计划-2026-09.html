@@ -2,17 +2,19 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>统一错误处理治理路线图（2026-09，rev.15）</title>
+<title>统一错误处理治理路线图（2026-09，rev.16）</title>
 <style>
 body{font-family:system-ui,"PingFang SC",sans-serif;line-height:1.7;max-width:1080px;margin:auto;padding:24px;color:#1f2937}h1{color:#123b6d}h2{border-left:4px solid #2563eb;padding-left:10px;margin-top:32px}h3{margin-top:22px}table{width:100%;border-collapse:collapse;margin:12px 0}th,td{border:1px solid #cbd5e1;padding:8px;vertical-align:top}th{background:#eff6ff}pre{background:#f8fafc;border:1px solid #cbd5e1;padding:12px;overflow:auto}.note{padding:12px 14px;background:#fff7ed;border-left:4px solid #f97316}.ok{padding:12px 14px;background:#ecfdf5;border-left:4px solid #10b981}.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px}.screen{border:1px solid #94a3b8;border-radius:8px;padding:12px;background:#fff}.screen h4{margin:0 0 10px}.bar{padding:8px;background:#e2e8f0;border-radius:4px}.field{height:28px;border:1px solid #cbd5e1;border-radius:4px;margin:8px 0;padding:3px 8px}.error{border-color:#dc2626;background:#fef2f2}.hint{font-size:.88em;color:#b91c1c}.toast{margin-top:8px;padding:8px;background:#fee2e2;border-left:3px solid #dc2626}.modal{margin-top:8px;padding:10px;border:1px solid #dc2626;border-radius:5px;background:#fff}.trace{font-family:ui-monospace,monospace;background:#f1f5f9;padding:2px 5px}.btn{display:inline-block;margin-top:8px;padding:4px 9px;border-radius:4px;background:#1d4ed8;color:white;font-size:.9em}.muted{color:#64748b;font-size:.9em}@media(max-width:720px){.compare{grid-template-columns:1fr}}
 </style>
 </head>
 <body><main>
-<h1>统一错误处理治理路线图（rev.15）</h1>
-<p>日期：2026-10-10 · 状态：<strong>治理总览修订待确认；各子方案独立待确认</strong> · 基线：统一错误处理现状评估（2 个 P0）</p>
-<div class="note"><strong>确认边界：</strong>用户已确认 P0-A-lite 的 UUID v4 Header 契约、<code>partial=1</code> GET JSON 模式、双模式 POST 豁免、HTTP/scheduler 双 ID 模型、完整 ContextVar 生命周期、动态 JSON GET 缓存约束、带稳定协议错误码的精确 400、端点登记与原子发布；P0-C 的并发状态机须另立详设。该确认只授权完善设计文档，不等同于开始修改应用代码、数据库结构、前端资源或 API 行为。</div>
+<h1>统一错误处理治理路线图（rev.16）</h1>
+<p>日期：2026-11-05 · 状态：<strong>治理总览修订待确认；各子方案独立待确认</strong> · 基线：统一错误处理现状评估（2 个 P0）</p>
+<div class="note"><strong>确认边界：</strong>历史确认仅限当时设计完善；本轮Request ID范围按下方rev.16更新，P0-A-lite rev.10仍待用户Review，禁止据历史确认开始写实现。</div>
+<div class="note"><strong>2026-11-05 本批范围更新（rev.16）：</strong>Request ID做完整请求链路追踪（首入口生成、下游透传，重试/幂等另议），以<a href="P0-A-lite-Request-ID协议设计-2026-10.html">P0-A-lite rev.10</a>为唯一当前拟实施规格，待Review；本文历史的客户端required、缺失400、form豁免、重试ID及统一禁缓存条款不再约束本批。业务身份/幂等/P0-C另议；其他子方案范围不变。</div>
 <h2>版本变更记录</h2>
 <table><thead><tr><th>版本</th><th>日期</th><th>变更内容</th><th>原因/影响</th></tr></thead><tbody>
+<tr><td>rev.16</td><td>2026-11-05</td><td>Request ID纯追踪范围以P0-A-lite rev.10替代历史相关契约。</td><td>依据用户收敛，只改设计；其他子方案独立待确认。</td></tr>
 <tr><td>rev.15</td><td>2026-10-10</td><td>处理 R1—R9，补 P0-D、迁移已确认条款、明确当前关闭集合与历史附录。</td><td>仅设计修订，业务未实施。</td></tr><tr><td>rev.14</td><td>2026-10-09</td><td>落实拆分文档的专业评审：总览明确为治理与导航唯一职责，旧实施章节降为历史决策记录；P0-A2、P0-B 重定级为 P1，P0-S 明确为安全前置，P0-C 限定为 C-0 发现与冻结。</td><td>消除多份文档同时构成实施依据、优先级失真、页面与接口细节未经证据冻结的问题；不授权任何代码变更。</td></tr>
 <tr><td>rev.13</td><td>2026-10-08</td><td>将原单体 P0 计划拆为总览与五份独立子方案：P0-A-lite request_id、P0-A2 JSON 错误信封、P0-S 输出脱敏、P0-B 错误交互、P0-C scheduler 最终一致性。总览仅保留跨方案边界、依赖、关闭条件和导航。</td><td>使每个功能/流程可单独评审、确认、实施、验证与回滚；子方案未确认不得借用总览授权实施。</td></tr>
 <tr><td>rev.12</td><td>2026-10-08</td><td>逐项复核 rev.11 评审意见与当前实现：确认 reset 端点确为双模式、<code>GET/POST /cron_retire</code> 必须拆分分类、HTTP 入口当前全局自动生成 ID 且未 reset、scheduler 当前以 UUID1 且在 JobLog 前记录 start；收紧 Header 的 Flask/代理边界，补齐 API 变更标注、验收范围和评审意见处置表。</td><td>将“评审建议”转成有源码证据、可验证且不越界的实施契约；纠正“所有 500 均必然回传”等无法由应用单独保证的绝对表述；仅更新设计，不实施代码。</td></tr>

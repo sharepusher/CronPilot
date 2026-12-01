@@ -1,0 +1,54 @@
+{
+  "date": "2026-11-23",
+  "unit_command": ".venv-py311/bin/python -m unittest tests.test_api_gates_documentation tests.test_api_gates_diff tests.test_api_gates_runner tests.test_smoke_resource_isolation -v",
+  "unit_result": {
+    "status": "PASS",
+    "tests": 61,
+    "skips": 0
+  },
+  "cli": [
+    {
+      "component": "export",
+      "exit_code": 1,
+      "status": "FAIL",
+      "findings": [
+        {
+          "rule": "DOC-01",
+          "path": "GET /api/tags/suggest",
+          "code": "route_not_documented"
+        }
+      ]
+    },
+    {
+      "component": "documentation",
+      "exit_code": 0,
+      "status": "PASS",
+      "findings": []
+    },
+    {
+      "component": "diff",
+      "exit_code": 0,
+      "status": "PASS",
+      "findings": []
+    },
+    {
+      "component": "manifest",
+      "exit_code": 0,
+      "status": "PASS",
+      "findings": []
+    }
+  ],
+  "lint": "PASS",
+  "developer_tables_unchanged": true,
+  "stage_authorized": false,
+  "sha256": {
+    "api-gates-b1-final-r6.log": "74ec893dd345ca354a41050bf3a6cb9032d06f7f337197c3dc66f6cb61127f7e",
+    "api-gates-b1-final-tests.log": "e190b23d3e0c71d66a8211ea0eae6fc278c50259c641155f3021b69608c8823f",
+    "api-gates-b1-tests-r3.log": "b4749060d217df0b1a510353b24a423a8664a85535d40ad5d8a2584a1aaa2f89",
+    "api-gates-b1-tests-r2.log": "83cedb0891efee090149276421f470c18945c8fda4048cc1bf1bd0613933d474",
+    "export.log": "33d0f285f128f99f1b16fe15f9dfad6448a19bde1e5fbbc9d67e276ce2c84e7d",
+    "manifest.log": "5dfe92ab22326006e86d3c64c0883f37830e960f6da385d5f190de9417600cd4",
+    "diff.log": "5e3bd61686c7e3a4b9ced9e7860659a60478710f3611905458adecd727cdfdcf",
+    "documentation.log": "be3007d42c6eb7d004a742ec88b2532c725575c1c5206f59984479c6e479aaec"
+  }
+}

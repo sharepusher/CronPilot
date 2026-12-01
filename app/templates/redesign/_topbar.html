@@ -62,7 +62,8 @@
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9"/></svg>
           退出登录
         </a>
-        <form id="cp-logout-form" action="{{ url_for('rbac.logout') }}" method="POST" style="display:none">
+{% set logout_trace = cp_trace_logout('topbar') if cp_trace_logout is defined else none %}
+        <form id="cp-logout-form" {% if logout_trace %}data-cp-trace-id="{{ logout_trace.id }}" {% endif %}action="{{ logout_trace.action if logout_trace else url_for('rbac.logout') }}" method="POST" style="display:none">
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         </form>
       </div>

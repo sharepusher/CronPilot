@@ -101,8 +101,10 @@ $(function() {
     var $roleBadge = $('#dm-role');
     var deactivateUserId = null;
     var deactivateCsrf = null;
+    var deactivateCtx = null;
 
     function openDm($btn) {
+        deactivateCtx = null;
         deactivateUserId = $btn.data('user-id');
         deactivateCsrf = $btn.data('csrf');
         $username.text($btn.data('username'));
@@ -117,6 +119,7 @@ $(function() {
     function closeDm() {
         $overlay.hide();
         deactivateUserId = null;
+        deactivateCtx = null;
     }
 
     $(document).on('click', '.um-deactivate-btn', function(e) {
@@ -144,9 +147,11 @@ $(function() {
             $err.show();
             return;
         }
-        /* Submit form POST to backend (same as existing set_active page) */
+        if (!deactivateCtx && window.CpTrace) deactivateCtx = CpTrace.begin();
+        var target = "{{ url_for('rbac.users_set_active') }}";
+        /* Native submission retains its original body and transport. */
         var $form = $('<form method="post" style="display:none"></form>')
-            .attr('action', "{{ url_for('rbac.users_set_active') }}");
+            .attr('action', deactivateCtx ? CpTrace.url(target, deactivateCtx) : target);
         $form.append($('<input type="hidden" name="csrf_token">').val(deactivateCsrf));
         $form.append($('<input type="hidden" name="id">').val(deactivateUserId));
         $form.append($('<input type="hidden" name="is_active">').val('0'));
@@ -173,8 +178,9 @@ $(function() {
             cancelText: '取消',
             danger: true,
             onConfirm: function() {
+                var ctx = window.CpTrace ? CpTrace.begin() : null;
                 var $form = $('<form method="post" style="display:none"></form>')
-                    .attr('action', url);
+                    .attr('action', ctx ? CpTrace.url(url, ctx) : url);
                 $form.append($('<input type="hidden" name="csrf_token">').val(csrf));
                 if (qs) {
                     qs.split('&').forEach(function(pair) {
@@ -211,7 +217,9 @@ $(function() {
   }
 
   function doFetch() {
-    fetch(buildUrl(true), { credentials: 'same-origin' })
+    var ctx = window.CpTrace ? CpTrace.begin() : null;
+    fetch(buildUrl(true), { credentials: 'same-origin',
+      headers: ctx ? CpTrace.headers(buildUrl(true), ctx) : {} })
       .then(function(r) { return r.json(); })
       .then(function(data) {
         var tbody = document.getElementById('cp-users-tbody');

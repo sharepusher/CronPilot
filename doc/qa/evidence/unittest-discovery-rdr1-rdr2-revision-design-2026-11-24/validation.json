@@ -1,0 +1,67 @@
+{
+  "status": "FORMAL_REVISION_DESIGN_REV1_PENDING_REVIEW",
+  "implementation_acceptance": "NOT_RUN",
+  "batches": "E0-E4 NOT_STARTED",
+  "proposed_new_meta_methods": 8,
+  "planned_scoped_unit_methods": 1676,
+  "existing12_direct_and6_meta_methods": "preserve; implementation not changed",
+  "document_checks": [
+    {
+      "name": "markdown",
+      "command": ".venv-py311/bin/python scripts/html_docs_to_markdown.py --check",
+      "exit_code": 0
+    },
+    {
+      "name": "index",
+      "command": ".venv-py311/bin/python scripts/check_doc_completeness.py --check",
+      "exit_code": 0
+    },
+    {
+      "name": "links",
+      "command": ".venv-py311/bin/python scripts/check_doc_links.py --check",
+      "exit_code": 0
+    },
+    {
+      "name": "terminology",
+      "command": ".venv-py311/bin/python scripts/check_terminology.py --check",
+      "exit_code": 0
+    },
+    {
+      "name": "pending",
+      "command": "bash scripts/check_pending_sync.sh",
+      "exit_code": 0
+    },
+    {
+      "name": "index-tests",
+      "command": ".venv-py311/bin/python -m unittest tests.test_check_doc_completeness -v",
+      "exit_code": 0
+    },
+    {
+      "name": "diff",
+      "command": "git diff --check -- doc/index.html doc/index.md",
+      "exit_code": 0
+    }
+  ],
+  "prior_source_and_evidence_paths_unchanged": 3094,
+  "existing_changed": [
+    "doc/index.html",
+    "doc/index.md"
+  ],
+  "one_own_index_row_each": true,
+  "new_documents": [
+    "doc/design/unittest-discovery-rdr1-rdr2-revision-design-2026-11-24.html",
+    "doc/design/unittest-discovery-rdr1-rdr2-revision-design-2026-11-24.md"
+  ],
+  "required193_archive_and_original_logs_unchanged": true,
+  "HTTP": {
+    "html": 200,
+    "markdown": 200,
+    "bytes_match": true,
+    "IAB_tab": 18
+  },
+  "own_HTML_links_checked": 12,
+  "implementation_edits": false,
+  "staged_entries": 0,
+  "commit_created": false,
+  "push_performed": false
+}

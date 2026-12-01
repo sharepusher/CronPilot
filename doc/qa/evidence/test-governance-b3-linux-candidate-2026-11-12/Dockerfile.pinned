@@ -1,0 +1,9 @@
+FROM python:3.11-slim-bookworm@sha256:a83ba18aef0f865b1a4a611c2cf460fe446f2795673bbb9fe43be570439e3b39 AS pythonruntime
+FROM mcr.microsoft.com/playwright/python:v1.62.0-noble@sha256:aa81288e738725378becba5b3e06cb0f3a7f012a610e87e8d767a090ea3f740d
+LABEL cronpilot.task="b3-linux-candidate-20261112"
+COPY --from=pythonruntime /usr/local /usr/local
+RUN ldconfig && python3.11 -c "import sys,ssl,sqlite3,bz2,lzma,ctypes; print(sys.version); assert sys.version_info[:2] == (3,11)"
+COPY requirements-core.txt requirements-test-browser.txt /tmp/b3-requirements/
+RUN python3.11 -m pip install --no-cache-dir -r /tmp/b3-requirements/requirements-core.txt -r /tmp/b3-requirements/requirements-test-browser.txt
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 CRONPILOT_SCHEDULER_ENABLED=false
+WORKDIR /work/repo

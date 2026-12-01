@@ -1,0 +1,126 @@
+{
+  "status": "AUTHORIZED_SCOPED_REPAIR_PASS_MIXED_WORKSPACE_NOT_SIGNED",
+  "batches": "B0-B3 authorized isolated candidate complete",
+  "unit": {
+    "status": "PASS",
+    "run_id": "f6562aaa-3d25-4142-9e30-12a4529d4693",
+    "candidate": "/private/tmp/cronpilot-binding-scope-20261124/candidate",
+    "source_count": 475,
+    "methods_discovered": 1668,
+    "methods_run": 1668,
+    "actual_passed_methods": 1644,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 24,
+    "original1660_retained": true,
+    "own_added_methods": 8,
+    "parallel_added_methods": 0,
+    "parallel_API_methods_excluded": 7,
+    "skip_IDs_and_reasons_unchanged": true,
+    "frozen_source_stable": true,
+    "live_source_difference_from_scoped_candidate": [
+      "app/decorated.py",
+      "tests/test_api_deal_return.py"
+    ],
+    "unexpected_source_drift": [],
+    "claim": "Complete unit gate for HEAD plus authorized source changes only. Parallel API source/contract and seven new methods are excluded from the owned candidate, preserved in the real workspace; mixed workspace acceptance remains FAIL from first run. All original1660 method IDs retained.",
+    "PIP_NO_INDEX": "1; existing runtime reused, no dependency installation in scoped run",
+    "source_changed_during_run": [],
+    "started_at": "2026-11-24T03:29:49.070055+00:00",
+    "finished_at": "2026-11-24T03:40:04.097064+00:00",
+    "no_stage_commit_push": true
+  },
+  "document_lint_checks": [
+    {
+      "name": "markdown",
+      "command": ".venv-py311/bin/python scripts/html_docs_to_markdown.py --check",
+      "exit_code": 0
+    },
+    {
+      "name": "index",
+      "command": ".venv-py311/bin/python scripts/check_doc_completeness.py --check",
+      "exit_code": 0
+    },
+    {
+      "name": "links",
+      "command": ".venv-py311/bin/python scripts/check_doc_links.py --check",
+      "exit_code": 0
+    },
+    {
+      "name": "terminology",
+      "command": ".venv-py311/bin/python scripts/check_terminology.py --check",
+      "exit_code": 0
+    },
+    {
+      "name": "pending",
+      "command": "bash scripts/check_pending_sync.sh",
+      "exit_code": 0
+    },
+    {
+      "name": "index-tests",
+      "command": ".venv-py311/bin/python -m unittest tests.test_check_doc_completeness -v",
+      "exit_code": 0
+    },
+    {
+      "name": "diff",
+      "command": "git diff --check -- tests/test_api_gates_retirement.py tests/README.md doc/index.html doc/index.md",
+      "exit_code": 0
+    },
+    {
+      "name": "ruff",
+      "command": ".venv-py311/bin/ruff check app/ tests/test_api_gates_retirement.py tests/test_unittest_discovery_binding.py",
+      "exit_code": 0,
+      "reused": "same input bytes; input identity checked in closure-validation"
+    }
+  ],
+  "ruff_reused_same_input_files": 74,
+  "HTML_local_links_and_own_anchors_checked": 27,
+  "broken_links": [],
+  "HTTP": {
+    "HTML": 200,
+    "Markdown": 200,
+    "local_bytes_match": true,
+    "IAB_tab": 16
+  },
+  "archive_verification": "final full run, first mixed failure and193 required ignored logs verified member-by-member",
+  "isolation": {
+    "scope": "Only authorized tests/readme/design/index/evidence written by this task; no product, CI, runner, rule, schema, dependency change.",
+    "existing_paths_changed": [
+      "doc/design/unittest-discovery-module-binding-repair-design-2026-11-24.html",
+      "doc/design/unittest-discovery-module-binding-repair-design-2026-11-24.md",
+      "doc/index.html",
+      "doc/index.md",
+      "tests/README.md",
+      "tests/test_api_gates_retirement.py"
+    ],
+    "concurrent_existing_paths_changed": [],
+    "preexisting_parallel_paths_protected": 44,
+    "preexisting_parallel_paths_changed": [],
+    "index_isolation": {
+      "html": {
+        "own_rows": 1,
+        "other_rows_equal_B0": true
+      },
+      "md": {
+        "own_rows": 1,
+        "other_rows_equal_B0": true
+      }
+    },
+    "README_preexisting_prefix_preserved": true,
+    "rule_historical_paths_preserved": 134,
+    "required_ignored_historical_logs_preserved": 193,
+    "earlier_own_historical_logs_preserved": 2,
+    "all_original1660_methods_retained": true,
+    "scoped_unit_PASS_does_not_sign_mixed_workspace": true,
+    "mixed_API_errors_left_for_source_owner": 2,
+    "staged_entries": 0,
+    "commit_created": false,
+    "push_performed": false,
+    "head": "ab0ee9c112e69edcca479c0714027ca91a0faf5b"
+  },
+  "seven_element_postmortem": "design sections6-7; original module binding, new subTest calibration failure and owned candidate preparation shortcomings recorded",
+  "staged_entries": 0,
+  "commit_created": false,
+  "push_performed": false,
+  "product_browser_or_real_backends": "NOT_RUN; outside this pure test-tool scope and not signed for parallel work"
+}

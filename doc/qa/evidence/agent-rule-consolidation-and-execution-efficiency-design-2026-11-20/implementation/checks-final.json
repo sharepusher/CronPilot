@@ -1,0 +1,53 @@
+[
+  {
+    "name": "sync",
+    "command": ".venv-py311/bin/python scripts/html_docs_to_markdown.py --check",
+    "exit_code": 0,
+    "status": "PASS",
+    "log": "sync-final.log"
+  },
+  {
+    "name": "completeness",
+    "command": ".venv-py311/bin/python scripts/check_doc_completeness.py --check",
+    "exit_code": 0,
+    "status": "PASS",
+    "log": "completeness-final.log"
+  },
+  {
+    "name": "links",
+    "command": ".venv-py311/bin/python scripts/check_doc_links.py --check",
+    "exit_code": 0,
+    "status": "PASS",
+    "log": "links-final.log"
+  },
+  {
+    "name": "terminology",
+    "command": ".venv-py311/bin/python scripts/check_terminology.py --check",
+    "exit_code": 0,
+    "status": "PASS",
+    "log": "terminology-final.log"
+  },
+  {
+    "name": "pending",
+    "command": "bash scripts/check_pending_sync.sh",
+    "exit_code": 0,
+    "status": "PASS",
+    "log": "pending-final.log"
+  },
+  {
+    "name": "doc-tests",
+    "command": ".venv-py311/bin/python -m unittest tests.test_check_doc_completeness tests.test_testing_documentation -v",
+    "exit_code": 0,
+    "status": "PASS",
+    "log": "doc-tests-first.log",
+    "reused_because": "test modules/current testing docs and app Python inputs unchanged after first run"
+  },
+  {
+    "name": "ruff",
+    "command": ".venv-py311/bin/ruff check app/",
+    "exit_code": 0,
+    "status": "PASS",
+    "log": "ruff-first.log",
+    "reused_because": "test modules/current testing docs and app Python inputs unchanged after first run"
+  }
+]

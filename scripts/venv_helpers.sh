@@ -10,7 +10,7 @@ cronpilot_venv_ok() {
 cronpilot_create_venv() {
   local py="$1" venv="$2"
   if "$py" -m venv "$venv" 2>/dev/null; then return 0; fi
-  echo "警告: $py -m venv 失败，请安装 python*-venv（如 python3.9-venv）" >&2
+  echo "警告: $py -m venv 失败，请安装 python*-venv（如 python3.11-venv）" >&2
   "$py" -m venv --without-pip "$venv"
   "$venv/bin/python" -m ensurepip --upgrade
 }

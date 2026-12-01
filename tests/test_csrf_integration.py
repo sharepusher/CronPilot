@@ -3,7 +3,7 @@
 
 回归防护：
 - js-ajax-form 的 AJAX 提交若未在 POST body 中包含 csrf_token，服务端应拒绝（errcode=1）
-- 带正确 csrf_token 的提交应通过 CSRF 校验（errcode=0 或业务层错误）
+- 带正确 csrf_token 的提交应通过 CSRF 校验（errcode精确为整数0）
 
 测试方式：
   - 通过 requests.Session 模拟完整 cookie/CSRF 流程（GET 页面 → 提取 token → POST）
@@ -79,6 +79,14 @@ def _login_session():
     return session
 
 
+def _assert_csrf_rejected(case, response):
+    case.assertEqual(response.status_code, 200)
+    data = response.json()
+    case.assertIs(type(data.get('errcode')), int)
+    case.assertEqual(data['errcode'], 1)
+    case.assertEqual(data.get('errmsg'), 'CSRF 校验失败，请刷新页面重试')
+
+
 @unittest.skipIf(_SKIP_REASON, _SKIP_REASON)
 class TestCsrfGroupsAdd(unittest.TestCase):
     """groups/add：带/不带 csrf_token 行为差异断言。"""
@@ -95,7 +103,7 @@ class TestCsrfGroupsAdd(unittest.TestCase):
         return token
 
     def test_post_without_csrf_token_is_rejected(self):
-        """不带 csrf_token 的 POST 必须被拒绝（errcode != 0 或非 200）。"""
+        """缺令牌精确命中CSRF拒绝；403不能替代CSRF保证。"""
         # 注意：不取 csrf token，直接 POST
         resp = self.session.post(
             BASE_URL + '/rbac/groups/add',
@@ -103,17 +111,10 @@ class TestCsrfGroupsAdd(unittest.TestCase):
             headers={'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json'},
             timeout=5,
         )
-        self.assertIn(resp.status_code, (200, 400, 403),
-                      'Unexpected status %s' % resp.status_code)
-        if resp.status_code == 200:
-            data = resp.get_json() if hasattr(resp, 'get_json') else resp.json()
-            self.assertNotEqual(data.get('errcode'), 0,
-                                'POST without csrf_token should not succeed: %s' % data)
-            self.assertIn('csrf', (data.get('errmsg') or '').lower(),
-                          'errmsg should mention csrf when token is missing: %s' % data)
+        _assert_csrf_rejected(self, resp)
 
     def test_post_with_csrf_token_passes_csrf_check(self):
-        """带正确 csrf_token 的 POST 必须通过 CSRF 校验（errcode 由业务层决定，非 csrf 错误）。"""
+        """有效令牌和完整合法输入必须实际创建成功。"""
         csrf = self._get_page_csrf('/rbac/groups/add')
         resp = self.session.post(
             BASE_URL + '/rbac/groups/add',
@@ -123,10 +124,9 @@ class TestCsrfGroupsAdd(unittest.TestCase):
         )
         self.assertEqual(resp.status_code, 200)
         data = resp.json()
-        # CSRF 通过后：errcode=0（创建成功）或业务错误（如重名）；但 errmsg 不应提 csrf
-        if data.get('errcode') != 0:
-            self.assertNotIn('csrf', (data.get('errmsg') or '').lower(),
-                             'Should not be a CSRF error when token is provided: %s' % data)
+        self.assertIs(type(data.get('errcode')), int)
+        self.assertEqual(data['errcode'], 0, data)
+
 
 
 @unittest.skipIf(_SKIP_REASON, _SKIP_REASON)
@@ -151,26 +151,22 @@ class TestCsrfUsersAdd(unittest.TestCase):
             headers={'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json'},
             timeout=5,
         )
-        self.assertIn(resp.status_code, (200, 400, 403))
-        if resp.status_code == 200:
-            data = resp.json()
-            self.assertNotEqual(data.get('errcode'), 0)
-            self.assertIn('csrf', (data.get('errmsg') or '').lower(),
-                          'Should mention csrf: %s' % data)
+        _assert_csrf_rejected(self, resp)
 
     def test_post_with_csrf_token_passes_csrf_check(self):
         csrf = self._get_page_csrf('/rbac/users/add')
         resp = self.session.post(
             BASE_URL + '/rbac/users/add',
-            data={'username': 'integration_with_token', 'role': 'admin', 'csrf_token': csrf},
+            data={'username': 'integration_with_token', 'role': 'admin', 'group_ids': '__ALL__', 'job_title': 'tech',
+                  'email': 'integration@example.invalid', 'nickname': 'Integration', 'csrf_token': csrf},
             headers={'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json'},
             timeout=5,
         )
         self.assertEqual(resp.status_code, 200)
         data = resp.json()
-        if data.get('errcode') != 0:
-            self.assertNotIn('csrf', (data.get('errmsg') or '').lower(),
-                             'Should not be a CSRF error: %s' % data)
+        self.assertIs(type(data.get('errcode')), int)
+        self.assertEqual(data['errcode'], 0, data)
+
 
 
 if __name__ == '__main__':

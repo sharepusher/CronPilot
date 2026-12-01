@@ -161,6 +161,11 @@ class ReleasePublishExecutionTest(unittest.TestCase):
         self.state["release"]["immutable"] = True
         self.assertEqual(self.run_publish("true", "workflow_dispatch", success=False), [])
 
+    def test_repair_rejects_missing_deployment_guidance_before_upload(self):
+        self.published()
+        self.state["release"]["body"] = "Historical release"
+        self.assertEqual(self.run_publish("true", "workflow_dispatch", success=False), [])
+
     def test_wrong_report_rejects(self):
         for field, value in (("source_commit", "wrong"), ("version", "4.1.1"), ("source_ref", "main")):
             report = {"source_commit": "a" * 40, "version": "4.2.0", "source_ref": "v4.2.0"}

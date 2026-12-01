@@ -10,7 +10,7 @@
 {% endif %}
 
 <div class="usa-card">
-  <form method="post" class="js-ajax-form" novalidate action="{{ url_for('rbac.users_set_active') }}">
+  <form method="post" class="js-ajax-form" novalidate action="{{ cp_trace_action(url_for('rbac.users_set_active')) if cp_trace_action is defined else url_for('rbac.users_set_active') }}"{% if cp_trace_form %} data-cp-trace-id="{{ cp_trace_form.id }}"{% endif %}>
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <input type="hidden" name="id" value="{{ user.id }}">
     <input type="hidden" name="is_active" value="{{ target_active }}">

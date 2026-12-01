@@ -1,8 +1,15 @@
 #!/bin/bash
 # 端到端验证安装流程：Python 探测 → venv → 依赖 → 启动脚本（无需 root / yum / apt）
 set -euo pipefail
+case "$#:${1-}" in
+  0:) install_only=false ;;
+  1:--install-only) install_only=true ;;
+  *) echo "用法: bash scripts/verify_install_flow.sh [--install-only]" >&2; exit 2 ;;
+esac
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
+TMP=$(mktemp -d)
+trap 'rm -rf "$TMP"' EXIT
 PASS=0
 FAIL=0
 
@@ -13,13 +20,17 @@ echo "=== A. Python / venv 解析 ==="
 # shellcheck source=lib/python.sh
 source "$ROOT/scripts/lib/python.sh"
 cronpilot_load_runtime
-[ -n "$CRONPILOT_PY" ] && [ -x "$CRONPILOT_PY" ] && ok "CRONPILOT_PY=$CRONPILOT_PY" || bad "CRONPILOT_PY"
+if python_path=$(command -v "$CRONPILOT_PY") && [ -x "$python_path" ] && cronpilot_python_ok "$python_path"; then
+  ok "CRONPILOT_PY=$python_path"
+else
+  bad "CRONPILOT_PY"
+fi
 [ -n "$CRONPILOT_VENV" ] && ok "CRONPILOT_VENV=$CRONPILOT_VENV" || bad "CRONPILOT_VENV"
 [ -d "$CRONPILOT_VENV" ] && [ -x "$CRONPILOT_VENV/bin/python" ] && ok "venv exists" || bad "venv missing"
 
 echo ""
 echo "=== B. bootstrap_venv.sh（幂等）==="
-CRONPILOT_OFFLINE=1 bash scripts/bootstrap_venv.sh >/tmp/bootstrap.log 2>&1 && ok "bootstrap_venv (offline)" || { bad "bootstrap_venv"; tail -3 /tmp/bootstrap.log; }
+CRONPILOT_OFFLINE=1 bash scripts/bootstrap_venv.sh >"$TMP/bootstrap.log" 2>&1 && ok "bootstrap_venv (offline)" || { bad "bootstrap_venv"; tail -3 "$TMP/bootstrap.log"; }
 "$CRONPILOT_VENV/bin/python" -c "import flask, pymysql" 2>/dev/null && ok "core deps flask+pymysql" || bad "core deps"
 
 echo ""
@@ -32,10 +43,18 @@ echo ""
 echo "=== D. 生产依赖与启动脚本 ==="
 if "$CRONPILOT_VENV/bin/python" -c "import gevent" 2>/dev/null; then
   ok "gevent in venv"
+elif "$install_only"; then
+  bad "gevent in venv"
 else
   echo "SKIP gevent (macOS 常未装，Linux 上 install_production_deps.sh 会装)"
 fi
-[ -x "$CRONPILOT_VENV/bin/gunicorn" ] 2>/dev/null && ok "gunicorn in venv" || echo "SKIP gunicorn (需 install_production_deps.sh)"
+if [ -x "$CRONPILOT_VENV/bin/gunicorn" ]; then
+  ok "gunicorn in venv"
+elif "$install_only"; then
+  bad "gunicorn in venv"
+else
+  echo "SKIP gunicorn (需 install_production_deps.sh)"
+fi
 bash -n scripts/run_production.sh && ok "run_production syntax" || bad "run_production"
 grep -q 'CRONPILOT_VENV' scripts/run_production.sh && ok "run_production uses venv" || bad "run_production venv"
 
@@ -48,8 +67,6 @@ grep -q 'bootstrap_venv.sh' scripts/install_ubuntu.sh && ok "ubuntu->bootstrap" 
 
 echo ""
 echo "=== F. SQLite 配置逻辑（dry-run）==="
-TMP=$(mktemp -d)
-trap 'rm -rf "$TMP"' EXIT
 cp conf.ini.example "$TMP/conf.ini"
 "$CRONPILOT_VENV/bin/python" - <<PY
 from configparser import ConfigParser
@@ -73,7 +90,11 @@ ok "sqlite conf.ini generation"
 echo ""
 echo "=== G. cronpilot.sh 入口 ==="
 bash scripts/cronpilot.sh python | grep -q 'Venv:' && ok "cronpilot.sh python" || bad "cronpilot.sh python"
-bash scripts/cronpilot.sh test >/tmp/test.log 2>&1 && ok "cronpilot.sh test" || { bad "cronpilot.sh test"; tail -3 /tmp/test.log; }
+if "$install_only"; then
+  echo "完整单测由源码检出环境的 Python 3.10/3.11 门禁签收"
+else
+  bash scripts/cronpilot.sh test >"$TMP/test.log" 2>&1 && ok "cronpilot.sh test" || { bad "cronpilot.sh test"; tail -3 "$TMP/test.log"; }
+fi
 
 echo ""
 echo "=============================================="

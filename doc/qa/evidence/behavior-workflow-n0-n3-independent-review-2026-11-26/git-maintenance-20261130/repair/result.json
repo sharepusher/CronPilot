@@ -1,0 +1,60 @@
+{
+  "status": "BLOCKED_ADMIN_AUTHORIZATION",
+  "authorization": "2026-11-30 user approved only six owner changes and preserving maintenance; no commit/push",
+  "attempts": [
+    {
+      "command": "sudo -n chown summer:staff (six exact paths)",
+      "exit_code": 1,
+      "error": "sudo: a password is required"
+    },
+    {
+      "command": "macOS administrator privileges prompt for same six paths",
+      "exit_code": 1,
+      "error": "用户已取消 (-128)"
+    }
+  ],
+  "six_paths_unchanged": {
+    ".git/refs/remotes": {
+      "uid": 0,
+      "gid": 20,
+      "mode": 493
+    },
+    ".git/refs/remotes/origin": {
+      "uid": 0,
+      "gid": 20,
+      "mode": 493
+    },
+    ".git/refs/remotes/origin/main": {
+      "uid": 0,
+      "gid": 20,
+      "mode": 420
+    },
+    ".git/logs/refs/remotes": {
+      "uid": 0,
+      "gid": 20,
+      "mode": 493
+    },
+    ".git/logs/refs/remotes/origin": {
+      "uid": 0,
+      "gid": 20,
+      "mode": 493
+    },
+    ".git/logs/refs/remotes/origin/main": {
+      "uid": 0,
+      "gid": 20,
+      "mode": 420
+    }
+  },
+  "refs_and_reflog_bytes_unchanged": true,
+  "HEAD_and_index_unchanged": true,
+  "historical_evidence_files_checked": 2238,
+  "historical_changed_paths": [],
+  "existing_dirty_changed_paths": [],
+  "ownership_repair_completed": false,
+  "gc_executed": false,
+  "post_gc_fsck_executed": false,
+  "post_gc_commit_graph_verify_executed": false,
+  "commit": false,
+  "push": false,
+  "next_step": "Administrator must complete same exact six-path chown before approved maintenance can run. No credentials collected."
+}

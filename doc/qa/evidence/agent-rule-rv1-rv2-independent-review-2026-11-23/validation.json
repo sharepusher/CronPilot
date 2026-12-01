@@ -1,0 +1,93 @@
+{
+  "status": "REVIEW_COMPLETE_TWO_P2",
+  "targeted_methods": 14,
+  "targeted_exit": 0,
+  "skips": 0,
+  "implementation_edits": false,
+  "no_commit": true,
+  "document_checks": {
+    "status": "PASS",
+    "commands": [
+      {
+        "name": "terminology",
+        "cmd": ".venv-py311/bin/python scripts/check_terminology.py --check",
+        "exit_code": 0,
+        "log": "docs-terminology-first.log"
+      },
+      {
+        "name": "pending",
+        "cmd": "bash scripts/check_pending_sync.sh",
+        "exit_code": 0,
+        "log": "docs-pending-first.log"
+      },
+      {
+        "name": "index-tests",
+        "cmd": ".venv-py311/bin/python -m unittest tests.test_check_doc_completeness -v",
+        "exit_code": 0,
+        "log": "docs-index-tests-first.log"
+      },
+      {
+        "name": "diff",
+        "cmd": "git diff --check -- doc/index.html doc/index.md",
+        "exit_code": 0,
+        "log": "docs-diff-first.log"
+      },
+      {
+        "name": "markdown",
+        "cmd": ".venv-py311/bin/python scripts/html_docs_to_markdown.py --check",
+        "exit_code": 0,
+        "log": "docs-markdown-final.log"
+      },
+      {
+        "name": "completeness",
+        "cmd": ".venv-py311/bin/python scripts/check_doc_completeness.py --check",
+        "exit_code": 0,
+        "log": "docs-completeness-final.log"
+      },
+      {
+        "name": "links",
+        "cmd": ".venv-py311/bin/python scripts/check_doc_links.py --check",
+        "exit_code": 0,
+        "log": "docs-links-final.log"
+      }
+    ],
+    "first_failures": "docs-*-first.log; generation initially used relative path; resolved input before retrying only affected checks"
+  },
+  "http_delivery": {
+    "html": {
+      "status": 200,
+      "sha256": "d56d4b2adabeffe7b447d8fad03e6b95b718f97ce15ed3682f5dfa74fc1498ce",
+      "url": "http://127.0.0.1:5002/qa/agent-rule-rv1-rv2-independent-review-2026-11-23.html",
+      "exact_local_bytes": true
+    },
+    "md": {
+      "status": 200,
+      "sha256": "35bc5b64d03cdbbc56c083774d9c0ddd15fc6c6dbe22a2bf6f3d749f3a678c3c",
+      "url": "http://127.0.0.1:5002/qa/agent-rule-rv1-rv2-independent-review-2026-11-23.md",
+      "exact_local_bytes": true
+    }
+  },
+  "browser": {
+    "status": "PASS",
+    "tab": "9",
+    "section": "conclusion",
+    "deliverable": true,
+    "actual_page": "Two P2 findings, exact text integration and preservation, no implementation"
+  },
+  "preservation": {
+    "all_review_inputs_except_own_index_additions": "PASS",
+    "files_rechecked": 365,
+    "existing_implementation_and_evidence_changed": false,
+    "two_index_additions_only": true,
+    "readonly_development_table_names": "UNCHANGED"
+  },
+  "scope": {
+    "new_report_html_md": true,
+    "new_review_evidence_only": true,
+    "existing_modified_files": [
+      "doc/index.html",
+      "doc/index.md"
+    ],
+    "no_stage_commit_push": true
+  }
+}

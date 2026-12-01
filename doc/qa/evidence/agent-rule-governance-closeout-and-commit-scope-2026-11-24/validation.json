@@ -1,0 +1,91 @@
+{
+  "status": "RR1_RR2_CLOSED_COMMIT_SCOPE_BLOCKED",
+  "commit_created": false,
+  "push_performed": false,
+  "real_staged_entries": 0,
+  "diagnostic_test": {
+    "status": "ERROR",
+    "exit": 1,
+    "layer": "owned HEAD plus reviewed whole-file diagnostic copy; not actual workspace repair regression",
+    "reason": "missing prior uncommitted tests/test_testing_documentation.py"
+  },
+  "strict_readme": "fixed approved postimage mismatch",
+  "document_checks": {
+    "status": "PASS",
+    "commands": [
+      {
+        "name": "markdown",
+        "command": ".venv-py311/bin/python scripts/html_docs_to_markdown.py --check",
+        "exit_code": 0,
+        "log": "docs-markdown.log"
+      },
+      {
+        "name": "completeness",
+        "command": ".venv-py311/bin/python scripts/check_doc_completeness.py --check",
+        "exit_code": 0,
+        "log": "docs-completeness.log"
+      },
+      {
+        "name": "links",
+        "command": ".venv-py311/bin/python scripts/check_doc_links.py --check",
+        "exit_code": 0,
+        "log": "docs-links.log"
+      },
+      {
+        "name": "terminology",
+        "command": ".venv-py311/bin/python scripts/check_terminology.py --check",
+        "exit_code": 0,
+        "log": "docs-terminology.log"
+      },
+      {
+        "name": "pending",
+        "command": "bash scripts/check_pending_sync.sh",
+        "exit_code": 0,
+        "log": "docs-pending.log"
+      },
+      {
+        "name": "index-tests",
+        "command": ".venv-py311/bin/python -m unittest tests.test_check_doc_completeness -v",
+        "exit_code": 0,
+        "log": "docs-index-tests.log"
+      },
+      {
+        "name": "diff",
+        "command": "git diff --check -- doc/index.html doc/index.md",
+        "exit_code": 0,
+        "log": "docs-diff.log"
+      }
+    ]
+  },
+  "hook_condition": "existing pre-commit gate requires staged RELEASE_NOTES for staged rules; no auto-review rejection occurred; gate not bypassed",
+  "source_preservation": {
+    "related_source_paths": 479,
+    "all_bytes_unchanged": true,
+    "existing_owned_changes": [
+      "doc/index.html",
+      "doc/index.md"
+    ],
+    "outside_observed_excluded": [],
+    "index_only_own_line_added": true
+  },
+  "http_delivery": {
+    "html": {
+      "url": "http://127.0.0.1:5002/qa/agent-rule-governance-closeout-and-commit-scope-2026-11-24.html",
+      "status": 200,
+      "exact_local_bytes": true,
+      "sha256": "0d13a819642bbb166aa7e29d058cc9599c4c404ad2ad8b4d158bf90bb29ab4de"
+    },
+    "md": {
+      "url": "http://127.0.0.1:5002/qa/agent-rule-governance-closeout-and-commit-scope-2026-11-24.md",
+      "status": 200,
+      "exact_local_bytes": true,
+      "sha256": "00a1123c947194839ca0766232b431165941c3f59e760c49891dce28dc93e1f7"
+    }
+  },
+  "browser": {
+    "status": "PASS",
+    "tab": "13",
+    "deliverable": true
+  },
+  "commit_head_unchanged": true
+}

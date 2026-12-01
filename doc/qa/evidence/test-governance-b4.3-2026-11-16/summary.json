@@ -1,0 +1,158 @@
+{
+  "date": "2026-11-16",
+  "batch": "B4.3",
+  "accepted": true,
+  "github_contacted": false,
+  "unit": {
+    "status": "PASS",
+    "tests": 84,
+    "failures": 0,
+    "skipped": 0,
+    "boundary": "targeted only; trailing runner FAIL is intentional incomplete-matrix test"
+  },
+  "redis": {
+    "status": "PASS",
+    "scenes": [
+      {
+        "scene": "contention",
+        "status": "PASS",
+        "observations": {
+          "successful_writers": 1,
+          "distinct_connections": true,
+          "winner_retained": true,
+          "pttl_ms": 4999,
+          "client_ids": [
+            4,
+            5
+          ]
+        }
+      },
+      {
+        "scene": "ttl_successor",
+        "status": "PASS",
+        "observations": {
+          "expired_observed": true,
+          "initial_pttl_ms": 1000,
+          "new_token_distinct": true,
+          "old_release_count": 0,
+          "successor_retained": true
+        }
+      },
+      {
+        "scene": "token_release",
+        "status": "PASS",
+        "observations": {
+          "wrong_release": 0,
+          "wrong_token_retained": true,
+          "correct_release": 1,
+          "absent_after_release": true,
+          "distinct_reacquisition": true
+        }
+      },
+      {
+        "scene": "decorator_suppression",
+        "status": "PASS",
+        "observations": {
+          "body_calls": 0,
+          "holder_retained": true
+        }
+      },
+      {
+        "scene": "decorator_success",
+        "status": "PASS",
+        "observations": {
+          "body_lock_observed": true,
+          "released": true
+        }
+      },
+      {
+        "scene": "decorator_exception",
+        "status": "PASS",
+        "observations": {
+          "same_exception_propagated": true,
+          "released": true
+        }
+      },
+      {
+        "scene": "mutation_controls",
+        "status": "PASS",
+        "observations": {
+          "without_nx": {
+            "specific_rejection": "redis_nx_exclusivity",
+            "disabled_check_accepts": true
+          },
+          "without_token_comparison": {
+            "specific_rejection": "redis_successor_token_preserved",
+            "disabled_check_accepts": true
+          },
+          "observations": {
+            "without_nx": {
+              "successful_writers": 2,
+              "distinct_connections": true,
+              "winner_retained": false,
+              "pttl_ms": 4999,
+              "client_ids": [
+                4,
+                5
+              ]
+            },
+            "without_token_comparison": {
+              "expired_observed": true,
+              "initial_pttl_ms": 999,
+              "new_token_distinct": true,
+              "old_release_count": 1,
+              "successor_retained": false
+            }
+          }
+        }
+      }
+    ],
+    "environment": {
+      "server_run_id": "125b25904a36a2b2e2f89eae35bd1ede9dadc050",
+      "server_version": "6.2.19",
+      "client_version": "3.5.3",
+      "host": "127.0.0.1",
+      "port": 59848,
+      "independent_pools": true
+    },
+    "ownership": {
+      "backend": "redis",
+      "run_id": "1fc2d847092e473db6a3b566c11dc978",
+      "container_id": "f2bfdea49a8878942c044f5390a5fed4edad8b22f4725dfe8b0e2e0bb5e1465f",
+      "events": [
+        "cleanup_registered",
+        "container_created",
+        "service_ready",
+        "container_removed"
+      ],
+      "closed": true,
+      "image_id": "sha256:b7f611844a190e9c2588502856f17b049d15b6c3f2c1a7f717fab2944147ea8a",
+      "port": 59848,
+      "server_identity": "125b25904a36a2b2e2f89eae35bd1ede9dadc050",
+      "daemon": "e6bd6d86-84d4-46cb-8fa7-585346041729",
+      "cleanup": "PASS"
+    },
+    "source_stable": true,
+    "exit_code": 0
+  },
+  "preserved_environment_error": "docker_command_failed",
+  "preservation": {
+    "watched": 1373,
+    "original_evidence_changes": [],
+    "product_changes": [],
+    "workflow_changes": [],
+    "original_fake_test_unchanged": true,
+    "tested_b4_sources_match_current": true
+  },
+  "archive": {
+    "status": "PASS",
+    "members": 32
+  },
+  "not_run": [
+    "B4.4 not advanced in this Redis batch",
+    "remote Actions by user restriction",
+    "renewal/long-running tasks beyond TTL/HA/failover outside scope"
+  ],
+  "failed_gate": "Existing Unreleased version consistency; see checks.json for current output",
+  "note": "Expected ProbeFailure traceback retained in stderr; product Lua and default TTL unchanged"
+}

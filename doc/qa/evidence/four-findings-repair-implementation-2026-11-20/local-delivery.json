@@ -1,0 +1,43 @@
+{
+  "status": "PASS",
+  "http": [
+    {
+      "url": "http://127.0.0.1:5001/docs/qa/four-findings-repair-delivery-2026-11-20.html",
+      "status": 200,
+      "bytes_match": true
+    },
+    {
+      "url": "http://127.0.0.1:5001/docs/qa/four-findings-repair-delivery-2026-11-20.md",
+      "status": 200,
+      "bytes_match": true
+    },
+    {
+      "url": "http://127.0.0.1:5001/docs/qa/evidence/four-findings-repair-implementation-2026-11-20/r5-signed-gates.tar.gz",
+      "status": 200,
+      "bytes_match": true
+    },
+    {
+      "url": "http://127.0.0.1:5001/docs/qa/evidence/four-findings-repair-implementation-2026-11-20/r3-final-navigation.tar.gz",
+      "status": 200,
+      "bytes_match": true
+    }
+  ],
+  "login_status": 200,
+  "browser_opened": true,
+  "browser_observed_status": "R0—R5完成：四项修复范围内全部必需验收通过。",
+  "database_tables_check": {
+    "command": [
+      "sqlite3",
+      "datas/job_log.sqlite",
+      ".tables"
+    ],
+    "exit_code": 0,
+    "stdout": "alembic_version                   rbac_audit_logs                 \napscheduler_jobs                  rbac_registration_request_groups\ncp_schema_flags                   rbac_registration_requests      \ncron_infos                        rbac_users                      \njob_health                        resource_groups                 \njob_log                           tags                            \njob_log_events                    task_groups                     \njob_log_items                     task_tags                       \noperation_log                     user_groups                     \n",
+    "stderr": ""
+  },
+  "service": "original port 5001 retained; no product app bytes changed; not restarted",
+  "fixture_cleanup": "all owned browser services stopped, real Docker cleanup PASS",
+  "commit": "NOT_REQUESTED",
+  "design_status_metadata": "aligned with explicit confirmation; original rev.1 solution preserved",
+  "final_markdown_sync": "PASS"
+}

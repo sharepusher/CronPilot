@@ -1,0 +1,20 @@
+from pathlib import Path
+import hashlib,json,subprocess,sys,difflib
+r=Path.cwd();e=r/'doc/qa/evidence/agent-execution-method-postmortem-2026-11-25/nw1-clarification-20261126';e.mkdir(exist_ok=False);H=lambda x:hashlib.sha256(x).hexdigest();paths=['.cursor/rules/cronpilot-project.mdc','.cursor/rules/cronpilot-testing.mdc','AGENTS.md','tests/README.md','doc/design/unittest-discovery-minimal-convergence-design-2026-11-25.html','doc/design/unittest-discovery-minimal-convergence-design-2026-11-25.md','doc/index.html','doc/index.md'];history={str(p.relative_to(r)):H(p.read_bytes()) for p in (r/'doc/qa/evidence').rglob('*') if p.is_file() and e not in p.parents}
+b={'head':subprocess.check_output(['git','rev-parse','HEAD']).decode().strip(),'paths':{n:H((r/n).read_bytes()) for n in paths},'history':history,'staged_diff_sha256':H(subprocess.check_output(['git','diff','--cached','--binary']))};(e/'before.json').write_text(json.dumps(b,ensure_ascii=False,indent=2)+'\n')
+for n in [paths[0],paths[4]]:(e/(n.replace('/','__')+'.before.log')).write_bytes((r/n).read_bytes())
+old='不扩大搜索或为单文件逐次启动外部工具。';new='不无依据扩大搜索；对可批量处理的清单，不逐文件启动外部工具。'
+p=r/paths[0];before=p.read_text();assert before.count(old)==1;after=before.replace(old,new,1);p.write_text(after);assert p.read_text().replace(new,old,1)==before
+(e/'rule-diff.log').write_text(''.join(difflib.unified_diff(before.splitlines(True),after.splitlines(True),fromfile='NW1-before/project',tofile='NW1-after/project')))
+(e/'authorization.json').write_text(json.dumps({'date':'2026-11-26','confirmation':'确认，按 NW1 建议仅对 P-E2 查询措辞做最小澄清，补上“无依据”和“可批量处理的清单”限定，保留必要跨文件调查和单文件操作。保留强制验收、历史证据及已有暂存改动，不恢复旧 pin、不扩展框架，完成后给出验证结果，先不要 commit。','old':old,'new':new},ensure_ascii=False,indent=2)+'\n')
+p=r/paths[4];s=p.read_text();assert s.count(old)==1;s=s.replace(old,new,1)
+s=s.replace('N0–N3完成：行为/流程规范rev.1四段文字已原位落地，场景对照及当前引用回归通过；文档/保全结果见§18。按最新用户要求不commit，不恢复退役旧pin','N0–N3已完成；NW1按用户确认仅澄清P-E2查询限定，实施及验证见§19。其它规则和暂存保持，不commit，不恢复退役旧pin')
+section='''<h2 id="nw1-clarification">19. NW1查询措辞最小澄清（2026-11-26）</h2><p>用户确认按独立Review的NW1建议，限定“无依据”和“可批量处理的清单”。本轮仅替换P-E2查询段内一处短语，其余文字、规则frontmatter、强制验收和旧工具退役边界不变。§16显示当前有效文字；原N0–N3批准前像、实施记录和独立审查结论仍作为历史保留，不以此次澄清重签历史。</p>
+<p>原句：<code>不扩大搜索或为单文件逐次启动外部工具。</code><br>现句：<code>不无依据扩大搜索；对可批量处理的清单，不逐文件启动外部工具。</code></p>
+<p>语义对照：①API实际实现/依赖线索所需的跨文件调查继续允许；②必要单文件读取、检查或操作继续允许；③无依据扩搜仍避免；④可批量清单逐文件启动外部工具仍避免。P08/P24等必需读取/搜索及所有验收/失效条件仍适用，不恢复旧CLI/测试或旧pin、不新增框架/台账/测试入口。</p>
+<p>验证：本轮替换逆变换后project规则与起点逐字节相同；testing规则、AGENTS、README、索引、既有暂存diff与HEAD保持；历史证据只读保留；执行文档同步/完整性/链接/术语/pending/diff检查。没有业务/测试工具变化，不重启产品或重跑完整业务验收。实际结果与本轮精确diff见<a href="../qa/evidence/agent-execution-method-postmortem-2026-11-25/nw1-clarification-20261126/results.json">验证原件</a>及<a href="../qa/evidence/agent-execution-method-postmortem-2026-11-25/nw1-clarification-20261126/rule-diff.log">最小差量</a>。</p>
+<p>七要素复盘：定位为P-E2查询句；根因为禁止措辞缺少适用限定；盲区是与批准稿一致不能证明语义清晰；最小修复为一次短语替换；防护为上述两允许/两避免场景与字节逆变换；同类核对P08/P24及验收/退役边界；新增预防是在本句直接写明限制对象，并保留四种具体场景，避免把必要调查及单文件操作误判为低效。</p>
+'''
+s=s.replace('</main>',section+'</main>',1);p.write_text(s);sys.path.insert(0,str(r/'scripts'));from html_docs_to_markdown import html_to_md
+p.with_suffix('.md').write_text(html_to_md(p.resolve()))
+(e/'results.json').write_text('{"status":"IN_PROGRESS","scope":"NW1 one-phrase clarification only"}\n');(e/'executor.log').write_bytes(Path(__file__).read_bytes());print('NW1 single replacement complete; all other rule bytes preserved')

@@ -1,0 +1,43 @@
+{
+  "date": "2026-11-06",
+  "scope": "B0/B1 independent review; application and test implementation unchanged; no production task or DB mutation.",
+  "head": "764a3ad117eb0cff4335eb4bb843144d949937f7",
+  "python": "3.11.4",
+  "flask": "2.3.3",
+  "apiflask": "2.4.0",
+  "b1_fingerprints_match": true,
+  "reviewed_sha256": {
+    "app/__init__.py": "3a019b3593ce1aa18148b9354f56863432435e5252888c0be04fefd6a5803a29",
+    "app/logging_config.py": "9ffe240a4c1345ee6bf32a9ae8c1409950edc0c828739e707ef11d1680522845",
+    "app/request_tracking.py": "afa441efa257284c6de98a12d80c16e57b1de172a8601be666875c1aea30698d",
+    "tests/test_request_tracking.py": "f3ec6a3ed5b56fb44c34b38af2c374cd8060ff9070bc60fd0bc2f4e0c9d4f97a",
+    "tests/test_request_tracking_integration.py": "a5deb6a4f586df35315c4b6927f34704b74e2f46fc96a6100d2b3dc6215033e7"
+  },
+  "b0_frozen_snapshot_unchanged": true,
+  "commands": [
+    {
+      "command": "TEST_DATABASE_URL=sqlite:///:memory: CRONPILOT_SCHEDULER_ENABLED=false .venv-py311/bin/python -m unittest tests.test_request_tracking tests.test_request_tracking_integration tests.test_logging_format tests.test_import_smoke -q",
+      "result": "30 tests passed: 16 new unit + 2 new integration + 3 existing formatter + 9 existing import tests"
+    },
+    {
+      "command": ".venv-py311/bin/python doc/qa/evidence/request-id-b1-2026-11-05/probe_http_compatibility.py",
+      "result": "94 metadata comparisons passed; this replay refreshed the B1 replayable output by script design; review copy: compatibility-replay.json; B0 frozen snapshot not overwritten"
+    },
+    {
+      "command": ".venv-py311/bin/ruff check app/",
+      "result": "All checks passed"
+    },
+    {
+      "command": ".venv-py311/bin/python doc/qa/evidence/request-id-b1-review-2026-11-06/probe_lifecycle.py",
+      "result": "Fault reproduction confirmed; not a fix acceptance test"
+    },
+    {
+      "command": ".venv-py311/bin/python doc/qa/evidence/request-id-b1-review-2026-11-06/probe_negative_guard.py",
+      "result": "No-op control false PASS confirmed"
+    },
+    {
+      "command": ".venv-py311/bin/python doc/qa/evidence/request-id-b1-review-2026-11-06/probe_rotation.py",
+      "result": "Two processes, same temp log, same forced rotation boundary: 2 of 4 records missing; existing deployment risk"
+    }
+  ]
+}

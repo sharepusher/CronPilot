@@ -3,7 +3,7 @@
 <h1>发布资产与源码归档边界规范</h1>
 <p>版本：v1.0 · 日期：2026-10-27 · 状态：<strong>已确认并实施（R1–R3；R4 已完成本地演练，待下一 tag 端到端执行）</strong> · 目标版本：4.1.2 起的所有发布</p>
 
-<h2>1. 问题</h2>
+<p>2026-11-11测试治理B1勘误：验收命令模块按当前代码改为tests.test_release_asset；原历史发布结论保持原日期。</p><h2>1. 问题</h2>
 <p>GitHub Release 页面会自动显示 <code>Source code (zip)</code> 与 <code>Source code (tar.gz)</code>。它们是 tag 对应的完整仓库快照，包含经审计保留的历史文档截图；因此体积可达二十余 MiB。虽然项目已能生成约 0.61 MiB 的白名单安装包 <code>cronpilot-&lt;version&gt;.tar.gz</code>，但发布页面和自动化没有把二者的职责边界变成不可遗漏的发布契约，下载者仍可能误将 Source code 当成部署包。</p>
 
 <h2>2. 根因</h2>
@@ -46,7 +46,7 @@
 <h2>6. 验收</h2>
 <ol>
 <li><code>python scripts/build_release_asset.py --version X.Y.Z --ref vX.Y.Z --output /tmp/cronpilot-X.Y.Z.tar.gz</code> 与 <code>python scripts/check_release_asset.py --archive /tmp/cronpilot-X.Y.Z.tar.gz --version X.Y.Z</code> 均通过，且校验器报告中无历史截图。</li>
-<li><code>python -m unittest tests.test_extract_release_notes -v</code> 覆盖资产小节缺失、提示文本缺失和合格文案三类情形。</li>
+<li><code>python -m unittest tests.test_release_asset -v</code> 覆盖资产小节缺失、提示文本缺失和合格文案三类情形。</li>
 <li>工作流静态检查确认上传资产恰为 tar、sha256、build.json，并有发布后 <code>gh release view</code> 断言。</li>
 <li>从 GitHub Release 页面下载自定义 tar 后，校验 SHA-256 与构建报告一致；自动 Source code 只作为完整源码快照存在，Release 正文明确其不适用于生产部署。</li>
 <li>不修改 <code>v4.1.1</code> tag；规范仅对确认后的下一版本生效。</li>

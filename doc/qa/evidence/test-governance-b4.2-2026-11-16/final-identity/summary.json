@@ -1,0 +1,224 @@
+{
+  "date": "2026-11-16",
+  "batch": "B4.2",
+  "accepted": true,
+  "github_contacted": false,
+  "unit": {
+    "status": "PASS",
+    "tests": 74,
+    "skipped": 0,
+    "log": ".artifacts/b4.2-20261116/frozen-configured74-unit.log"
+  },
+  "sqlite": {
+    "status": "PASS",
+    "scenes": [
+      {
+        "scene": "fresh_read",
+        "status": "PASS",
+        "observations": {
+          "identity_map_stale": true,
+          "independent_read_current": true,
+          "caller_pending_work_untouched": true
+        }
+      },
+      {
+        "scene": "paused_jobstore",
+        "status": "PASS",
+        "observations": [
+          "cron_replacement_paused",
+          "date_replacement_paused",
+          "wrapper_temporarily_unpaused",
+          "base_modify_paused",
+          "missing_job_rejected",
+          "failed_ack_can_be_applied",
+          "stale_pause_can_override_concurrent_resume",
+          "restart_preserves_pause",
+          "explicit_resume_cron_and_date",
+          "zero_task_executions"
+        ]
+      },
+      {
+        "scene": "file_lock_calibration",
+        "status": "PASS",
+        "observations": {
+          "status": "calibration_passed",
+          "run_id": "1294200c70ac01de",
+          "calibration": [
+            {
+              "mode": "DELETE",
+              "unprotected": {
+                "state": "committed"
+              },
+              "protected": {
+                "state": "busy",
+                "code": 5
+              },
+              "after_release": {
+                "state": "committed"
+              },
+              "passed": true
+            },
+            {
+              "mode": "WAL",
+              "unprotected": {
+                "state": "committed"
+              },
+              "protected": {
+                "state": "busy",
+                "code": 5
+              },
+              "after_release": {
+                "state": "committed"
+              },
+              "passed": true
+            }
+          ],
+          "temporary_files_removed": true
+        }
+      }
+    ],
+    "source_stable": true,
+    "result": ".artifacts/b4.2-20261116/sqlite-frozen-configured/result.json"
+  },
+  "mysql": {
+    "status": "PASS",
+    "exit_code": 0,
+    "source_stable": true,
+    "cleanup": "PASS",
+    "scenes": [
+      {
+        "scene": "user_edit_mysql",
+        "status": "PASS"
+      },
+      {
+        "scene": "tag_delete_mysql",
+        "status": "PASS"
+      },
+      {
+        "scene": "cron_edit_mysql",
+        "status": "PASS"
+      },
+      {
+        "scene": "fresh_read_mysql",
+        "status": "PASS"
+      },
+      {
+        "scene": "paused_jobstore_mysql",
+        "status": "PASS"
+      },
+      {
+        "scene": "lock_disconnect_mysql",
+        "status": "PASS"
+      }
+    ],
+    "transport": {
+      "tls_cipher": "TLS_AES_256_GCM_SHA384",
+      "ca_verified": true,
+      "hostname_check": false,
+      "identity": "owned container plus per-instance CA",
+      "auth_plugin": "caching_sha2_password",
+      "control": {
+        "owned_ca_connection": "PASS",
+        "untrusted_ca_rejected": true
+      }
+    },
+    "source_manifest": ".artifacts/b4.2-20261116/mysql-frozen-configured/result.json",
+    "instance_identity": {
+      "backend": "mysql",
+      "run_id": "ec7cd0e50b5248b286885d69af1cb1af",
+      "container_id": "f747670c40ae8d725ddc661b5fe838234fabb4f0e7d61ee53aa79094c2acba7e",
+      "events": [
+        "cleanup_registered",
+        "container_created",
+        "service_ready",
+        "container_removed"
+      ],
+      "closed": true,
+      "image_id": "sha256:c62ad261f3b62ee5f30c1841801f6edbc6104a9f39f1e3457fbcae69462589ab",
+      "port": 58947,
+      "server_identity": "f4a17fcd-e184-11f1-9997-228edc78f496",
+      "daemon": "e6bd6d86-84d4-46cb-8fa7-585346041729",
+      "cleanup": "PASS"
+    },
+    "prior_errors_preserved": [
+      "readiness-diagnostic",
+      "tls-diagnostic",
+      "mysql-full-attempt",
+      "mysql-recovered-attempt",
+      "mysql-provenance-final",
+      "mysql-identity-verified",
+      "mysql-owned-final",
+      "mysql-stable-final",
+      "mysql-frozen-final"
+    ]
+  },
+  "original_assertions": [
+    {
+      "path": "scripts/verify_task_tag_delete_mysql.py",
+      "original": 6,
+      "current": 6,
+      "original_assertions_preserved": true
+    },
+    {
+      "path": "scripts/verify_cron_edit_noop_mysql.py",
+      "original": 17,
+      "current": 17,
+      "original_assertions_preserved": true
+    },
+    {
+      "path": "scripts/verify_w2_lock_calibration.py",
+      "original": 17,
+      "current": 18,
+      "original_assertions_preserved": true
+    }
+  ],
+  "preservation": {
+    "watched_files": 1212,
+    "protected_files": 1070,
+    "protected_changes": [
+      ".github/workflows/smoke-routes.yml"
+    ],
+    "other_changes": [
+      ".github/workflows/release-asset.yml",
+      ".github/workflows/unit-tests.yml",
+      ".github/workflows/smoke-routes.yml"
+    ],
+    "note": "Other workspace product drift reported independently; no claim that all watched product bytes are unchanged",
+    "original_evidence_assets_changed": [],
+    "workspace_workflow_drift": [
+      ".github/workflows/smoke-routes.yml"
+    ]
+  },
+  "archive_roundtrip": {
+    "status": "PASS",
+    "members": 139
+  },
+  "source_members": [
+    "scripts/backend_test_resources.py",
+    "scripts/verify_backend_contracts.py",
+    "scripts/verify_user_edit_transaction_mysql.py",
+    "scripts/verify_task_tag_delete_mysql.py",
+    "scripts/verify_cron_edit_noop_mysql.py",
+    "scripts/verify_w2_fresh_read.py",
+    "scripts/verify_paused_jobstore_w0.py",
+    "scripts/verify_w2_lock_calibration.py",
+    "tests/test_backend_mysql_contracts.py",
+    "tests/test_backend_test_resources.py"
+  ],
+  "remaining": [
+    "B4.3 and B4.4 not implemented",
+    "remote CI not run by user restriction",
+    "existing Unreleased version gate FAIL",
+    "old process overwrite counterexample reproduced; no product risk fix claimed",
+    "Docker deeper VM network root cause not proven; recovery observed without global changes"
+  ],
+  "frozen_source": {
+    "provenance": ".artifacts/b4.2-20261116/frozen-source.json",
+    "source_archive": ".artifacts/b4.2-20261116/frozen-sources.tar",
+    "origin_head": "764a3ad117eb0cff4335eb4bb843144d949937f7",
+    "dirty": true,
+    "no_new_commit": true,
+    "remote_contacted": false,
+    "b4_sources_match_current": true
+  }
+}

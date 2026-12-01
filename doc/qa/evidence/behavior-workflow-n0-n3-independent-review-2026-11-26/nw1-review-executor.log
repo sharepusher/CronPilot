@@ -1,0 +1,22 @@
+from pathlib import Path
+import hashlib,json,subprocess,difflib
+r=Path.cwd();e=r/'doc/qa/evidence/agent-execution-method-postmortem-2026-11-25/nw1-clarification-20261126';dest=r/'doc/qa/evidence/behavior-workflow-n0-n3-independent-review-2026-11-26';H=lambda v:hashlib.sha256(v).hexdigest();g=lambda *v:subprocess.check_output(['git',*v]);b=json.loads((e/'before.json').read_text());res=json.loads((e/'results.json').read_text());auth=json.loads((e/'authorization.json').read_text())
+expected_old='不扩大搜索或为单文件逐次启动外部工具。';expected_new='不无依据扩大搜索；对可批量处理的清单，不逐文件启动外部工具。'
+assert auth['old']==expected_old and auth['new']==expected_new
+p=r/'.cursor/rules/cronpilot-project.mdc';pre=(e/'.cursor__rules__cronpilot-project.mdc.before.log').read_bytes();cur=p.read_bytes();assert H(pre)==b['paths'][str(p.relative_to(r))];assert pre.count(expected_old.encode())==1;assert cur==pre.replace(expected_old.encode(),expected_new.encode(),1)
+computed=''.join(difflib.unified_diff(pre.decode().splitlines(True),cur.decode().splitlines(True),fromfile='NW1-before/project',tofile='NW1-after/project'));assert computed==(e/'rule-diff.log').read_text()
+unchanged=['.cursor/rules/cronpilot-testing.mdc','AGENTS.md','tests/README.md','doc/index.html','doc/index.md']
+for n in unchanged:assert H((r/n).read_bytes())==b['paths'][n],n
+for n,sha in b['history'].items():assert H((r/n).read_bytes())==sha,n
+head=g('rev-parse','HEAD').decode().strip();assert head==res['preservation']['HEAD_after'];assert g('rev-parse',head+'^').decode().strip()==b['head'];assert g('show',head+':.cursor/rules/cronpilot-project.mdc')==cur
+retired=['scripts/verify_agent_rule_repair.py','tests/test_agent_rule_repair.py'];deleted=g('diff','--binary',b['head'],head,'--',*retired);assert H(deleted)==b['staged_diff_sha256'];assert not g('diff','--cached','--binary')
+for n in retired:assert not (r/n).exists()
+base='doc/design/unittest-discovery-minimal-convergence-design-2026-11-25';html=(r/(base+'.html')).read_text();committed=g('show',head+':'+base+'.html').decode();assert '收尾观察到并行提交32cc631' in html and '收尾观察到并行提交32cc631' not in committed
+assert json.loads(g('show',head+':'+str((e/'results.json').relative_to(r))))['status']=='IN_PROGRESS'
+assert res['preservation']['cached_diff_unchanged'] is False and res['preservation']['HEAD_unchanged'] is False
+assert res['preservation']['history_hashes_unchanged'] and res['preservation']['historical_evidence_files']==len(b['history'])
+assert res['rule']['inverse_byte_equality'] and res['rule']['new']==expected_new
+sysfiles=[p,r/(base+'.html'),r/(base+'.md'),e/'results.json',r/'.cursor/rules/cronpilot-testing.mdc',r/'AGENTS.md',r/'tests/README.md']
+snapshot={str(p.relative_to(r)):H(p.read_bytes()) for p in sysfiles};history={str(p.relative_to(r)):H(p.read_bytes()) for p in e.rglob('*') if p.is_file()}
+a={'result':'PASS','scope':'Independent NW1 source/semantics/preservation and external-commit-note review; no executable framework added','HEAD':head,'checks':{'authorization_exact':True,'single_exact_replacement':True,'reverse_bytes_equal':True,'saved_rule_diff_matches_actual':True,'mandatory_entry_files_unchanged':unchanged,'historical_evidence_hashes_verified':len(b['history']),'prior_staged_deletions_exactly_preserved_in_commit':True,'current_index_empty':True,'parallel_commit_contains_rule':True,'parallel_commit_result_was_IN_PROGRESS':True,'final_note_and_result_are_post_commit_unstaged':True},'manual_semantics':{'necessary_cross_file':'Allowed by specific investigation/API implementation/source-change clauses; new phrase only limits unjustified expansion','necessary_single_file':'Allowed by P-E2 first sentence; batchable-list scope does not ban single-file work','mandatory_acceptance':'All original project bytes outside exact replacement and testing/AGENTS/README unchanged','remaining_conflicts':'No new actionable conflict or duplicate command-card requirement found'},'review_start_files':snapshot,'NW1_evidence_hashes':history,'cached_diff_sha256':H(g('diff','--cached','--binary')),'limits':'No claim of product/full-suite/browser acceptance, future agent compliance, or authorship of external commit.'}
+(dest/'nw1-review.json').write_text(json.dumps(a,ensure_ascii=False,indent=2)+'\n');(dest/'nw1-review-executor.log').write_bytes(Path(__file__).read_bytes());print(json.dumps({'result':'PASS','history_verified':len(b['history']),'rule':'one exact substitution','staged_deletions':'exact bytes preserved in parallel commit','post_commit_notes':'consistent'},ensure_ascii=False))

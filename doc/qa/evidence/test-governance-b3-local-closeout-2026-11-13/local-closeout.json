@@ -1,0 +1,118 @@
+{
+  "observed_date": "2026-11-13",
+  "source_head": "764a3ad117eb0cff4335eb4bb843144d949937f7",
+  "origin_dirty": true,
+  "private_fixture_commit": "13cf030ace2c5a75a2fc28708fb63ee26ac659eb",
+  "fixture_is_remote_commit": false,
+  "root_source_bytes_and_modes_equal_tested_snapshot": false,
+  "production_source_bytes_and_modes_equal_tested_snapshot": true,
+  "added_acceptance_tools_after_freeze": [
+    "scripts/serve_request_id_acceptance_browser.py",
+    "scripts/verify_request_id_acceptance.py",
+    "scripts/verify_request_id_controlled.py",
+    "tests/test_request_id_acceptance.py"
+  ],
+  "unit": {
+    "status": "PASS",
+    "run": 1380,
+    "passed": 1356,
+    "skipped": 24,
+    "failures": [],
+    "errors": []
+  },
+  "behavior": [
+    {
+      "gate": "js",
+      "status": "PASS",
+      "scenes": 6
+    },
+    {
+      "gate": "http",
+      "status": "PASS",
+      "scenes": 11
+    },
+    {
+      "gate": "browser",
+      "status": "PASS",
+      "scenes": 14
+    }
+  ],
+  "checks": [
+    {
+      "name": "image-assets",
+      "status": "PASS"
+    },
+    {
+      "name": "old-evidence-preservation",
+      "status": "PASS"
+    },
+    {
+      "name": "doc-completeness",
+      "status": "PASS"
+    },
+    {
+      "name": "doc-links",
+      "status": "PASS"
+    },
+    {
+      "name": "html-markdown",
+      "status": "PASS"
+    },
+    {
+      "name": "postmortem",
+      "status": "PASS"
+    },
+    {
+      "name": "old-image-migration",
+      "status": "PASS"
+    },
+    {
+      "name": "opt",
+      "status": "PASS"
+    },
+    {
+      "name": "pending-sync",
+      "status": "PASS"
+    },
+    {
+      "name": "diff",
+      "status": "PASS"
+    },
+    {
+      "name": "terminology",
+      "status": "PASS"
+    },
+    {
+      "name": "version",
+      "status": "FAIL"
+    },
+    {
+      "name": "ruff",
+      "status": "PASS"
+    }
+  ],
+  "visual": {
+    "status": "NOT_RUN",
+    "candidate": "CANDIDATE",
+    "approval": "PENDING",
+    "recaptured_this_batch": false,
+    "trusted_ref_modified": false
+  },
+  "remote": {
+    "status": "NOT_RUN",
+    "reason": "user_explicitly_prohibited_github_connection",
+    "queried_this_batch": false,
+    "upload_or_dispatch_planned": false
+  },
+  "limitations": [
+    "Local Python 3.11 only; remote Python 3.8-3.11 matrix not validated",
+    "11 integration methods skipped by discovery passed separately in owned HTTP gate; do not double-count",
+    "13 release-publishing methods skipped because jq unavailable locally; remote execution remains unverified",
+    "Version gate fails on real Unreleased content; no release status changed"
+  ],
+  "scope": "B3 local closeout only; historical execution results retained, no new unit/browser run",
+  "local_scope_closed": true,
+  "all_acceptance_passed": false,
+  "github_connection_allowed": false,
+  "historical_results_source": "test-governance-b3-closeout-2026-11-13/summary.json"
+}

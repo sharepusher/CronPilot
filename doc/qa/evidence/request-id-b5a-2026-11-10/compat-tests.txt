@@ -1,0 +1,88 @@
+test_list_shows_run_now_for_admin (tests.test_cron_run_now.TestCronListRunNowButton.test_list_shows_run_now_for_admin) ... pending_registration_count: DB query failed
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 1967, in _exec_single_context
+    self.dialect.do_execute(
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/sqlalchemy/engine/default.py", line 941, in do_execute
+    cursor.execute(statement, parameters)
+sqlite3.OperationalError: no such table: rbac_registration_requests
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/app/rbac/__init__.py", line 53, in _get_pending_reg_count
+    return repo.get_pending_count_all()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/summer/projects/opensource/CronPilot/app/repositories/registration_request_repository.py", line 117, in get_pending_count_all
+    return self.session.scalar(stmt) or 0
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/sqlalchemy/orm/scoping.py", line 1843, in scalar
+    return self._proxied.scalar(
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/sqlalchemy/orm/session.py", line 2410, in scalar
+    return self._execute_internal(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/sqlalchemy/orm/session.py", line 2247, in _execute_internal
+    result: Result[Any] = compile_state_cls.orm_execute_statement(
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/sqlalchemy/orm/context.py", line 305, in orm_execute_statement
+    result = conn.execute(
+             ^^^^^^^^^^^^^
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 1418, in execute
+    return meth(
+           ^^^^^
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/sqlalchemy/sql/elements.py", line 515, in _execute_on_connection
+    return connection._execute_clauseelement(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 1640, in _execute_clauseelement
+    ret = self._execute_context(
+          ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 1846, in _execute_context
+    return self._exec_single_context(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 1986, in _exec_single_context
+    self._handle_dbapi_exception(
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 2355, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 1967, in _exec_single_context
+    self.dialect.do_execute(
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/sqlalchemy/engine/default.py", line 941, in do_execute
+    cursor.execute(statement, parameters)
+sqlalchemy.exc.OperationalError: (sqlite3.OperationalError) no such table: rbac_registration_requests
+[SQL: SELECT count(*) AS count_1 
+FROM rbac_registration_requests 
+WHERE rbac_registration_requests.status = ?]
+[parameters: ('pending',)]
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+ok
+test_run_url_already_contains_id_param (tests.test_cron_run_now.TestCronListRunNowButton.test_run_url_already_contains_id_param)
+Redesign AJAX 通过 POST body 传 id，脚本中不得拼接 ?id= 查询参数。 ... ok
+test_viewer_no_run_now_button (tests.test_cron_run_now.TestCronListRunNowButton.test_viewer_no_run_now_button) ... ok
+test_vue_mount_point_data_attrs_present (tests.test_cron_run_now.TestCronListRunNowButton.test_vue_mount_point_data_attrs_present)
+Dashboard delegates status changes to the loaded shared module. ... ok
+test_vue_mount_point_viewer_no_write_or_retire_url (tests.test_cron_run_now.TestCronListRunNowButton.test_vue_mount_point_viewer_no_write_or_retire_url)
+viewer 无 cron:write：无立即执行/编辑/下线操作按钮。 ... ok
+test_admin_run_now_success (tests.test_cron_run_now.TestCronRunNow.test_admin_run_now_success) ... ok
+test_busy_task_rejected (tests.test_cron_run_now.TestCronRunNow.test_busy_task_rejected) ... ok
+test_missing_url_rejected (tests.test_cron_run_now.TestCronRunNow.test_missing_url_rejected) ... ok
+test_paused_task_rejected (tests.test_cron_run_now.TestCronRunNow.test_paused_task_rejected) ... ok
+test_retired_task_rejected (tests.test_cron_run_now.TestCronRunNow.test_retired_task_rejected) ... ok
+test_viewer_forbidden (tests.test_cron_run_now.TestCronRunNow.test_viewer_forbidden) ... ok
+test_dashboard_run_action_has_one_task_id (tests.test_cron_ops_integration.TestRunNowIntegration.test_dashboard_run_action_has_one_task_id)
+Dashboard 行操作必须把该任务 ID 仅作为一次函数参数传入。 ... skipped 'No CronPilot service on :5001 or :5860; set CRONPILOT_BASE_URL or start the service'
+test_run_now_with_csrf_header_passes_csrf_check (tests.test_cron_ops_integration.TestRunNowIntegration.test_run_now_with_csrf_header_passes_csrf_check)
+带 X-CSRFToken header 的 POST 通过 CSRF 校验（errcode 由业务层决定，非 csrf 错误）。 ... skipped 'No CronPilot service on :5001 or :5860; set CRONPILOT_BASE_URL or start the service'
+test_run_now_without_csrf_is_rejected (tests.test_cron_ops_integration.TestRunNowIntegration.test_run_now_without_csrf_is_rejected)
+不带 X-CSRFToken header 的 POST 应被 CSRF 拦截（403 或 errcode!=0 且 errmsg 含 csrf）。 ... skipped 'No CronPilot service on :5001 or :5860; set CRONPILOT_BASE_URL or start the service'
+test_dashboard_toggle_action_has_one_task_id (tests.test_cron_ops_integration.TestUpdateStatusIntegration.test_dashboard_toggle_action_has_one_task_id)
+Dashboard 的状态菜单必须把该任务 ID 仅作为一次函数参数传入。 ... skipped 'No CronPilot service on :5001 or :5860; set CRONPILOT_BASE_URL or start the service'
+test_update_status_with_csrf_header_passes_csrf_check (tests.test_cron_ops_integration.TestUpdateStatusIntegration.test_update_status_with_csrf_header_passes_csrf_check)
+带 X-CSRFToken header 通过 CSRF 校验。 ... skipped 'No CronPilot service on :5001 or :5860; set CRONPILOT_BASE_URL or start the service'
+test_update_status_without_csrf_is_rejected (tests.test_cron_ops_integration.TestUpdateStatusIntegration.test_update_status_without_csrf_is_rejected)
+不带 X-CSRFToken 的 POST 应被拒。 ... skipped 'No CronPilot service on :5001 or :5860; set CRONPILOT_BASE_URL or start the service'
+test_viewer_cannot_toggle (tests.test_cron_ops_integration.TestUpdateStatusIntegration.test_viewer_cannot_toggle)
+viewer 角色无 cron:write，update_status 应返回 403。 ... skipped 'No CronPilot service on :5001 or :5860; set CRONPILOT_BASE_URL or start the service'
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.976s
+
+OK (skipped=7)

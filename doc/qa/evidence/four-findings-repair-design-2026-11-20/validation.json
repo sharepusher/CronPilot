@@ -1,0 +1,96 @@
+{
+  "status": "PASS",
+  "scope": "design documents only; no repair implementation or acceptance run",
+  "results": [
+    {
+      "command": [
+        ".venv-py311/bin/python",
+        "scripts/check_doc_completeness.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "OK: 469 HTML files all registered in index.html, 0 broken refs\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        ".venv-py311/bin/python",
+        "scripts/check_doc_links.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "✓ 文档链接检查通过（扫描 3744 个引用，0 broken）。\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        ".venv-py311/bin/python",
+        "scripts/html_docs_to_markdown.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "OK: all generated doc/*.md match HTML sources\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        ".venv-py311/bin/python",
+        "-m",
+        "unittest",
+        "tests.test_check_doc_completeness",
+        "-v"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "test_accepts_well_formed_list (tests.test_check_doc_completeness.TestIndexStructureGate.test_accepts_well_formed_list) ... ok\ntest_detects_cut_paste_corruption (tests.test_check_doc_completeness.TestIndexStructureGate.test_detects_cut_paste_corruption) ... ok\ntest_detects_unclosed_block_tag (tests.test_check_doc_completeness.TestIndexStructureGate.test_detects_unclosed_block_tag) ... ok\ntest_ignores_attribute_text_inside_code_samples (tests.test_check_doc_completeness.TestIndexStructureGate.test_ignores_attribute_text_inside_code_samples) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.001s\n\nOK\n"
+    },
+    {
+      "command": [
+        "bash",
+        "scripts/check_pending_sync.sh"
+      ],
+      "exit_code": 0,
+      "stdout": "OK: pending_sync guards\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "sqlite3",
+        "datas/job_log.sqlite",
+        ".tables"
+      ],
+      "exit_code": 0,
+      "stdout": "alembic_version                   rbac_audit_logs                 \napscheduler_jobs                  rbac_registration_request_groups\ncp_schema_flags                   rbac_registration_requests      \ncron_infos                        rbac_users                      \njob_health                        resource_groups                 \njob_log                           tags                            \njob_log_events                    task_groups                     \njob_log_items                     task_tags                       \noperation_log                     user_groups                     \n",
+      "stderr": ""
+    }
+  ],
+  "implementation_changed_files": [],
+  "implementation_acceptance": "NOT_RUN",
+  "http": [
+    {
+      "url": "http://127.0.0.1:5001/docs/design/four-findings-repair-design-2026-11-20.html",
+      "status": 200,
+      "bytes_match": true
+    },
+    {
+      "url": "http://127.0.0.1:5001/docs/design/four-findings-repair-design-2026-11-20.md",
+      "status": 200,
+      "bytes_match": true
+    }
+  ],
+  "browser": {
+    "actual_open": true,
+    "title": "四项审查问题正式修复设计（2026-11-20）",
+    "observed_status": "待用户 Review 并明确确认；尚未实施。"
+  }
+}

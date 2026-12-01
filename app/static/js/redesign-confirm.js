@@ -136,9 +136,13 @@
       footerEl.appendChild(confirmEl);
     }
 
-    function close() {
+    var closed = false;
+    function close(confirmed) {
+      if (closed) return;
+      closed = true;
       if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
       document.removeEventListener('keydown', escFn);
+      if (confirmed !== true && typeof opts.onCancel === 'function') opts.onCancel();
     }
 
     var cancelBtn = overlay.querySelector('.cp-modal-cancel-btn');
@@ -148,9 +152,9 @@
     if (confirmBtn) {
       confirmBtn.addEventListener('click', function() {
         if (typeof opts.onConfirm === 'function') {
-          opts.onConfirm(overlay, close);
+          opts.onConfirm(overlay, function() { close(true); });
         } else {
-          close();
+          close(true);
         }
       });
     }

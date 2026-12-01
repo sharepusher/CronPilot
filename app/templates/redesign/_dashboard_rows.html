@@ -89,9 +89,11 @@
       <button class="act-btn orphan-reschedule" onclick="cpReschedule({{ item.id }}, this)" data-tooltip="重新调度" aria-label="重新调度">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.992 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182"/></svg>
       </button>
+      {% if has_perm('cron:retire') and item.status != -1 %}
       <button class="act-btn c-act-danger" onclick="cpRetire({{ item.id }}, this)" data-tooltip="确认下线" aria-label="确认下线">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6l12 12"/></svg>
       </button>
+      {% endif %}
       {% else %}
       {% if has_perm('cron:write') and item.status == 1 and item.req_url %}
       <button class="act-btn run" onclick="cpRunNow({{ item.id }}, this)" data-tooltip="立即执行" aria-label="立即执行">
@@ -110,8 +112,10 @@
           <a onclick="cpToggleStatus({{ item.id }}, 1, this)">恢复</a>
           {% endif %}
           <a href="{{ url_for('main.cron_edit', id=item.id) }}">编辑</a>
+          {% if has_perm('cron:retire') %}
           <div class="c-div"></div>
           <a class="c-danger" onclick="cpRetire({{ item.id }}, this)">下线</a>
+          {% endif %}
         </div>
       </div>
       {% endif %}

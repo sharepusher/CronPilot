@@ -1,0 +1,171 @@
+{
+  "status": "PASS",
+  "observations": [
+    {
+      "actor": "admin",
+      "role": "seed",
+      "login": "POST via real UI",
+      "full": [
+        {
+          "name": "Permission normal",
+          "retire_controls": 0
+        },
+        {
+          "name": "Permission orphan",
+          "retire_controls": 0
+        },
+        {
+          "name": "Permission retired",
+          "retire_controls": 0
+        }
+      ],
+      "partial": [
+        {
+          "name": "Permission normal",
+          "retire_controls": 0
+        },
+        {
+          "name": "Permission orphan",
+          "retire_controls": 0
+        },
+        {
+          "name": "Permission retired",
+          "retire_controls": 0
+        }
+      ],
+      "negative_post": {
+        "status": 403,
+        "reason": "权限不足，需要 cron:retire",
+        "zero_protected_write": true,
+        "request_id_preserved": true
+      }
+    },
+    {
+      "actor": "b3-operator",
+      "role": "operator",
+      "login": "POST via real UI",
+      "full": [
+        {
+          "name": "Permission normal",
+          "retire_controls": 0
+        },
+        {
+          "name": "Permission orphan",
+          "retire_controls": 0
+        },
+        {
+          "name": "Permission retired",
+          "retire_controls": 0
+        }
+      ],
+      "partial": [
+        {
+          "name": "Permission normal",
+          "retire_controls": 0
+        },
+        {
+          "name": "Permission orphan",
+          "retire_controls": 0
+        },
+        {
+          "name": "Permission retired",
+          "retire_controls": 0
+        }
+      ],
+      "negative_post": {
+        "status": 403,
+        "reason": "权限不足，需要 cron:retire",
+        "zero_protected_write": true,
+        "request_id_preserved": true
+      }
+    },
+    {
+      "actor": "b3-viewer",
+      "role": "viewer",
+      "login": "POST via real UI",
+      "full": [
+        {
+          "name": "Permission normal",
+          "retire_controls": 0
+        },
+        {
+          "name": "Permission orphan",
+          "retire_controls": 0
+        },
+        {
+          "name": "Permission retired",
+          "retire_controls": 0
+        }
+      ],
+      "partial": [
+        {
+          "name": "Permission normal",
+          "retire_controls": 0
+        },
+        {
+          "name": "Permission orphan",
+          "retire_controls": 0
+        },
+        {
+          "name": "Permission retired",
+          "retire_controls": 0
+        }
+      ],
+      "negative_post": {
+        "status": 403,
+        "reason": "权限不足，需要 cron:retire",
+        "zero_protected_write": true,
+        "request_id_preserved": true
+      }
+    },
+    {
+      "actor": "b5b-admin",
+      "role": "admin",
+      "login": "POST via real UI",
+      "full": [
+        {
+          "name": "Permission normal",
+          "retire_controls": 1
+        },
+        {
+          "name": "Permission orphan",
+          "retire_controls": 1
+        },
+        {
+          "name": "Permission retired",
+          "retire_controls": 0
+        }
+      ],
+      "partial": [
+        {
+          "name": "Permission normal",
+          "retire_controls": 1
+        },
+        {
+          "name": "Permission orphan",
+          "retire_controls": 1
+        },
+        {
+          "name": "Permission retired",
+          "retire_controls": 0
+        }
+      ],
+      "negative_post": {
+        "status": 403,
+        "reason": "无权访问该资源（作用域不足）",
+        "zero_protected_write": true,
+        "request_id_preserved": true
+      },
+      "positive_ui": {
+        "status": 200,
+        "outcome": "retired",
+        "reason": "repair scoped success",
+        "request_id_preserved": true,
+        "scheduler_delta": 1,
+        "operation_log_increased": true
+      }
+    }
+  ],
+  "screenshots": 9,
+  "boundaries": "real browser UI login/partial/modal/success; direct forbidden POST uses the same browser-context HTTP client; real memory DB and production authorization; scheduler removal recorded substitute"
+}

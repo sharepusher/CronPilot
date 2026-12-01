@@ -7,6 +7,8 @@
   {% if csrf_token %}<meta name="csrf-token" content="{{ csrf_token }}">{% endif %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/console-theme.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/redesign-auth.css') }}">
+  {% if request.args.getlist('_cp_trace') or request.args.getlist('_cp_form_new') %}<meta name="cp-trace-navigation" content="1">{% endif %}
+  <script defer src="{{ url_for('static', filename='js/request-trace.js') }}"></script>
 </head>
 <body>
   <div class="auth-card auth-card-lg">
@@ -18,7 +20,7 @@
     <div class="auth-msg-err">{{ form_msg }}</div>
     {% endif %}
 
-    <form action="{{ url_for('rbac.register') }}" method="post" id="register-form" novalidate>
+    <form {% if cp_trace_form %}data-cp-trace-id="{{ cp_trace_form.id }}" {% endif %}action="{{ cp_trace_action(url_for('rbac.register')) if cp_trace_action is defined else url_for('rbac.register') }}" method="post" id="register-form" novalidate>
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
       <div class="auth-field" data-field="email">

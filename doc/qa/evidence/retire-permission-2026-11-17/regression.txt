@@ -1,0 +1,101 @@
+get_current_user_groups: DB query failed, returning empty
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 1967, in _exec_single_context
+    self.dialect.do_execute(
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/sqlalchemy/engine/default.py", line 941, in do_execute
+    cursor.execute(statement, parameters)
+sqlite3.OperationalError: no such table: resource_groups
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/app/rbac/context.py", line 84, in get_current_user_groups
+    rows = db.session.scalars(
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/sqlalchemy/orm/scoping.py", line 1908, in scalars
+    return self._proxied.scalars(
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/sqlalchemy/orm/session.py", line 2470, in scalars
+    return self._execute_internal(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/sqlalchemy/orm/session.py", line 2247, in _execute_internal
+    result: Result[Any] = compile_state_cls.orm_execute_statement(
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/sqlalchemy/orm/context.py", line 305, in orm_execute_statement
+    result = conn.execute(
+             ^^^^^^^^^^^^^
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 1418, in execute
+    return meth(
+           ^^^^^
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/sqlalchemy/sql/elements.py", line 515, in _execute_on_connection
+    return connection._execute_clauseelement(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 1640, in _execute_clauseelement
+    ret = self._execute_context(
+          ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 1846, in _execute_context
+    return self._exec_single_context(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 1986, in _exec_single_context
+    self._handle_dbapi_exception(
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 2355, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 1967, in _exec_single_context
+    self.dialect.do_execute(
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/sqlalchemy/engine/default.py", line 941, in do_execute
+    cursor.execute(statement, parameters)
+sqlalchemy.exc.OperationalError: (sqlite3.OperationalError) no such table: resource_groups
+[SQL: SELECT resource_groups.id, resource_groups.name, resource_groups.description, resource_groups.create_time 
+FROM resource_groups 
+WHERE resource_groups.id IN (?)]
+[parameters: (99999,)]
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+write_audit_log commit failed action=user:create resource=force_me
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/app/rbac/services.py", line 326, in write_audit_log
+    user_id=user_id if user_id is not None else session.get('user_id'),
+                                                ^^^^^^^^^^^
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/werkzeug/local.py", line 311, in __get__
+    obj = instance._get_current_object()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/werkzeug/local.py", line 508, in _get_current_object
+    raise RuntimeError(unbound_message) from None
+RuntimeError: Working outside of request context.
+
+This typically means that you attempted to use functionality that needed
+an active HTTP request. Consult the documentation on testing for
+information about how to avoid this problem.
+write_audit_log commit failed action=user:update resource=force_me:groups
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/app/rbac/services.py", line 326, in write_audit_log
+    user_id=user_id if user_id is not None else session.get('user_id'),
+                                                ^^^^^^^^^^^
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/werkzeug/local.py", line 311, in __get__
+    obj = instance._get_current_object()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/werkzeug/local.py", line 508, in _get_current_object
+    raise RuntimeError(unbound_message) from None
+RuntimeError: Working outside of request context.
+
+This typically means that you attempted to use functionality that needed
+an active HTTP request. Consult the documentation on testing for
+information about how to avoid this problem.
+write_audit_log commit failed action=user:update resource=oldie:api_token:issue
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/app/rbac/services.py", line 326, in write_audit_log
+    user_id=user_id if user_id is not None else session.get('user_id'),
+                                                ^^^^^^^^^^^
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/werkzeug/local.py", line 311, in __get__
+    obj = instance._get_current_object()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/werkzeug/local.py", line 508, in _get_current_object
+    raise RuntimeError(unbound_message) from None
+RuntimeError: Working outside of request context.
+
+This typically means that you attempted to use functionality that needed
+an active HTTP request. Consult the documentation on testing for
+information about how to avoid this problem.
+----------------------------------------------------------------------
+Ran 84 tests in 68.404s
+
+OK

@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "kind": "DESIGN_PROPOSAL_NOT_RUNTIME_APPROVAL",
+  "design": "doc/design/agent-rule-revision-rv1-rv2-integration-design-2026-11-23.html",
+  "revision": "rev.1",
+  "original_source_root": "/Users/summer/projects/opensource/CronPilot",
+  "parent_sha256": {
+    "doc/qa/evidence/agent-rule-five-findings-repair-design-2026-11-20/source-baseline.json": "8a51e032d18decb2805bbbd338c9be01dd99ca598d5f68866047ac4d997b1419",
+    "doc/qa/evidence/agent-rule-five-findings-repair-design-2026-11-20/implementation/migration-overlay.json": "52b8a840c65574f8481ad769020f2f383938ae098d3a4c3de419fcc6a05cf0d4",
+    "doc/qa/evidence/agent-rule-five-findings-repair-design-2026-11-20/implementation/owned-candidate.tar.gz": "f8f236d9eba8e50bb895b34c7840d84fc2e9f8f9c5a84affa7ff1aea1bbab357",
+    "doc/qa/evidence/agent-rule-five-findings-independent-review-2026-11-23/findings.json": "38e05aed230e16565ca8c173aff165be77afdcf9ff0b9f567077d4f715ca79a9"
+  },
+  "normative_scope": {
+    "root_entry": "AGENTS.md",
+    "recursive_rule_tree": ".cursor/rules",
+    "expected_regular_files": {
+      ".cursor/rules/cronpilot-backend.mdc": "6e8cba80458830c26528cd366dae8035dc0f4c0c2b32b1280b81a90b8abe3650",
+      ".cursor/rules/cronpilot-documentation.mdc": "19bc080cdea45e4895026d04df79fc34a5e7dc61231c4b96a00b72c1945262c8",
+      ".cursor/rules/cronpilot-edit-contract.mdc": "c122227bbacd18476f1d22ce5b675b5179675e3697384f74146dbc0b8173e3bd",
+      ".cursor/rules/cronpilot-format-guard.mdc": "82ff25ba18b6d5d0c4bad40470cabbee4a8de83f5b249db6fc7d836b44ed648f",
+      ".cursor/rules/cronpilot-project.mdc": "14d355f04b116e8b9b1f11b59e3db3d1dc87ff0e152e59ed81dabb6896f58ae9",
+      ".cursor/rules/cronpilot-release-deploy.mdc": "eaa16db7b060056f88a34862287e6efd4fd70837a22cdecc73cd315d6e3b5d33",
+      ".cursor/rules/cronpilot-testing.mdc": "f76f0063999d20aebc545753b4d7664f1d7202611b0208577e84b85f5994a28c",
+      ".cursor/rules/rbac.mdc": "3778a275c0258f7009ddf64d3ed6f04eb0e2b667c319a946b3c49ab43b5b4bb7",
+      "AGENTS.md": "c824238319a638b5c24c7f9b8b0a78d46c48dfa2d06752b504142ec5088a0f28"
+    },
+    "additional_applicable_agents_expected_absent": [
+      "scripts/AGENTS.md",
+      "tests/AGENTS.md",
+      ".cursor/AGENTS.md",
+      ".cursor/rules/AGENTS.md"
+    ],
+    "unexpected_files_or_types": "FAIL before audit; symlink/traversal/enumeration errors ERROR; no suffix-based exclusion",
+    "runtime_set_or_bytes_change": "ERROR, including nested/add/remove/rename/type changes"
+  },
+  "entries": {
+    "AGENTS.md": {
+      "observed_before_sha256": "edc690e5a733643bf60812b11aedabf9dd8a21fbe730c6cc45b8811711d79090",
+      "expected_after_sha256": "c824238319a638b5c24c7f9b8b0a78d46c48dfa2d06752b504142ec5088a0f28",
+      "proposed_postimage": "AGENTS.md.postimage.proposed.log",
+      "allowed_operation": "append one approved routing paragraph",
+      "unchanged_content": "all other source bytes including concurrent sections"
+    },
+    "tests/README.md": {
+      "observed_before_sha256": "8c25c792b34962f0dcc10b6b41492d114fc0be59bd014175868e13d77391cc80",
+      "expected_after_sha256": "c9e0b8d1ae53d07d76d8eb0455632d4bae81eb4ead55514fe1450377f38420cd",
+      "proposed_postimage": "tests__README.md.postimage.proposed.log",
+      "allowed_operation": "replace only Agent规则五项修复复验 section by exact proposed section; retain all other bytes",
+      "unchanged_content": "all other source bytes including concurrent sections"
+    }
+  },
+  "parallel_text_integration": [
+    {
+      "path": ".cursor/rules/cronpilot-testing.mdc",
+      "base_owned_candidate_sha256": "e2825976d99b2bb4e17e06e227c4d2c2a54241c54c07af9f3ae54e12f7a7ce78",
+      "observed_sha256": "f76f0063999d20aebc545753b4d7664f1d7202611b0208577e84b85f5994a28c",
+      "exact_append_sha256": "27e039a8e2f6b0c916392f4dd443792f992c573cde7d667cd9ffb9e996fb67b9",
+      "exact_append_snapshot": ".cursor__rules__cronpilot-testing.mdc.parallel-append.observed.log",
+      "disposition": "proposed text-only integration; parallel functional acceptance not granted"
+    },
+    {
+      "path": "tests/README.md",
+      "base_owned_candidate_sha256": "dc86722a45f45ca24a7fdfee811fbec6cccd8d563ef3debcf130708f415f6d69",
+      "observed_sha256": "8c25c792b34962f0dcc10b6b41492d114fc0be59bd014175868e13d77391cc80",
+      "exact_append_sha256": "d5f997a1076b9e5f47b03cc8415fa81f79bcf45a55c32be31b66e8642c8c072d",
+      "exact_append_snapshot": "tests__README.md.parallel-append.observed.log",
+      "disposition": "proposed text-only integration; parallel functional acceptance not granted"
+    }
+  ],
+  "implementation_scope": {
+    "mutable_code": [
+      "scripts/verify_agent_rule_repair.py",
+      "tests/test_agent_rule_repair.py"
+    ],
+    "mutable_entry_files": [
+      "AGENTS.md",
+      "tests/README.md"
+    ],
+    "mdc_edits": [],
+    "historic_files": "read-only, original old manifest pin retained",
+    "authorization": "only explicit future user confirmation of this design+proposal digest; candidate/run reports cannot grant it"
+  },
+  "approval_state": "pending explicit user confirmation; no implementation or active admission in this turn",
+  "history_preservation": {
+    "snapshot": "history-preservation.proposed.json",
+    "sha256": "eb527951ab6d7c4eec42d60ff60514558e68e5a3ba25a0462fcce445070d89e6",
+    "expected_files": 241,
+    "rule": "retain bytes and set; never regenerate from changed old history to obtain PASS"
+  }
+}

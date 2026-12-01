@@ -1,0 +1,37 @@
+[
+  {
+    "name": "markdown",
+    "command": ".venv-py311/bin/python scripts/html_docs_to_markdown.py --check",
+    "exit_code": 0,
+    "status": "PASS",
+    "log": "docs-final-markdown.log"
+  },
+  {
+    "name": "links",
+    "command": ".venv-py311/bin/python scripts/check_doc_links.py --check",
+    "exit_code": 0,
+    "status": "PASS",
+    "log": "docs-final-links.log"
+  },
+  {
+    "name": "completeness",
+    "command": ".venv-py311/bin/python scripts/check_doc_completeness.py --check",
+    "exit_code": 0,
+    "status": "PASS",
+    "log": "docs-final-completeness.log"
+  },
+  {
+    "name": "terminology",
+    "command": ".venv-py311/bin/python scripts/check_terminology.py --check",
+    "exit_code": 0,
+    "status": "PASS",
+    "log": "docs-final-terminology.log"
+  },
+  {
+    "name": "diff-check",
+    "command": "git diff --check -- .cursor/rules/cronpilot-project.mdc .cursor/rules/cronpilot-format-guard.mdc .cursor/rules/cronpilot-backend.mdc .cursor/rules/cronpilot-testing.mdc AGENTS.md tests/README.md doc/index.html doc/index.md",
+    "exit_code": 0,
+    "status": "PASS",
+    "log": "docs-final-diff-check.log"
+  }
+]

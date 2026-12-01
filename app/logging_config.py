@@ -9,7 +9,10 @@ Provides:
 
 Field contract (every log record):
   timestamp / level / logger / message / filename / lineno / thread
-  trace_id    — UUID4 per HTTP request (X-Request-Id header or auto-generated)
+  request_id — validated HTTP correlation UUID (generated UUID4 if absent/invalid)
+  request_id_source — header / navigation / server; null outside HTTP scope
+  execution_trace_id — execution scope field; scheduler writers are integrated separately
+  trace_id    — compatibility alias for HTTP correlation
                 or cronpilot_trace_id for scheduler invocations
   cron_id     — numeric cron task id (scheduler jobs only)
   task_name   — human-readable task name (scheduler jobs only)
@@ -19,10 +22,13 @@ Field contract (every log record):
 Fields absent from context are emitted as JSON null, which ELK / Loki can
 filter with an `exists` query.
 """
+import copy
 import logging
-import uuid
+import sys
+import time
 from contextvars import ContextVar
-from logging.handlers import TimedRotatingFileHandler
+from logging.handlers import WatchedFileHandler
+from threading import Lock
 
 from pythonjsonlogger import jsonlogger
 
@@ -30,8 +36,12 @@ from configs import configs
 
 # ---------------------------------------------------------------------------
 # Shared context variables — set per HTTP request or per scheduler invocation.
-# gevent 23.9.1 propagates ContextVar across greenlets correctly (Python 3.7+).
+# ContextVar values are isolated between threads/greenlets. Propagation across
+# execution boundaries requires an explicit scope; HTTP teardown restores tokens.
 # ---------------------------------------------------------------------------
+_ctx_request_id = ContextVar('request_id', default='')
+_ctx_request_id_source = ContextVar('request_id_source', default='')
+_ctx_execution_trace_id = ContextVar('execution_trace_id', default='')
 _ctx_trace_id: ContextVar[str] = ContextVar('trace_id', default='')
 _ctx_cron_id: ContextVar[str] = ContextVar('cron_id', default='')
 _ctx_task_name: ContextVar[str] = ContextVar('task_name', default='')
@@ -54,6 +64,9 @@ class _ContextInjectFilter(logging.Filter):
     """Read ContextVar values and inject them into every LogRecord."""
 
     def filter(self, record: logging.LogRecord) -> bool:
+        record.request_id = _ctx_request_id.get() or None
+        record.request_id_source = _ctx_request_id_source.get() or None
+        record.execution_trace_id = _ctx_execution_trace_id.get() or None
         record.trace_id = _ctx_trace_id.get() or None
         record.cron_id = _ctx_cron_id.get() or None
         record.task_name = _ctx_task_name.get() or None
@@ -88,8 +101,49 @@ class _CronPilotJsonFormatter(jsonlogger.JsonFormatter):
         if 'name' in log_record:
             log_record['logger'] = log_record.pop('name')
         # Ensure structured keys are always present (null when not set)
-        for key in ('trace_id', 'cron_id', 'task_name', 'duration_ms', 'status'):
+        for key in ('request_id', 'request_id_source', 'execution_trace_id',
+                    'trace_id', 'cron_id', 'task_name', 'duration_ms', 'status'):
             log_record.setdefault(key, getattr(record, key, None))
+
+
+_FAILURE_LOCK = Lock()
+_last_logging_failure = float('-inf')
+
+
+def report_logging_failure():
+    """Bounded, non-recursive fallback; never expose exception or request content."""
+    global _last_logging_failure
+    try:
+        now = time.monotonic()
+        with _FAILURE_LOCK:
+            if now - _last_logging_failure < 60:
+                return
+            _last_logging_failure = now
+        sys.stderr.write('CronPilot logging failure; log output may be incomplete.\n')
+    except Exception:
+        pass
+
+
+class _SafeWatchedFileHandler(WatchedFileHandler):
+    """Append only; external logrotate owns archives. Isolate runtime log faults."""
+
+    def handle(self, record):
+        try:
+            return super().handle(record)
+        except Exception:
+            report_logging_failure()
+            return False
+
+    def handleError(self, record):
+        report_logging_failure()
+
+
+class _CronPilotTextFormatter(logging.Formatter):
+    def format(self, record):
+        record = copy.copy(record)
+        for key in ('request_id', 'execution_trace_id'):
+            setattr(record, key, getattr(record, key, None) or '-')
+        return super().format(record)
 
 
 def setup_logging(app, base_dir: str) -> None:
@@ -108,8 +162,11 @@ def setup_logging(app, base_dir: str) -> None:
 
     root = logging.getLogger()
     root.setLevel(numeric_level)
-    # Clear any handlers added by basicConfig or previous calls to avoid duplicates.
-    root.handlers.clear()
+    # Only dispose handlers we own; leave independent infrastructure handlers intact.
+    for handler in root.handlers[:]:
+        if isinstance(handler, _SafeWatchedFileHandler):
+            root.removeHandler(handler)
+            handler.close()
 
     fmt_str = (
         '%(asctime)s %(levelname)s %(name)s %(filename)s %(lineno)d %(thread)d %(message)s'
@@ -119,23 +176,24 @@ def setup_logging(app, base_dir: str) -> None:
             fmt_str, datefmt='%Y-%m-%dT%H:%M:%S.%f%z'
         )
     else:
-        formatter = logging.Formatter(
-            '[%(asctime)s][%(filename)s:%(lineno)d][%(levelname)s][%(thread)d] - %(message)s'
+        formatter = _CronPilotTextFormatter(
+            '[%(asctime)s][%(filename)s:%(lineno)d][%(levelname)s][%(thread)d] '
+            '[request_id=%(request_id)s execution_trace_id=%(execution_trace_id)s] - %(message)s'
         )
 
     ctx_filter = _ContextInjectFilter()
 
-    info_handler = TimedRotatingFileHandler(
+    info_handler = _SafeWatchedFileHandler(
         '%s/datas/logs/info.log' % base_dir,
-        when='H', interval=1, backupCount=7, encoding='UTF-8', delay=False, utc=True,
+        mode='a', encoding='UTF-8', delay=False,
     )
     info_handler.addFilter(_LevelFilter(logging.INFO))
     info_handler.addFilter(ctx_filter)
     info_handler.setFormatter(formatter)
 
-    error_handler = TimedRotatingFileHandler(
+    error_handler = _SafeWatchedFileHandler(
         '%s/datas/logs/error.log' % base_dir,
-        when='D', interval=1, backupCount=15, encoding='UTF-8', delay=False, utc=True,
+        mode='a', encoding='UTF-8', delay=False,
     )
     error_handler.setLevel(logging.ERROR)
     error_handler.addFilter(ctx_filter)

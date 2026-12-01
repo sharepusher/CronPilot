@@ -2,6 +2,14 @@
 import unittest
 
 from app.services.job_log_display import job_log_badge, job_log_content_preview, job_log_status_line
+from app.services.job_log_outcome import (
+    STATUS_ERROR,
+    STATUS_FAIL,
+    STATUS_PENDING,
+    STATUS_RUNNING,
+    STATUS_SUCCESS,
+    STATUS_TIMEOUT,
+)
 
 
 class TestJobLogDisplay(unittest.TestCase):
@@ -27,10 +35,23 @@ class TestJobLogDisplay(unittest.TestCase):
         )
 
     def test_badge(self):
-        self.assertEqual(job_log_badge('success'), ('成功', 'ok'))
-        self.assertEqual(job_log_badge('fail'), ('失败', 'fail'))
-        self.assertEqual(job_log_badge('pending'), ('已入队', 'pending'))
-        self.assertEqual(job_log_badge(None), (None, None))
+        cases = (
+            ('success', STATUS_SUCCESS, ('成功', 'ok')),
+            ('fail', STATUS_FAIL, ('失败', 'fail')),
+            ('error', STATUS_ERROR, ('异常', 'error')),
+            ('timeout', STATUS_TIMEOUT, ('超时', 'timeout')),
+            ('running', STATUS_RUNNING, ('执行中', 'running')),
+            ('pending', STATUS_PENDING, ('已入队', 'pending')),
+            ('none', None, (None, None)),
+            ('unknown', 'bogus', (None, None)),
+            # Keep the original persisted-value literals independent of constants.
+            ('literal_success', 'success', ('成功', 'ok')),
+            ('literal_fail', 'fail', ('失败', 'fail')),
+            ('literal_pending', 'pending', ('已入队', 'pending')),
+        )
+        for case_id, status, expected in cases:
+            with self.subTest(case=case_id, status=status):
+                self.assertEqual(job_log_badge(status), expected)
 
     def test_content_preview_truncates(self):
         long_text = 'x' * 200

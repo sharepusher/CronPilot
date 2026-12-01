@@ -310,9 +310,30 @@ class TestRedesignSidebarHTTPAccess(unittest.TestCase):
 
     def test_operator_allowed_cron_add(self):
         """Operator 有 cron:write，访问 /cron_add 应返回 200。"""
+        from flask import Response
+
+        def assert_create_page(response):
+            self.assertEqual(response.status_code, 200, 'create status')
+            html = response.get_data(as_text=True)
+            self.assertIn('<h1 class="tf-title">新建定时任务</h1>', html,
+                          'create page identity')
+            self.assertRegex(html, r'<form\b[^>]*action="/cron_add(?:\?[^"<>]*)?"',
+                             'create form action')
+
         client = self._login_client('op2')
         resp = client.get('/cron_add')
-        self.assertIn(resp.status_code, [200, 302])
+        assert_create_page(resp)
+        for response, reason in (
+            (Response(status=302, headers={'Location': '/rbac/login'}), 'create status'),
+            (Response('<h1>登录</h1>'), 'create page identity'),
+            (Response('Internal Server Error'), 'create page identity'),
+            (Response('<h1 class="tf-title">新建定时任务</h1>'
+                      '<form action="https://outside.invalid/cron_add"></form>'),
+             'create form action'),
+        ):
+            with self.subTest(rejected=reason, body=response.get_data(as_text=True)):
+                with self.assertRaisesRegex(AssertionError, reason):
+                    assert_create_page(response)
 
     def test_admin_allowed_users_list(self):
         """Admin 有 user:manage，访问 /rbac/users 应返回 200。"""

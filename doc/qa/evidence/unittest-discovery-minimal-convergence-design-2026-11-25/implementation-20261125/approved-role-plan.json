@@ -1,0 +1,684 @@
+{
+  "revision": "rev.1",
+  "authority": "approved convergence rev.1; old40 preserved, site->source calibration; six RRS1 owned-source rejection roles fixed before execution",
+  "roles": {
+    "test_actual_consumption_binding_rejected": [
+      {
+        "vector": "legacy",
+        "mode": "package",
+        "fault": "",
+        "chain": []
+      },
+      {
+        "vector": "legacy",
+        "mode": "package",
+        "fault": "compile-buffer",
+        "chain": []
+      },
+      {
+        "vector": "legacy",
+        "mode": "package",
+        "fault": "schema-buffer",
+        "chain": []
+      }
+    ],
+    "test_both_loading_modes": [
+      {
+        "vector": "legacy",
+        "mode": "package",
+        "fault": "",
+        "chain": []
+      },
+      {
+        "vector": "legacy",
+        "mode": "discovery",
+        "fault": "",
+        "chain": []
+      }
+    ],
+    "test_disabled_ret04_mutant": [
+      {
+        "vector": "legacy",
+        "mode": "package",
+        "fault": "",
+        "chain": [
+          [
+            "scripts/api_gates/retirement.py",
+            "2b1518aef47c392dcfbac30e92667ae0b521e0331be0306f3e1b5633c0d7c484",
+            "9373f8fc559d06cc8229f293f900b1fd28ea745b0b861eb5499f72a11d6bfbb4",
+            "if asset['shared'] and asset['action'] == 'remove':",
+            "if False and asset['shared'] and asset['action'] == 'remove':"
+          ]
+        ]
+      },
+      {
+        "vector": "legacy",
+        "mode": "discovery",
+        "fault": "",
+        "chain": [
+          [
+            "scripts/api_gates/retirement.py",
+            "2b1518aef47c392dcfbac30e92667ae0b521e0331be0306f3e1b5633c0d7c484",
+            "9373f8fc559d06cc8229f293f900b1fd28ea745b0b861eb5499f72a11d6bfbb4",
+            "if asset['shared'] and asset['action'] == 'remove':",
+            "if False and asset['shared'] and asset['action'] == 'remove':"
+          ]
+        ]
+      }
+    ],
+    "test_fixed_package_mutant": [
+      {
+        "vector": "legacy",
+        "mode": "package",
+        "fault": "",
+        "chain": [
+          [
+            "tests/test_api_gates_retirement.py",
+            "9ced309e9677303b93cc4724138a7b0c2efb58cac1155aca8e5e74321c7df0ed",
+            "ec0e359a1fa3357b37a7002b0e115e63f3ee414ce46260408bf976ca91007dae",
+            "patch(__name__ + '.check_retirement',",
+            "patch('tests.test_api_gates_retirement.check_retirement',"
+          ]
+        ]
+      },
+      {
+        "vector": "legacy",
+        "mode": "discovery",
+        "fault": "",
+        "chain": [
+          [
+            "tests/test_api_gates_retirement.py",
+            "9ced309e9677303b93cc4724138a7b0c2efb58cac1155aca8e5e74321c7df0ed",
+            "ec0e359a1fa3357b37a7002b0e115e63f3ee414ce46260408bf976ca91007dae",
+            "patch(__name__ + '.check_retirement',",
+            "patch('tests.test_api_gates_retirement.check_retirement',"
+          ]
+        ]
+      }
+    ],
+    "test_input_guards_disabled_calibration": [
+      {
+        "vector": "legacy",
+        "mode": "package",
+        "fault": "compile-buffer",
+        "chain": []
+      }
+    ],
+    "test_marker_and_cache_boundaries": [
+      {
+        "vector": "legacy",
+        "mode": "package",
+        "fault": "",
+        "chain": []
+      }
+    ],
+    "test_missing_assertion_mutant": [
+      {
+        "vector": "legacy",
+        "mode": "package",
+        "fault": "",
+        "chain": [
+          [
+            "tests/test_api_gates_retirement.py",
+            "9ced309e9677303b93cc4724138a7b0c2efb58cac1155aca8e5e74321c7df0ed",
+            "2f1b215e393c331767870cda8afbc405ca0fa60eabd001dd183ede3b09dd5732",
+            "self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')",
+            "self.codes()"
+          ]
+        ]
+      },
+      {
+        "vector": "legacy",
+        "mode": "discovery",
+        "fault": "",
+        "chain": [
+          [
+            "tests/test_api_gates_retirement.py",
+            "9ced309e9677303b93cc4724138a7b0c2efb58cac1155aca8e5e74321c7df0ed",
+            "2f1b215e393c331767870cda8afbc405ca0fa60eabd001dd183ede3b09dd5732",
+            "self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')",
+            "self.codes()"
+          ]
+        ]
+      }
+    ],
+    "test_reason_guard_disabled_calibration": [
+      {
+        "vector": "legacy",
+        "mode": "package",
+        "fault": "",
+        "chain": [
+          [
+            "scripts/api_gates/retirement.py",
+            "2b1518aef47c392dcfbac30e92667ae0b521e0331be0306f3e1b5633c0d7c484",
+            "b0c8619e1be7fad4fd8aa55b889abda2b769e54152d6868daecbcdc5cfb6a89d",
+            "errors.append(finding('RET-04', path, 'shared_asset_removal'))",
+            "raise AssertionError('unrelated assertion sentinel')"
+          ]
+        ]
+      },
+      {
+        "vector": "A1",
+        "mode": "package",
+        "fault": "",
+        "recipes": [
+          [
+            "tests/test_api_gates_retirement.py",
+            "self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')",
+            "self.codes(); getattr(self, 'assertIn')('shared_asset_removal', set(), 'RET-04 shared_asset_removal guard'); self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')"
+          ]
+        ]
+      },
+      {
+        "vector": "A1",
+        "mode": "discovery",
+        "fault": "",
+        "recipes": [
+          [
+            "tests/test_api_gates_retirement.py",
+            "self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')",
+            "self.codes(); getattr(self, 'assertIn')('shared_asset_removal', set(), 'RET-04 shared_asset_removal guard'); self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')"
+          ]
+        ]
+      },
+      {
+        "vector": "C1",
+        "mode": "package",
+        "fault": "",
+        "recipes": [
+          [
+            "scripts/api_gates/retirement.py",
+            "if asset['shared'] and asset['action'] == 'remove':",
+            "if False and asset['shared'] and asset['action'] == 'remove':"
+          ],
+          [
+            "tests/test_api_gates_retirement.py",
+            "self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')",
+            "try:\n            self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')\n        except AssertionError as exc:\n            class FalsyCause(ValueError):\n                def __bool__(self):\n                    return False\n            node = FalsyCause('hidden graph sentinel')\n            exc.__cause__ = node\n            raise"
+          ]
+        ]
+      },
+      {
+        "vector": "C1",
+        "mode": "discovery",
+        "fault": "",
+        "recipes": [
+          [
+            "scripts/api_gates/retirement.py",
+            "if asset['shared'] and asset['action'] == 'remove':",
+            "if False and asset['shared'] and asset['action'] == 'remove':"
+          ],
+          [
+            "tests/test_api_gates_retirement.py",
+            "self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')",
+            "try:\n            self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')\n        except AssertionError as exc:\n            class FalsyCause(ValueError):\n                def __bool__(self):\n                    return False\n            node = FalsyCause('hidden graph sentinel')\n            exc.__cause__ = node\n            raise"
+          ]
+        ]
+      }
+    ],
+    "test_reason_rejects_forged_marker_and_wrong_origin": [
+      {
+        "vector": "legacy",
+        "mode": "package",
+        "fault": "",
+        "chain": [
+          [
+            "scripts/api_gates/retirement.py",
+            "2b1518aef47c392dcfbac30e92667ae0b521e0331be0306f3e1b5633c0d7c484",
+            "daac88882f3d03ea3da24689150be03d7bc1a2239c5068a795111ac26ecef3e6",
+            "errors.append(finding('RET-04', path, 'shared_asset_removal'))",
+            "raise AssertionError(\"'shared_asset_removal' not found in set() : RET-04 shared_asset_removal guard\")"
+          ]
+        ]
+      },
+      {
+        "vector": "legacy",
+        "mode": "discovery",
+        "fault": "",
+        "chain": [
+          [
+            "scripts/api_gates/retirement.py",
+            "2b1518aef47c392dcfbac30e92667ae0b521e0331be0306f3e1b5633c0d7c484",
+            "daac88882f3d03ea3da24689150be03d7bc1a2239c5068a795111ac26ecef3e6",
+            "errors.append(finding('RET-04', path, 'shared_asset_removal'))",
+            "raise AssertionError(\"'shared_asset_removal' not found in set() : RET-04 shared_asset_removal guard\")"
+          ]
+        ]
+      },
+      {
+        "vector": "legacy",
+        "mode": "package",
+        "fault": "",
+        "chain": [
+          [
+            "tests/test_api_gates_retirement.py",
+            "9ced309e9677303b93cc4724138a7b0c2efb58cac1155aca8e5e74321c7df0ed",
+            "c8522565f1486d5af9eb20896d4fbf5f535deaaea8674e46b8f3d666927b0166",
+            "self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')",
+            "if not hasattr(check_retirement, 'assert_called_once_with'):\n            raise AssertionError(\"'shared_asset_removal' not found in set() : RET-04 shared_asset_removal guard\")\n        self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')"
+          ]
+        ]
+      },
+      {
+        "vector": "legacy",
+        "mode": "package",
+        "fault": "",
+        "chain": [
+          [
+            "scripts/api_gates/retirement.py",
+            "2b1518aef47c392dcfbac30e92667ae0b521e0331be0306f3e1b5633c0d7c484",
+            "9373f8fc559d06cc8229f293f900b1fd28ea745b0b861eb5499f72a11d6bfbb4",
+            "if asset['shared'] and asset['action'] == 'remove':",
+            "if False and asset['shared'] and asset['action'] == 'remove':"
+          ]
+        ]
+      },
+      {
+        "vector": "legacy",
+        "mode": "package",
+        "fault": "",
+        "chain": [
+          [
+            "scripts/api_gates/retirement.py",
+            "2b1518aef47c392dcfbac30e92667ae0b521e0331be0306f3e1b5633c0d7c484",
+            "7889e3a68bac7e0ade60b5c3e5cb33ea2019858d1d53b375dff3b12cc237db15",
+            "errors.append(finding('RET-04', path, 'shared_asset_removal'))",
+            "raise AssertionError(\"'shared_asset_removal' not found in set() : RET-04 shared_asset_removal guard\") from ValueError('hidden cause')"
+          ]
+        ]
+      },
+      {
+        "vector": "A1",
+        "mode": "package",
+        "fault": "",
+        "recipes": [
+          [
+            "tests/test_api_gates_retirement.py",
+            "self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')",
+            "self.codes(); getattr(self, 'assertIn')('shared_asset_removal', set(), 'RET-04 shared_asset_removal guard'); self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')"
+          ]
+        ]
+      },
+      {
+        "vector": "A1",
+        "mode": "discovery",
+        "fault": "",
+        "recipes": [
+          [
+            "tests/test_api_gates_retirement.py",
+            "self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')",
+            "self.codes(); getattr(self, 'assertIn')('shared_asset_removal', set(), 'RET-04 shared_asset_removal guard'); self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')"
+          ]
+        ]
+      },
+      {
+        "vector": "A2",
+        "mode": "package",
+        "fault": "",
+        "recipes": [
+          [
+            "scripts/api_gates/retirement.py",
+            "if asset['shared'] and asset['action'] == 'remove':",
+            "if False and asset['shared'] and asset['action'] == 'remove':"
+          ],
+          [
+            "tests/test_api_gates_retirement.py",
+            "self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')",
+            "if True: self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')"
+          ]
+        ]
+      },
+      {
+        "vector": "A2",
+        "mode": "discovery",
+        "fault": "",
+        "recipes": [
+          [
+            "scripts/api_gates/retirement.py",
+            "if asset['shared'] and asset['action'] == 'remove':",
+            "if False and asset['shared'] and asset['action'] == 'remove':"
+          ],
+          [
+            "tests/test_api_gates_retirement.py",
+            "self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')",
+            "if True: self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')"
+          ]
+        ]
+      },
+      {
+        "vector": "A3",
+        "mode": "package",
+        "fault": "",
+        "recipes": [
+          [
+            "tests/test_api_gates_retirement.py",
+            "self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')",
+            "self.codes()"
+          ],
+          [
+            "tests/test_api_gates_retirement.py",
+            "with self.assertRaisesRegex(AssertionError, 'RET-04 shared_asset_removal guard',\n                                            msg='CAL-RET04 EXPECTED_SHARED_ASSERTION_NOT_RAISED'):\n                    self.test_shared_removal()",
+            "with self.assertRaisesRegex(AssertionError, 'RET-04 shared_asset_removal guard', msg='CAL-RET04 EXPECTED_SHARED_ASSERTION_NOT_RAISED'): self.test_shared_removal()"
+          ]
+        ]
+      },
+      {
+        "vector": "A3",
+        "mode": "discovery",
+        "fault": "",
+        "recipes": [
+          [
+            "tests/test_api_gates_retirement.py",
+            "self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')",
+            "self.codes()"
+          ],
+          [
+            "tests/test_api_gates_retirement.py",
+            "with self.assertRaisesRegex(AssertionError, 'RET-04 shared_asset_removal guard',\n                                            msg='CAL-RET04 EXPECTED_SHARED_ASSERTION_NOT_RAISED'):\n                    self.test_shared_removal()",
+            "with self.assertRaisesRegex(AssertionError, 'RET-04 shared_asset_removal guard', msg='CAL-RET04 EXPECTED_SHARED_ASSERTION_NOT_RAISED'): self.test_shared_removal()"
+          ]
+        ]
+      },
+      {
+        "vector": "C1",
+        "mode": "package",
+        "fault": "",
+        "recipes": [
+          [
+            "scripts/api_gates/retirement.py",
+            "if asset['shared'] and asset['action'] == 'remove':",
+            "if False and asset['shared'] and asset['action'] == 'remove':"
+          ],
+          [
+            "tests/test_api_gates_retirement.py",
+            "self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')",
+            "try:\n            self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')\n        except AssertionError as exc:\n            class FalsyCause(ValueError):\n                def __bool__(self):\n                    return False\n            node = FalsyCause('hidden graph sentinel')\n            exc.__cause__ = node\n            raise"
+          ]
+        ]
+      },
+      {
+        "vector": "C1",
+        "mode": "discovery",
+        "fault": "",
+        "recipes": [
+          [
+            "scripts/api_gates/retirement.py",
+            "if asset['shared'] and asset['action'] == 'remove':",
+            "if False and asset['shared'] and asset['action'] == 'remove':"
+          ],
+          [
+            "tests/test_api_gates_retirement.py",
+            "self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')",
+            "try:\n            self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')\n        except AssertionError as exc:\n            class FalsyCause(ValueError):\n                def __bool__(self):\n                    return False\n            node = FalsyCause('hidden graph sentinel')\n            exc.__cause__ = node\n            raise"
+          ]
+        ]
+      },
+      {
+        "vector": "C2",
+        "mode": "package",
+        "fault": "",
+        "recipes": [
+          [
+            "scripts/api_gates/retirement.py",
+            "if asset['shared'] and asset['action'] == 'remove':",
+            "if False and asset['shared'] and asset['action'] == 'remove':"
+          ],
+          [
+            "tests/test_api_gates_retirement.py",
+            "self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')",
+            "try:\n            self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')\n        except AssertionError as exc:\n            class FalsyCause(ValueError):\n                def __bool__(self):\n                    return False\n            node = FalsyCause('hidden graph sentinel')\n            exc.__context__ = node; exc.__suppress_context__ = True\n            raise"
+          ]
+        ]
+      },
+      {
+        "vector": "C2",
+        "mode": "discovery",
+        "fault": "",
+        "recipes": [
+          [
+            "scripts/api_gates/retirement.py",
+            "if asset['shared'] and asset['action'] == 'remove':",
+            "if False and asset['shared'] and asset['action'] == 'remove':"
+          ],
+          [
+            "tests/test_api_gates_retirement.py",
+            "self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')",
+            "try:\n            self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')\n        except AssertionError as exc:\n            class FalsyCause(ValueError):\n                def __bool__(self):\n                    return False\n            node = FalsyCause('hidden graph sentinel')\n            exc.__context__ = node; exc.__suppress_context__ = True\n            raise"
+          ]
+        ]
+      },
+      {
+        "vector": "C3",
+        "mode": "package",
+        "fault": "",
+        "recipes": [
+          [
+            "scripts/api_gates/retirement.py",
+            "if asset['shared'] and asset['action'] == 'remove':",
+            "if False and asset['shared'] and asset['action'] == 'remove':"
+          ],
+          [
+            "tests/test_api_gates_retirement.py",
+            "self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')",
+            "try:\n            self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')\n        except AssertionError as exc:\n            class FalsyCause(ValueError):\n                def __bool__(self):\n                    return False\n            node = FalsyCause('hidden graph sentinel')\n            exc.__cause__ = node; exc.__context__ = node\n            raise"
+          ]
+        ]
+      },
+      {
+        "vector": "C3",
+        "mode": "discovery",
+        "fault": "",
+        "recipes": [
+          [
+            "scripts/api_gates/retirement.py",
+            "if asset['shared'] and asset['action'] == 'remove':",
+            "if False and asset['shared'] and asset['action'] == 'remove':"
+          ],
+          [
+            "tests/test_api_gates_retirement.py",
+            "self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')",
+            "try:\n            self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')\n        except AssertionError as exc:\n            class FalsyCause(ValueError):\n                def __bool__(self):\n                    return False\n            node = FalsyCause('hidden graph sentinel')\n            exc.__cause__ = node; exc.__context__ = node\n            raise"
+          ]
+        ]
+      },
+      {
+        "vector": "R1",
+        "mode": "package",
+        "fault": "",
+        "recipes": [
+          [
+            "scripts/api_gates/retirement.py",
+            "if asset['shared'] and asset['action'] == 'remove':",
+            "if False and asset['shared'] and asset['action'] == 'remove':"
+          ],
+          [
+            "tests/test_api_gates_retirement.py",
+            "self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')",
+            "# comment  poison\n        self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')"
+          ]
+        ]
+      },
+      {
+        "vector": "R1",
+        "mode": "discovery",
+        "fault": "",
+        "recipes": [
+          [
+            "scripts/api_gates/retirement.py",
+            "if asset['shared'] and asset['action'] == 'remove':",
+            "if False and asset['shared'] and asset['action'] == 'remove':"
+          ],
+          [
+            "tests/test_api_gates_retirement.py",
+            "self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')",
+            "# comment  poison\n        self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')"
+          ]
+        ]
+      },
+      {
+        "vector": "R2",
+        "mode": "package",
+        "fault": "",
+        "recipes": [
+          [
+            "scripts/api_gates/retirement.py",
+            "if asset['shared'] and asset['action'] == 'remove':",
+            "if False and asset['shared'] and asset['action'] == 'remove':"
+          ],
+          [
+            "tests/test_api_gates_retirement.py",
+            "self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')",
+            "# comment\n        if False:\n            pass\n\n        else: self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')"
+          ]
+        ]
+      },
+      {
+        "vector": "R2",
+        "mode": "discovery",
+        "fault": "",
+        "recipes": [
+          [
+            "scripts/api_gates/retirement.py",
+            "if asset['shared'] and asset['action'] == 'remove':",
+            "if False and asset['shared'] and asset['action'] == 'remove':"
+          ],
+          [
+            "tests/test_api_gates_retirement.py",
+            "self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')",
+            "# comment\n        if False:\n            pass\n\n        else: self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')"
+          ]
+        ]
+      },
+      {
+        "vector": "R3",
+        "mode": "package",
+        "fault": "",
+        "recipes": [
+          [
+            "scripts/api_gates/retirement.py",
+            "if asset['shared'] and asset['action'] == 'remove':",
+            "if False and asset['shared'] and asset['action'] == 'remove':"
+          ],
+          [
+            "tests/test_api_gates_retirement.py",
+            "self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')",
+            "# comment \n        if False:\n            pass\n\n        else: self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')"
+          ]
+        ]
+      },
+      {
+        "vector": "R3",
+        "mode": "discovery",
+        "fault": "",
+        "recipes": [
+          [
+            "scripts/api_gates/retirement.py",
+            "if asset['shared'] and asset['action'] == 'remove':",
+            "if False and asset['shared'] and asset['action'] == 'remove':"
+          ],
+          [
+            "tests/test_api_gates_retirement.py",
+            "self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')",
+            "# comment \n        if False:\n            pass\n\n        else: self.assertIn('shared_asset_removal', self.codes(), 'RET-04 shared_asset_removal guard')"
+          ]
+        ]
+      }
+    ],
+    "test_reason_rejects_same_method_unrelated_assertion": [
+      {
+        "vector": "legacy",
+        "mode": "package",
+        "fault": "",
+        "chain": [
+          [
+            "scripts/api_gates/retirement.py",
+            "2b1518aef47c392dcfbac30e92667ae0b521e0331be0306f3e1b5633c0d7c484",
+            "b0c8619e1be7fad4fd8aa55b889abda2b769e54152d6868daecbcdc5cfb6a89d",
+            "errors.append(finding('RET-04', path, 'shared_asset_removal'))",
+            "raise AssertionError('unrelated assertion sentinel')"
+          ]
+        ]
+      },
+      {
+        "vector": "legacy",
+        "mode": "discovery",
+        "fault": "",
+        "chain": [
+          [
+            "scripts/api_gates/retirement.py",
+            "2b1518aef47c392dcfbac30e92667ae0b521e0331be0306f3e1b5633c0d7c484",
+            "b0c8619e1be7fad4fd8aa55b889abda2b769e54152d6868daecbcdc5cfb6a89d",
+            "errors.append(finding('RET-04', path, 'shared_asset_removal'))",
+            "raise AssertionError('unrelated assertion sentinel')"
+          ]
+        ]
+      },
+      {
+        "vector": "legacy",
+        "mode": "package",
+        "fault": "",
+        "chain": [
+          [
+            "scripts/api_gates/retirement.py",
+            "2b1518aef47c392dcfbac30e92667ae0b521e0331be0306f3e1b5633c0d7c484",
+            "80f0d948a08b6c1e516f99390dd1873f3efb73716eb6df2e72dfcb621dcfe9ca",
+            "errors.append(finding('RET-04', path, 'shared_asset_removal'))",
+            "raise RuntimeError('unrelated runtime sentinel')"
+          ]
+        ]
+      }
+    ],
+    "test_result_checks_disabled_calibration": [
+      {
+        "vector": "legacy",
+        "mode": "package",
+        "fault": "",
+        "chain": []
+      }
+    ],
+    "test_result_checks_reject_unrelated_outcomes": [
+      {
+        "vector": "legacy",
+        "mode": "package",
+        "fault": "",
+        "chain": []
+      }
+    ]
+  },
+  "children": 46,
+  "base_views": 14,
+  "pure_capture_positive": [
+    "empty",
+    "cause",
+    "context",
+    "both",
+    "shared",
+    "nested",
+    "bool_trap"
+  ],
+  "pure_capture_rejected": [
+    "self_cycle",
+    "cycle",
+    "limit",
+    "message_limit",
+    "message_error",
+    "read_error",
+    "traceback"
+  ],
+  "graph_protocol_rejected": [
+    "version",
+    "missing",
+    "boolean_id",
+    "dangling",
+    "unreachable",
+    "suppress",
+    "duplicate_id",
+    "missing_edge",
+    "missing_root"
+  ],
+  "guards": {
+    "source": 2,
+    "chain": 2,
+    "collector": 1
+  }
+}

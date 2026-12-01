@@ -1,0 +1,124 @@
+{
+  "scope": "Local web-only service, scheduler disabled; normal login and read/reject-only requests.",
+  "rows": [
+    {
+      "method": "GET",
+      "path": "/rbac/login",
+      "status": 200,
+      "request_id": "d95d10d0-a2dd-487f-9542-a8c2b4dfb4c6",
+      "cache_control": "private, no-store"
+    },
+    {
+      "method": "POST",
+      "path": "/rbac/login",
+      "status": 302,
+      "request_id": "08f5424a-a271-4330-849d-3c86c0e1be52",
+      "cache_control": "private, no-store"
+    },
+    {
+      "method": "GET",
+      "path": "/cron_list",
+      "status": 200,
+      "request_id": "5637cf13-3ffb-46b4-9553-caa7f9164c6d",
+      "cache_control": "private, no-store"
+    },
+    {
+      "method": "GET",
+      "path": "/b1-not-a-route",
+      "status": 404,
+      "request_id": "5637cf13-3ffb-46b4-9553-caa7f9164c6d",
+      "cache_control": "private, no-store"
+    },
+    {
+      "method": "POST",
+      "path": "/api/cron/status",
+      "status": 422,
+      "request_id": "5637cf13-3ffb-46b4-9553-caa7f9164c6d",
+      "cache_control": "private, no-store"
+    },
+    {
+      "method": "GET",
+      "path": "/rbac/login",
+      "status": 200,
+      "request_id": "6afc8b0f-3e19-46bf-96d0-dd3019d7ec1c",
+      "cache_control": "private, no-store"
+    },
+    {
+      "method": "GET",
+      "path": "/static/js/common-redesign.js",
+      "status": 200,
+      "request_id": null,
+      "cache_control": "no-cache"
+    },
+    {
+      "method": "GET",
+      "path": "/docs/design/request-id-b1-final-response-fix-2026-11-06.html",
+      "status": 200,
+      "request_id": null,
+      "cache_control": "no-cache"
+    }
+  ],
+  "matching_file_summaries": [
+    {
+      "filename": "request_tracking.py",
+      "lineno": 157,
+      "event": "request.completed",
+      "request_id": "5637cf13-3ffb-46b4-9553-caa7f9164c6d",
+      "trace_id": "5637cf13-3ffb-46b4-9553-caa7f9164c6d",
+      "execution_trace_id": null,
+      "request_id_source": "header",
+      "request_id_reason": null,
+      "method": "GET",
+      "endpoint": "main.cron_list",
+      "status_code": 200,
+      "http_duration_ms": 182.526,
+      "duration_ms": null
+    },
+    {
+      "filename": "request_tracking.py",
+      "lineno": 157,
+      "event": "request.completed",
+      "request_id": "5637cf13-3ffb-46b4-9553-caa7f9164c6d",
+      "trace_id": "5637cf13-3ffb-46b4-9553-caa7f9164c6d",
+      "execution_trace_id": null,
+      "request_id_source": "header",
+      "request_id_reason": null,
+      "method": "GET",
+      "endpoint": "unmatched",
+      "status_code": 404,
+      "http_duration_ms": 7.436,
+      "duration_ms": null
+    },
+    {
+      "filename": "request_tracking.py",
+      "lineno": 157,
+      "event": "request.completed",
+      "request_id": "5637cf13-3ffb-46b4-9553-caa7f9164c6d",
+      "trace_id": "5637cf13-3ffb-46b4-9553-caa7f9164c6d",
+      "execution_trace_id": null,
+      "request_id_source": "header",
+      "request_id_reason": null,
+      "method": "POST",
+      "endpoint": "api.cron_status",
+      "status_code": 422,
+      "http_duration_ms": 2.149,
+      "duration_ms": null
+    },
+    {
+      "filename": "request_tracking.py",
+      "lineno": 157,
+      "event": "request.completed",
+      "request_id": "6afc8b0f-3e19-46bf-96d0-dd3019d7ec1c",
+      "trace_id": "6afc8b0f-3e19-46bf-96d0-dd3019d7ec1c",
+      "execution_trace_id": null,
+      "request_id_source": "server",
+      "request_id_reason": "invalid_length",
+      "method": "GET",
+      "endpoint": "rbac.login",
+      "status_code": 200,
+      "http_duration_ms": 1.951,
+      "duration_ms": null
+    }
+  ],
+  "browser_post_login": "Verified separately through CUA, task center visible; local-login.png"
+}

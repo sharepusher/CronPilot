@@ -1,0 +1,142 @@
+{
+  "date": "2026-11-11",
+  "checks": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "cmd": ".venv-py311/bin/ruff check app/ tests/test_request_trace_run_now.py tests/test_cron_run_now.py scripts/verify_request_id_run_now_browser.py",
+        "chunk_id": "894196",
+        "wall_time_seconds": 0.230433779,
+        "exit_code": 0,
+        "original_token_count": 5,
+        "output": "All checks passed!\n"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "cmd": ".venv-py311/bin/python scripts/check_doc_completeness.py --check",
+        "chunk_id": "a0a448",
+        "wall_time_seconds": 0.293295124,
+        "exit_code": 0,
+        "original_token_count": 16,
+        "output": "OK: 435 HTML files all registered in index.html, 0 broken refs\n"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "cmd": ".venv-py311/bin/python scripts/check_doc_links.py --check",
+        "chunk_id": "71d5fc",
+        "wall_time_seconds": 0.916206147,
+        "exit_code": 0,
+        "original_token_count": 18,
+        "output": "\u2713 \u6587\u6863\u94fe\u63a5\u68c0\u67e5\u901a\u8fc7\uff08\u626b\u63cf 3318 \u4e2a\u5f15\u7528\uff0c0 broken\uff09\u3002\n"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "cmd": ".venv-py311/bin/python scripts/html_docs_to_markdown.py --check",
+        "chunk_id": "4f703b",
+        "wall_time_seconds": 1.2371e-05,
+        "session_id": 50535,
+        "original_token_count": 12,
+        "output": "OK: all generated doc/*.md match HTML sources\n",
+        "exit_code": 0
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "cmd": ".venv-py311/bin/python scripts/check_ui_contract.py --check",
+        "chunk_id": "5522eb",
+        "wall_time_seconds": 0.234613345,
+        "exit_code": 0,
+        "original_token_count": 16,
+        "output": "\u2713 check_ui_contract: 0 violations in app/templates/redesign/\n"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "cmd": ".venv-py311/bin/python scripts/audit_hardcoded_colors.py --check",
+        "chunk_id": "bb3022",
+        "wall_time_seconds": 0.113945977,
+        "exit_code": 0,
+        "original_token_count": 7,
+        "output": "\u672a\u53d1\u73b0\u786c\u7f16\u7801\u989c\u8272\u3002\n"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "cmd": ".venv-py311/bin/python scripts/check_terminology.py --check",
+        "chunk_id": "33f29f",
+        "wall_time_seconds": 1.2062e-05,
+        "session_id": 5822,
+        "original_token_count": 95,
+        "output": "Initial scan rejected machine test identifiers in test-governance-audit-2026-11-10/discovery.json:591,599; raw output: initial-terminology.txt. Recheck recorded separately.",
+        "exit_code": 1
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "cmd": ".venv-py311/bin/python -m unittest tests.test_check_doc_completeness -v",
+        "chunk_id": "cf9028",
+        "wall_time_seconds": 0.204583165,
+        "exit_code": 0,
+        "original_token_count": 163,
+        "output": "test_accepts_well_formed_list (tests.test_check_doc_completeness.TestIndexStructureGate.test_accepts_well_formed_list) ... ok\ntest_detects_cut_paste_corruption (tests.test_check_doc_completeness.TestIndexStructureGate.test_detects_cut_paste_corruption) ... ok\ntest_detects_unclosed_block_tag (tests.test_check_doc_completeness.TestIndexStructureGate.test_detects_unclosed_block_tag) ... ok\ntest_ignores_attribute_text_inside_code_samples (tests.test_check_doc_completeness.TestIndexStructureGate.test_ignores_attribute_text_inside_code_samples) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.003s\n\nOK\n"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "cmd": "bash scripts/check_pending_sync.sh",
+        "chunk_id": "20c95a",
+        "wall_time_seconds": 0.196537032,
+        "exit_code": 0,
+        "original_token_count": 6,
+        "output": "OK: pending_sync guards\n"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "cmd": "git diff --check",
+        "chunk_id": "8f6f31",
+        "wall_time_seconds": 0.079559025,
+        "exit_code": 0,
+        "original_token_count": 0,
+        "output": ""
+      }
+    }
+  ],
+  "full_suite": {
+    "run": 1289,
+    "passed": 1264,
+    "skipped": 25,
+    "output": "full-suite.txt"
+  },
+  "route_smoke": {
+    "passed": 86,
+    "failed": 0
+  },
+  "golden_path": "OK",
+  "postmortem_gate": {
+    "exit_code": 0,
+    "warnings": 53
+  },
+  "scope": "B5a functional acceptance passed; final terminology recheck passed; historical initial failure retained; postmortem gate retains 53 warnings.",
+  "final_terminology": {
+    "command": ".venv-py311/bin/python scripts/check_terminology.py --check",
+    "exit_code": 0,
+    "output": "OK: no deprecated trigger terminology found in first-party files."
+  },
+  "plan_guard_recheck": {
+    "tests": 18,
+    "exit_code": 0
+  }
+}

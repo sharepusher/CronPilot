@@ -1,0 +1,77 @@
+test_a_dynamic_native_actions_keep_post_redirect_and_actual_result_id (tests.test_request_trace_management.TestManagementTrace.test_a_dynamic_native_actions_keep_post_redirect_and_actual_result_id) ... ok
+test_a_permissions_scope_csrf_and_existing_group_form_contract (tests.test_request_trace_management.TestManagementTrace.test_a_permissions_scope_csrf_and_existing_group_form_contract) ... ok
+test_a_standalone_disable_seed_validation_and_final_result (tests.test_request_trace_management.TestManagementTrace.test_a_standalone_disable_seed_validation_and_final_result) ... ok
+test_b_single_and_batch_review_use_real_services_and_one_http_context (tests.test_request_trace_management.TestManagementTrace.test_b_single_and_batch_review_use_real_services_and_one_http_context) ... ok
+test_c_partial_query_routes_and_old_410_stay_independent_and_denied (tests.test_request_trace_management.TestManagementTrace.test_c_partial_query_routes_and_old_410_stay_independent_and_denied) ... ok
+test_c_tags_real_create_update_view_and_linked_delete_two_posts (tests.test_request_trace_management.TestManagementTrace.test_c_tags_real_create_update_view_and_linked_delete_two_posts) ... ok
+test_d_missing_optional_template_context_preserves_native_disable_page (tests.test_request_trace_management.TestManagementTrace.test_d_missing_optional_template_context_preserves_native_disable_page) ... ok
+test_contextprocessor_terminal_seed_is_stable_within_request (tests.test_request_trace_b4a.TestTraceB4a.test_contextprocessor_terminal_seed_is_stable_within_request) ... ok
+test_native_group_failure_and_success_keep_id (tests.test_request_trace_b4a.TestTraceB4a.test_native_group_failure_and_success_keep_id) ... ok
+test_retire_reason_failure_and_success (tests.test_request_trace_b4a.TestTraceB4a.test_retire_reason_failure_and_success) ... ok
+test_shared_helpers_do_not_activate_other_batches (tests.test_request_trace_b4a.TestTraceB4a.test_shared_helpers_do_not_activate_other_batches) ... ok
+test_six_entry_forms_have_consistent_action_and_seed (tests.test_request_trace_b4a.TestTraceB4a.test_six_entry_forms_have_consistent_action_and_seed) ... ok
+test_task_noop_and_updated_metadata_use_original_semantics (tests.test_request_trace_b4a.TestTraceB4a.test_task_noop_and_updated_metadata_use_original_semantics) ... ok
+test_user_error_echoes_same_signed_baseline_and_trace (tests.test_request_trace_b4a.TestTraceB4a.test_user_error_echoes_same_signed_baseline_and_trace) ... ok
+test_user_noop_native_result_prepares_independent_future_form (tests.test_request_trace_b4a.TestTraceB4a.test_user_noop_native_result_prepares_independent_future_form) ... ok
+test_viewer_and_scope_reverse_paths_still_reject (tests.test_request_trace_b4a.TestTraceB4a.test_viewer_and_scope_reverse_paths_still_reject) ... ok
+test_admin_cannot_reset_self (tests.test_rbac_phase.TestForcedPasswordReset.test_admin_cannot_reset_self) ... ok
+test_admin_trigger_reset_restricts_active_session (tests.test_rbac_phase.TestForcedPasswordReset.test_admin_trigger_reset_restricts_active_session) ... ok
+test_cannot_disable_self_via_set_active (tests.test_rbac_phase.TestForcedPasswordReset.test_cannot_disable_self_via_set_active) ... ok
+test_cannot_edit_self_via_users_edit (tests.test_rbac_phase.TestForcedPasswordReset.test_cannot_edit_self_via_users_edit) ... ok
+test_edit_ignores_password_field (tests.test_rbac_phase.TestForcedPasswordReset.test_edit_ignores_password_field) ... ok
+test_existing_user_not_migrated_to_force_reset (tests.test_rbac_phase.TestForcedPasswordReset.test_existing_user_not_migrated_to_force_reset) ... ok
+test_failed_reset_keeps_force_and_success_clears (tests.test_rbac_phase.TestForcedPasswordReset.test_failed_reset_keeps_force_and_success_clears) ... [2026-11-12 10:48:14,938] ERROR in services: write_audit_log commit failed action=user:create resource=force_me
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/app/rbac/services.py", line 326, in write_audit_log
+    user_id=user_id if user_id is not None else session.get('user_id'),
+                                                ^^^^^^^^^^^
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/werkzeug/local.py", line 311, in __get__
+    obj = instance._get_current_object()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/werkzeug/local.py", line 508, in _get_current_object
+    raise RuntimeError(unbound_message) from None
+RuntimeError: Working outside of request context.
+
+This typically means that you attempted to use functionality that needed
+an active HTTP request. Consult the documentation on testing for
+information about how to avoid this problem.
+[2026-11-12 10:48:14,948] ERROR in services: write_audit_log commit failed action=user:update resource=force_me:groups
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/app/rbac/services.py", line 326, in write_audit_log
+    user_id=user_id if user_id is not None else session.get('user_id'),
+                                                ^^^^^^^^^^^
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/werkzeug/local.py", line 311, in __get__
+    obj = instance._get_current_object()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/werkzeug/local.py", line 508, in _get_current_object
+    raise RuntimeError(unbound_message) from None
+RuntimeError: Working outside of request context.
+
+This typically means that you attempted to use functionality that needed
+an active HTTP request. Consult the documentation on testing for
+information about how to avoid this problem.
+ok
+test_new_user_login_forces_password_change (tests.test_rbac_phase.TestForcedPasswordReset.test_new_user_login_forces_password_change) ... ok
+test_set_active_requires_reason_and_can_reactivate (tests.test_rbac_phase.TestForcedPasswordReset.test_set_active_requires_reason_and_can_reactivate) ... ok
+test_user_can_reset_own_token_on_api_token_page (tests.test_rbac_phase.TestForcedPasswordReset.test_user_can_reset_own_token_on_api_token_page) ... [2026-11-12 10:48:20,690] ERROR in services: write_audit_log commit failed action=user:update resource=oldie:api_token:issue
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/app/rbac/services.py", line 326, in write_audit_log
+    user_id=user_id if user_id is not None else session.get('user_id'),
+                                                ^^^^^^^^^^^
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/werkzeug/local.py", line 311, in __get__
+    obj = instance._get_current_object()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/werkzeug/local.py", line 508, in _get_current_object
+    raise RuntimeError(unbound_message) from None
+RuntimeError: Working outside of request context.
+
+This typically means that you attempted to use functionality that needed
+an active HTTP request. Consult the documentation on testing for
+information about how to avoid this problem.
+ok
+test_users_list_shows_reset_and_reactivate_actions (tests.test_rbac_phase.TestForcedPasswordReset.test_users_list_shows_reset_and_reactivate_actions) ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 22.739s
+
+OK

@@ -28,7 +28,7 @@
     footer{text-align:center;padding:2rem;color:var(--muted);font-size:.85rem;border-top:1px solid var(--border)}
   </style>
 </head>
-<body>
+<body><p>v4.3.0兼容性政策：仅Python 3.10–3.11；旧环境保留回退，迁移须新建venv。RHEL/CentOS不再自动安装SCL3.8/python39；须预置合格解释器。发布准备及未完成验收见<a href="../design/v4.3.0-release-blocker-closure-design-2026-12-01.html#state">唯一实施状态</a>。</p>
 <header class="hero">
   <a class="nav-back" href="../index.html">← 文档索引</a>
   <span class="tag">运维</span>
@@ -55,7 +55,7 @@
     <h2>2. 环境要求</h2>
     <table>
       <tr><th>组件</th><th>要求</th><th>说明</th></tr>
-      <tr><td>Python</td><td><strong>3.8～3.11</strong></td><td>勿用 3.12+（gevent 23 栈；Tier 2 其余项见 <a href="../deps/依赖升级RFC.html">依赖升级 RFC</a>）</td></tr>
+      <tr><td>Python</td><td><strong>3.10～3.11</strong></td><td>勿用 3.12+（gevent 23 栈；Tier 2 其余项见 <a href="../deps/依赖升级RFC.html">依赖升级 RFC</a>）</td></tr>
       <tr><td>数据库</td><td>MySQL 5.7+ / 8</td><td>生产推荐；试用可用 SQLite</td></tr>
       <tr><td>Redis</td><td>可选</td><td>多实例集群锁；单机设 <code>is_single=1</code></td></tr>
       <tr><td>端口</td><td><strong>5860</strong></td><td><code>gun.py</code> 默认；本地脚本常用 5001</td></tr>
@@ -73,8 +73,8 @@
 
     <table>
       <tr><th>环境</th><th>Python</th><th>Node.js</th></tr>
-      <tr><td>生产（裸机 / Docker）</td><td>3.8～3.11</td><td><strong>不需要</strong></td></tr>
-      <tr><td>开发（修改 Vue 组件时）</td><td>3.8～3.11</td><td>18+ LTS（推荐 20/22）</td></tr>
+      <tr><td>生产（裸机 / Docker）</td><td>3.10～3.11</td><td><strong>不需要</strong></td></tr>
+      <tr><td>开发（修改 Vue 组件时）</td><td>3.10～3.11</td><td>18+ LTS（推荐 20/22）</td></tr>
       <tr><td>CI</td><td>3.11</td><td>仅 <code>frontend-build.yml</code> 检查时</td></tr>
     </table>
 
@@ -106,7 +106,7 @@ npm run build        # 构建产物输出到 app/static/js/</pre>
 
   <section>
     <h2>4. 安装步骤</h2>
-    <h3>4.1 Linux 一键安装（Ubuntu / CentOS 7·8，推荐）</h3>
+    <h3>4.1 Linux 一键安装（Ubuntu 22.04+；RHEL须预置Python3.10/3.11）</h3>
     <p>自动识别发行版、<strong>自动创建虚拟环境</strong>（<code>.venv-py*</code>）。生产用 MySQL；试用加 <code>--sqlite</code>。</p>
     <table>
       <tr><th>场景</th><th>命令</th></tr>
@@ -122,7 +122,7 @@ bash scripts/run_production.sh</pre>
     <pre>bash scripts/cronpilot.sh install
 bash scripts/install_production_deps.sh
 cp conf.ini.example conf.ini</pre>
-    <p style="color:var(--muted);font-size:.9rem">Python 3.8～3.11；<code>run_production.sh</code> 自动使用 venv。</p>
+    <p style="color:var(--muted);font-size:.9rem">Python 3.10～3.11；<code>run_production.sh</code> 自动使用 venv。</p>
 
     <h3>4.3 配置 conf.ini</h3>
     <div class="card">
@@ -253,7 +253,7 @@ sudo systemctl status cronpilot</pre>
       <tr><th>现象</th><th>处理</th></tr>
       <tr><td>启动报 SECRET_KEY</td><td>设置环境变量 <code>SECRET_KEY</code>，或用 <code>bash scripts/run_production.sh</code>（自动生成 <code>datas/.flask_secret_key</code>）</td></tr>
       <tr><td>启停/立即执行失败（CSRF）</td><td>硬刷新管理端；确认页面有 <code>csrf-token</code> meta；勿用旧 GET 书签</td></tr>
-      <tr><td><code>pip install gevent</code> 失败</td><td>换 3.9/3.10；或本地用 <code>bash scripts/start_local.sh</code>（core 依赖）。长期方案：<a href="../deps/依赖升级RFC.html">依赖升级 RFC</a> Tier 2</td></tr>
+      <tr><td><code>pip install gevent</code> 失败</td><td>换 3.10/3.11；或本地用 <code>bash scripts/start_local.sh</code>（core 依赖）。长期方案：<a href="../deps/依赖升级RFC.html">依赖升级 RFC</a> Tier 2</td></tr>
       <tr><td>数据库 schema 演进</td><td><strong>主路径</strong>：<code>bash scripts/ensure_business_tables.sh</code>（启动/<code>run_production</code> 已调用；SQLite/MySQL 建表补列）。
         <code>flask db migrate/upgrade</code> 可用（Tier 0 CLI），但仓库<strong>当前无</strong>强制 Alembic revision 树；勿假设已有 <code>migrations/</code>。见 <a href="../deps/Tier3b-迁移重放与残余收束设计.html">Tier 3b</a> / <a href="../deps/依赖升级RFC.html">依赖升级 RFC</a></td></tr>
       <tr><td>外网无法访问</td><td>确认 Gunicorn <code>0.0.0.0</code>、防火墙、云安全组放行 5860</td></tr>
@@ -263,7 +263,8 @@ sudo systemctl status cronpilot</pre>
   </section>
 
   <section>
-    <h2>11. 相关文档</h2>
+    <h2>11. 日志轮转与相关文档</h2>
+    <p>应用与访问日志使用追加写入，Linux生产必须安装外部logrotate规则和小时调度。仅启动Gunicorn不代表归档已生效；未配置轮转时文件持续增长。部署步骤、用户/路径替换、唯一调度、旧归档保全及验收见<a href="../design/multiprocess-log-rotation-assessment-2026-11-13.html#install">日志轮转实施方案</a>。不要保留进程内轮转或使用copytruncate；Docker须另外核实实际挂载与执行端。</p>
     <div class="card">
       <ul>
         <li><a href="../index.html">文档索引</a></li>

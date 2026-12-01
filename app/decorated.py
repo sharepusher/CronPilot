@@ -2,6 +2,8 @@
 # -*- coding:utf-8 -*-
 from functools import wraps
 
+from werkzeug.wrappers import Response
+
 from datas.utils.json import api_return
 
 
@@ -16,6 +18,11 @@ def api_deal_return(func):
     def gen_status(*args, **kwargs):
         try:
             result = func(*args, **kwargs)
+            if isinstance(result, Response):
+                return result
+            if (isinstance(result, tuple) and len(result) in (2, 3)
+                    and isinstance(result[0], Response)):
+                return result
             if isinstance(result, str):
                 return api_return(errcode=0,errmsg=result)
             if isinstance(result, (list, dict)):

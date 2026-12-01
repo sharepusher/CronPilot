@@ -1,0 +1,31 @@
+name: Visual baseline candidate (review required)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned browser tooling
+        run: |
+          pip install -r requirements-core.txt -r requirements-test-browser.txt
+          playwright install --with-deps chromium
+          cp conf.ci.ini conf.ini
+      - name: Capture candidate only (no write-back, approval or gate success)
+        run: python scripts/run_test_gates.py --candidate --output-dir artifacts/candidate
+      - name: Upload candidate for independent review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-baseline-CANDIDATE
+          path: artifacts/candidate/
+          if-no-files-found: error
+          retention-days: 30

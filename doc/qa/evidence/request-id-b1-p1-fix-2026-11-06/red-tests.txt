@@ -1,0 +1,121 @@
+<frozen importlib._bootstrap>:1047: ImportWarning: _SixMetaPathImporter.find_spec() not found; falling back to find_module()
+======================================================================
+FAIL: test_after_request_failure (tests.test_request_tracking_final_response.TestFinalResponse.test_after_request_failure)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_request_tracking_final_response.py", line 109, in test_after_request_failure
+    self.assert_result(self.app.test_client().get('/probe', headers={'X-Request-Id': T}), 500)
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_request_tracking_final_response.py", line 48, in assert_result
+    self.assertEqual(response.headers.get('X-Request-Id'), T)
+AssertionError: None != '4ba91ec2-46e3-4622-b727-d016bdc9c38c'
+
+======================================================================
+FAIL: test_cookies_and_multiple_cache_control_fields (tests.test_request_tracking_final_response.TestFinalResponse.test_cookies_and_multiple_cache_control_fields)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_request_tracking_final_response.py", line 136, in test_cookies_and_multiple_cache_control_fields
+    self.assertTrue(response.cache_control.no_cache and response.cache_control.must_revalidate)
+AssertionError: None is not true
+
+======================================================================
+FAIL: test_duration_includes_session_save (tests.test_request_tracking_final_response.TestFinalResponse.test_duration_includes_session_save)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_request_tracking_final_response.py", line 120, in test_duration_includes_session_save
+    self.assertEqual(self.records()[0]['http_duration_ms'], 8000)
+AssertionError: 0 != 8000
+
+======================================================================
+FAIL: test_session_failure_once (tests.test_request_tracking_final_response.TestFinalResponse.test_session_failure_once)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_request_tracking_final_response.py", line 72, in test_session_failure_once
+    self.session_failure(False)
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_request_tracking_final_response.py", line 68, in session_failure
+    self.assert_result(self.app.test_client().get('/probe', headers={'X-Request-Id': T}), 500)
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_request_tracking_final_response.py", line 48, in assert_result
+    self.assertEqual(response.headers.get('X-Request-Id'), T)
+AssertionError: None != '4ba91ec2-46e3-4622-b727-d016bdc9c38c'
+
+======================================================================
+FAIL: test_session_failure_persistent (tests.test_request_tracking_final_response.TestFinalResponse.test_session_failure_persistent)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_request_tracking_final_response.py", line 75, in test_session_failure_persistent
+    self.session_failure(True)
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_request_tracking_final_response.py", line 68, in session_failure
+    self.assert_result(self.app.test_client().get('/probe', headers={'X-Request-Id': T}), 500)
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_request_tracking_final_response.py", line 48, in assert_result
+    self.assertEqual(response.headers.get('X-Request-Id'), T)
+AssertionError: None != '4ba91ec2-46e3-4622-b727-d016bdc9c38c'
+
+======================================================================
+FAIL: test_signal_failure_once (tests.test_request_tracking_final_response.TestFinalResponse.test_signal_failure_once)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_request_tracking_final_response.py", line 100, in test_signal_failure_once
+    self.signal_failure(False)
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_request_tracking_final_response.py", line 96, in signal_failure
+    self.assert_result(self.app.test_client().get('/probe', headers={'X-Request-Id': T}), 500)
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_request_tracking_final_response.py", line 48, in assert_result
+    self.assertEqual(response.headers.get('X-Request-Id'), T)
+AssertionError: None != '4ba91ec2-46e3-4622-b727-d016bdc9c38c'
+
+======================================================================
+FAIL: test_signal_failure_persistent (tests.test_request_tracking_final_response.TestFinalResponse.test_signal_failure_persistent)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_request_tracking_final_response.py", line 103, in test_signal_failure_persistent
+    self.signal_failure(True)
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_request_tracking_final_response.py", line 96, in signal_failure
+    self.assert_result(self.app.test_client().get('/probe', headers={'X-Request-Id': T}), 500)
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_request_tracking_final_response.py", line 48, in assert_result
+    self.assertEqual(response.headers.get('X-Request-Id'), T)
+AssertionError: None != '4ba91ec2-46e3-4622-b727-d016bdc9c38c'
+
+======================================================================
+FAIL: test_signal_modifies_status_and_headers (tests.test_request_tracking_final_response.TestFinalResponse.test_signal_modifies_status_and_headers)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_request_tracking_final_response.py", line 87, in test_signal_modifies_status_and_headers
+    self.assert_result(self.app.test_client().get('/probe', headers={'X-Request-Id': T}), 503)
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_request_tracking_final_response.py", line 48, in assert_result
+    self.assertEqual(response.headers.get('X-Request-Id'), T)
+AssertionError: '67f71a8a-67f8-4d81-a4a9-53e6cb418dfa' != '4ba91ec2-46e3-4622-b727-d016bdc9c38c'
+- 67f71a8a-67f8-4d81-a4a9-53e6cb418dfa
++ 4ba91ec2-46e3-4622-b727-d016bdc9c38c
+
+
+======================================================================
+FAIL: test_wsgi_callback_rejection_is_not_completed (tests.test_request_tracking_final_response.TestFinalResponse.test_wsgi_callback_rejection_is_not_completed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_request_tracking_final_response.py", line 161, in test_wsgi_callback_rejection_is_not_completed
+    self.assertEqual(self.records(), [])
+AssertionError: Lists differ: [{'message': 'request.completed method=GET[577 chars]st'}] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+{'message': 'request.completed method=GET endpoint=probe status_code=200 http_duration_ms=0.139 request_id_source=header request_id_reason=None', 'event': 'request.completed', 'method': 'GET', 'endpoint': 'probe', 'status_code': 200, 'http_duration_ms': 0.139, 'request_id_reason': None, 'request_id': '4ba91ec2-46e3-4622-b727-d016bdc9c38c', 'request_id_source': 'header', 'execution_trace_id': None, 'trace_id': '4ba91ec2-46e3-4622-b727-d016bdc9c38c', 'cron_id': None, 'task_name': None, 'duration_ms': None, 'status': None, 'timestamp': '2026-11-06T03:37:37.497608+00:00', 'level': 'INFO', 'logger': 'cronpilot.request'}
+
+Diff is 736 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_wsgi_retry_headers_write_and_iterable_identity (tests.test_request_tracking_final_response.TestFinalResponse.test_wsgi_retry_headers_write_and_iterable_identity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_request_tracking_final_response.py", line 261, in test_wsgi_retry_headers_write_and_iterable_identity
+    self.assertEqual([row['status_code'] for row in self.records()], [500])
+AssertionError: Lists differ: [] != [500]
+
+Second list contains 1 additional elements.
+First extra element 0:
+500
+
+- []
++ [500]
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.042s
+
+FAILED (failures=10)

@@ -3,18 +3,17 @@
 cronpilot_install_app_python() {
   local extra_path="${1:-}"
   echo "==> 安装 Python 依赖（用户: $APP_USER）…"
-  sudo -u "$APP_USER" bash <<EOSU
+  sudo -u "$APP_USER" env CRONPILOT_PY_OVERRIDE="${CRONPILOT_PY_OVERRIDE:-${PY:-}}" bash <<EOSU
 set -e
 cd "$ROOT"
-export PATH="${extra_path}:/opt/rh/rh-python38/root/usr/bin:/opt/rh/rh-python39/root/usr/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
-export PY="${CRONPILOT_PY_OVERRIDE:-}"
+export PATH="${extra_path}:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 bash scripts/check_python_all.sh 2>/dev/null || bash scripts/check_python.sh || true
 bash scripts/bootstrap_venv.sh
 EOSU
 
   if [ "$PRODUCTION" -eq 1 ]; then
     echo "==> 安装生产依赖（gevent + gunicorn）…"
-    sudo -u "$APP_USER" env PATH="${extra_path}:$PATH" bash -c "cd '$ROOT' && bash scripts/install_production_deps.sh"
+    sudo -u "$APP_USER" env PATH="${extra_path}:$PATH" CRONPILOT_PY_OVERRIDE="${CRONPILOT_PY_OVERRIDE:-${PY:-}}" bash "$ROOT/scripts/install_production_deps.sh"
   fi
 }
 
@@ -29,7 +28,7 @@ cronpilot_install_conf_and_data() {
     echo "==> 配置 SQLite（单机试用）…"
     mkdir -p "$ROOT/datas/logs"
     chown -R "$APP_USER:$APP_USER" "$ROOT/datas"
-    sudo -u "$APP_USER" bash <<EOSQL
+    sudo -u "$APP_USER" env CRONPILOT_PY_OVERRIDE="${CRONPILOT_PY_OVERRIDE:-${PY:-}}" bash <<EOSQL
 set -e
 cd "$ROOT"
 source scripts/lib/python.sh

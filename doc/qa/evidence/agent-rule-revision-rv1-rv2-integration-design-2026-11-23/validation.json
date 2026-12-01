@@ -1,0 +1,95 @@
+{
+  "status": "DESIGN_READY_PENDING_REVIEW",
+  "implementation": false,
+  "approval": "NOT_GRANTED",
+  "protected_files": 258,
+  "source_drift": [],
+  "checks": [
+    {
+      "name": "markdown",
+      "command": ".venv-py311/bin/python scripts/html_docs_to_markdown.py --check",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "markdown-final.log"
+    },
+    {
+      "name": "completeness",
+      "command": ".venv-py311/bin/python scripts/check_doc_completeness.py --check",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "completeness-first.log"
+    },
+    {
+      "name": "links",
+      "command": ".venv-py311/bin/python scripts/check_doc_links.py --check",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "links-final.log"
+    },
+    {
+      "name": "terminology",
+      "command": ".venv-py311/bin/python scripts/check_terminology.py --check",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "terminology-first.log"
+    },
+    {
+      "name": "pending",
+      "command": "bash scripts/check_pending_sync.sh",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "pending-first.log"
+    },
+    {
+      "name": "index-tests",
+      "command": ".venv-py311/bin/python -m unittest tests.test_check_doc_completeness -v",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "index-tests-first.log"
+    },
+    {
+      "name": "diff-check",
+      "command": "git diff --check -- doc/index.html doc/index.md",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "diff-check-first.log"
+    }
+  ],
+  "proposal_sha256": "8d8449ccfe24e11f71401353638010286f377737e01014bdf056fb25ab6ecf89",
+  "old_history_count": 241,
+  "no_commit": true,
+  "history_members_unchanged": true,
+  "postimages_match_proposal": true,
+  "active_entries_unchanged": true,
+  "tables_unchanged": true,
+  "indexes": {
+    "html": {
+      "registered": true,
+      "removed_old_lines": []
+    },
+    "md": {
+      "registered": true,
+      "removed_old_lines": []
+    }
+  },
+  "http": {
+    "html": {
+      "status": 200,
+      "bytes_equal": true
+    },
+    "md": {
+      "status": 200,
+      "bytes_equal": true
+    }
+  },
+  "browser": {
+    "status": "PASS",
+    "url": "http://127.0.0.1:5002/design/agent-rule-revision-rv1-rv2-integration-design-2026-11-23.html",
+    "observed": "pending confirmation, exact entry postimages, E/S acceptance matrix and K3 integration start visible"
+  },
+  "note": "Document checks only; RV1/RV2 code not changed and K3 not active. Final one-character section-reference correction regenerated MD and rechecked Markdown sync/links.",
+  "document_sha256": {
+    "html": "a47d355bbf1899392c38d1cc4594b6c9b582054d4802a5c0c134cc75f42be097",
+    "md": "8b0aba754260e4281a6611f55bade3a698c152221f2c839eeafe8f3142c70b5a"
+  }
+}

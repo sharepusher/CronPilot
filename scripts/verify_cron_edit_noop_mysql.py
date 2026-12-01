@@ -1,14 +1,10 @@
-"""在每次新建的 MySQL 专用库中观测真实 DML；只删除本次成功创建的库。"""
-import argparse
-import json
+"""在拥有实例的新建 MySQL 库中观测真实 DML；实例由控制器精确清理。"""
 import sys
-import uuid
 from pathlib import Path
 from unittest.mock import patch
 
 from flask import Flask
-from sqlalchemy import create_engine, event, select, text
-from sqlalchemy.engine import make_url
+from sqlalchemy import event, select, text
 from sqlalchemy.exc import OperationalError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -22,22 +18,17 @@ from datas.model.resource_group import ResourceGroup
 from datas.model.tag import Tag
 from datas.model.task_group import TaskGroup
 from datas.model.task_tag import TaskTag
+from scripts.backend_test_resources import require_owned_mysql
 
 
-def verify(port):
-    database = 'cronpilot_noop_verify_' + uuid.uuid4().hex
-    url = make_url('mysql+pymysql://root@127.0.0.1:%s/?charset=utf8mb4' % port)
-    server = create_engine(url, connect_args={'connect_timeout': 5})
-    created = False
+def verify(database_url, resource=None):
+    url = require_owned_mysql(database_url, resource)
     results = []
+    app = Flask(__name__)
+    app.config.update(SQLALCHEMY_DATABASE_URI=url,
+                      SQLALCHEMY_TRACK_MODIFICATIONS=False, SECRET_KEY='verification')
+    db.init_app(app)
     try:
-        with server.begin() as conn:
-            conn.execute(text('CREATE DATABASE `%s` CHARACTER SET utf8mb4' % database))
-            created = True
-        app = Flask(__name__)
-        app.config.update(SQLALCHEMY_DATABASE_URI=url.set(database=database),
-                          SQLALCHEMY_TRACK_MODIFICATIONS=False, SECRET_KEY='verification')
-        db.init_app(app)
         with app.app_context(), app.test_request_context('/cron_edit', method='POST'):
             tables = [m.__table__ for m in (CronInfos, ResourceGroup, TaskGroup, Tag, TaskTag, OperationLog)]
             db.metadata.create_all(db.engine, tables=tables, checkfirst=False)
@@ -187,14 +178,11 @@ def verify(port):
                 db.session.remove()
                 db.engine.dispose()
     finally:
-        if created:
-            with server.begin() as conn:
-                conn.execute(text('DROP DATABASE `%s`' % database))
-        server.dispose()
-    print(json.dumps({'backend': 'MySQL', 'results': results, 'isolated_database_removed': True}))
+        with app.app_context():
+            db.session.remove()
+            db.engine.dispose()
+    return {'backend': 'MySQL', 'results': results}
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser()
-    parser.add_argument('--port', type=int, default=33089)
-    verify(parser.parse_args().port)
+    raise SystemExit('Use scripts/verify_backend_contracts.py --backend mysql with owned resources')

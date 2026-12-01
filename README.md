@@ -2,9 +2,9 @@
 
 中心化 **HTTP 定时触发调度台**：到点向业务 `req_url` 发起 GET/POST（POST 支持 JSON Body），支持 Web 管理、REST API 动态改任务、秒级 Cron、集群双锁与执行日志。
 
-发布就绪候选 **v4.2.0**（任务与用户编辑完整性 · 明确启停结果 · 发布包运行时文件保护；运行时 Flask 2.3 + SQLAlchemy 2.0）。最近已发布 **v4.1.1**；详见 [Release Notes](RELEASE_NOTES.md)。产品与工程进度总览：[doc/交付状态与路线图.html](doc/交付状态与路线图.html)（面向维护者）。
+准备中的 **v4.3.0**：请求关联、外部日志轮转、保留字段校验及 Python 3.10–3.11 支持；本地功能验收通过，正式发布待签收。最近本地记录已发布 **v4.2.0**；详见 [Release Notes](RELEASE_NOTES.md)。
 
-发布就绪候选 **v4.2.0**：任务与用户编辑完整性、明确启停结果、提交后缓存处理和隔离验收。当前已发布版本仍为 v4.1.1；候选状态与升级说明见 [Release Notes](RELEASE_NOTES.md#420--pending-release--editing-integrity-and-reliable-status-changes)。
+升级前在新目录准备受支持解释器，并盘点和修正任务配置中的系统保留字段。产品与工程进度见 [交付状态与路线图](doc/交付状态与路线图.html)。
 
 ## 下载与安装包选择
 
@@ -16,7 +16,8 @@ GitHub 自动生成的 “Source code” 压缩包以及 `git clone` 得到的�
 
 | 版本 | 能力 |
 |------|------|
-| **v4.2.0** | **ready，待手动发布** · 任务/用户编辑并发保护 · 无变更零副作用 · 明确启停结果与签名重试 · 提交后缓存及响应边界 |
+| **v4.3.0**（准备中） | Request correlation, external log rotation, reserved-field validation and Python 3.10–3.11 |
+| **v4.2.0** | 已发布 · 任务/用户编辑并发保护 · 无变更零副作用 · 明确启停结果与签名重试 · 提交后缓存及响应边界 |
 | **v4.1.1** | RBAC Scope 授予边界加固 · 数据库当前授权 · 注册审批关联表精确匹配 · 陈旧 Session 撤销 · 全局管理员 Scope 回显 |
 | **v4.1.0** | 任务触发 DNS 单次解析与 IP pinning · 首跳 3xx 阻断 · 数据库自增 ID 与 MySQL BIGINT 对齐 · 执行链路关联与 Run Inspector · 用户/任务生命周期加固 · 可复现轻量发布包 |
 | **v4.0.0** | V1 UI 下线 · 安全加固（7 项 P0）· 时间戳 BIGINT UTC · AJAX 局部刷新（5 页）· 逾期检测 · 孤儿 Job 对账 · 表单字段错误 · Heroicons · Ruff lint |
@@ -57,12 +58,12 @@ cp conf.ini.example conf.ini
 python scripts/hash_login_password.py '你的强密码'
 ```
 
-### 2. 依赖（Python 3.8 / 3.9 / 3.10 / 3.11）
+### 2. 依赖（Python 3.10 / 3.11）
 
-支持 **3.8～3.11**（勿用 3.12+）。**无需手动指定 Python 版本**，脚本会自动：
+支持 **3.10～3.11**（勿用 3.12+）。**无需手动指定 Python 版本**，脚本会自动：
 
-1. 若已有 `.venv-py*` → 优先复用  
-2. 否则按 `python3.11` → `3.10` → `3.9` → `3.8` → `python3` 探测（跳过 3.12+）
+1. 显式 `PY` / `CRONPILOT_PY_OVERRIDE` 先校验；否则仅复用合格 `.venv-py310` / `.venv-py311`
+2. 否则按 `python3.11` → `3.10` → `python3` 探测（跳过 3.12+）
 
 ```bash
 bash scripts/cronpilot.sh check      # 查看本机可用版本
@@ -95,8 +96,8 @@ npm run build      # 产物输出到 app/static/dist/
 
 | 环境 | Python | Node.js |
 |------|--------|---------|
-| 生产 | 3.8～3.11 | **不需要** |
-| 开发（改 Vue 时） | 3.8～3.11 | 18+ LTS |
+| 生产 | 3.10～3.11 | **不需要** |
+| 开发（改 Vue 时） | 3.10～3.11 | 18+ LTS |
 
 ### 3. 启动
 
@@ -105,7 +106,7 @@ bash scripts/cronpilot.sh start
 # 等价于 bash scripts/start_local.sh
 ```
 
-仅当自动检测不符合预期时，可临时覆盖：`PY=python3.9 bash scripts/cronpilot.sh start`
+仅当自动检测不符合预期时，可临时覆盖：`PY=python3.11 bash scripts/cronpilot.sh start`
 
 浏览器打开：`http://127.0.0.1:5001/`。Web 登录为 **用户名 + 密码**：
 
@@ -163,7 +164,7 @@ bash scripts/docker/verify_all.sh all
 
 | 组件 | 要求 |
 |------|------|
-| Python | **3.8～3.11**（勿用 3.12+；gevent 23 栈见 [doc/deps/依赖升级RFC.html](doc/deps/依赖升级RFC.html)） |
+| Python | **3.10～3.11**（勿用 3.12+；gevent 23 栈见 [doc/deps/依赖升级RFC.html](doc/deps/依赖升级RFC.html)） |
 | 数据库 | **MySQL**（推荐）或 SQLite（试用） |
 | Redis | 多节点集群时必需；单机可 `is_single=1` |
 | 端口 | 管理端默认 **5860**（`gun.py`）；本地脚本常用 **5001** |
@@ -227,6 +228,8 @@ bash scripts/run_production.sh
 **CentOS / RHEL：** `sudo firewall-cmd --permanent --add-port=5860/tcp && sudo firewall-cmd --reload`
 
 **Docker 验收（可选）：** `bash scripts/docker/verify_all.sh all`
+
+生产文件日志由外部 logrotate 统一管理；启动应用不会自动安装轮转调度。请按[日志轮转部署步骤](doc/design/multiprocess-log-rotation-assessment-2026-11-13.html#install)配置实际目录、服务账号和小时入口，避免文件持续增长。Docker 部署另需核实挂载路径和轮转执行端。
 
 ### systemd 示例（可选）
 
@@ -298,7 +301,7 @@ bash scripts/cronpilot.sh test        # 全量单测（以当次运行结果为�
 
 ## Release Notes
 
-**[RELEASE_NOTES.md](RELEASE_NOTES.md)** · [doc/RELEASE_NOTES.html](doc/RELEASE_NOTES.html) — 已发布 **v4.1.1**，待发布候选 **v4.2.0**；历史见文档内版本节。
+**[RELEASE_NOTES.md](RELEASE_NOTES.md)** · [doc/RELEASE_NOTES.html](doc/RELEASE_NOTES.html) — 待发布候选 **v4.3.0**，最近本地记录已发布 **v4.2.0**；历史见文档内版本节。
 
 ## 技术文档（HTML + Markdown）
 
@@ -326,8 +329,8 @@ GitHub Actions：
 
 | 工作流 | 说明 |
 |--------|------|
-| **Unit tests** | 矩阵 **3.8 / 3.9 / 3.10 / 3.11** + `requirements-core.txt` |
-| **Install full** | 矩阵 **3.9 / 3.10 / 3.11** 验证全量依赖（`requirements.txt`） |
+| **Unit tests** | 矩阵 **3.10 / 3.11** + `requirements-core.txt` |
+| **Install full** | 矩阵 **3.10 / 3.11** 验证全量依赖（`requirements.txt`） |
 | **Docs HTML ↔ Markdown sync** | PR 中校验 `doc/*.md` 与 HTML 一致（`doc/index.md` 手写，不参与自动生成） |
 | **Hardcoded color audit** | 检查模板/Vue 中是否有硬编码十六进制颜色（`audit_hardcoded_colors.py --check`） |
 | **Frontend dist freshness** | 校验 `app/static/dist/` 构建产物与 `frontend/src/` 源码一致 |

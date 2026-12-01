@@ -14,6 +14,10 @@ on:
       - 'scripts/check_doc_links.py'
       - 'scripts/check_doc_image_assets.py'
       - 'scripts/check_qa_image_migration.py'
+      - 'scripts/check_doc_debt_reconciliation.py'
+      - 'scripts/reconcile_request_id_images.py'
+      - 'tests/test_doc_debt_reconciliation.py'
+      - 'requirements-doc-evidence.txt'
       - 'scripts/check_opt_consistency.py'
       - '.github/workflows/doc-completeness.yml'
   pull_request:
@@ -28,6 +32,10 @@ on:
       - 'scripts/check_doc_links.py'
       - 'scripts/check_doc_image_assets.py'
       - 'scripts/check_qa_image_migration.py'
+      - 'scripts/check_doc_debt_reconciliation.py'
+      - 'scripts/reconcile_request_id_images.py'
+      - 'tests/test_doc_debt_reconciliation.py'
+      - 'requirements-doc-evidence.txt'
       - 'scripts/check_opt_consistency.py'
       - '.github/workflows/doc-completeness.yml'
 
@@ -41,6 +49,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+
+      - name: Install documentation evidence dependencies
+        run: python -m pip install -r requirements-doc-evidence.txt
 
       - name: Check doc completeness (index registration)
         run: python scripts/check_doc_completeness.py --check
@@ -56,3 +67,8 @@ jobs:
 
       - name: Check OPT numbering consistency
         run: python scripts/check_opt_consistency.py --check
+
+      - name: Verify preserved originals and retrospective references
+        run: |
+          python scripts/check_doc_debt_reconciliation.py --check
+          python -m unittest tests.test_doc_debt_reconciliation -v

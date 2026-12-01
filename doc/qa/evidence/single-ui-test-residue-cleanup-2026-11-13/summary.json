@@ -1,0 +1,314 @@
+{
+  "status": "PASS",
+  "scope": "Confirmed rev.1 test residue cleanup only; not all historical gate issues or a release",
+  "unit": {
+    "gate_status": "PASS",
+    "methods_discovered": 1416,
+    "methods_passed": 1392,
+    "skips": [
+      {
+        "id": "test_cron_ops_integration.TestRunNowIntegration.test_dashboard_run_action_has_one_task_id",
+        "reason": "SKIP_INTEGRATION=1; skipping integration tests"
+      },
+      {
+        "id": "test_cron_ops_integration.TestRunNowIntegration.test_run_now_with_csrf_header_passes_csrf_check",
+        "reason": "SKIP_INTEGRATION=1; skipping integration tests"
+      },
+      {
+        "id": "test_cron_ops_integration.TestRunNowIntegration.test_run_now_without_csrf_is_rejected",
+        "reason": "SKIP_INTEGRATION=1; skipping integration tests"
+      },
+      {
+        "id": "test_cron_ops_integration.TestUpdateStatusIntegration.test_dashboard_toggle_action_has_one_task_id",
+        "reason": "SKIP_INTEGRATION=1; skipping integration tests"
+      },
+      {
+        "id": "test_cron_ops_integration.TestUpdateStatusIntegration.test_update_status_with_csrf_header_passes_csrf_check",
+        "reason": "SKIP_INTEGRATION=1; skipping integration tests"
+      },
+      {
+        "id": "test_cron_ops_integration.TestUpdateStatusIntegration.test_update_status_without_csrf_is_rejected",
+        "reason": "SKIP_INTEGRATION=1; skipping integration tests"
+      },
+      {
+        "id": "test_cron_ops_integration.TestUpdateStatusIntegration.test_viewer_cannot_toggle",
+        "reason": "SKIP_INTEGRATION=1; skipping integration tests"
+      },
+      {
+        "id": "test_csrf_integration.TestCsrfGroupsAdd.test_post_with_csrf_token_passes_csrf_check",
+        "reason": "SKIP_INTEGRATION=1; skipping integration tests"
+      },
+      {
+        "id": "test_csrf_integration.TestCsrfGroupsAdd.test_post_without_csrf_token_is_rejected",
+        "reason": "SKIP_INTEGRATION=1; skipping integration tests"
+      },
+      {
+        "id": "test_csrf_integration.TestCsrfUsersAdd.test_post_with_csrf_token_passes_csrf_check",
+        "reason": "SKIP_INTEGRATION=1; skipping integration tests"
+      },
+      {
+        "id": "test_csrf_integration.TestCsrfUsersAdd.test_post_without_csrf_token_is_rejected",
+        "reason": "SKIP_INTEGRATION=1; skipping integration tests"
+      },
+      {
+        "id": "test_release_publish_workflow.ReleasePublishExecutionTest.test_annotated_tag_is_resolved_to_commit",
+        "reason": "Publish shell requires jq, as provided by ubuntu-latest"
+      },
+      {
+        "id": "test_release_publish_workflow.ReleasePublishExecutionTest.test_conflict_rejects_before_any_upload",
+        "reason": "Publish shell requires jq, as provided by ubuntu-latest"
+      },
+      {
+        "id": "test_release_publish_workflow.ReleasePublishExecutionTest.test_existing_draft_refreshes_and_publishes",
+        "reason": "Publish shell requires jq, as provided by ubuntu-latest"
+      },
+      {
+        "id": "test_release_publish_workflow.ReleasePublishExecutionTest.test_fail_closed_preflight",
+        "reason": "Publish shell requires jq, as provided by ubuntu-latest"
+      },
+      {
+        "id": "test_release_publish_workflow.ReleasePublishExecutionTest.test_immutable_rejects",
+        "reason": "Publish shell requires jq, as provided by ubuntu-latest"
+      },
+      {
+        "id": "test_release_publish_workflow.ReleasePublishExecutionTest.test_missing_repository_context_fails_before_writes",
+        "reason": "Publish shell requires jq, as provided by ubuntu-latest"
+      },
+      {
+        "id": "test_release_publish_workflow.ReleasePublishExecutionTest.test_new_release_draft_then_publish",
+        "reason": "Publish shell requires jq, as provided by ubuntu-latest"
+      },
+      {
+        "id": "test_release_publish_workflow.ReleasePublishExecutionTest.test_one_matching_asset_is_preserved",
+        "reason": "Publish shell requires jq, as provided by ubuntu-latest"
+      },
+      {
+        "id": "test_release_publish_workflow.ReleasePublishExecutionTest.test_published_requires_dispatch_and_explicit_repair",
+        "reason": "Publish shell requires jq, as provided by ubuntu-latest"
+      },
+      {
+        "id": "test_release_publish_workflow.ReleasePublishExecutionTest.test_remote_corruption_does_not_publish",
+        "reason": "Publish shell requires jq, as provided by ubuntu-latest"
+      },
+      {
+        "id": "test_release_publish_workflow.ReleasePublishExecutionTest.test_repair_only_missing_and_repeat_is_noop",
+        "reason": "Publish shell requires jq, as provided by ubuntu-latest"
+      },
+      {
+        "id": "test_release_publish_workflow.ReleasePublishExecutionTest.test_tag_drift_at_write_boundary_rejects",
+        "reason": "Publish shell requires jq, as provided by ubuntu-latest"
+      },
+      {
+        "id": "test_release_publish_workflow.ReleasePublishExecutionTest.test_wrong_report_rejects",
+        "reason": "Publish shell requires jq, as provided by ubuntu-latest"
+      }
+    ],
+    "failures": [],
+    "errors": [],
+    "source_stable": true,
+    "run_id": "f1a574b7-59ae-4b6b-8ac8-70edc9f8c9af"
+  },
+  "behavior": [
+    {
+      "gate": "js",
+      "status": "PASS",
+      "scenes": [
+        "tests/js/test_request_trace.cjs",
+        "tests/js/test_request_trace_management.cjs",
+        "tests/js/test_request_trace_modal.cjs",
+        "tests/js/test_request_trace_profile.cjs",
+        "tests/js/test_request_trace_run_now.cjs",
+        "tests/js/test_request_trace_status.cjs"
+      ]
+    },
+    {
+      "gate": "http",
+      "status": "PASS",
+      "scenes": [
+        "tests.test_cron_ops_integration.TestRunNowIntegration.test_dashboard_run_action_has_one_task_id",
+        "tests.test_cron_ops_integration.TestRunNowIntegration.test_run_now_with_csrf_header_passes_csrf_check",
+        "tests.test_cron_ops_integration.TestRunNowIntegration.test_run_now_without_csrf_is_rejected",
+        "tests.test_cron_ops_integration.TestUpdateStatusIntegration.test_dashboard_toggle_action_has_one_task_id",
+        "tests.test_cron_ops_integration.TestUpdateStatusIntegration.test_update_status_with_csrf_header_passes_csrf_check",
+        "tests.test_cron_ops_integration.TestUpdateStatusIntegration.test_update_status_without_csrf_is_rejected",
+        "tests.test_cron_ops_integration.TestUpdateStatusIntegration.test_viewer_cannot_toggle",
+        "tests.test_csrf_integration.TestCsrfGroupsAdd.test_post_with_csrf_token_passes_csrf_check",
+        "tests.test_csrf_integration.TestCsrfGroupsAdd.test_post_without_csrf_token_is_rejected",
+        "tests.test_csrf_integration.TestCsrfUsersAdd.test_post_with_csrf_token_passes_csrf_check",
+        "tests.test_csrf_integration.TestCsrfUsersAdd.test_post_without_csrf_token_is_rejected"
+      ]
+    },
+    {
+      "gate": "browser",
+      "status": "PASS",
+      "scenes": [
+        "dashboard",
+        "execution_logs",
+        "task_form",
+        "tags",
+        "groups",
+        "users",
+        "registration_review",
+        "audit_logs",
+        "operation_log",
+        "api_token",
+        "change_password",
+        "groups_form",
+        "viewer_users_403",
+        "viewer_task_form_403"
+      ]
+    }
+  ],
+  "visual": {
+    "status": "NOT_RUN",
+    "reason": "visual_baseline_review_missing",
+    "exit_code": 1
+  },
+  "b1": {
+    "methods_passed": 47,
+    "failures": 0,
+    "skips": 0
+  },
+  "guards_and_validators": {
+    "methods_passed": 40,
+    "failures": 0,
+    "skips": 0
+  },
+  "smoke": {
+    "scenarios": 43,
+    "passed": 43,
+    "failed": 0
+  },
+  "conservation": {
+    "disabled_detector_negative_controls": {
+      "expected_failures": 9,
+      "actual_failures": 9,
+      "errors": 0
+    },
+    "merged_methods": {
+      "test_detail_renders_current_template": {
+        "replaces": [
+          "test_v1_detail_renders_without_error",
+          "test_v2_detail_renders_without_error"
+        ],
+        "union_preserved": true,
+        "equivalent_html_binding": false
+      },
+      "test_detail_not_found": {
+        "replaces": [
+          "test_v1_detail_not_found",
+          "test_v2_detail_not_found"
+        ],
+        "union_preserved": true,
+        "equivalent_html_binding": true
+      }
+    },
+    "preserved_detail_method_assertions": {
+      "test_task_detail_preserves_seconds_expression": true,
+      "test_execution_detail_never_renders_configured_url_credentials": true,
+      "test_timeline_before_request_and_no_raw_detail_json": true,
+      "test_pending_shows_incomplete_banner": true,
+      "test_transport_state_fallbacks_render_for_all_roles": true,
+      "test_viewer_hides_business_logs_and_response_body": true,
+      "test_template_has_no_raw_orm_access": true,
+      "test_job_log_item_list_by_trace_id": true,
+      "test_repo_method_names_consistent": true
+    },
+    "context_processor_methods_unchanged": 11,
+    "route_definitions_byte_semantics_unchanged": true,
+    "protected_source_drift": [],
+    "live_smoke_body_unchanged_except_removed_unused_parameter": true,
+    "unmerged_detail_method_bodies_unchanged_except_cookie": true,
+    "all_partial_and_stats_method_assertions_unchanged": true
+  },
+  "protected_files": {
+    "count": 158,
+    "drift": []
+  },
+  "code_static_checks": [
+    {
+      "command": [
+        ".venv-py311/bin/ruff",
+        "check",
+        "app/"
+      ],
+      "exit_code": 0,
+      "output": "All checks passed!\n"
+    },
+    {
+      "command": [
+        ".venv-py311/bin/ruff",
+        "check",
+        "tests/test_ui_test_contract.py",
+        "tests/test_job_log_detail_integration.py",
+        "tests/test_ui_mode.py",
+        "tests/test_dashboard_partial.py",
+        "tests/test_exec_logs_partial.py",
+        "tests/test_oplog_audit_partial.py",
+        "tests/test_dashboard_stats_stability.py"
+      ],
+      "exit_code": 0,
+      "output": "All checks passed!\n"
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output": ""
+    },
+    {
+      "command": [
+        "bash",
+        "scripts/check_pending_sync.sh"
+      ],
+      "exit_code": 0,
+      "output": "OK: pending_sync guards\n"
+    },
+    {
+      "command": [
+        ".venv-py311/bin/python",
+        "scripts/check_version_consistency.py",
+        "--check"
+      ],
+      "exit_code": 1,
+      "output": "发现 2 个版本一致性问题：\n\n  ✗ [RELEASE_NOTES [Unreleased]] Unreleased 节含 3 个 ### 小节（疑似未合并到正式版本）：### Log file rotation, ### Test validation, ### HTTP request correlation\n  ✗ [RELEASE_NOTES [Unreleased]] Unreleased 节含 21 个实质列表项（疑似未合并）\n\nCI 检查失败：请补全上述缺失项。\n"
+    }
+  ],
+  "before_sha256": {
+    "tests/test_job_log_detail_integration.py": "a14b703f56d8279de9fdf48694160a8dd6deea4bf5c6f9a5ccd805ad3189891e",
+    "tests/test_ui_mode.py": "887daa52332b605bc6a83004e761bba24a5e2de34bdb89facd29f07fa2ce9164",
+    "tests/test_dashboard_partial.py": "e580127e788d95eff61c9f1f4e7566b8f27684250c49ea036a1774a713f526ef",
+    "tests/test_exec_logs_partial.py": "330a3b30e7f22a2efe493e9e1852676e735b56cce6e0cb5a116bf8ca3646cb99",
+    "tests/test_oplog_audit_partial.py": "c2833f12d8f33147b49e59b9d105753bb4961e1d9f314c31512e07c441b5c979",
+    "tests/test_dashboard_stats_stability.py": "59c2a428e58101d1caf11f6bea5f2c8f3b98efe71df49081a3885288eecbedb6",
+    "scripts/smoke_routes.py": "3917b18420ecc823b16ef6418d14741d5ebeb127afe5ea550ad94ede2c11bbde",
+    "scripts/capture_visual_baseline.py": "c4d6462e08792c1d7b959bb8641dcc4842a53ca6620ea267ba68f91fd6b98959",
+    "scripts/compare_visual_regression.py": "61c28781f84f7ecf19d300b64ffea9fc30a7ad216a522790a3db07bf300a9508",
+    "scripts/verify_test_governance_browser.py": "3a7690e11c988accd2fdb711424ebebc3826acb1458d4bf16c8acbd49015b90b",
+    ".github/workflows/smoke-routes.yml": "3e511c97f2722af709612848cd4081b1c82370b6ef0507c668776478b350e283",
+    "AGENTS.md": "ea690a61f7ca5295c7eacbe4e4350ddfd4e48ffaac0886e99056b386b4cbf254",
+    ".cursor/rules/cronpilot-project.mdc": "48b3bf03db3929deec96c76c55be9c4ec89d1e1543cfb8e0c4845fc2989d92ee",
+    "tests/README.md": "aef31145b9d176685066d5cabfcf30f8a71f921aa7abc9b09ffebe970750b4bd"
+  },
+  "after_sha256": {
+    "tests/test_job_log_detail_integration.py": "cf7411ccc216bb2e87240fae606802da251e247733255b7e017f93e16223ddf4",
+    "tests/test_ui_mode.py": "108787bcaca02de8d99c039f3e1a9c572c8836cad0c6f810d6dd72dff52b8030",
+    "tests/test_dashboard_partial.py": "3c1d8b686b73d50f200285d38f5a9efdb0a5f51eb38941ae377d739b07c41fa1",
+    "tests/test_exec_logs_partial.py": "442bf806cf9b7e3ca1f181fb3a38c8779a9fb8e2167babfd383cab80bd78113f",
+    "tests/test_oplog_audit_partial.py": "b9dcc4a67c61e25a0711163209cc5e8430b93c99d876c002768d2afce7896de5",
+    "tests/test_dashboard_stats_stability.py": "33640f960e4ab0098c34ec9ed0249c9c2c52691c2382f8f6da59da7db57ff250",
+    "scripts/smoke_routes.py": "475bbcb8ab272308a3b8a03589530680e315e89783253f6095b223ad612bc5e5",
+    "scripts/capture_visual_baseline.py": "ff837dff1655c2a0ca562a77a6b067e462c26d1595d0eb4f63a758f924282a1b",
+    "scripts/compare_visual_regression.py": "019d1e4d6e9d3232a4ae251ba21beb42d53aa88cdd63a65e59d0661b4ee6e35e",
+    "scripts/verify_test_governance_browser.py": "25045f6a0389d35196926eb9300ee929329d8409b31449cbe1e6626c83834f57",
+    ".github/workflows/smoke-routes.yml": "fef552130522a9cf57b57e43d72ec449c5c5e1ec734684904457b96a3c32a6bf",
+    "AGENTS.md": "982141152dd1ea0e031b129f70b0be061e10ae5d7315729d3c6261d0ec580963",
+    ".cursor/rules/cronpilot-project.mdc": "83262b917860e9b576deb395163090546844ce63642fcaad6ea1f65c3c8209d4",
+    "tests/README.md": "b3e576a147ec19f17eac7417d733ec52ff10c58ca54d1766d6cadd41b9a9b2c1",
+    "tests/test_ui_test_contract.py": "04c4d1fdb92d52c955acb596e470beca52ee555503f17cb916b9cbbc1940bfe1"
+  },
+  "boundary": "Production app bytes, approved/existing baselines and excluded test sources unchanged. No product restart, external backend, remote GitHub or publication."
+}

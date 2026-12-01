@@ -1,5 +1,5 @@
 #!/bin/bash
-# Ubuntu/Debian：安装 Python 3.8–3.11（含 venv），直到可用为止
+# Ubuntu/Debian：安装 Python 3.10–3.11（含 venv），直到可用为止
 # 必须 root: sudo bash scripts/install_python_ubuntu.sh
 set -euo pipefail
 
@@ -25,7 +25,7 @@ fi
 
 cronpilot_has_usable_python() {
   local cand
-  for cand in python3.11 python3.10 python3.9 python3.8; do
+  for cand in python3.11 python3.10; do
     if command -v "$cand" >/dev/null 2>&1 && cronpilot_python_ok "$cand"; then
       if "$cand" -m venv --help >/dev/null 2>&1; then
         echo "$cand"
@@ -36,22 +36,30 @@ cronpilot_has_usable_python() {
   return 1
 }
 
+if [ -n "${CRONPILOT_PY_OVERRIDE:-${PY:-}}" ]; then
+  picked=$(cronpilot_pick_python) || exit 1
+  "$picked" -m venv --help >/dev/null 2>&1 || exit 1
+  echo "已指定可用 Python: $picked"
+  exit 0
+fi
+if [ "${ID:-}" != "ubuntu" ] || [[ "$OS_VER" < "22.04" ]]; then
+  echo "自动安装支持 Ubuntu 22.04+；其它平台请预置 Python 3.10/3.11。" >&2
+  exit 1
+fi
+
 if picked=$(cronpilot_has_usable_python 2>/dev/null); then
   echo "已有可用 Python: $picked ($($picked --version 2>&1))"
   exit 0
 fi
 
-echo "==> 未找到 Python 3.8–3.11，通过 apt 安装…"
+echo "==> 未找到 Python 3.10–3.11，通过 apt 安装…"
 
-if [ "$OS_VER" = "16.04" ]; then
-  echo "提示: Ubuntu 16.04 默认源没有 python3.8，必须先添加 deadsnakes PPA"
-fi
 
 apt-get update
 apt-get install -y software-properties-common apt-transport-https ca-certificates curl \
   || apt-get install -y python-software-properties 2>/dev/null || true
 
-echo "==> 添加 deadsnakes PPA（提供 python3.8 / 3.9 / 3.10 / 3.11）…"
+echo "==> 添加 deadsnakes PPA（提供 python3.10 / 3.11）…"
 if ! add-apt-repository -y ppa:deadsnakes/ppa; then
   echo "错误: 无法添加 PPA deadsnakes/ppa。请检查网络或 apt 源。" >&2
   exit 1
@@ -92,7 +100,7 @@ try_install_version() {
 }
 
 INSTALLED=""
-for minor in 9 10 11 8; do
+for minor in 11 10; do
   if try_install_version "$minor"; then
     INSTALLED="python3.${minor}"
     break
@@ -101,16 +109,16 @@ done
 
 if [ -z "$INSTALLED" ]; then
   echo "" >&2
-  echo "错误: 无法安装 Python 3.8–3.11。" >&2
+  echo "错误: 无法安装 Python 3.10–3.11。" >&2
   echo "" >&2
   echo "常见原因:" >&2
-  echo "  1. 未加 deadsnakes PPA（Ubuntu 16.04 直接 apt install python3.8 会报 Unable to locate package）" >&2
+  echo "  1. 未加 deadsnakes PPA（请确认当前受支持 Ubuntu 的软件源提供选定解释器）" >&2
   echo "  2. dpkg 损坏 — 先: sudo bash scripts/fix_broken_install.sh" >&2
   echo "" >&2
   echo "手动重试:" >&2
   echo "  sudo add-apt-repository -y ppa:deadsnakes/ppa" >&2
   echo "  sudo apt-get update" >&2
-  echo "  sudo apt-get install -y python3.9 python3.9-venv python3.9-dev" >&2
+  echo "  sudo apt-get install -y python3.11 python3.11-venv python3.11-dev" >&2
   exit 1
 fi
 

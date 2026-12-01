@@ -9,9 +9,11 @@ on:
       - 'configs.py'
       - 'config.py'
       - 'tests/**'
-      - 'scripts/check_terminology.py'
+      - 'scripts/**'
+      - 'requirements-test-browser.txt'
       - 'requirements.txt'
       - 'requirements-core.txt'
+      - 'requirements-api-gates.txt'
       - 'conf.ini.example'
       - 'conf.ci.ini'
       - '.github/workflows/unit-tests.yml'
@@ -24,9 +26,11 @@ on:
       - 'configs.py'
       - 'config.py'
       - 'tests/**'
-      - 'scripts/check_terminology.py'
+      - 'scripts/**'
+      - 'requirements-test-browser.txt'
       - 'requirements.txt'
       - 'requirements-core.txt'
+      - 'requirements-api-gates.txt'
       - 'conf.ini.example'
       - 'conf.ci.ini'
       - '.github/workflows/unit-tests.yml'
@@ -40,7 +44,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ['3.8', '3.9', '3.10', '3.11']
+        python-version: ['3.10', '3.11']
     steps:
       - uses: actions/checkout@v4
 
@@ -51,14 +55,53 @@ jobs:
       - name: Install core dependencies
         run: |
           python -m pip install --upgrade 'pip<25'
-          pip install -r requirements-core.txt
+          python -m pip install -r requirements-core.txt -r requirements-api-gates.txt
+          python -m pip check
 
       - name: Prepare conf.ini (SQLite, no external DB)
         run: cp conf.ci.ini conf.ini
 
       - name: Run all unit tests (discover)
-        run: |
-          python -m unittest discover -s tests -p "test_*.py" -v
+        run: python scripts/run_test_gates.py --gates unit --output-dir artifacts/unit
+
+      - name: Upload unit results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-${{ matrix.python-version }}
+          path: artifacts/unit/
+          if-no-files-found: error
 
       - name: Verify business terminology
         run: python scripts/check_terminology.py --check
+
+  behavior:
+    name: JavaScript, owned HTTP and browser contracts
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install test dependencies
+        run: |
+          pip install -r requirements-core.txt -r requirements-test-browser.txt
+          playwright install --with-deps chromium
+          cp conf.ci.ini conf.ini
+      - name: Run required behavior gates
+        run: python scripts/run_test_gates.py --gates js http browser --output-dir artifacts/behavior
+      - name: Verify exact live contracts on an owned service
+        run: python scripts/verify_acceptance.py --profile live-contract --output-dir artifacts/acceptance-live
+      - name: Upload behavior results even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: behavior-results
+          path: |
+            artifacts/behavior/
+            artifacts/acceptance-live/
+          if-no-files-found: error
+          retention-days: 14

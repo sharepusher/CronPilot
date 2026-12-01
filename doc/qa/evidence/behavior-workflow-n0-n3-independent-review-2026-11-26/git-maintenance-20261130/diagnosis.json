@@ -1,0 +1,136 @@
+{
+  "date": "2026-11-30 Asia/Shanghai",
+  "scope": "Read-only Git maintenance permission/integrity diagnosis; no repair, GC, prune, fetch, commit or push",
+  "HEAD": "a811d764a3a21081deaea4854663a4c632a21fd1",
+  "uid": 501,
+  "blocker_paths": [
+    {
+      "path": ".git/refs/remotes",
+      "uid": 0,
+      "owner": "root",
+      "mode": "drwxr-xr-x",
+      "writable_by_current_user": false
+    },
+    {
+      "path": ".git/refs/remotes/origin",
+      "uid": 0,
+      "owner": "root",
+      "mode": "drwxr-xr-x",
+      "writable_by_current_user": false
+    },
+    {
+      "path": ".git/refs/remotes/origin/main",
+      "uid": 0,
+      "owner": "root",
+      "mode": "-rw-r--r--",
+      "writable_by_current_user": false
+    },
+    {
+      "path": ".git/logs/refs/remotes",
+      "uid": 0,
+      "owner": "root",
+      "mode": "drwxr-xr-x",
+      "writable_by_current_user": false
+    },
+    {
+      "path": ".git/logs/refs/remotes/origin",
+      "uid": 0,
+      "owner": "root",
+      "mode": "drwxr-xr-x",
+      "writable_by_current_user": false
+    },
+    {
+      "path": ".git/logs/refs/remotes/origin/main",
+      "uid": 0,
+      "owner": "root",
+      "mode": "-rw-r--r--",
+      "writable_by_current_user": false
+    }
+  ],
+  "other_foreign_owned_objects": [
+    {
+      "path": ".git/objects/pack/pack-d087978e86a2a84f92e8668c7d5d601956aee3a1.idx",
+      "owner_uid": 0,
+      "mode": "-r--r--r--"
+    },
+    {
+      "path": ".git/objects/pack/pack-d087978e86a2a84f92e8668c7d5d601956aee3a1.pack",
+      "owner_uid": 0,
+      "mode": "-r--r--r--"
+    },
+    {
+      "path": ".git/objects/info/commit-graph",
+      "owner_uid": 0,
+      "mode": "-r--r--r--"
+    },
+    {
+      "path": ".git/objects/info/packs",
+      "owner_uid": 0,
+      "mode": "-rw-r--r--"
+    },
+    {
+      "path": ".git/objects/ce/e5c88609b09a5eecaeb13442029cabb32ef13e",
+      "owner_uid": 0,
+      "mode": "-r--r--r--"
+    }
+  ],
+  "integrity": {
+    "command": "git fsck --full --strict",
+    "exit_code": 0,
+    "dangling_objects": 365,
+    "other_diagnostics": 0,
+    "raw_sha256": "2da42a4131b8c2e804fb5ab29f1d6e3495e849fea262d5b6e15201c77b175c7f",
+    "commit_graph_verify_exit_code": 0,
+    "garbage_objects": 0
+  },
+  "cached_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "parallel_existing_paths_sha256": {
+    "doc/index.html": "93ffd752b7b973082c5da8dbada3a45af62c32a5e62548e75df80da3a674809e",
+    "doc/index.md": "53ed6b68f9ff52690203c45eef7699c980544dab25c3875d58cf30cc7ed2e5fd",
+    "doc/qa/post-release-bugbot-quality-review-2026-11-30.html": "598aed7d652d68c7cc4a05d3961f89643a5db580939e00e6ae76857954670407",
+    "doc/qa/post-release-bugbot-quality-review-2026-11-30.md": "4cd94b22e685c7ddd19b1fd226ef6ebf74cc8ed20a2c3dbe501b4f7e93930e81",
+    "doc/qa/evidence/post-release-bugbot-quality-review-2026-11-30/manifest.json": "b3a38552dc21ce2d53a776ca35f7f9149d074eca14501de62ce26fb8327c7e07",
+    "doc/qa/evidence/post-release-bugbot-quality-review-2026-11-30/review-originals.tar.gz": "d6eb15aac9a3e806cdb7d6ed06f5c6de532c1d4b98d1d6277f4d0a20521f1242"
+  },
+  "permissions_fix_executed": false,
+  "limits": "Root ownership explains current lock creation failure; original privileged writer and whether earlier sandbox denial also contributed cannot be established. No remote freshness claim.",
+  "delivery": {
+    "checks": [
+      {
+        "name": "sync",
+        "exit_code": 0,
+        "output": "OK: all generated doc/*.md match HTML sources\n"
+      },
+      {
+        "name": "completeness",
+        "exit_code": 0,
+        "output": "OK: 496 HTML files all registered in index.html, 0 broken refs\n"
+      },
+      {
+        "name": "links",
+        "exit_code": 0,
+        "output": "✓ 文档链接检查通过（扫描 3906 个引用，0 broken）。\n"
+      },
+      {
+        "name": "terminology",
+        "exit_code": 0,
+        "output": "OK: no deprecated trigger terminology found in first-party files.\n"
+      },
+      {
+        "name": "pending",
+        "exit_code": 0,
+        "output": "OK: pending_sync guards\n"
+      },
+      {
+        "name": "diff",
+        "exit_code": 0,
+        "output": ""
+      }
+    ],
+    "parallel_existing_paths_unchanged": true,
+    "HEAD_and_index_unchanged": true,
+    "HTTP_preview": "5891 unavailable; local HTML/MD files exist; no browser claim",
+    "commit": false,
+    "push": false
+  }
+}

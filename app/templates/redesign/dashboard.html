@@ -184,15 +184,17 @@ function cpToggleStatus(cronId, newStatus, btn) { CpStatus.perform(cronId, newSt
 function cpRunNow(cronId, btn) {
   CpConfirm.show({ title: '立即执行', body: '将立即触发一次该任务执行，确认？', confirmText: '确认', cancelText: '取消' }).then(function(confirmed) {
     if (!confirmed) return;
+    var ctx = window.CpTrace ? CpTrace.begin() : null;
     if (btn) { btn.disabled = true; btn.style.opacity = '0.5'; }
-    $.post('/cron_run_now', {id: cronId, csrf_token: _cpCsrf}, function(r) {
+    $.ajax({url: '/cron_run_now', type: 'POST', data: {id: cronId, csrf_token: _cpCsrf},
+      headers: ctx ? CpTrace.headers('/cron_run_now', ctx) : {}, success: function(r) {
       if (r.errcode === 0) {
         CpToast.success('已触发执行');
       } else {
         CpToast.error(r.errmsg || '执行失败');
       }
       if (btn) { btn.disabled = false; btn.style.opacity = ''; }
-    }).fail(function() {
+    }}).fail(function() {
       CpToast.error('网络错误');
       if (btn) { btn.disabled = false; btn.style.opacity = ''; }
     });
@@ -215,6 +217,8 @@ document.addEventListener('click', function(e) {
 
 /* ── Retire task ── */
 function cpRetire(cronId, btn) {
+  var ctx = null;
+  var resultUrl = null;
   var bodyHtml = '<p class="cp-modal-p">下线后任务将不再执行且无法恢复，确认下线？</p>' +
     '<textarea id="cp-retire-reason" class="f-input cp-modal-textarea" rows="3" maxlength="500" placeholder="请填写下线原因（必填，1～500 字）"></textarea>' +
     '<div id="cp-retire-err" class="cp-modal-err"></div>';
@@ -240,16 +244,24 @@ function cpRetire(cronId, btn) {
         ta.focus();
         return;
       }
-      $.post('/cron_retire', {id: cronId, reason: reason, csrf_token: _cpCsrf}, function(r) {
+      if (resultUrl === null) {
+        ctx = window.CpTrace ? CpTrace.begin() : null;
+        resultUrl = location.href;
+      }
+      $.ajax({url: '/cron_retire', type: 'POST', data: {id: cronId, reason: reason, csrf_token: _cpCsrf},
+        headers: ctx ? CpTrace.headers('/cron_retire', ctx) : {}, success: function(r) {
         if (r.errcode === 0) {
           close();
           CpToast.success('已下线');
-          setTimeout(function() { location.reload(); }, 600);
+          setTimeout(function() {
+            if (ctx) location.replace(CpTrace.url(resultUrl, ctx));
+            else location.reload();
+          }, 600);
         } else {
           errEl.textContent = r.errmsg || '操作失败';
           errEl.style.display = 'block';
         }
-      }).fail(function() {
+      }}).fail(function() {
         errEl.textContent = '网络错误';
         errEl.style.display = 'block';
       });
@@ -266,16 +278,22 @@ function cpReschedule(cronId, btn) {
     cancelText: '取消'
   }).then(function(confirmed) {
     if (!confirmed) return;
+    var ctx = window.CpTrace ? CpTrace.begin() : null;
+    var resultUrl = location.href;
     btn.disabled = true;
-    $.post('/cron_reschedule', {id: cronId, csrf_token: _cpCsrf}, function(r) {
+    $.ajax({url: '/cron_reschedule', type: 'POST', data: {id: cronId, csrf_token: _cpCsrf},
+      headers: ctx ? CpTrace.headers('/cron_reschedule', ctx) : {}, success: function(r) {
       btn.disabled = false;
       if (r.errcode === 0) {
         CpToast.success(r.errmsg || '已重新调度');
-        setTimeout(function() { location.reload(); }, 600);
+        setTimeout(function() {
+          if (ctx) location.replace(CpTrace.url(resultUrl, ctx));
+          else location.reload();
+        }, 600);
       } else {
         CpToast.error(r.errmsg || '操作失败');
       }
-    }).fail(function() {
+    }}).fail(function() {
       btn.disabled = false;
       CpToast.error('网络错误');
     });
@@ -310,8 +328,10 @@ function cpReschedule(cronId, btn) {
   }
 
   function doFetch() {
+    var ctx = window.CpTrace ? CpTrace.begin() : null;
     var url = buildUrl(true);
-    fetch(url, { credentials: 'same-origin' })
+    fetch(url, { credentials: 'same-origin',
+      headers: ctx ? CpTrace.headers(url, ctx) : {} })
       .then(function(r) { return r.json(); })
       .then(function(data) {
         var tbody = document.getElementById('cp-dashboard-tbody');

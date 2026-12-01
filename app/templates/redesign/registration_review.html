@@ -175,9 +175,10 @@ function reactivationWarnHtml(username, targetUserId) {
 }
 
 function submitForm(action, fields) {
+    var ctx = window.CpTrace ? CpTrace.begin() : null;
     var form = document.createElement('form');
     form.method = 'post';
-    form.action = action;
+    form.action = ctx ? CpTrace.url(action, ctx) : action;
     Object.keys(fields).forEach(function(k) {
         var inp = document.createElement('input');
         inp.type = 'hidden';
@@ -239,7 +240,10 @@ function showBatchResult(kind, title, summaryText, failures) {
     panel.focus();
 }
 
-function handleBatchResponse(response) {
+function handleBatchResponse(response, ctx) {
+    var panel = document.getElementById('rr-batch-result');
+    if (ctx) panel.setAttribute('data-cp-trace-id', ctx.id);
+    else panel.removeAttribute('data-cp-trace-id');
     var summary = batchSummaryFromResponse(response);
     if (!summary) {
         showBatchResult('is-unknown', '批量操作结果无法确认', '服务器返回结果格式异常，请刷新列表核对实际状态后再操作。', []);
@@ -248,7 +252,7 @@ function handleBatchResponse(response) {
     }
     if (summary.outcome === 'all_success' && response.url) {
         if (window.CpToast) CpToast.success(response.errmsg || '批量操作成功');
-        window.location.href = response.url;
+        window.location.href = ctx ? CpTrace.url(response.url, ctx) : response.url;
         return true;
     }
     var operationLabel = summary.operation === 'reject' ? '批量拒绝' : '批量通过';
@@ -264,14 +268,19 @@ function handleBatchResponse(response) {
 
 function submitBatchReview(url, fields, closeModal) {
     if (batchSubmitting) return;
+    var ctx = window.CpTrace ? CpTrace.begin() : null;
     batchSubmitting = true;
     setBatchControlsDisabled(true);
-    $.ajax({ url: url, type: 'POST', data: fields, dataType: 'json' })
+    $.ajax({ url: url, type: 'POST', data: fields, dataType: 'json',
+        headers: ctx ? CpTrace.headers(url, ctx) : {} })
         .done(function(response) {
-            var navigating = handleBatchResponse(response);
+            var navigating = handleBatchResponse(response, ctx);
             if (!navigating && typeof closeModal === 'function') closeModal();
         })
         .fail(function() {
+            var panel = document.getElementById('rr-batch-result');
+            if (ctx) panel.setAttribute('data-cp-trace-id', ctx.id);
+            else panel.removeAttribute('data-cp-trace-id');
             showBatchResult('is-unknown', '批量操作结果未知', '请求未能正常完成，服务器可能已处理部分申请。请先刷新列表核对实际状态，不要立即重试。', []);
             if (window.CpToast) CpToast.error('网络异常，批量操作结果未知');
             if (typeof closeModal === 'function') closeModal();
@@ -355,7 +364,12 @@ $('#rr-batch-reject-btn').on('click', function() {
     });
 });
 
-$('#rr-batch-result-refresh').on('click', function() { window.location.reload(); });
+$('#rr-batch-result-refresh').on('click', function() {
+    var id = document.getElementById('rr-batch-result').getAttribute('data-cp-trace-id');
+    var ctx = window.CpTrace ? CpTrace.adopt(id) : null;
+    if (ctx) window.location.replace(CpTrace.url(window.location.href, ctx));
+    else window.location.reload();
+});
 $('#rr-batch-result-close').on('click', function() {
     document.getElementById('rr-batch-result').hidden = true;
     if (lastBatchTrigger) lastBatchTrigger.focus();

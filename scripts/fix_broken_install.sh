@@ -25,6 +25,11 @@ for arg in "$@"; do
   esac
 done
 
+source "$ROOT/scripts/lib/python.sh"
+if [ -n "${CRONPILOT_PY_OVERRIDE:-${PY:-}}" ]; then
+  cronpilot_pick_python >/dev/null || exit 1
+fi
+
 if [ "$(id -u)" -ne 0 ]; then
   echo "请使用 root 运行: sudo bash scripts/fix_broken_install.sh" >&2
   exit 1
@@ -134,11 +139,11 @@ fix_dpkg_global() {
   apt-get install -y -f
 }
 
-# ---------- Python 3.8–3.11（缺则 apt 安装，失败才报错）----------
+# ---------- Python 3.10–3.11（缺则 apt 安装，失败才报错）----------
 fix_python_apt() {
-  log "安装 Python 3.8–3.11（含 venv）"
+  log "安装 Python 3.10–3.11（含 venv）"
   if ! command -v apt-get >/dev/null 2>&1; then
-    echo "  非 apt 系统，请手动安装 Python 3.8–3.11" >&2
+    echo "  非 apt 系统，请手动安装 Python 3.10–3.11" >&2
     return 1
   fi
   bash "$ROOT/scripts/install_python_ubuntu.sh"
@@ -148,7 +153,7 @@ fix_python_apt() {
 fix_venv() {
   log "修复 CronPilot 虚拟环境（用户: $APP_USER）"
 
-  for d in .venv-py39 .venv-py38 .venv-py310 .venv-py311; do
+  for d in .venv-py310 .venv-py311; do
     if [ -d "$d" ]; then
       ok=0
       [ -x "$d/bin/python" ] && { [ -x "$d/bin/pip" ] || [ -x "$d/bin/pip3" ] || "$d/bin/python" -m pip --version >/dev/null 2>&1; } && ok=1

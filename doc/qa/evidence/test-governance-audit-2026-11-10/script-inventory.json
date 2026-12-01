@@ -1,0 +1,970 @@
+[
+  {
+    "file": "scripts/audit_button_classes.py",
+    "sha256": "ed61d9d9be9faebb9803112915e264daed68c62d368b4298fad1ad4254588110",
+    "kind": "静态门禁/输入一致性检查",
+    "main_guard": true,
+    "functions": [
+      "scan",
+      "main"
+    ],
+    "local_imports": [],
+    "ci_mentions": [],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/audit_hardcoded_colors.py",
+    "sha256": "c5dc3c41bbc22c79b9d9c51f5563cb92be367544abf7ce3f01a81b5811cef4a7",
+    "kind": "静态门禁/输入一致性检查",
+    "main_guard": true,
+    "functions": [
+      "scan_files",
+      "print_summary",
+      "print_csv",
+      "print_mapping_table",
+      "main"
+    ],
+    "local_imports": [],
+    "ci_mentions": [
+      ".github/workflows/color-audit.yml"
+    ],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/benchmark_registration_scope.py",
+    "sha256": "0bcd27ba28edeb0fc1f10d73cb266736722cb5e232bd1ae7fbb2841a4e44ef64",
+    "kind": "数据库集成/隔离守卫；需真实后端另验",
+    "main_guard": true,
+    "functions": [
+      "assert_isolated_database",
+      "_tables",
+      "ensure_empty_schema",
+      "_request_row",
+      "seed_dataset",
+      "assert_dataset_integrity",
+      "assert_truth_matrix",
+      "_legacy_viewer_stmt",
+      "_new_viewer_stmt",
+      "_repository_stmt",
+      "_count_stmt",
+      "_time_statement",
+      "_explain",
+      "_mysql_relation_table_nodes",
+      "_timed_repository_flow",
+      "_concurrent_repository_flow",
+      "run_benchmark",
+      "_render_markdown",
+      "main"
+    ],
+    "local_imports": [
+      "app",
+      "app.repositories.registration_request_repository",
+      "app.services.pagination"
+    ],
+    "ci_mentions": [],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/capture_visual_baseline.py",
+    "sha256": "648e7234ca77d853ae59294d309eb94c25df279bd933c791d445abd4b87f3d42",
+    "kind": "浏览器驱动或浏览器验证库；须核对CLI/调用者与角色",
+    "main_guard": true,
+    "functions": [
+      "_read_password",
+      "login",
+      "capture_baseline",
+      "main"
+    ],
+    "local_imports": [],
+    "ci_mentions": [
+      ".github/workflows/visual-regression.yml"
+    ],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/check_brand_svg_consistency.py",
+    "sha256": "c332c83041af0134f7d433c0d2e0f03f1ef1c32a939836941f4ca3725a0a5f57",
+    "kind": "静态门禁/输入一致性检查",
+    "main_guard": true,
+    "functions": [
+      "read_file",
+      "check",
+      "main"
+    ],
+    "local_imports": [],
+    "ci_mentions": [],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/check_conf_production.py",
+    "sha256": "eacd5e6c40c7b36db668539721f1f628b26fadfd1db7f63398ff8f8b37581d4f",
+    "kind": "静态门禁/输入一致性检查",
+    "main_guard": true,
+    "functions": [
+      "is_weak_secret_key",
+      "is_api_token_required_but_missing",
+      "check_conf",
+      "check_api_access_token",
+      "check_secret_key",
+      "main"
+    ],
+    "local_imports": [],
+    "ci_mentions": [],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/check_css_token_reachability.py",
+    "sha256": "362f08ebfc4b315ec88552f7fd533fab9fe6b33e902cd1b917e75825ccfa1113",
+    "kind": "静态门禁/输入一致性检查",
+    "main_guard": true,
+    "functions": [
+      "_strip_css_comments_keep_lines",
+      "collect_definitions",
+      "collect_references",
+      "scan",
+      "main"
+    ],
+    "local_imports": [],
+    "ci_mentions": [],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/check_dead_css.py",
+    "sha256": "6abef13c7b07a088677a634b5cc5f0efab9d70aff555054f84251c7275e39786",
+    "kind": "静态门禁/输入一致性检查",
+    "main_guard": true,
+    "functions": [
+      "extract_classes",
+      "search_references",
+      "collect_search_files",
+      "main"
+    ],
+    "local_imports": [],
+    "ci_mentions": [],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/check_doc_completeness.py",
+    "sha256": "97fc47ba307b5caa8aa53fa7e436cec0899b6d6a0710fc27c2bea8af10835f66",
+    "kind": "静态门禁/输入一致性检查",
+    "main_guard": true,
+    "functions": [
+      "get_doc_html_files",
+      "get_index_references",
+      "find_structure_errors",
+      "check_index_structure",
+      "check_postmortem_index_pair",
+      "main"
+    ],
+    "local_imports": [],
+    "ci_mentions": [
+      ".github/workflows/doc-completeness.yml"
+    ],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/check_doc_image_assets.py",
+    "sha256": "afdf5f3b9d448dbc14692066ef821c376985eef81b07c9578d21abe089e892e4",
+    "kind": "静态门禁/输入一致性检查",
+    "main_guard": true,
+    "functions": [
+      "digest",
+      "png_dimensions",
+      "repo_path",
+      "local_target",
+      "collect_references",
+      "check",
+      "main"
+    ],
+    "local_imports": [],
+    "ci_mentions": [
+      ".github/workflows/doc-completeness.yml",
+      ".github/workflows/release-asset.yml"
+    ],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/check_doc_links.py",
+    "sha256": "29ae2117765db6bce897423bdbef75d7db847dce85d60d032776b50b5b228147",
+    "kind": "静态门禁/输入一致性检查",
+    "main_guard": true,
+    "functions": [
+      "_extract_md_doc_links",
+      "_extract_html_internal_links",
+      "check_all",
+      "main"
+    ],
+    "local_imports": [],
+    "ci_mentions": [
+      ".github/workflows/doc-completeness.yml"
+    ],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/check_opt_consistency.py",
+    "sha256": "1cab4a2a2daeb66fdab9af14cb4e3fa086bb014cabbda42c49bdb97323204bfa",
+    "kind": "静态门禁/输入一致性检查",
+    "main_guard": true,
+    "functions": [
+      "extract_roadmap_opt_status",
+      "check_rename_conflicts",
+      "check_design_doc_status",
+      "main"
+    ],
+    "local_imports": [],
+    "ci_mentions": [
+      ".github/workflows/doc-completeness.yml"
+    ],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/check_pending_sync.py",
+    "sha256": "bfbfb5d8b57cf1c162e2d63e0b5eee6f3eb8c478e7177e758b33a7ef2ff8fc68",
+    "kind": "静态门禁/输入一致性检查",
+    "main_guard": true,
+    "functions": [
+      "fail",
+      "main"
+    ],
+    "local_imports": [],
+    "ci_mentions": [
+      ".github/workflows/docs-sync.yml"
+    ],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/check_pending_sync.sh",
+    "sha256": "959ea8a77e4b685ba45527bab370042b267558d117dfd5a4191a3430f3000b29",
+    "kind": "静态门禁/输入一致性检查",
+    "main_guard": null,
+    "functions": [],
+    "local_imports": [],
+    "ci_mentions": [
+      ".github/workflows/docs-sync.yml"
+    ],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/check_postmortem_completeness.py",
+    "sha256": "438f6923dac4627be0a6c6e4623e752a6c5212ddcc6639611887c238e2a9829b",
+    "kind": "静态门禁/输入一致性检查",
+    "main_guard": true,
+    "functions": [
+      "get_modified_files_vs_main",
+      "check_html_md_sync",
+      "check_release_notes_references",
+      "check_app_changes_have_release_notes",
+      "main"
+    ],
+    "local_imports": [],
+    "ci_mentions": [],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/check_python.sh",
+    "sha256": "72f27de886b19cba6875783ed56d796b60c3cccd4f9e4faf91660c704fa28a41",
+    "kind": "静态门禁/输入一致性检查",
+    "main_guard": null,
+    "functions": [],
+    "local_imports": [],
+    "ci_mentions": [],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/check_python_all.sh",
+    "sha256": "d2bc66d8b18f40316371d34e11cd5def4dfa39338ebad1f85ca2310a466c7068",
+    "kind": "静态门禁/输入一致性检查",
+    "main_guard": null,
+    "functions": [],
+    "local_imports": [],
+    "ci_mentions": [],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/check_qa_image_migration.py",
+    "sha256": "4606bd73a51c3da8029cfa149ed78bc26f9873d90af524d0d76cad2b366c2e4f",
+    "kind": "静态门禁/输入一致性检查",
+    "main_guard": true,
+    "functions": [
+      "check",
+      "main"
+    ],
+    "local_imports": [],
+    "ci_mentions": [
+      ".github/workflows/doc-completeness.yml",
+      ".github/workflows/release-asset.yml"
+    ],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/check_release_asset.py",
+    "sha256": "c03d6d77fe09fa38aabc8f03579f65f4853f9aef52e3e4d6908f06bb2ee1848a",
+    "kind": "静态门禁/输入一致性检查",
+    "main_guard": true,
+    "functions": [
+      "normalize_target",
+      "main"
+    ],
+    "local_imports": [],
+    "ci_mentions": [
+      ".github/workflows/release-asset.yml"
+    ],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/check_route_completeness.py",
+    "sha256": "76dd4de258678cbb8c6e78d337a0a09d166e999cdf31b480ee7ab6f88cbb685b",
+    "kind": "静态门禁/输入一致性检查",
+    "main_guard": true,
+    "functions": [
+      "check_file",
+      "main"
+    ],
+    "local_imports": [],
+    "ci_mentions": [],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/check_terminology.py",
+    "sha256": "111af76dcd6dc3225203aee6949dee765ad2e31f9105f5ab307773ce73af1857",
+    "kind": "静态门禁/输入一致性检查",
+    "main_guard": true,
+    "functions": [
+      "mask_frozen_request_evidence",
+      "is_business_terminology_violation",
+      "mask_frozen_diagnostics",
+      "_iter_files",
+      "find_violations",
+      "main"
+    ],
+    "local_imports": [],
+    "ci_mentions": [
+      ".github/workflows/unit-tests.yml",
+      ".github/workflows/docs-sync.yml"
+    ],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/check_ui_contract.py",
+    "sha256": "8c0472d26d750a7a260c0a1d7b90a5e1e5c2638a56101b363b6f0a8e063578c3",
+    "kind": "静态门禁/输入一致性检查",
+    "main_guard": true,
+    "functions": [
+      "_is_allowed_style",
+      "check_inline_styles",
+      "check_legacy_classes",
+      "check_hex_in_style_attr",
+      "check_inline_css_volume",
+      "check_button_a11y",
+      "check_input_a11y",
+      "scan",
+      "main"
+    ],
+    "local_imports": [],
+    "ci_mentions": [
+      ".github/workflows/ui-contract.yml"
+    ],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/check_version_consistency.py",
+    "sha256": "52699d5d09c57124a1a57e2d47fcad6ad084c2bd73f2bc68ff3933c76c3334a1",
+    "kind": "静态门禁/输入一致性检查",
+    "main_guard": true,
+    "functions": [
+      "get_git_tags",
+      "is_valid_release_tag",
+      "extract_readme_versions",
+      "extract_readme_current_version",
+      "extract_roadmap_versions",
+      "extract_release_notes_versions",
+      "check_unreleased_residual",
+      "check_version_index_table",
+      "check_published_release_note_semantics",
+      "check_release_manifest",
+      "main"
+    ],
+    "local_imports": [],
+    "ci_mentions": [
+      ".github/workflows/release-asset.yml",
+      ".github/workflows/version-consistency.yml"
+    ],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/compare_visual_regression.py",
+    "sha256": "7f55d95f8162651e0cc2680b46a8e165a308570cf623beda8143955e221c51de",
+    "kind": "浏览器驱动或浏览器验证库；须核对CLI/调用者与角色",
+    "main_guard": true,
+    "functions": [
+      "pixel_diff_percent",
+      "_read_password",
+      "login",
+      "run_comparison",
+      "main"
+    ],
+    "local_imports": [],
+    "ci_mentions": [
+      ".github/workflows/visual-regression.yml"
+    ],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/docker/verify_all.sh",
+    "sha256": "cca32d65ebcd28604ec45f2aa87635c0b27ceaefa7ade3af3eb09e5f70c4fb6f",
+    "kind": "部署/容器集成；含资源生命周期，专用环境执行",
+    "main_guard": null,
+    "functions": [],
+    "local_imports": [],
+    "ci_mentions": [
+      ".github/workflows/docker-install-verify.yml"
+    ],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/smoke_http.sh",
+    "sha256": "4dd5ebc33eb949bedd95d7a6c65006a0c6424b4762681a7a234d7c264f59c79e",
+    "kind": "行为/集成验证或验证库；按真实边界验收",
+    "main_guard": null,
+    "functions": [],
+    "local_imports": [],
+    "ci_mentions": [],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/smoke_routes.py",
+    "sha256": "ea703c1795b2851e5e3664bf641c58cc00365c5533824304a45f6ca62c9b3ea6",
+    "kind": "行为/集成验证或验证库；按真实边界验收",
+    "main_guard": true,
+    "functions": [
+      "_build_post_data",
+      "_make_test_app",
+      "_seed_test_data",
+      "_login_test_client",
+      "_check_result",
+      "_run_internal_smoke",
+      "_run_live_smoke",
+      "main"
+    ],
+    "local_imports": [
+      "app",
+      "app.auth.password"
+    ],
+    "ci_mentions": [
+      ".github/workflows/smoke-routes.yml"
+    ],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/verify_all.sh",
+    "sha256": "fc59cf6bb5904e7553d5ac24942f24811178cfb6e6997690d1ab9cbe68e477b0",
+    "kind": "部署/容器集成；含资源生命周期，专用环境执行",
+    "main_guard": null,
+    "functions": [],
+    "local_imports": [],
+    "ci_mentions": [
+      ".github/workflows/docker-install-verify.yml"
+    ],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/verify_cron_edit_baseline.py",
+    "sha256": "2241870f66c44c8761250deed80a73546a416441492fcdd50fddaad4df0a7556",
+    "kind": "行为/集成验证或验证库；按真实边界验收",
+    "main_guard": true,
+    "functions": [
+      "require",
+      "fixture",
+      "stored",
+      "save",
+      "observe",
+      "verify_case",
+      "job_state",
+      "run_case",
+      "main"
+    ],
+    "local_imports": [
+      "app",
+      "app.services.cron_edit_concurrency",
+      "app.services.cron_service"
+    ],
+    "ci_mentions": [],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/verify_cron_edit_d1.py",
+    "sha256": "cb9cdf64fc3392966502f77ee7362361bdd9f22a2ff44675876c2270f211f32c",
+    "kind": "浏览器驱动或浏览器验证库；须核对CLI/调用者与角色",
+    "main_guard": false,
+    "functions": [
+      "backend_url"
+    ],
+    "local_imports": [
+      "app",
+      "app.rbac.services",
+      "scripts.verify_cron_edit_noop_browser",
+      "scripts.verify_cron_status_d2",
+      "scripts.verify_cron_timeout"
+    ],
+    "ci_mentions": [],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/verify_cron_edit_noop_browser.py",
+    "sha256": "1ba8121409d2091d42de1e1c428989025ca606dbb2adf1ed9b91694ac6a8689c",
+    "kind": "浏览器驱动或浏览器验证库；须核对CLI/调用者与角色",
+    "main_guard": true,
+    "functions": [
+      "verify"
+    ],
+    "local_imports": [
+      "app"
+    ],
+    "ci_mentions": [],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/verify_cron_edit_noop_mysql.py",
+    "sha256": "c8417d77fa97b097d1710767e40897f9a9c80559dce4a54284f487c1120824c3",
+    "kind": "数据库集成/隔离守卫；需真实后端另验",
+    "main_guard": true,
+    "functions": [
+      "verify"
+    ],
+    "local_imports": [
+      "app",
+      "app.services.cron_edit_concurrency",
+      "app.services.cron_service",
+      "scripts.ensure_business_tables",
+      "app.rbac.services",
+      "app.services.cron_edit_concurrency",
+      "app.services.tag_service"
+    ],
+    "ci_mentions": [],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/verify_cron_retire_baseline.py",
+    "sha256": "0c0ee4072c6d05a832566802502dcaacc0faddcf9fe73b1154670ee3069726f6",
+    "kind": "行为/集成验证或验证库；按真实边界验收",
+    "main_guard": false,
+    "functions": [],
+    "local_imports": [
+      "app",
+      "app.crons",
+      "app.services.cron_service",
+      "tests.test_cron_edit_noop"
+    ],
+    "ci_mentions": [],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/verify_cron_status_d2.py",
+    "sha256": "d4e5bbb74e0b554ee88d393df5a5364eefcbdfe39afcdda5ca391e13dc486f64",
+    "kind": "浏览器驱动或浏览器验证库；须核对CLI/调用者与角色",
+    "main_guard": false,
+    "functions": [
+      "verify"
+    ],
+    "local_imports": [
+      "app",
+      "app.services.cron_service"
+    ],
+    "ci_mentions": [],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/verify_cron_timeout.py",
+    "sha256": "e79677b9ec77518a476909c56d839e43cdaf1f916f6526b797f727785aad3c31",
+    "kind": "浏览器驱动或浏览器验证库；须核对CLI/调用者与角色",
+    "main_guard": false,
+    "functions": [
+      "verify"
+    ],
+    "local_imports": [
+      "app"
+    ],
+    "ci_mentions": [],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/verify_cronpilot_docker_mac.sh",
+    "sha256": "69a4fde33f8c5c8dc3705e2212212adf1506bbad090a1e0b0c35eb7f3acacd21",
+    "kind": "部署/容器集成；含资源生命周期，专用环境执行",
+    "main_guard": null,
+    "functions": [],
+    "local_imports": [],
+    "ci_mentions": [],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/verify_dashboard_status_browser.py",
+    "sha256": "1c3f67b29690ad3eccfc9e5254304d1a8fcfcfc82b16b299805867771651922b",
+    "kind": "浏览器驱动或浏览器验证库；须核对CLI/调用者与角色",
+    "main_guard": true,
+    "functions": [
+      "check_wire",
+      "main"
+    ],
+    "local_imports": [
+      "app",
+      "app.services.cron_service"
+    ],
+    "ci_mentions": [],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/verify_docker_compose.sh",
+    "sha256": "0e89867a17f3f2452605734709d0b90f31d5a1dec0580aba8314b9ba6e285250",
+    "kind": "部署/容器集成；含资源生命周期，专用环境执行",
+    "main_guard": null,
+    "functions": [],
+    "local_imports": [],
+    "ci_mentions": [],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/verify_golden_path.sh",
+    "sha256": "eac1c1dbe4190ae94d7e9ce8c89ab9aedf0bd870da8277261bda96ccd57f36e3",
+    "kind": "行为/集成验证或验证库；按真实边界验收",
+    "main_guard": null,
+    "functions": [],
+    "local_imports": [],
+    "ci_mentions": [
+      ".github/workflows/release-asset.yml"
+    ],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/verify_install_flow.sh",
+    "sha256": "0db07a53a9b2c7f0cdf1e7f5fb9b24e86b45e47e53b54ae55d85ff854938c6e5",
+    "kind": "行为/集成验证或验证库；按真实边界验收",
+    "main_guard": null,
+    "functions": [],
+    "local_imports": [],
+    "ci_mentions": [],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/verify_linux_install.sh",
+    "sha256": "3e7ce63b18524fb761e10a82b74339c916c696a3c747c11bec078489bad9aa75",
+    "kind": "行为/集成验证或验证库；按真实边界验收",
+    "main_guard": null,
+    "functions": [],
+    "local_imports": [],
+    "ci_mentions": [],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/verify_paused_jobstore_w0.py",
+    "sha256": "557ee595dca56aa2ac1d0b2ebea07d76e365b124298e92ba37889cd8762705ef",
+    "kind": "数据库集成/隔离守卫；需真实后端另验",
+    "main_guard": true,
+    "functions": [
+      "experiment",
+      "main"
+    ],
+    "local_imports": [
+      "app.CuBackgroundScheduler"
+    ],
+    "ci_mentions": [],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/verify_registration_scope_browser.py",
+    "sha256": "59098493d9dad36dde7ebdd0085a5db56c88542842d61f7b25d7c745cf9e7762",
+    "kind": "浏览器驱动或浏览器验证库；须核对CLI/调用者与角色",
+    "main_guard": true,
+    "functions": [
+      "_password",
+      "_delete_fixture_rows",
+      "_add_user",
+      "_add_request",
+      "_prepare",
+      "_expectations",
+      "_login",
+      "_visible_usernames",
+      "_verify_view",
+      "_verify_page_two",
+      "_downgrade_global_actor",
+      "_residue",
+      "_validate_base_url",
+      "_browser_executable",
+      "main"
+    ],
+    "local_imports": [
+      "app",
+      "app.repositories.registration_request_repository",
+      "app.services.pagination"
+    ],
+    "ci_mentions": [],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/verify_request_id_auth_browser.py",
+    "sha256": "527b194e1b1835ff5ed8246aa8b30d601440c7053ce06706e40bd55a259ef86a",
+    "kind": "浏览器夹具服务+历史证据验证；默认运行不等于重跑浏览器",
+    "main_guard": true,
+    "functions": [
+      "verify",
+      "fail",
+      "serve"
+    ],
+    "local_imports": [
+      "app",
+      "app.logging_config",
+      "app.request_tracking",
+      "tests.test_request_trace_forms"
+    ],
+    "ci_mentions": [],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/verify_request_id_b4a_evidence.py",
+    "sha256": "394f67a6ab1b1a6b60fb43153d6ee13ef6f1519f41839f243398ef513824982d",
+    "kind": "行为/集成验证或验证库；按真实边界验收",
+    "main_guard": false,
+    "functions": [
+      "require",
+      "verify"
+    ],
+    "local_imports": [],
+    "ci_mentions": [],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/verify_request_id_browser.py",
+    "sha256": "96f4b5bc3ad665ef0c319eb2ab82df633220845b032c19c841c0f148e9e3c22c",
+    "kind": "浏览器夹具服务+历史证据验证；默认运行不等于重跑浏览器",
+    "main_guard": true,
+    "functions": [
+      "serve",
+      "verify",
+      "main"
+    ],
+    "local_imports": [
+      "app",
+      "app.logging_config",
+      "app.rbac.decorators",
+      "app.request_tracking",
+      "app.security.csrf",
+      "tests.test_request_trace_forms",
+      "tests.test_request_trace_b4a"
+    ],
+    "ci_mentions": [],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/verify_request_id_evidence.py",
+    "sha256": "70bac1d82a334c1750ba9c270ea442f4969a52cf993720223b8020bb323a32f7",
+    "kind": "行为/集成验证或验证库；按真实边界验收",
+    "main_guard": true,
+    "functions": [
+      "check_callers",
+      "check_source_hashes",
+      "verify_guards",
+      "expect_rejection",
+      "run_guard_suite",
+      "source_files",
+      "load_inputs",
+      "main"
+    ],
+    "local_imports": [],
+    "ci_mentions": [],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/verify_request_id_run_now_browser.py",
+    "sha256": "babe6f17c3df67c8082e654544e6988c0b834650d5fa8598e8f7539f34081ef7",
+    "kind": "浏览器夹具服务+历史证据验证；默认运行不等于重跑浏览器",
+    "main_guard": true,
+    "functions": [
+      "require",
+      "verify",
+      "serve"
+    ],
+    "local_imports": [
+      "app",
+      "app.logging_config",
+      "app.request_tracking",
+      "tests.test_request_trace_run_now"
+    ],
+    "ci_mentions": [],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/verify_task_tag_delete_mysql.py",
+    "sha256": "45d842c6aa7c0ede1d2db8728b4599b1d0c75d9039d8574e2eb1dacf63b94916",
+    "kind": "数据库集成/隔离守卫；需真实后端另验",
+    "main_guard": true,
+    "functions": [
+      "main"
+    ],
+    "local_imports": [
+      "app",
+      "app.services.tag_service"
+    ],
+    "ci_mentions": [],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/verify_user_edit_group_preflight.py",
+    "sha256": "a7a8ee528e98c9f12820cd2ca453fe32b5e901480ab65b9e545fa89a79633457",
+    "kind": "浏览器驱动或浏览器验证库；须核对CLI/调用者与角色",
+    "main_guard": true,
+    "functions": [
+      "_edit_script",
+      "verify",
+      "main"
+    ],
+    "local_imports": [],
+    "ci_mentions": [],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/verify_user_edit_outcomes_browser.py",
+    "sha256": "3aee5b35840a83ceebfb3171c6cac9a75a169c71f9b9d786327ef9ebe9d37205",
+    "kind": "浏览器驱动或浏览器验证库；须核对CLI/调用者与角色",
+    "main_guard": true,
+    "functions": [
+      "login",
+      "observe",
+      "post_response",
+      "click_ajax",
+      "ready",
+      "native_submit",
+      "bypass_post",
+      "concurrent",
+      "check_state",
+      "verify",
+      "main"
+    ],
+    "local_imports": [
+      "scripts.user_edit_browser_harness"
+    ],
+    "ci_mentions": [],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/verify_user_edit_sqlite_boundary.py",
+    "sha256": "a677444837b6d87623b7be8318e175dd4af22d4c23b7a3289bc4d87c076bd0f3",
+    "kind": "浏览器驱动或浏览器验证库；须核对CLI/调用者与角色",
+    "main_guard": true,
+    "functions": [
+      "require",
+      "_engine",
+      "_competitor",
+      "_spawn_competitor",
+      "calibrate",
+      "_start_worker",
+      "_finish_worker",
+      "business_case",
+      "verify",
+      "main"
+    ],
+    "local_imports": [
+      "scripts.user_edit_sqlite_fixture",
+      "scripts.user_edit_sqlite_http",
+      "scripts.user_edit_sqlite_task_probe"
+    ],
+    "ci_mentions": [],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/verify_user_edit_transaction_mysql.py",
+    "sha256": "9ede7a7f79144d1f8492a18dfe556d17b14ba193e3ab30bda486e99c18af9024",
+    "kind": "数据库集成/隔离守卫；需真实后端另验",
+    "main_guard": true,
+    "functions": [
+      "assert_isolated_database",
+      "_verification_tables",
+      "prepare_empty_schema",
+      "_make_app",
+      "_values",
+      "_run_verification",
+      "_verify_partial_scope",
+      "require",
+      "reserved_probe",
+      "capture_exit",
+      "measure_service_exit",
+      "_business_state",
+      "_release_fixture",
+      "_calibrate_probe",
+      "_verify_release_case",
+      "_verify_lock_release_matrix",
+      "verify",
+      "main"
+    ],
+    "local_imports": [
+      "app",
+      "app.rbac.services"
+    ],
+    "ci_mentions": [],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/verify_user_management_stale_session_browser.py",
+    "sha256": "42bde73acecdcce13b24ad04d51bc8bbbc09d77ad55baa6d015332873b8c5ca3",
+    "kind": "浏览器驱动或浏览器验证库；须核对CLI/调用者与角色",
+    "main_guard": true,
+    "functions": [
+      "_password",
+      "_validate_base_url",
+      "_browser_executable",
+      "_delete_fixture_rows",
+      "_add_user",
+      "_prepare",
+      "_login",
+      "main"
+    ],
+    "local_imports": [
+      "app"
+    ],
+    "ci_mentions": [],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/verify_w2_fresh_read.py",
+    "sha256": "88bbc10d8f9f5bd5ece5bfb59ae4a7774c79488ee4c02f506cc74b1c3d687a75",
+    "kind": "数据库集成/隔离守卫；需真实后端另验",
+    "main_guard": true,
+    "functions": [
+      "verify",
+      "main"
+    ],
+    "local_imports": [],
+    "ci_mentions": [],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/verify_w2_lock_calibration.py",
+    "sha256": "db6e8e3842e6c5baaa6bc2235a9b5ce3730b1c764d55c316cbc311cb1f720e10",
+    "kind": "数据库集成/隔离守卫；需真实后端另验",
+    "main_guard": true,
+    "functions": [
+      "sqlite_owner",
+      "mysql_old_writer",
+      "main"
+    ],
+    "local_imports": [
+      "app.CuBackgroundScheduler"
+    ],
+    "ci_mentions": [],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  },
+  {
+    "file": "scripts/verify_w2_single_owner.py",
+    "sha256": "3b857d1ba4314346e5d1c7a0338cf8f7382a706ef6f60c793fe7345a47f458cc",
+    "kind": "行为/集成验证或验证库；按真实边界验收",
+    "main_guard": true,
+    "functions": [
+      "owner",
+      "main"
+    ],
+    "local_imports": [
+      "app.CuBackgroundScheduler"
+    ],
+    "ci_mentions": [],
+    "review_depth": "源码模式、入口/依赖/副作用扫描；关键脚本人工追踪，未全量执行环境型脚本"
+  }
+]

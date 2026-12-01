@@ -1,0 +1,83 @@
+{
+  "status": "DESIGN_PENDING_REVIEW",
+  "implementation_acceptance": "NOT_RUN",
+  "document_checks": [
+    {
+      "name": "markdown",
+      "command": ".venv-py311/bin/python scripts/html_docs_to_markdown.py --check",
+      "exit_code": 0
+    },
+    {
+      "name": "completeness",
+      "command": ".venv-py311/bin/python scripts/check_doc_completeness.py --check",
+      "exit_code": 0
+    },
+    {
+      "name": "links",
+      "command": ".venv-py311/bin/python scripts/check_doc_links.py --check",
+      "exit_code": 0
+    },
+    {
+      "name": "terminology",
+      "command": ".venv-py311/bin/python scripts/check_terminology.py --check",
+      "exit_code": 0
+    },
+    {
+      "name": "index-tests",
+      "command": ".venv-py311/bin/python -m unittest tests.test_check_doc_completeness -v",
+      "exit_code": 0
+    },
+    {
+      "name": "pending",
+      "command": "bash scripts/check_pending_sync.sh",
+      "exit_code": 0
+    }
+  ],
+  "head": "ab0ee9c112e69edcca479c0714027ca91a0faf5b",
+  "stage": false,
+  "commit": false,
+  "push": false,
+  "operation_scope": "This task wrote only its new HTML/generated Markdown/evidence and one index entry each. Existing parallel draft/candidate and all other concurrent work preserved.",
+  "existing_paths_changed_since_snapshot": [
+    "RELEASE_NOTES.md",
+    "app/decorated.py",
+    "contracts/api/http-scenarios.json",
+    "doc/RELEASE_NOTES.html",
+    "doc/RELEASE_NOTES.md",
+    "doc/design/api-gates-automation-design-2026-11-23.html",
+    "doc/design/api-gates-automation-design-2026-11-23.md",
+    "doc/index.html",
+    "doc/index.md"
+  ],
+  "concurrent_paths_outside_own_indexes": [
+    "RELEASE_NOTES.md",
+    "app/decorated.py",
+    "contracts/api/http-scenarios.json",
+    "doc/RELEASE_NOTES.html",
+    "doc/RELEASE_NOTES.md",
+    "doc/design/api-gates-automation-design-2026-11-23.html",
+    "doc/design/api-gates-automation-design-2026-11-23.md"
+  ],
+  "observed_source_drift": [],
+  "index_isolation": {
+    "html": {
+      "own_rows": 1,
+      "remaining_equals_before": true
+    },
+    "md": {
+      "own_rows": 1,
+      "remaining_equals_before": true
+    }
+  },
+  "historical_logs_preserved": {
+    "historical-default-discovery.log": "4604f50e14e8b72fbd7e1493332cc4347507c49c31648ed932fccc054f0b26fb",
+    "historical-package-retirement.log": "7e0be7f5e7ee925ce750f33b3d4d66a1d79f9aa37636a152cbdede22562bb8ef"
+  },
+  "http": {
+    "port5001": "connection unavailable; did not restart product service",
+    "port5002_html": 200,
+    "port5002_markdown": 200,
+    "bytes_match": true,
+    "iab_tab": 15
+  }
+}

@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>调度操作状态机与用户重试简化设计</title>
+<!-- 线框采用系统色兜底；在主题变量存在时沿用主题。无外部样式依赖。 -->
+<style>
+body{font-family:system-ui,sans-serif;max-width:1080px;margin:auto;padding:28px;line-height:1.8;color:var(--cp-ink,CanvasText);background:var(--cp-surface,Canvas)}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--cp-border,GrayText);padding:8px;text-align:left;vertical-align:top}
+.compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}.screen{border:1px solid var(--cp-border,GrayText);padding:18px;border-radius:8px;background:var(--cp-surface-3,Canvas)}
+.notice{padding:12px;border:1px solid var(--cp-danger-border,GrayText);background:var(--cp-danger-bg,Canvas);color:var(--cp-danger-text,CanvasText);margin:12px 0}.chip{display:inline-block;padding:3px 8px;background:var(--cp-surface-2,ButtonFace);border-radius:6px}
+button{padding:7px 12px;border:1px solid var(--cp-border-strong,ButtonBorder);border-radius:6px;background:var(--cp-surface,Canvas);color:var(--cp-ink,CanvasText)}pre{white-space:pre-wrap}
+.operation-compare{margin:32px 0;padding-top:12px;border-top:2px solid var(--cp-border,GrayText)}
+.mock-field{display:grid;grid-template-columns:110px 1fr;gap:8px;padding:8px 0;border-bottom:1px solid var(--cp-border,GrayText)}
+.steps{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px}.steps li{border:1px solid var(--cp-border,GrayText);padding:7px}.steps small{display:block}.step-stop{font-weight:bold;border-width:2px!important}
+.result-card{border:1px solid var(--cp-border,GrayText);padding:12px;margin:12px 0}.compare-note{border-top:1px solid var(--cp-border,GrayText);padding-top:12px}nav a{display:inline-block;margin:4px}
+</style></head><body><main>
+<h1>调度操作状态机与用户重试简化设计</h1>
+<p>版本：rev.8 · 日期：2026-11-05 · 状态：待用户Review确认；仅设计，未实施业务代码、迁移或接口。</p>
+<p><strong>复用现有 operation_log；新增3列；业务请求ID即操作身份；失败后人工携带原ID恢复。</strong>不新增操作表，不再要求 operation_id、Idempotency-Key、recovery_key、协议标记或客户端操作版本。保留现有业务状态和编辑并发语义。</p>
+<p>本版完整替换rev.5–7的多套备选技术细则，旧方案不再作为实施依据。<a href="#technical-design">技术设计</a> · <a href="#technical-model">字段及必要性</a> · <a href="#technical-api">逐接口变更</a> · <a href="#page-compare">六类页面对比</a> · <a href="#technical-tests">验收</a>。</p>
+<p><strong>2026-11-05 范围说明：</strong>公共request_id本轮只做请求追踪，见<a href="P0-A-lite-Request-ID协议设计-2026-10.html">P0-A-lite rev.10</a>。本调度稿中业务身份/重试沿用/持久化的设想留待独立讨论，不能作为公共接入的需求或前置；未获实施确认。</p>
+<h2>版本记录</h2>
+<table><tr><th>版本</th><th>说明</th></tr><tr><td>rev.8 · 2026-11-05</td><td>以现有流程/审计为基础重写：原表3列、同一X-Request-Id贯穿、人工按阶段恢复；明确原子落库、防裁剪、并发与未知结果边界。</td></tr><tr><td>rev.7及补充</td><td>识别独立操作表不是必要；核对已有请求ID和操作记录。原多个备选已收敛到本版。</td></tr><tr><td>rev.1–6</td><td>逐步明确阶段、六类页面与人工兜底；独立操作表及多key方案本版不采用。</td></tr></table>
+<h2>交付契约</h2>
+<table><tr><th>维度</th><th>约定</th></tr><tr><td>来源/对象</td><td>Web与API的创建、编辑、启动、暂停、下线、重新注册共用服务；业务HTTP执行日志不混入配置恢复。</td></tr><tr><td>认证</td><td>现有Session/API认证、CSRF、RBAC/Scope保留；每次恢复按当前权限校验原动作。</td></tr><tr><td>请求身份</td><td>客户端首次发送前生成UUID，X-Request-Id首次/恢复相同；新业务决定换ID。已有服务端生成逻辑只兼容旧客户端，不能保证首次响应丢失后找回。</td></tr><tr><td>非法/重复</td><td>同ID不同意图409；不同主体不得接管首次提交。同ID已完成返回结果，处理中409；恢复不重复保存业务目标。</td></tr><tr><td>响应/追踪</td><td>原JSON信封保留；新增request_id、stage、受控原因及可用动作投影。日志按同ID关联，不公开异常/凭据。</td></tr><tr><td>交付/验证</td><td>六类页面Before/After内嵌；实施后目标角色浏览器验证。本文只设计验收，不把文档检查当作功能已交付。</td></tr></table>
+<h2>1. 问题、已有能力与根因</h2>
+<p>已有创建/编辑/启停/下线/重新注册流程，也有operation_log审计；问题是业务库提交与独立JobStore写入不能形成同一事务，当前审计不足以可靠表达中断阶段。无需重新建设通用工作流。</p>
+<ul><li>app/__init__.py：_inject_trace_id读取X-Request-Id，否则生成UUID，用于g.trace_id和日志上下文；尚未成为持久去重键。</li><li>cron_status_apply已有明确目标及签名恢复；cron_edit_concurrency已有编辑并发和审计；cron_service已有业务写及调度适配。</li><li>record_operation在业务commit后另行commit，失败只写日志；trim_operation_logs会裁剪。因此必须调整参与本流程的记录写法及保留策略，不能只是给日志加stage就宣称可靠。</li><li>现有CronInfos.status表示运行/暂停/下线，edit_revision表示任务配置/关系并发；均保留，不改成流程状态。</li></ul>
+<h2>2. 方案与范围</h2>
+<p>将现有业务操作记录作为同一请求的持久流程记录：首次目标保存时建立一行，人工恢复更新该行，不追加重复首次业务审计。任务表不再新增当前操作指针或额外版本。按现有target_id关联任务；同任务未解决操作从有索引的记录查询。</p>
+<p>选择operation_log而非任务表，是因为它已有动作、目标、主体、结果、错误、时间和详情字段；扩任务表会重复这些语义。代价是该表中接入记录从“尽力日志”升级为恢复依据，须同事务且保护保留；此代价在本稿明确承担。原有非接入审计行为保持，不能把所有日志调用一并变为强一致。</p>
+<p>首期仅支持一个应用/调度进程、多线程或greenlet；不做自动恢复、抢占、多主机协调、尝试表和外部通知。HTTP执行失败后的重发是另外的业务命令，不承诺外部业务恰好执行一次。</p>
+<h3 id="stage-contract">3. 具体阶段：单列即可定位，无独立阶段结果列</h3>
+<table><tr><th>stage</th><th>页面与事实</th><th>人工动作</th></tr>
+<tr><td>VALIDATING / SAVE_FAILED / SAVE_UNKNOWN（响应级）</td><td>请求校验/保存失败或提交未知；尚无记录时不伪造落库阶段。</td><td>明确未提交可用原ID重新提交；提交未知先按ID查询。</td></tr>
+<tr><td>TARGET_SAVED</td><td>目标和请求记录已同事务保存，调度尚未领取。</td><td>原请求中断后，人工重试才继续。</td></tr>
+<tr><td>APPLYING / APPLY_FAILED / APPLY_UNKNOWN</td><td>具体动作命名：注册/更新/启动/暂停/移除调度，分别为进行中、明确失败、结果未知。</td><td>人工处理前确认原写已结束；未知先核实，不盲目重放。</td></tr>
+<tr><td>VERIFYING / VERIFY_FAILED / VERIFY_UNKNOWN</td><td>人工核实阶段；查询异常不是应用失败。</td><td>只核实或核实后补做，取决于用户动作；再次异常即停止。</td></tr>
+<tr><td>RECORD_REQUIRED（响应级或可写时持久化）</td><td>调度已确认，结果保存失败；持久记录可能仍为APPLYING，界面区分当次已知事实与最后持久阶段。</td><td>有可信依据仅补记，不能再次调度；依据丢失则人工核实。</td></tr>
+<tr><td>COMPLETED</td><td>本次目标已确认，结果已保存。</td><td>同ID零副作用返回。</td></tr>
+<tr><td>MANUALLY_CLOSED</td><td>自然一次性终态已核实，原应用无法确认且不能安全重建，人工结束处理。</td><td>保留未知事实/原因，不显示成功，不恢复已下线任务。</td></tr></table>
+<p>正常请求：校验→保存目标→应用调度→保存结果→完成。异常：停在具体阶段并提醒。只有人工点击才核实、补记或补做；时间阈值、刷新和启动均不能触发恢复。保存目标/保存结果为逻辑阶段，不为了进度动画另加commit。</p>
+<h2>4. 一致性与人工幂等</h2>
+<p>同一ID标识同一次业务决定，不标识每次点击。相同ID绑定原主体和原业务意图；重试不换ID、不改原目标。用户改了业务决定就用新ID；新ID也不能绕过同任务未解决操作。</p>
+<p>安全性来自“原子保存＋去重约束＋同任务互斥＋实际效果判断”，不是ID字符串本身。重试可能只完成剩余步骤，不能重复创建任务/组标签关系、下线原因时间或首次审计。记录每次人工处理的时间/操作者到现有安全服务日志，不新增完整尝试事件历史。</p>
+<h2 id="page-compare">5. 全操作页面 Before/After</h2>
+<p>本节为六类配置操作的完整对比，全部内嵌在本设计中。BEFORE 是当前模板/交互的区域线框，不是运行时截图；AFTER 是待 Review 方案，不表示功能已实现。不承接其他父 Demo；列表场景仅放大操作区域，原列表列数、健康和执行记录含义均不改变。</p>
+<nav aria-label="操作对比目录">
+<a href="#compare-create">创建任务</a> · <a href="#compare-edit">修改调度配置</a> · <a href="#compare-start">启动任务</a> · <a href="#compare-pause">暂停任务</a> · <a href="#compare-retire">下线任务</a> · <a href="#compare-register">重新注册调度</a>
+</nav>
+<h3>5.1 所有页面共用的呈现与处理规则</h3>
+<ul><li>首次提交区域、任务详情的同一操作卡、任务列表可见异常摘要，均关联同一请求ID。列表提示“创建/修改/启动/暂停/下线/重新注册 · 具体阶段 · 结果”，点击回到相同操作卡；不把 HTTP 执行健康度改成配置操作结果。</li>
+<li>正常阶段展示请求校验、保存目标、按动作命名的应用调度、保存结果、操作完成；异常时停在具体阶段。核实调度只由人工发起后显示。以下样例的阶段进度为语义线框，不新增页面表格列。</li>
+<li>异常卡显示原动作及目标、已确认完成事实、最后持久阶段/更新时间、受控原因、请求ID和可用按钮。当前响应比最后持久进度更新时，两者分别标注；数据库不可写时，不伪造已落库的失败进度。</li>
+<li>原执行者仍活动时显示“原操作尚未结束”，禁用恢复写入；旧目标失效显示“已有后续变更，原操作不可继续”；无权限仅展示允许查看的摘要，不给恢复按钮，后端仍校验。</li>
+<li>保存目标失败：保留输入及原请求ID，人工恢复原提交；应用调度异常：人工核实后按原目标补做；保存结果失败：展示“调度已确认，结果未保存”，人工“补记操作结果”，不再次调用调度。完成后按钮收起，显示完成事实与时间。</li>
+<li>每次人工处理只允许一个执行者；按钮进入 loading，二次点击不发请求。再次异常仍停止并提醒。刷新、启动检查、定期检查及网络错误处理都不能自动恢复。</li></ul>
+<section id="compare-create" class="operation-compare" data-operation="create">
+<h3>5.2 创建任务</h3>
+<p><strong>页面路径：</strong>新建表单 → 任务详情。<strong>当前依据：</strong>task_form.html（is_edit=False）、cron_add。<strong>操作权限：</strong>cron:write＋当前对象 Scope。</p>
+<div class="compare">
+<article class="screen" data-view="before"><h4>BEFORE · 创建任务</h4><nav>任务中心 / 新建定时任务</nav><h4>新建定时任务</h4><div class="mock-field"><strong>任务名称</strong><span>订单状态同步</span></div><div class="mock-field"><strong>任务说明</strong><span>同步订单状态</span></div><div class="mock-field"><strong>调度</strong><span>每分钟</span></div><div class="mock-field"><strong>业务组</strong><span>订单组</span></div><p><button type="button">添加</button> <button type="button">取消</button></p><p class="compare-note">当前由新建表单提交，成功返回“添加成功”并跳转列表；失败显示字段或操作错误。无统一的创建阶段卡。</p></article>
+<article class="screen" data-view="after"><h4>AFTER · 创建任务</h4><nav>任务中心 / 创建任务操作</nav><h4>订单状态同步</h4><p class="chip">本次目标：创建一个任务并注册每分钟调度</p>
+<ol class="steps"><li class="step-done">请求校验<small>已通过</small></li><li class="step-done">保存目标<small>已成功</small></li><li class="step-stop">注册调度<small>待核实</small></li><li class="step-next">保存结果<small>未完成</small></li><li class="step-next">操作完成<small>未完成</small></li></ol><div class="notice"><strong>注册调度 · 待核实</strong><p>任务已创建，注册调度尚未确认。</p><p>最后持久阶段：注册调度 · 进行中<br>当前请求已知结果：注册调度 · 待核实<br>请求ID：00000000-0000-4000-8000-000000000001　更新时间：刚刚</p></div>
+<p><button type="button">核实并重试注册</button> <button type="button">返回任务详情</button></p><p>原处理者已结束且没有迟到写入风险时，可人工核实并按原目标恢复；尚未满足时，显示原因并禁用上面的重试写入。</p>
+<div class="result-card"><strong>另一异常：保存结果 · 失败</strong><p>注册调度已确认成功，完成结果尚未保存。</p><button type="button">补记操作结果</button><p>须人工发起；可信证据丢失时先人工核实。</p></div>
+<div class="result-card"><strong>完成态</strong><p>创建已完成，调度已注册。操作卡收起恢复按钮，保留完成摘要；刷新不再执行原动作。</p></div></article></div>
+<h4>输入/保存异常与人工恢复</h4><p>保存目标失败时保留输入及原请求ID；确认未提交后，人工点击“重试保存创建”。提交结果未知时显示“核实创建结果”，不显示新的“添加”作为恢复入口。</p>
+<h4>重试幂等与特殊边界</h4><p>原请求找回同一个任务和操作；禁止重复任务、业务组/标签关联及首次创建审计。任务已创建后只恢复调度注册，不能再次创建。</p><p>任务尚未取得 ID 或首次响应丢失时，通过原请求ID找回结果；找回前显示“任务编号待确认”。一次性任务已结束且缺证据时只允许人工核实，不重建。</p>
+</section>
+<section id="compare-edit" class="operation-compare" data-operation="edit">
+<h3>5.3 修改调度配置</h3>
+<p><strong>页面路径：</strong>编辑表单 → 任务详情。<strong>当前依据：</strong>task_form.html（is_edit=True）、cron_edit。<strong>操作权限：</strong>cron:write＋当前对象 Scope。</p>
+<div class="compare">
+<article class="screen" data-view="before"><h4>BEFORE · 修改调度配置</h4><nav>任务中心 / 编辑任务</nav><h4>编辑任务</h4><div class="mock-field"><strong>任务名称</strong><span>订单状态同步（只读）</span></div><div class="mock-field"><strong>原调度</strong><span>每分钟</span></div><div class="mock-field"><strong>本次目标</strong><span>每五分钟</span></div><div class="mock-field"><strong>业务组</strong><span>订单组</span></div><p><button type="button">保存修改</button> <button type="button">取消</button></p><p class="compare-note">当前编辑页有字段回显和错误提示，无变化显示“未检测到变更，无需保存”；正常保存后返回列表。无统一的修改阶段卡。</p></article>
+<article class="screen" data-view="after"><h4>AFTER · 修改调度配置</h4><nav>任务中心 / 修改调度配置操作</nav><h4>订单状态同步</h4><p class="chip">本次目标：将周期从每分钟改为每五分钟，保留原运行/暂停目标</p>
+<ol class="steps"><li class="step-done">请求校验<small>已通过</small></li><li class="step-done">保存目标<small>已成功</small></li><li class="step-stop">更新调度<small>待核实</small></li><li class="step-next">保存结果<small>未完成</small></li><li class="step-next">操作完成<small>未完成</small></li></ol><div class="notice"><strong>更新调度 · 待核实</strong><p>新配置已保存，调度更新尚未确认。</p><p>最后持久阶段：更新调度 · 进行中<br>当前请求已知结果：更新调度 · 待核实<br>请求ID：00000000-0000-4000-8000-000000000002　更新时间：刚刚</p></div>
+<p><button type="button">核实并重试更新调度</button> <button type="button">返回任务详情</button></p><p>原处理者已结束且没有迟到写入风险时，可人工核实并按原目标恢复；尚未满足时，显示原因并禁用上面的重试写入。</p>
+<div class="result-card"><strong>另一异常：保存结果 · 失败</strong><p>更新调度已确认成功，完成结果尚未保存。</p><button type="button">补记操作结果</button><p>须人工发起；可信证据丢失时先人工核实。</p></div>
+<div class="result-card"><strong>完成态</strong><p>修改已完成，调度与新配置一致。操作卡收起恢复按钮，保留完成摘要；刷新不再执行原动作。</p></div></article></div>
+<h4>输入/保存异常与人工恢复</h4><p>保存目标失败保留原编辑基线和输入，人工点击“重试保存修改”；提交未知先“核实保存结果”。保存成功后，原表单改为本次目标只读摘要，恢复操作不再次提交整张编辑表单。</p>
+<h4>重试幂等与特殊边界</h4><p>仅恢复已保存的目标配置；不回滚后续修改，不重复保存关系或首轮审计。新的调度目标已取代本目标时，禁用旧操作重试并说明原因。</p><p>只修改说明等资料或 NO_CHANGE 时不出现调度恢复卡；界面反馈“资料已保存”或“无变化”。原任务已暂停时，更新后仍暂停；不会隐式启动。</p>
+</section>
+<section id="compare-start" class="operation-compare" data-operation="start">
+<h3>5.4 启动任务</h3>
+<p><strong>页面路径：</strong>任务详情/列表动作 → 明确目标确认。<strong>当前依据：</strong>task_detail.html、_dashboard_rows.html、cron-status.js。<strong>操作权限：</strong>cron:write＋当前对象 Scope。</p>
+<div class="compare">
+<article class="screen" data-view="before"><h4>BEFORE · 启动任务</h4><nav>任务中心 / 订单状态同步</nav><h4>订单状态同步</h4><div class="mock-field"><strong>业务状态</strong><span>已暂停</span></div><div class="mock-field"><strong>调度</strong><span>每分钟</span></div><p><button type="button">恢复</button> <button type="button">取消</button></p><p class="compare-note">详情的“恢复”或列表更多动作发起明确启动确认；当前启停 JS 已有“重试启动”，详情还有“核实并重新应用目标”。缺少统一持久阶段展示。</p></article>
+<article class="screen" data-view="after"><h4>AFTER · 启动任务</h4><nav>任务中心 / 启动任务操作</nav><h4>订单状态同步</h4><p class="chip">本次目标：将同一任务的目标设置为运行</p>
+<ol class="steps"><li class="step-done">请求校验<small>已通过</small></li><li class="step-done">保存目标<small>已成功</small></li><li class="step-stop">启动调度<small>待核实</small></li><li class="step-next">保存结果<small>未完成</small></li><li class="step-next">操作完成<small>未完成</small></li></ol><div class="notice"><strong>启动调度 · 待核实</strong><p>运行目标已保存，启动是否生效尚未确认。</p><p>最后持久阶段：启动调度 · 进行中<br>当前请求已知结果：启动调度 · 待核实<br>请求ID：00000000-0000-4000-8000-000000000003　更新时间：刚刚</p></div>
+<p><button type="button">核实并重试启动</button> <button type="button">返回任务详情</button></p><p>原处理者已结束且没有迟到写入风险时，可人工核实并按原目标恢复；尚未满足时，显示原因并禁用上面的重试写入。</p>
+<div class="result-card"><strong>另一异常：保存结果 · 失败</strong><p>启动调度已确认成功，完成结果尚未保存。</p><button type="button">补记操作结果</button><p>须人工发起；可信证据丢失时先人工核实。</p></div>
+<div class="result-card"><strong>完成态</strong><p>启动已完成，任务处于运行目标。操作卡收起恢复按钮，保留完成摘要；刷新不再执行原动作。</p></div></article></div>
+<h4>输入/保存异常与人工恢复</h4><p>请求校验失败显示拒绝原因；保存目标失败保留明确“启动”意图，人工重试原目标。保存成功但启动异常，按钮显示“核实并重试启动”，不使用含糊的“切换”。</p>
+<h4>重试幂等与特殊边界</h4><p>实际已运行时只补记结果，不再次恢复而重算下次执行时间；双重试只有一个处理者。</p><p>已下线、一次性时刻已过、Job 缺失等场景展示生命周期原因，不把“重试启动”自动转为“重新注册”。</p>
+</section>
+<section id="compare-pause" class="operation-compare" data-operation="pause">
+<h3>5.5 暂停任务</h3>
+<p><strong>页面路径：</strong>任务详情/列表动作 → 明确目标确认。<strong>当前依据：</strong>task_detail.html、_dashboard_rows.html、cron-status.js。<strong>操作权限：</strong>cron:write＋当前对象 Scope。</p>
+<div class="compare">
+<article class="screen" data-view="before"><h4>BEFORE · 暂停任务</h4><nav>任务中心 / 订单状态同步</nav><h4>订单状态同步</h4><div class="mock-field"><strong>业务状态</strong><span>运行中</span></div><div class="mock-field"><strong>调度</strong><span>每分钟</span></div><p><button type="button">暂停</button> <button type="button">取消</button></p><p class="compare-note">详情或列表动作发起“暂停任务”确认，说明已开始执行不会中止；当前 JS 已有“重试暂停”。缺少统一持久阶段展示。</p></article>
+<article class="screen" data-view="after"><h4>AFTER · 暂停任务</h4><nav>任务中心 / 暂停任务操作</nav><h4>订单状态同步</h4><p class="chip">本次目标：将同一任务的目标设置为暂停</p>
+<ol class="steps"><li class="step-done">请求校验<small>已通过</small></li><li class="step-done">保存目标<small>已成功</small></li><li class="step-stop">暂停调度<small>待核实</small></li><li class="step-next">保存结果<small>未完成</small></li><li class="step-next">操作完成<small>未完成</small></li></ol><div class="notice"><strong>暂停调度 · 待核实</strong><p>暂停目标已保存，暂停是否生效尚未确认。</p><p>最后持久阶段：暂停调度 · 进行中<br>当前请求已知结果：暂停调度 · 待核实<br>请求ID：00000000-0000-4000-8000-000000000004　更新时间：刚刚</p></div>
+<p><button type="button">核实并重试暂停</button> <button type="button">返回任务详情</button></p><p>原处理者已结束且没有迟到写入风险时，可人工核实并按原目标恢复；尚未满足时，显示原因并禁用上面的重试写入。</p>
+<div class="result-card"><strong>另一异常：保存结果 · 失败</strong><p>暂停调度已确认成功，完成结果尚未保存。</p><button type="button">补记操作结果</button><p>须人工发起；可信证据丢失时先人工核实。</p></div>
+<div class="result-card"><strong>完成态</strong><p>暂停已完成，后续定时调度已暂停。操作卡收起恢复按钮，保留完成摘要；刷新不再执行原动作。</p></div></article></div>
+<h4>输入/保存异常与人工恢复</h4><p>保存目标失败仍显示原运行目标并提示“保存暂停目标失败”；提交未知不伪报运行或暂停已成功。应用失败后提供原操作“核实并重试暂停”。</p>
+<h4>重试幂等与特殊边界</h4><p>重复点击始终是暂停，不取反为启动；实际已暂停则零重复应用。</p><p>已开始的 HTTP 执行不被撤销。原操作仍可能写入或目标已变更时，禁用重试并显示具体原因。</p>
+</section>
+<section id="compare-retire" class="operation-compare" data-operation="retire">
+<h3>5.6 下线任务</h3>
+<p><strong>页面路径：</strong>下线表单/列表下线对话框 → 任务详情。<strong>当前依据：</strong>cron_retire.html、dashboard.html、cron_retire。<strong>操作权限：</strong>cron:retire＋当前对象 Scope。</p>
+<div class="compare">
+<article class="screen" data-view="before"><h4>BEFORE · 下线任务</h4><nav>任务中心 / 下线任务</nav><h4>下线任务</h4><div class="mock-field"><strong>任务名称</strong><span>订单状态同步</span></div><div class="mock-field"><strong>下线原因</strong><span>业务已迁移</span></div><div class="mock-field"><strong>提示</strong><span>下线后不可再启/编辑</span></div><p><button type="button">确认下线</button> <button type="button">取消</button></p><p class="compare-note">当前独立下线页要求填写原因；列表下线对话框显示原地错误。成功反馈“任务已下线”，已经下线页面显示原因与时间。无统一的移除调度恢复卡。</p></article>
+<article class="screen" data-view="after"><h4>AFTER · 下线任务</h4><nav>任务中心 / 下线任务操作</nav><h4>订单状态同步</h4><p class="chip">本次目标：保存下线目标、原下线原因/时间并移除调度</p>
+<ol class="steps"><li class="step-done">请求校验<small>已通过</small></li><li class="step-done">保存目标<small>已成功</small></li><li class="step-stop">移除调度<small>待核实</small></li><li class="step-next">保存结果<small>未完成</small></li><li class="step-next">操作完成<small>未完成</small></li></ol><div class="notice"><strong>移除调度 · 待核实</strong><p>下线目标已保存，调度清理尚未确认。</p><p>最后持久阶段：移除调度 · 进行中<br>当前请求已知结果：移除调度 · 待核实<br>请求ID：00000000-0000-4000-8000-000000000005　更新时间：刚刚</p></div>
+<p><button type="button">核实并重试移除调度</button> <button type="button">返回任务详情</button></p><p>原处理者已结束且没有迟到写入风险时，可人工核实并按原目标恢复；尚未满足时，显示原因并禁用上面的重试写入。</p>
+<div class="result-card"><strong>另一异常：保存结果 · 失败</strong><p>移除调度已确认成功，完成结果尚未保存。</p><button type="button">补记操作结果</button><p>须人工发起；可信证据丢失时先人工核实。</p></div>
+<div class="result-card"><strong>完成态</strong><p>下线已完成，调度清理已确认。操作卡收起恢复按钮，保留完成摘要；刷新不再执行原动作。</p></div></article></div>
+<h4>输入/保存异常与人工恢复</h4><p>保存下线目标失败保留下线原因，人工重试保存；提交未知先核实原结果。保存成功后原因/时间只读，仍须展示“移除调度失败/待核实”，不能只显示“已下线”。</p>
+<h4>重试幂等与特殊边界</h4><p>Job 已不存在可确认清理完成；不重建 Job，不重置下线原因/时间，不重复首次下线审计。恢复清理不受“已下线禁止启动/编辑”的页面分支遮挡。</p><p>只有具备当前 cron:retire 及对象范围权限的用户能处理下线恢复；“核实并重试移除调度”再次显示原任务、原原因的危险确认，不再次要求填写新原因。已发送请求不可撤回。</p>
+</section>
+<section id="compare-register" class="operation-compare" data-operation="register">
+<h3>5.7 重新注册调度</h3>
+<p><strong>页面路径：</strong>调度异常任务行 → 重新调度确认 → 任务详情。<strong>当前依据：</strong>_dashboard_rows.html、dashboard.html cpReschedule、cron_reschedule。<strong>操作权限：</strong>cron:write＋当前对象 Scope。</p>
+<div class="compare">
+<article class="screen" data-view="before"><h4>BEFORE · 重新注册调度</h4><nav>任务中心 / 调度异常 · 订单状态同步</nav><h4>调度异常 · 订单状态同步</h4><div class="mock-field"><strong>任务状态</strong><span>运行目标</span></div><div class="mock-field"><strong>提示</strong><span>调度异常</span></div><div class="mock-field"><strong>入口</strong><span>重新调度</span></div><p><button type="button">确认重新调度</button> <button type="button">取消</button></p><p class="compare-note">当前调度异常任务行有重新调度按钮；确认框说明将重新注册，成功刷新列表，错误以 Toast 显示。无统一的重新注册阶段卡。</p></article>
+<article class="screen" data-view="after"><h4>AFTER · 重新注册调度</h4><nav>任务中心 / 重新注册调度操作</nav><h4>订单状态同步</h4><p class="chip">本次目标：为现有任务恢复本次请求保存的有效配置，保留原暂停目标</p>
+<ol class="steps"><li class="step-done">请求校验<small>已通过</small></li><li class="step-done">保存目标<small>已成功</small></li><li class="step-stop">重新注册调度<small>待核实</small></li><li class="step-next">保存结果<small>未完成</small></li><li class="step-next">操作完成<small>未完成</small></li></ol><div class="notice"><strong>重新注册调度 · 待核实</strong><p>重新注册操作已记录，注册是否完成尚未确认。</p><p>最后持久阶段：重新注册调度 · 进行中<br>当前请求已知结果：重新注册调度 · 待核实<br>请求ID：00000000-0000-4000-8000-000000000006　更新时间：刚刚</p></div>
+<p><button type="button">核实并重试重新注册</button> <button type="button">返回任务详情</button></p><p>原处理者已结束且没有迟到写入风险时，可人工核实并按原目标恢复；尚未满足时，显示原因并禁用上面的重试写入。</p>
+<div class="result-card"><strong>另一异常：保存结果 · 失败</strong><p>重新注册调度已确认成功，完成结果尚未保存。</p><button type="button">补记操作结果</button><p>须人工发起；可信证据丢失时先人工核实。</p></div>
+<div class="result-card"><strong>完成态</strong><p>重新注册已完成，异常提示关闭。操作卡收起恢复按钮，保留完成摘要；刷新不再执行原动作。</p></div></article></div>
+<h4>输入/保存异常与人工恢复</h4><p>该动作不新建业务任务。保存目标阶段记录待恢复的当前有效配置和操作资格；若保存失败，人工重试原操作记录，不凭前端旧配置直接注册。</p>
+<h4>重试幂等与特殊边界</h4><p>已有匹配 Job 时直接确认，不 replace 重写或推进下次时间；缺失不等于安全重建，先核对生命周期和原写入是否结束。</p><p>原业务目标为暂停时，重新注册必须注册为暂停，不恢复定时执行；已下线、已结束一次性任务或原目标失效时，显示原因并禁用重试。</p>
+</section>
+<h3>5.8 提醒入口、刷新与权限对照</h3>
+<div class="compare"><article class="screen"><h4>BEFORE · 列表操作区域</h4><p>订单状态同步　运行中 / 已暂停 / 已下线</p><p>现有调度异常提示及执行健康信息；操作错误可能由当次 Toast 或表单反馈显示。下线后分支主要展示下线原因和时间。</p></article>
+<article class="screen"><h4>AFTER · 同一操作的异常摘要</h4><div class="notice"><strong>下线 · 移除调度待核实</strong><p>下线目标已保存；调度清理尚未确认。</p><button type="button">查看操作详情</button></div><p>进入同一 00000000-0000-4000-8000-000000000005；具备下线权限者看到“核实并重试移除调度”，只读用户看到受控摘要。列表不直接触发恢复；已下线仍可进入未解决的下线清理操作。</p></article></div>
+<p>创建首次响应丢失时，提交页通过原请求ID人工找回；尚无 task ID 时不要求先进入任务详情。所有其他动作可从当次页面或任务详情找回原操作。输入/权限失败仍在字段/操作处定位，不强造已保存的操作记录。</p>
+<h4 id="terminal-page-compare">补充对比：一次性终态与快照漂移</h4>
+<div class="compare"><article class="screen"><h4>BEFORE · rev.5 方案的未闭合状态</h4><div class="notice">注册调度 · 待核实<br>一次性时刻已过，Job 已不存在，无法重建。</div><button type="button" disabled>核实并重试注册</button><p>没有明确的人工终结入口；可能一直提示未处理。</p></article>
+<article class="screen"><h4>AFTER · 有条件的人工终结</h4><div class="notice">一次性任务已自然结束；原注册结果无法确认。<br>原写入风险已解除，终态已人工核实。</div><button type="button">人工终结此操作</button><p>确认对话框要求填写原因，明确“不会重建任务或证明执行成功”。提交后显示“人工终结 · 原应用结果未知”，恢复按钮收起，历史仍可查；不再列为未处理提醒。</p><div class="result-card">运行策略与快照不一致时，显示 运行策略已变化；“重试应用”禁用，可人工核实冻结目标，或经正常操作重新决定目标，绝不自动按新策略重放。</div></article></div>
+<p>此处 BEFORE 为 rev.5 设计状态而非现网截图。真实页面仅在条件满足且具有原操作权限时显示 关闭处理；非终态/原写入未解除不给此入口。关闭处理 有原因输入，使用既有表单型对话框，不把输入交给只支持危险确认的 CpConfirm。</p>
+<h3>5.9 逐操作浏览器验收（待实施后执行）</h3>
+<p>上述六节每节均验：首次入口及明确目标 → 正常阶段/完成 → 保存失败/提交未知 → 应用异常 → 刷新仍能找回 → 人工处理 → 结果回写失败仅补记 → 处理中/失权/旧目标禁写 → 再次失败停止。创建断言零重复任务；编辑断言原配置意图不漂移；启动断言下次时间不被重复推进；暂停断言不反向启动；下线断言原原因/时间不被重置；重新注册断言已有匹配 Job 不重写。检查截图中的阶段、按钮和断言对应同一操作。</p>
+<p>以上按钮均为静态设计示意，不发送请求。实施使用现有 Ajax 表单和 loading 守卫；危险确认使用 CpConfirm 的 body 参数，含输入的下线表单使用既有表单型对话框规范。任何兜底均由人工触发。</p>
+<h2 id="technical-design">6. 实现技术设计（本版唯一拟实施契约）</h2>
+<h3 id="technical-model">6.1 数据模型：只扩展现有operation_log三列</h3>
+<table><tr><th>新增列</th><th>类型及约束</th><th>为什么必须单独存</th></tr>
+<tr><td>request_id</td><td>VARCHAR(36) NULL；唯一索引；UUID规范化小写；旧记录NULL。</td><td>同一请求首次/恢复查同一行，防重复业务保存；复用X-Request-Id，不另生成operation_id。</td></tr>
+<tr><td>stage</td><td>VARCHAR(24) NULL；旧记录NULL；应用白名单。</td><td>定位具体中断阶段、筛选未处理；结果已编码在阶段中，不再增加phase_result。</td></tr>
+<tr><td>updated_at</td><td>BIGINT NULL，索引；项目UTC epoch×10。</td><td>停滞提醒和最近处理时间。create_time仍为首次时间，不能改写其独立语义。</td></tr></table>
+<p>request_id和stage必须同时非空或同时为空，由服务及两后端用例保护；不依赖MySQL CHECK。索引另有(target_id,stage,id)和(target_id,action,id)，所有查询限定target_type=cron。request_id是全局UUID唯一，跨主体碰撞返回受控409不泄露原记录；恢复另按当前权限处理。SQLite BINARY / MySQL ASCII ascii_bin；旧NULL允许多行。task_name独立唯一索引用于并发创建，不是新增字段，迁移先数据库查重。</p>
+<table><tr><th>原字段</th><th>复用方式；避免新增</th></tr>
+<tr><td>id</td><td>继续是内部自增审计行ID，不当作第二个公开操作身份。</td></tr>
+<tr><td>action / target_id / task_name</td><td>原动作、原任务关联与名称；不用再加action/task_id列。原标签映射增加重新注册动作；不改HTTP日志枚举。</td></tr>
+<tr><td>operator_* / channel / create_time</td><td>首次主体及来源、首次时间保留。允许别的有当前权限用户人工处理，但不冒充原创建者；最近处理者存详情。</td></tr>
+<tr><td>error_msg</td><td>现有255字安全摘要。异常原文只写受限服务日志，不再新增error_summary。</td></tr>
+<tr><td>result</td><td>复用原列并扩展受控枚举：COMPLETED→ok；TARGET_SAVED/APPLYING/VERIFYING→pending；*_FAILED→fail；*_UNKNOWN/RECORD_REQUIRED→unknown；MANUALLY_CLOSED→closed。统一由stage映射，不独立写第二套状态；旧ok/fail含义不变，不能把进行中写成失败。新增标签/筛选/统计必须同步。</td></tr>
+<tr><td>detail_json</td><td>保留原差异字段，新增保留命名空间_flow承载必要恢复上下文；不再重复为列。</td></tr></table>
+<p><strong>JSON不是免除数据设计。</strong>_flow schema=1的精确内容为：request_digest（原始字段意图＋路由命令种类的HMAC，排除认证/传输字段）、target（有效调度字段＋目标状态＋时区及三项调度策略；资料/no-op为null）、owner_boot_id、write_safety（NOT_SENT / ENDED / UNKNOWN）、application_confirmed（可信证据对象或null）、last_actor、closed_reason。目标是最低限度的安全事实，并非把全部旧字段隐藏进JSON来宣称简化；request_digest防同ID异意图，target防重试改意图，owner/write_safety防未知写入，成功依据防重复应用，最近处理者/原因供人工处置留痕。以上不复制全量表单、URL/body/Token/签名或堆栈；target含schema/run_date/day_of_week/day/hour/minute/second/status/timezone/misfire_grace_time/coalesce/max_instances。未开始执行的owner为null。完成后保留回执及摘要，敏感业务字段只参与HMAC。_flow缺失/坏版本拒绝恢复，不用默认值推断成功。</p>
+<p>请求摘要在API注入Scope/默认值前按原始字段缺失/null/空值意图规范化，排除X-Request-Id、CSRF、Token和恢复action；旧别名归一为同一首次命令种类。密钥轮换后旧摘要无法核验时拒绝首次同ID重发，不当新请求执行；按ID查询/人工恢复仍需当前授权。目标和原diff只包含安全字段。</p>
+<p>application_confirmed仅保存同目标的同步返回/人工观察依据（kind、target摘要、确认时间）；进程内成功回执可用于人工补记，重启丢失则不能假装仍有证据。最近处理者只安全身份键，不保存凭据。原配置、原业务状态、edit_revision、下线原因和时间均不删除、不合并、不迁移语义。</p>
+<p><strong>保留策略：</strong>request_id非NULL的接入记录首期不参与trim_operation_logs计数和删除；旧审计照常裁剪。这样历史同ID仍可识别，不会被裁剪后当新请求重做。量按配置操作次数增长，非每次HTTP触发；不承诺永久无限增长，后续若设计期限清理，必须同时定义ID失效拒绝和客户端重试窗口。首期不做此清理。完成态资料变更审计仍只有一行；NO_CHANGE无差异时可保留技术回执，但页面标“无变化”，不计业务成功变更审计统计。</p>
+<h3 id="technical-transactions">6.2 复用服务与事务边界</h3>
+<ol><li><strong>T1接受请求：</strong>认证及Scope→查request_id去重→校验原意图/编辑基线→同任务准入→有效任务/关系变更＋operation_log一行同事务提交。创建在同事务flush取得任务ID；调度操作stage=TARGET_SAVED，result=pending；资料/no-op直接COMPLETED。不得在T1内调用会自行commit的record_operation；拟抽出无commit的记录构造函数，事务由业务服务拥有。</li>
+<li><strong>领取：</strong>在同任务进程锁覆盖下，短事务锁任务并重读记录，检查其是当前可恢复目标及原调用已结束；条件修改允许的stage为APPLYING/VERIFYING（WHERE id＋原stage＋原updated_at，影响行数须1）并持久化owner/write_safety。领取提交未知即停止，不调用调度。MySQL任务行锁；SQLite复用begin_sqlite_write_boundary的物理BEGIN IMMEDIATE，失败返回，不循环重试。</li>
+<li><strong>调度调用：</strong>业务写事务已结束；正常首次至多调用一次。不在业务数据库锁里等待JobStore。异常只记录可确定事实并停止，不catch后自动核实或反向恢复旧目标。</li>
+<li><strong>T3保存结果：</strong>同任务锁仍持有，短事务重读归属，完成则COMPLETED/ok；不确定则具体*_UNKNOWN/unknown。回写失败只回滚T3，原业务目标不回滚，返回当次已知阶段及最后持久阶段；停止并日志提醒，不再次调度。</li></ol>
+<p>不再要求客户端expected_version或recovery_key：首期由进程内同任务非等待锁覆盖接收至调度及结果收尾，所有入口共用；冲突立即409。通过id或task_name进入时均解析为同一个稳定任务锁键；创建尚无任务ID时按规范化任务名领取创建锁，T1的请求唯一/任务名唯一约束仍是最终防线，唯一冲突整笔回滚后只读找原回执，不重跑业务。领取阶段用条件写并检查影响行数，不把“只查询了一次”当锁。每次重试服务端重读当前事实，允许同ID在上次明确结束后再次人工尝试；过时浏览器不能凭旧目标覆盖当前配置。任务edit_revision只用于原编辑与目标有效性，不因流程阶段更新而改变，也不新增操作version。</p>
+<p>最新目标判断：锁定任务后查询接入记录中该task的最高id；原请求必须仍为该最新调度目标，资料/no-op通过_flow.target=null排除（实现可先以action及必要命名区分，使用明确调度action集合查询最高id，禁止扫描JSON）。应将调度动作明确登记为create_cron/update_schedule/toggle_status/retire_cron/reregister_cron，资料为update_cron、无变化为no_change；原展示映射补齐。原历史stage=NULL不参与恢复。任何未解决调度记录都阻止新调度目标；资料编辑可进行，但重试比较实际调度字段而非只比edit_revision。旧请求已完成返回历史完成事实，绝不据此声称任务当前仍是旧状态。</p>
+<h3 id="technical-transitions">6.3 人工处理协议与合法流转</h3>
+<table><tr><th>输入动作</th><th>服务端规则</th><th>落点</th></tr>
+<tr><td>首次已接受请求重复</td><td>相同主体/意图先返回原记录；已保存目标不再次应用。首次请求重发不能自动恢复失败。</td><td>返回原阶段，提醒人工选择动作。</td></tr>
+<tr><td>retry</td><td>重新授权和同任务互斥；若已有可信成功只补记；否则确认旧写已结束后核实实际效果，已达成零应用，未达成且安全时最多补做一次。</td><td>VERIFYING→COMPLETED或APPLYING→COMPLETED；任意异常停于具体阶段。</td></tr>
+<tr><td>verify</td><td>仅人工读取实际调度；有可信匹配且无旧写风险可保存完成，不进行补做。</td><td>COMPLETED或VERIFY_FAILED/VERIFY_UNKNOWN。</td></tr>
+<tr><td>record</td><td>只补记同ID/同目标的可信成功，缺证据拒绝；不能自动转核实。</td><td>COMPLETED或响应RECORD_REQUIRED。</td></tr>
+<tr><td>close</td><td>仅一次性自然生命周期已结束、Job不存在、原写已解除且不能安全重放；原动作非RETIRE；原因1–500字，事务内重读终态。</td><td>MANUALLY_CLOSED/closed，保留原未知/失败说明，零调度写；不恢复已下线任务。</td></tr>
+<tr><td>已完成/已关闭再次处理</td><td>当前授权后返回原已知事实，不重复写/关闭。普通失败、失权或旧写风险不允许close解锁。</td><td>零副作用返回；旧目标未完成则409。</td></tr></table>
+<p>write_safety=ENDED必须有真实调用/调度事务结束依据；超时、锁空闲、PID消失只说明进程侧情况，不能证明MySQL旧SQL已结束。UNKNOWN允许显示/查询诊断，但不提交成功或进行补做。对一次性任务，Job消失既可能已正常提交执行也可能从未注册，不能仅凭缺Job推断失败或重建；自然终态只证明调度生命周期结束，不证明业务HTTP成功。</p>
+<h3 id="technical-writers">6.4 并发、进程中断与部署边界</h3>
+<p>首期单主机同安装目录、单应用/调度owner。拟使用仓库已有portalocker依赖实现进程生命周期锁阻止第二owner在启动JobStore前运行；另有同任务锁覆盖所有配置入口及生命周期业务状态写。锁不设TTL、不超时抢占；请求超时不释放仍在执行的调用资格。ORM/驱动异常的finally只有调用实际返回后才释放进程锁，write_safety仍可为UNKNOWN。多worker/跨主机共享JobStore不在保证范围，部署检查必须拒绝已知多worker启动方式。</p>
+<p>正常调度器下一周期推进/到期移除仍是正常生命周期，不新增自动恢复。应用层到期状态写须检查当前目标，避免覆盖新目标；cron_check的ghost自动清理改为只检测提醒。所有Web/API/旧别名及创建/编辑/启停/下线/重新注册均同批进入统一服务，不能残留绕过准入的写者。</p>
+<p>启动必须在JobStore初始化/调度器start前读取未决请求，读取失败拒绝启动；跨重启发现APPLYING、VERIFYING或UNKNOWN安全标记时，先以现有CRONPILOT_SCHEDULER_ENABLED=false进入只读维护模式；该开关本身仅关闭调度器，拟新增服务准入还须拒绝所有配置写/恢复，不能假称开关已实现只读。禁止先启动调度器再推断隔离成功。运维停止旧进程并持同owner锁；SQLite核对实际文件并取得BEGIN IMMEDIATE写准入，释放检查事务后再写业务依据；MySQL需独立JobStore账号，DBA确认旧账号会话/事务实际结束，KILL返回本身不算。证据由受限运维流程写_flow，不接受普通用户提交“已解除”布尔值。不具备可靠证明就保持待处理；不提供强制解锁。首期维护流程/工具与安全否定测试属于核心交付，不是留给用户自行猜测的步骤。</p>
+<p>本设计不声称同一请求ID能阻止远端迟到写，也不将有限部署边界包装为分布式幂等。正常已结束调用可人工立即恢复，不必每次走DBA流程；只对原写入不确定/跨重启场景收紧。</p>
+<h3 id="technical-operations">6.5 六类动作的幂等判定</h3>
+<table><tr><th>动作</th><th>保存目标与恢复效果</th><th>禁止重复副作用</th></tr>
+<tr><td>创建</td><td>请求记录/任务/关系同T1；先按ID找回，再按任务名判断。匹配Job则确认；缺失仅在安全生命周期内人工注册。</td><td>同ID不再创建任务/关系；不同ID同名由数据库唯一约束拒绝，不自动变成更新。</td></tr>
+<tr><td>修改调度</td><td>原请求绑定有效调度快照，更新后保留暂停目标；人工比较完整快照。</td><td>不重提整张表单、不重放资料/关系、不回滚后续编辑。</td></tr>
+<tr><td>启动</td><td>明确status=1；已运行且匹配直接确认。</td><td>不再次resume推进next_run_time；缺Job不隐式重新注册。</td></tr>
+<tr><td>暂停</td><td>明确status=0；已暂停且匹配直接确认。</td><td>不切换为启动，不承诺撤销已发送HTTP。</td></tr>
+<tr><td>下线</td><td>T1先持久化下线原因/时间，再清理Job；Job不存在可确认清理达成。</td><td>重试不重置原因/时间、不再次保存业务下线，不因已下线UI隐藏清理入口。</td></tr>
+<tr><td>重新注册</td><td>为原任务恢复保存的有效目标；已有匹配Job零replace，原暂停仍暂停。</td><td>不新建业务任务；已结束一次性任务不重建。</td></tr></table>
+<p>拟新增纯比较器只消费_flow.target中的时区/策略，不直接复用依赖当前全局配置的job_matches_target；沿用已读取build_scheduler_kwargs的有效表达式语义。当前策略与原快照变化时禁止补做，可人工只核实原目标；确认原操作失败且旧写已结束后，用户以新ID明确新目标。保存目标后的配置重试不承诺外部HTTP业务幂等。</p>
+<h3 id="technical-api">6.6 接口变化：统一只复用X-Request-Id</h3>
+<p>新Web公共Ajax在首次发送前生成UUID并保留在当前表单/操作卡；人工重试沿用记录ID。刷新从任务详情/原记录查回，首次发送前将ID保存在sessionStorage（只ID，不存敏感表单）；成功的新业务决定换ID。服务端回显X-Request-Id；格式限定UUID，非法400。沿用现有认证，不接受网关为每次恢复覆盖成新ID。</p>
+<table><tr><th>现有/新增接口</th><th>Before</th><th>After及必要性</th></tr>
+<tr><td>POST /cron_add、/cron_edit</td><td>原表单；编辑有id/edit_snapshot。</td><td>只加X-Request-Id头；业务字段和CSRF/编辑基线保留。ID提供首次提交去重，不再加operation_key/协议标记。</td></tr>
+<tr><td>POST /update_status</td><td>id/status，旧缺status取反。</td><td>新Web传明确status＋同一请求头。status原本存在；明确目标防恢复时取反。</td></tr>
+<tr><td>POST /cron_retire、/cron_reschedule</td><td>id，前者有reason。</td><td>只加同一请求头，原业务输入规则保留；恢复不重新提交原因和目标。</td></tr>
+<tr><td>POST /api/cron、/api/cron/status、/api/cron/retire；旧 /api/cron/add</td><td>原业务form、认证；旧别名有GET。</td><td>携带X-Request-Id即启用同ID去重；启停有ID时要求明确status，缺422。无ID旧调用暂按原业务输入运行、服务端生成回显ID，但不承诺响应丢失后的首次去重；全部内部仍走统一服务。</td></tr>
+<tr><td>新增GET /cron_request、/api/cron/request</td><td>无统一查询。</td><td>X-Request-Id必填，无业务body。按ID查询受控阶段；不可见/不存在404，读取不可用503。不查JobStore/不触发恢复。</td></tr>
+<tr><td>新增POST /cron_retry、/api/cron/retry</td><td>只有启停旧专用恢复。</td><td>X-Request-Id必填，表单action=retry/verify/record/close；缺省retry，非法400；close另有reason。不传task_name/status/原表单、operation_id、recovery_key、expected_version。</td></tr>
+<tr><td>/cron_status_check、/cron_status_apply、X-Cron-Status-Retry</td><td>旧签名启停恢复。</td><td>保留兼容验证；如果旧token未关联已有请求记录，不凭token倒填历史成功。停写切换时旧未决列入人工核对；校验其主体/版本/配置后建立一次受限接管记录，稳定token摘要映射UUID供后续沿用，目标按接管时有效策略冻结并标legacy。旧写风险未解除则拒绝接管。</td></tr></table>
+<p><strong>新增入参只有既有请求头的业务复用，以及恢复动作选择。</strong>X-Request-Id回答“重试哪一次”，action回答“允许核实/补做还是仅补记”，reason只为受限人工终结留痕；客户端版本不是本部署互斥所必需，故不引入。服务端已有同任务锁/任务行锁及最新目标检查；request_id不是授权凭据。修改原意图并非重试，必须新ID。</p>
+<p>恢复按当前主体＋请求ID每分钟最多10次（单进程内限制），超限429，页面loading防连点；不自动重发。相同首次ID主体不同或意图摘要不同409；旧/仍活动请求409；过期目标409；认证401、权限403、不可见404、限流429、基础设施503。旧无ID调用业务错误信封保持；新查询/恢复使用上述HTTP码。业务JSON保留errcode/errmsg/data/result（双字段同内容），Web保留url。新增data.request={request_id,stage,message,allowed_actions,updated_at}，错误只给安全摘要。无记录时request=null，当次已知阶段另用diagnostic并明确未落库。查询errcode=0只表示读取成功；只有stage=COMPLETED才证明原配置操作完成。MANUALLY_CLOSED不显示成功。</p>
+<p>响应字段增加、stage显示及旧token适配必须同步OpenAPI/管理端手册/调用样例，并在RELEASE_NOTES标注⚠️ API Breaking Change（按仓库字段变更规范）；无ID兼容的保证边界明确公布。本轮不新增API重新注册接口或独立操作列表；原任务详情/列表及operation_log页面承载查询入口。/cron_run_now与/api/cron/add_log不纳入本次配置恢复。</p>
+<pre><code>POST /api/cron/status
+Authorization: Bearer &lt;existing-token&gt;
+X-Request-Id: 4ba91ec2-46e3-4622-b727-d016bdc9c38c
+Content-Type: application/x-www-form-urlencoded
+
+task_name=orders&amp;status=0
+
+# 失败后用户明确点击“核实并重试暂停”，仍沿用同ID
+POST /api/cron/retry
+Authorization: Bearer &lt;existing-token&gt;
+X-Request-Id: 4ba91ec2-46e3-4622-b727-d016bdc9c38c
+Content-Type: application/x-www-form-urlencoded
+
+action=retry</code></pre>
+<p>第二个请求不重新保存暂停目标。已完成返回原回执；处理中拒绝；目标匹配只完成结果；未匹配且安全才调用暂停一次。若用户新决定启动，则新ID＋status=1，仍受未解决操作准入约束。</p>
+<h3 id="technical-security">6.7 安全、原记录兼容与保留</h3>
+<p>Viewer只读当前Scope摘要；Operator可恢复非下线动作；业务Admin按当前Scope含下线处理；种子admin遵守现有无任务写权限。Web查询/重试不依赖operation:read，可见任务的用户可查看安全请求摘要，恢复按原动作cron:write/cron:retire＋Scope重新授权；原审计列表权限不扩大。API重读当前Token/用户/组及check_api_scope，不靠缓存的旧授权。合法其他操作者可人工接手，首次相同ID提交不能被当作接手。</p>
+<p>_flow不在普通OperationLog序列化或详情原JSON中直接输出；operation_log页面与API白名单屏蔽摘要、owner和维护依据。模型及原差异展示函数必须识别保留命名空间，不能把新增恢复上下文误展示为业务字段变化。stage=NULL历史审计保留原意义，不补写“已确认成功”。所有来源的request_id进入日志前校验，避免超长及换行注入。</p>
+<h3 id="technical-detection">6.8 只读发现与性能</h3>
+<p>复用检查任务每60秒扫描接入记录；TARGET_SAVED/APPLYING/VERIFYING超过120秒提示停滞，*_FAILED/*_UNKNOWN/RECORD_REQUIRED立即提示；COMPLETED/MANUALLY_CLOSED不在未处理提醒。超时只提醒，不改阶段/安全标记、不解锁。数据库不可用仅靠受限错误日志和响应，不能假定异常已写入同一故障库。</p>
+<p>采用有界查询：按stage、updated_at、id分页每批100最多10批；未扫完继续下一轮，采用每个stage的(updated_at,id)游标、固定本轮截止时间；游标走完后下轮归零，记录移入已扫范围最晚下轮重新捕获，并验证持续新增下不饿死老记录。新增(stage,updated_at,id)索引；目标未解决按(target_id,stage,id)，request_id精确唯一查询。任务列表批量查询当前请求摘要，避免逐行查。先统计现有operation_log行数及每日配置操作量，不将规则估计当实测；配置动作量远低于HTTP执行次数只是工作量假设，须上线采样确认。SQLite EXPLAIN QUERY PLAN/MySQL EXPLAIN验索引；超过预算记录积压，不无限all。提醒复用站内摘要，无新通知表。</p>
+<h3 id="technical-migration">6.9 迁移、上线和回退</h3>
+<ol><li>停写、停止旧owner、确认在途SQL结束；备份业务库及JobStore、登记旧未决启停。迁移入口进程启动前设置已有CRONPILOT_SCHEDULER_ENABLED=false；config.py在导入时读取环境，不能应用创建后再改。无需新增create_app参数。</li>
+<li>ensure_business_tables按business_db_backend分别写SQLite/MySQL幂等补3列/索引。旧值NULL，不批量转换旧审计。任务名查重按DB排序规则，冲突报告停止，不删/改旧数据。TEXT沿用已有detail_json，不迁移删除旧字段。</li>
+<li>双后端临时空库/旧库演练；更新裁剪过滤先于启用新记录；全部配置入口、显示、生命周期准入、只读提醒和owner守卫同批启用，禁止混跑旧写者。</li>
+<li>回退停写并处理未决，保留新增字段和ID映射；旧二进制可能裁剪接入记录，不能对带接入记录的库直接恢复写入/清理。保留只读或使用已具保护兼容补丁的回退版本；不删列“回退”。</li></ol>
+<h3 id="technical-files">6.10 分批与文件落点</h3>
+<table><tr><th>批次</th><th>拟变更</th><th>独立验收</th></tr><tr><td>A：数据/保留</td><td>datas/model/operation_log.py；ensure_business_tables；operation_log_service构造/裁剪/安全展示。</td><td>3列、双后端、重复迁移、旧审计/接入行保留及序列化；新行为关闭。</td></tr><tr><td>B：服务/事务</td><td>拟新增cron_request_service.py及同任务/owner守卫；收口cron_service/status_apply/edit_apply/edit_concurrency及生命周期入口。</td><td>T1原子性、同ID唯一、所有入口同任务互斥、进程中断和旧SQL否定测试；仍不局部上线。</td></tr><tr><td>C：接口/六类页面</td><td>main/api views与schemas、公共Ajax请求ID、六类原页面、operation_log白名单显示。</td><td>目标角色浏览器、同ID首次丢响应/刷新/人工恢复、权限反向；OpenAPI/⚠️ API Breaking Change。</td></tr><tr><td>D：提醒/交付</td><td>只读扫描、运维流程工具、运行手册、实际证据。</td><td>不自动恢复、双后端故障、真实POST登录、可复验本地服务；完成后才标已交付。</td></tr></table>
+<h3 id="technical-tests">6.11 必须提供的实施验收（尚未运行）</h3>
+<ul><li>同ID同意图双提交只一任务/关系/审计；不同意图/主体409；原upsert不能在响应丢失后被重判为更新；不同ID同名并发受唯一索引保护。</li><li>T1任一关系或记录写失败全回滚；commit回执丢失人工查回原ID。T2提交未知零调度写；T3失败不回滚目标，已有可信结果只人工补记。</li><li>六类实际JobStore验收：启动不重复resume推进时间；暂停不取反；资料-only零调度；更新/重新注册保留暂停；下线原因/时间不重写且缺Job清理成功；一次性过期不重建。</li><li>原请求＋两个重试＋新ID同时到达，最多一处理者；所有旧别名及生命周期写者对齐；晚到回写不覆盖新目标；原SQL未知、第二owner、跨重启、MySQL KILL未结束均不放行。</li><li>时区/三项策略漂移零补做；坏/缺_flow拒绝；无证据不得RECORD；自然一次性终态人工close保留未知，其余失败不能强制关闭。</li><li>裁剪大量旧审计后，所有接入行仍在；历史同ID返回原回执；NO_CHANGE不计业务成功变更；原差异渲染不泄露_flow。</li><li>刷新/检查/重启经过多个周期，核实/补记/调度写次数均不增加；只有用户动作才增加一次。首轮处理再次失败仍停住。</li><li>目标角色正反路径、失权/Scope变化、CSRF、API Token失效、两个用户接手及只读摘要；完整自动浏览器截图。</li></ul>
+<p>拟新增tests.test_cron_request_flow、test_cron_request_api、test_operation_log_flow_retention及双后端/浏览器验证脚本；现有test_ajax_form_guard、test_redesign_sidebar及smoke_routes按变更范围回归。新枚举逐项检索定义、过滤、显示、提醒及测试；不把配置stage加入HTTP执行健康枚举。所有测试隔离临时SQLite/独立MySQL，禁止导入manage绑定开发库。实施验收必须给真实命令与输出，不能以本文结构断言代替。</p>
+<h2>7. 风险和取舍</h2>
+<p>三列不代表零改造：接入审计的事务和保留语义必须加固；JSON上下文有schema及隐私约束。单owner降低并发协议复杂度，同时限制部署；跨重启旧SQL仍需人工处置。请求ID不能让两个数据库原子提交，也不能保证外部业务HTTP exactly-once。受控拒绝未知写入是本版明确边界，不以增加key掩盖。</p>
+<h2>8. 行业依据与适用判断</h2>
+<p>复用调用方稳定ID、原子记录去重依据与业务变更，符合<a href="https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/">AWS Builders’ Library的幂等API原则</a>；其核心是同一意图和原子记录，不规定必须新表或特定头名。本项目选择复用原审计表属于结合现有模型的工程取舍，人工重试约束来自本次用户要求，不照搬SDK自动重试。</p>
+<p><a href="https://apscheduler.readthedocs.io/en/3.x/faq.html">APScheduler 3.x FAQ</a>指出多进程共享JobStore存在同步限制；本项目安装版本为3.10.4，文档网站当前展示3.x后续版本，来源用于说明3.x部署边界，不替代本地适配器验证。<a href="https://www.sqlite.org/lang_transaction.html">SQLite事务说明</a>和<a href="https://dev.mysql.com/doc/refman/8.4/en/kill.html">MySQL KILL说明</a>用于写准入及线程终结边界；生产MySQL版本仍需针对实装验证。</p>
+<h2>9. 本轮重写复盘与文档验证</h2>
+<ol><li><strong>定位：</strong>前稿长期并列独立操作表/任务表、多个ID和恢复版本，使基础人工恢复被扩大为通用操作体系。</li><li><strong>根因：</strong>未先盘点原审计字段及X-Request-Id，用完整历史响应/分布式接管要求反推用户需求。</li><li><strong>检查漏洞：</strong>只验章节存在，没有逐项核对字段复用、事务原子性、记录裁剪及接口最小输入。</li><li><strong>修订：</strong>本版唯一方案为operation_log三列、复用同ID、无额外公开版本/key；完整替换旧技术细则，保留六类页面对比。</li><li><strong>防护：</strong>下方可复现设计检查；实施后必须运行§6.11行为用例，尤其记录裁剪、并发、旧SQL和首次响应丢失。</li><li><strong>同类排查：</strong>覆盖API旧别名、旧启停token、资料/no-op、生命周期、原审计显示/统计、迁移启动开关和回退裁剪。</li><li><strong>预防：</strong>本稿#technical-model/#technical-api/#technical-tests固定“原字段→复用→新增原因→否定用例”检查清单；设计Review必须同时检查持久化/裁剪/查询/展示四个消费面，缺任一不得宣称可实施。</li></ol>
+<pre><code>.venv-py311/bin/python - &lt;&lt;'PY'
+from pathlib import Path
+from bs4 import BeautifulSoup
+p=Path('doc/design/scheduling-operation-state-machine-2026-11-04.html')
+s=p.read_text(); soup=BeautifulSoup(s,'html.parser')
+for key in ('technical-design','technical-model','technical-transactions','technical-api','technical-tests','page-compare'):
+    assert soup.find(id=key), key
+for key in ('create','edit','start','pause','retire','register'):
+    node=soup.find('section',id='compare-'+key)
+    assert node and node.select('[data-view="before"]') and node.select('[data-view="after"]')
+assert ('cron_' + 'operations') not in s
+assert 'request_id' in s and 'trim_operation_logs' in s and 'X-Request-Id' in s
+assert "_req.headers.get('X-Request-Id')" in Path('app/__init__.py').read_text()
+assert 'def record_operation(' in Path('app/services/operation_log_service.py').read_text()
+print('PASS: one existing table, request identity reuse, six paired operations and technical contracts')
+PY</code></pre>
+<p id="rev8-validation">2026-11-05 rev.8文档验收：内嵌结构/现有API事实检查、恰好3列检查、唯一锚点及六类成对页面检查通过；HTML/Markdown全仓同步通过；416 HTML登记完整，3173引用零断链；索引结构单测4/4、git diff --check通过。浏览器已确认rev.8正文及三列模型表可见。本轮仅修改设计HTML/Markdown及双索引，业务模型、接口、迁移、维护工具和新功能测试均未实施；待用户Review。</p>
+<p>历史评审：<a href="../qa/scheduling-operation-rev5-technical-review-2026-11-05.html">rev.5技术评审</a>仅作历史依据，不是本版运行时证明。<a href="../qa/scheduling-change-independent-assessment-2026-11-04.html">独立评估</a>中的多表/自动恢复建议不作为本版要求。</p>
+</main><footer><a href="../index.html">文档索引</a> · <a href="scheduling-operation-state-machine-2026-11-04.md">Markdown版</a></footer></body></html>

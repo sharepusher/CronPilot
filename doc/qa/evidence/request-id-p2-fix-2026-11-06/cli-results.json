@@ -1,0 +1,113 @@
+{
+  "runs": [
+    {
+      "case": "archive",
+      "optimized": false,
+      "exit_code": 0,
+      "result": {
+        "status": "PASS",
+        "scope": "archived B0 caller/batch/source guards; not current application behavior or full B0 acceptance",
+        "source_identity": "recorded Git objects",
+        "strict_source_tree_checked": false,
+        "positive_control": "PASS",
+        "negative_cases": [
+          "missing_caller",
+          "missing_batch",
+          "wrong_source_hash"
+        ],
+        "source_count": 133
+      }
+    },
+    {
+      "case": "current-source-precondition",
+      "optimized": false,
+      "exit_code": 2,
+      "result": {
+        "status": "NOT_RUN",
+        "scope": "archived B0 caller/batch/source guards; not current application behavior or full B0 acceptance",
+        "reason": "environment_mismatch",
+        "subject": "source_file_set",
+        "negative_suite": "not_run"
+      }
+    },
+    {
+      "case": "archive",
+      "optimized": true,
+      "exit_code": 0,
+      "result": {
+        "status": "PASS",
+        "scope": "archived B0 caller/batch/source guards; not current application behavior or full B0 acceptance",
+        "source_identity": "recorded Git objects",
+        "strict_source_tree_checked": false,
+        "positive_control": "PASS",
+        "negative_cases": [
+          "missing_caller",
+          "missing_batch",
+          "wrong_source_hash"
+        ],
+        "source_count": 133
+      }
+    },
+    {
+      "case": "current-source-precondition",
+      "optimized": true,
+      "exit_code": 2,
+      "result": {
+        "status": "NOT_RUN",
+        "scope": "archived B0 caller/batch/source guards; not current application behavior or full B0 acceptance",
+        "reason": "environment_mismatch",
+        "subject": "source_file_set",
+        "negative_suite": "not_run"
+      }
+    },
+    {
+      "case": "matching-frozen-source",
+      "optimized": false,
+      "exit_code": 0,
+      "result": {
+        "status": "PASS",
+        "scope": "archived B0 caller/batch/source guards; not current application behavior or full B0 acceptance",
+        "source_identity": "recorded Git objects",
+        "strict_source_tree_checked": true,
+        "positive_control": "PASS",
+        "negative_cases": [
+          "missing_caller",
+          "missing_batch",
+          "wrong_source_hash"
+        ],
+        "source_count": 133
+      }
+    },
+    {
+      "case": "matching-frozen-source",
+      "optimized": true,
+      "exit_code": 0,
+      "result": {
+        "status": "PASS",
+        "scope": "archived B0 caller/batch/source guards; not current application behavior or full B0 acceptance",
+        "source_identity": "recorded Git objects",
+        "strict_source_tree_checked": true,
+        "positive_control": "PASS",
+        "negative_cases": [
+          "missing_caller",
+          "missing_batch",
+          "wrong_source_hash"
+        ],
+        "source_count": 133
+      }
+    },
+    {
+      "case": "drifted-frozen-source",
+      "optimized": false,
+      "exit_code": 2,
+      "result": {
+        "status": "NOT_RUN",
+        "scope": "archived B0 caller/batch/source guards; not current application behavior or full B0 acceptance",
+        "reason": "environment_mismatch",
+        "subject": "app/__init__.py",
+        "negative_suite": "not_run"
+      }
+    }
+  ],
+  "protected_files_unchanged": 142
+}

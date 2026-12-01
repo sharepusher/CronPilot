@@ -1,0 +1,1314 @@
+{
+  "results": [
+    {
+      "id": "read-test",
+      "method": "GET",
+      "path": "/api/test",
+      "role": "operator",
+      "status": 200,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "read-query",
+      "method": "GET",
+      "path": "/api/cron/query",
+      "role": "operator",
+      "status": 200,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "read-logs",
+      "method": "GET",
+      "path": "/api/cron/logs",
+      "role": "operator",
+      "status": 200,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "read--api-cron-detail",
+      "method": "GET",
+      "path": "/api/cron/detail",
+      "role": "operator",
+      "status": 200,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "scope--api-cron-detail",
+      "method": "GET",
+      "path": "/api/cron/detail",
+      "role": "operator",
+      "status": 200,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "read--api-cron-log-detail",
+      "method": "GET",
+      "path": "/api/cron/log/detail",
+      "role": "operator",
+      "status": 200,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "scope--api-cron-log-detail",
+      "method": "GET",
+      "path": "/api/cron/log/detail",
+      "role": "operator",
+      "status": 200,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "bad-limit--api-cron-query",
+      "method": "GET",
+      "path": "/api/cron/query",
+      "role": "operator",
+      "status": 200,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "bad-limit--api-cron-logs",
+      "method": "GET",
+      "path": "/api/cron/logs",
+      "role": "operator",
+      "status": 200,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "unauth--api-test",
+      "method": "GET",
+      "path": "/api/test",
+      "role": "anonymous",
+      "status": 401,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "unauth--api-cron-query",
+      "method": "GET",
+      "path": "/api/cron/query",
+      "role": "anonymous",
+      "status": 401,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "unauth--api-cron-logs",
+      "method": "GET",
+      "path": "/api/cron/logs",
+      "role": "anonymous",
+      "status": 401,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "unauth--api-cron-detail",
+      "method": "GET",
+      "path": "/api/cron/detail",
+      "role": "anonymous",
+      "status": 401,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "unauth--api-cron-log-detail",
+      "method": "GET",
+      "path": "/api/cron/log/detail",
+      "role": "anonymous",
+      "status": 401,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "auth-missing",
+      "method": "POST",
+      "path": "/api/auth/token",
+      "role": "anonymous",
+      "status": 401,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "legacy-positive-GET",
+      "method": "GET",
+      "path": "/api/cron/add",
+      "role": "operator",
+      "status": 200,
+      "changed_tables": [
+        "cron_infos",
+        "operation_log",
+        "task_groups"
+      ],
+      "failures": []
+    },
+    {
+      "id": "legacy-deny-GET",
+      "method": "GET",
+      "path": "/api/cron/add",
+      "role": "viewer",
+      "status": 200,
+      "changed_tables": [],
+      "failures": [
+        "http_status",
+        "json_errmsg"
+      ]
+    },
+    {
+      "id": "legacy-positive-POST",
+      "method": "POST",
+      "path": "/api/cron/add",
+      "role": "operator",
+      "status": 200,
+      "changed_tables": [
+        "cron_infos",
+        "operation_log",
+        "task_groups"
+      ],
+      "failures": []
+    },
+    {
+      "id": "legacy-deny-POST",
+      "method": "POST",
+      "path": "/api/cron/add",
+      "role": "viewer",
+      "status": 200,
+      "changed_tables": [],
+      "failures": [
+        "http_status",
+        "json_errmsg"
+      ]
+    },
+    {
+      "id": "create-good",
+      "method": "POST",
+      "path": "/api/cron",
+      "role": "operator",
+      "status": 200,
+      "changed_tables": [
+        "cron_infos",
+        "operation_log",
+        "task_groups"
+      ],
+      "failures": []
+    },
+    {
+      "id": "deny--api-cron",
+      "method": "POST",
+      "path": "/api/cron",
+      "role": "viewer",
+      "status": 403,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "missing--api-cron",
+      "method": "POST",
+      "path": "/api/cron",
+      "role": "operator",
+      "status": 422,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "unauth--api-cron",
+      "method": "POST",
+      "path": "/api/cron",
+      "role": "anonymous",
+      "status": 401,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "deny--api-cron-status",
+      "method": "POST",
+      "path": "/api/cron/status",
+      "role": "viewer",
+      "status": 403,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "missing--api-cron-status",
+      "method": "POST",
+      "path": "/api/cron/status",
+      "role": "operator",
+      "status": 422,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "unauth--api-cron-status",
+      "method": "POST",
+      "path": "/api/cron/status",
+      "role": "anonymous",
+      "status": 401,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "deny--api-cron-add_log",
+      "method": "POST",
+      "path": "/api/cron/add_log",
+      "role": "viewer",
+      "status": 403,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "missing--api-cron-add_log",
+      "method": "POST",
+      "path": "/api/cron/add_log",
+      "role": "operator",
+      "status": 422,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "unauth--api-cron-add_log",
+      "method": "POST",
+      "path": "/api/cron/add_log",
+      "role": "anonymous",
+      "status": 401,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "status-good",
+      "method": "POST",
+      "path": "/api/cron/status",
+      "role": "operator",
+      "status": 200,
+      "changed_tables": [
+        "cron_infos",
+        "operation_log"
+      ],
+      "failures": []
+    },
+    {
+      "id": "status-invalid",
+      "method": "POST",
+      "path": "/api/cron/status",
+      "role": "operator",
+      "status": 422,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "status-outside",
+      "method": "POST",
+      "path": "/api/cron/status",
+      "role": "operator",
+      "status": 200,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "progress-good",
+      "method": "POST",
+      "path": "/api/cron/add_log",
+      "role": "operator",
+      "status": 200,
+      "changed_tables": [
+        "job_log_items"
+      ],
+      "failures": []
+    },
+    {
+      "id": "progress-outside",
+      "method": "POST",
+      "path": "/api/cron/add_log",
+      "role": "operator",
+      "status": 200,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "retire-deny",
+      "method": "POST",
+      "path": "/api/cron/retire",
+      "role": "operator",
+      "status": 403,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "retire-missing",
+      "method": "POST",
+      "path": "/api/cron/retire",
+      "role": "admin",
+      "status": 422,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "retire-good",
+      "method": "POST",
+      "path": "/api/cron/retire",
+      "role": "admin",
+      "status": 200,
+      "changed_tables": [
+        "cron_infos",
+        "operation_log"
+      ],
+      "failures": []
+    },
+    {
+      "id": "removed-GET/cron_del",
+      "method": "GET",
+      "path": "/cron_del",
+      "role": "web-viewer",
+      "status": 410,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "removed-POST/cron_del",
+      "method": "POST",
+      "path": "/cron_del",
+      "role": "web-viewer",
+      "status": 410,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "removed-GET/cron_batch_del",
+      "method": "GET",
+      "path": "/cron_batch_del",
+      "role": "web-viewer",
+      "status": 410,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "removed-POST/cron_batch_del",
+      "method": "POST",
+      "path": "/cron_batch_del",
+      "role": "web-viewer",
+      "status": 410,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "web-tags",
+      "method": "GET",
+      "path": "/api/tags/suggest",
+      "role": "web-viewer",
+      "status": 200,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "web-tags-anonymous",
+      "method": "GET",
+      "path": "/api/tags/suggest",
+      "role": "anonymous",
+      "status": 302,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "framework-/api/openapi.json",
+      "method": "GET",
+      "path": "/api/openapi.json",
+      "role": "anonymous",
+      "status": 200,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "framework-/api/swagger",
+      "method": "GET",
+      "path": "/api/swagger",
+      "role": "anonymous",
+      "status": 200,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "framework-/api/swagger/oauth2-redirect",
+      "method": "GET",
+      "path": "/api/swagger/oauth2-redirect",
+      "role": "anonymous",
+      "status": 200,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "metrics-deny",
+      "method": "GET",
+      "path": "/metrics",
+      "role": "anonymous",
+      "status": 403,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "metrics-web",
+      "method": "GET",
+      "path": "/metrics",
+      "role": "web-viewer",
+      "status": 200,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "automatic-HEAD/api/openapi.json",
+      "method": "HEAD",
+      "path": "/api/openapi.json",
+      "role": "operator",
+      "status": 200,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "automatic-OPTIONS/api/openapi.json",
+      "method": "OPTIONS",
+      "path": "/api/openapi.json",
+      "role": "operator",
+      "status": 200,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "automatic-HEAD/api/swagger",
+      "method": "HEAD",
+      "path": "/api/swagger",
+      "role": "operator",
+      "status": 200,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "automatic-OPTIONS/api/swagger",
+      "method": "OPTIONS",
+      "path": "/api/swagger",
+      "role": "operator",
+      "status": 200,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "automatic-HEAD/api/swagger/oauth2-redirect",
+      "method": "HEAD",
+      "path": "/api/swagger/oauth2-redirect",
+      "role": "operator",
+      "status": 200,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "automatic-OPTIONS/api/swagger/oauth2-redirect",
+      "method": "OPTIONS",
+      "path": "/api/swagger/oauth2-redirect",
+      "role": "operator",
+      "status": 200,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "automatic-HEAD/api/tags/suggest",
+      "method": "HEAD",
+      "path": "/api/tags/suggest",
+      "role": "web-viewer",
+      "status": 200,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "automatic-OPTIONS/api/tags/suggest",
+      "method": "OPTIONS",
+      "path": "/api/tags/suggest",
+      "role": "web-viewer",
+      "status": 200,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "automatic-OPTIONS/api/auth/token",
+      "method": "OPTIONS",
+      "path": "/api/auth/token",
+      "role": "operator",
+      "status": 200,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "automatic-HEAD/api/test",
+      "method": "HEAD",
+      "path": "/api/test",
+      "role": "operator",
+      "status": 200,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "automatic-OPTIONS/api/test",
+      "method": "OPTIONS",
+      "path": "/api/test",
+      "role": "operator",
+      "status": 200,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "automatic-HEAD/api/cron/query",
+      "method": "HEAD",
+      "path": "/api/cron/query",
+      "role": "operator",
+      "status": 200,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "automatic-OPTIONS/api/cron/query",
+      "method": "OPTIONS",
+      "path": "/api/cron/query",
+      "role": "operator",
+      "status": 200,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "automatic-HEAD/api/cron/logs",
+      "method": "HEAD",
+      "path": "/api/cron/logs",
+      "role": "operator",
+      "status": 200,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "automatic-OPTIONS/api/cron/logs",
+      "method": "OPTIONS",
+      "path": "/api/cron/logs",
+      "role": "operator",
+      "status": 200,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "automatic-HEAD/api/cron/detail",
+      "method": "HEAD",
+      "path": "/api/cron/detail",
+      "role": "operator",
+      "status": 200,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "automatic-OPTIONS/api/cron/detail",
+      "method": "OPTIONS",
+      "path": "/api/cron/detail",
+      "role": "operator",
+      "status": 200,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "automatic-HEAD/api/cron/log/detail",
+      "method": "HEAD",
+      "path": "/api/cron/log/detail",
+      "role": "operator",
+      "status": 200,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "automatic-OPTIONS/api/cron/log/detail",
+      "method": "OPTIONS",
+      "path": "/api/cron/log/detail",
+      "role": "operator",
+      "status": 200,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "automatic-OPTIONS/api/cron/add_log",
+      "method": "OPTIONS",
+      "path": "/api/cron/add_log",
+      "role": "operator",
+      "status": 200,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "automatic-OPTIONS/api/cron/retire",
+      "method": "OPTIONS",
+      "path": "/api/cron/retire",
+      "role": "operator",
+      "status": 200,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "automatic-OPTIONS/api/cron/status",
+      "method": "OPTIONS",
+      "path": "/api/cron/status",
+      "role": "operator",
+      "status": 200,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "automatic-OPTIONS/api/cron",
+      "method": "OPTIONS",
+      "path": "/api/cron",
+      "role": "operator",
+      "status": 200,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "automatic-HEAD/api/cron/add",
+      "method": "HEAD",
+      "path": "/api/cron/add",
+      "role": "operator",
+      "status": 200,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "automatic-OPTIONS/api/cron/add",
+      "method": "OPTIONS",
+      "path": "/api/cron/add",
+      "role": "operator",
+      "status": 200,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "automatic-HEAD/metrics",
+      "method": "HEAD",
+      "path": "/metrics",
+      "role": "web-viewer",
+      "status": 200,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "automatic-OPTIONS/metrics",
+      "method": "OPTIONS",
+      "path": "/metrics",
+      "role": "web-viewer",
+      "status": 200,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "auth-good",
+      "method": "POST",
+      "path": "/api/auth/token",
+      "role": "anonymous",
+      "status": 200,
+      "changed_tables": [
+        "rbac_users"
+      ],
+      "failures": []
+    },
+    {
+      "id": "missing-auth-GET/api/cron/add",
+      "method": "GET",
+      "path": "/api/cron/add",
+      "role": "anonymous",
+      "status": 401,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "missing-auth-POST/api/cron/add",
+      "method": "POST",
+      "path": "/api/cron/add",
+      "role": "anonymous",
+      "status": 401,
+      "changed_tables": [],
+      "failures": []
+    },
+    {
+      "id": "missing-auth-POST/api/cron/retire",
+      "method": "POST",
+      "path": "/api/cron/retire",
+      "role": "anonymous",
+      "status": 401,
+      "changed_tables": [],
+      "failures": []
+    }
+  ],
+  "completed": [
+    "read-test",
+    "read-query",
+    "read-logs",
+    "read--api-cron-detail",
+    "scope--api-cron-detail",
+    "read--api-cron-log-detail",
+    "scope--api-cron-log-detail",
+    "bad-limit--api-cron-query",
+    "bad-limit--api-cron-logs",
+    "unauth--api-test",
+    "unauth--api-cron-query",
+    "unauth--api-cron-logs",
+    "unauth--api-cron-detail",
+    "unauth--api-cron-log-detail",
+    "auth-missing",
+    "legacy-positive-GET",
+    "legacy-deny-GET",
+    "legacy-positive-POST",
+    "legacy-deny-POST",
+    "create-good",
+    "deny--api-cron",
+    "missing--api-cron",
+    "unauth--api-cron",
+    "deny--api-cron-status",
+    "missing--api-cron-status",
+    "unauth--api-cron-status",
+    "deny--api-cron-add_log",
+    "missing--api-cron-add_log",
+    "unauth--api-cron-add_log",
+    "status-good",
+    "status-invalid",
+    "status-outside",
+    "progress-good",
+    "progress-outside",
+    "retire-deny",
+    "retire-missing",
+    "retire-good",
+    "removed-GET/cron_del",
+    "removed-POST/cron_del",
+    "removed-GET/cron_batch_del",
+    "removed-POST/cron_batch_del",
+    "web-tags",
+    "web-tags-anonymous",
+    "framework-/api/openapi.json",
+    "framework-/api/swagger",
+    "framework-/api/swagger/oauth2-redirect",
+    "metrics-deny",
+    "metrics-web",
+    "automatic-HEAD/api/openapi.json",
+    "automatic-OPTIONS/api/openapi.json",
+    "automatic-HEAD/api/swagger",
+    "automatic-OPTIONS/api/swagger",
+    "automatic-HEAD/api/swagger/oauth2-redirect",
+    "automatic-OPTIONS/api/swagger/oauth2-redirect",
+    "automatic-HEAD/api/tags/suggest",
+    "automatic-OPTIONS/api/tags/suggest",
+    "automatic-OPTIONS/api/auth/token",
+    "automatic-HEAD/api/test",
+    "automatic-OPTIONS/api/test",
+    "automatic-HEAD/api/cron/query",
+    "automatic-OPTIONS/api/cron/query",
+    "automatic-HEAD/api/cron/logs",
+    "automatic-OPTIONS/api/cron/logs",
+    "automatic-HEAD/api/cron/detail",
+    "automatic-OPTIONS/api/cron/detail",
+    "automatic-HEAD/api/cron/log/detail",
+    "automatic-OPTIONS/api/cron/log/detail",
+    "automatic-OPTIONS/api/cron/add_log",
+    "automatic-OPTIONS/api/cron/retire",
+    "automatic-OPTIONS/api/cron/status",
+    "automatic-OPTIONS/api/cron",
+    "automatic-HEAD/api/cron/add",
+    "automatic-OPTIONS/api/cron/add",
+    "automatic-HEAD/metrics",
+    "automatic-OPTIONS/metrics",
+    "auth-good",
+    "missing-auth-GET/api/cron/add",
+    "missing-auth-POST/api/cron/add",
+    "missing-auth-POST/api/cron/retire"
+  ],
+  "inventory": [
+    "GET /api/cron/add",
+    "GET /api/cron/detail",
+    "GET /api/cron/log/detail",
+    "GET /api/cron/logs",
+    "GET /api/cron/query",
+    "GET /api/openapi.json",
+    "GET /api/swagger",
+    "GET /api/swagger/oauth2-redirect",
+    "GET /api/tags/suggest",
+    "GET /api/test",
+    "GET /metrics",
+    "HEAD /api/cron/add",
+    "HEAD /api/cron/detail",
+    "HEAD /api/cron/log/detail",
+    "HEAD /api/cron/logs",
+    "HEAD /api/cron/query",
+    "HEAD /api/openapi.json",
+    "HEAD /api/swagger",
+    "HEAD /api/swagger/oauth2-redirect",
+    "HEAD /api/tags/suggest",
+    "HEAD /api/test",
+    "HEAD /metrics",
+    "OPTIONS /api/auth/token",
+    "OPTIONS /api/cron",
+    "OPTIONS /api/cron/add",
+    "OPTIONS /api/cron/add_log",
+    "OPTIONS /api/cron/detail",
+    "OPTIONS /api/cron/log/detail",
+    "OPTIONS /api/cron/logs",
+    "OPTIONS /api/cron/query",
+    "OPTIONS /api/cron/retire",
+    "OPTIONS /api/cron/status",
+    "OPTIONS /api/openapi.json",
+    "OPTIONS /api/swagger",
+    "OPTIONS /api/swagger/oauth2-redirect",
+    "OPTIONS /api/tags/suggest",
+    "OPTIONS /api/test",
+    "OPTIONS /metrics",
+    "POST /api/auth/token",
+    "POST /api/cron",
+    "POST /api/cron/add",
+    "POST /api/cron/add_log",
+    "POST /api/cron/retire",
+    "POST /api/cron/status"
+  ],
+  "resources": {
+    "connections": [
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      },
+      {
+        "driver": "sqlite",
+        "database": ":memory:"
+      }
+    ],
+    "violations": [],
+    "scheduler_start": 0,
+    "outbound": 0
+  },
+  "boundary": "memory SQLite; scheduler and DNS substitutes; real loopback HTTP"
+}

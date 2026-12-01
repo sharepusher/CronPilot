@@ -7,10 +7,9 @@ source "$(dirname "$0")/lib/python.sh"
 # shellcheck source=venv_helpers.sh
 source "$(dirname "$0")/venv_helpers.sh"
 
-export PATH="/opt/rh/rh-python38/root/usr/bin:/opt/rh/rh-python39/root/usr/bin:${PATH:-}"
 
 if ! PY=$(cronpilot_pick_python); then
-  echo "未找到 Python 3.8–3.11。请先安装（需 root）：" >&2
+  echo "未找到 Python 3.10–3.11。请先安装（需 root）：" >&2
   echo "  sudo bash scripts/install_python_ubuntu.sh" >&2
   echo "  或: sudo bash scripts/fix_broken_install.sh --install" >&2
   exit 1

@@ -15,7 +15,8 @@ from sqlalchemy.exc import IntegrityError
 
 from app import db, scheduler
 from app.common.functions import get_cronpilot_sign, single_task, wechat_info_err
-from app.logging_config import _ctx_cron_id, _ctx_duration_ms, _ctx_status, _ctx_task_name, _ctx_trace_id
+from app.execution_tracking import trigger_headers
+from app.logging_config import _ctx_cron_id, _ctx_duration_ms, _ctx_execution_trace_id, _ctx_status, _ctx_task_name
 from app.metrics import (
     GHOST_TASKS,
     JOB_DURATION,
@@ -227,7 +228,7 @@ def cron_check_db_sleep():
 '''
 定时操作
 '''
-@single_task()
+@single_task(inherit_http=True)
 def cron_do(cron_id, trigger_source='schedule'):
     """执行定时任务触发请求。
 
@@ -280,7 +281,7 @@ def cron_do(cron_id, trigger_source='schedule'):
                 trace_id = str(uuid.uuid1())
         else:
             raise RuntimeError('unable to allocate unique cron trace_id')
-        _ctx_trace_id.set(trace_id)
+        _ctx_execution_trace_id.set(trace_id)
         try:
             tracer = ExecutionTracer(trace_id, cron_id, run_id=saved_jl.id)
             tracer.emit('task.enqueued', detail={
@@ -447,7 +448,7 @@ def cron_do(cron_id, trigger_source='schedule'):
                                         req_url,
                                         json=post_body,
                                         timeout=timeout_sec,
-                                        headers={'user-agent': 'CronPilot'},
+                                        headers=trigger_headers(),
                                         allow_redirects=False,
                                     )
                                 else:
@@ -459,7 +460,7 @@ def cron_do(cron_id, trigger_source='schedule'):
                                             'cronpilot_sign': cronpilot_sign,
                                         },
                                         timeout=timeout_sec,
-                                        headers={'user-agent': 'CronPilot'},
+                                        headers=trigger_headers(),
                                         allow_redirects=False,
                                     )
 

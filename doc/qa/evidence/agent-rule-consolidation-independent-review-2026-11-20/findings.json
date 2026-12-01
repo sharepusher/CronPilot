@@ -1,0 +1,84 @@
+[
+  {
+    "id": "R1",
+    "severity": "P2",
+    "title": "补回模板语法及其它渲染链路改动的全声明冒烟触发",
+    "file": ".cursor/rules/cronpilot-project.mdc",
+    "line": 208,
+    "origin": "本轮合并遗漏，强制验收触发范围缩小",
+    "old": "原AGENTS.md:50将跨层重命名、Jinja2 filter注册、模板语法变更等影响渲染链路改动全部纳入smoke_routes.py --check。",
+    "actual": "P17只写跨层重命名/模板filter；全部现行mdc/AGENTS均未保留模板语法/其它渲染链路触发。迁移台账AGENTS:50仅指向P17且标已合并。",
+    "impact": "只改变Jinja条件/宏/include或渲染上下文而不改filter/命名时，可按新规则不跑全部声明路由；目标页浏览器通过也不能保证其它分支无500。已有P19不能替代原全声明矩阵。",
+    "recommendation": "将P17触发条件取原义务并集；台账与语义/反例检查覆盖仅模板语法变化、无filter/重命名的场景。不要通过放宽smoke断言补齐。",
+    "evidence": [
+      "../agent-rule-consolidation-and-execution-efficiency-design-2026-11-20/implementation/AGENTS.md.before.log:50",
+      "../agent-rule-consolidation-and-execution-efficiency-design-2026-11-20/implementation/migration.json",
+      "../agent-rule-consolidation-and-execution-efficiency-design-2026-11-20/implementation/semantic-review.json"
+    ]
+  },
+  {
+    "id": "R2",
+    "severity": "P2",
+    "title": "为复合源条目列出全部实际落点，不能只标F02",
+    "file": "doc/qa/evidence/agent-rule-consolidation-and-execution-efficiency-design-2026-11-20/implementation/migration.json",
+    "line": 367,
+    "origin": "本轮台账与实际规则不一致；不是Vue构建义务已经删除",
+    "old": "原project:514–522颜色节同时包含Vue修改后npm run build、产物同提交、frontend-build CI义务。",
+    "actual": "台账targets仅F02；F02没有Vue构建义务。实际文字迁至F02-BUILD，且该三级标题在F14下，F02没有到它的引用。原子分句台账也继承同一错误目标。",
+    "impact": "顺台账/颜色触发只读F02无法找到构建与产物义务；目标ID存在检查仍通过，不能据此签收复合条目已完整迁移。",
+    "recommendation": "源条目按独立义务拆分或列F02与F02-BUILD全部落点，统一标题层级/链接；逐分句核对台账与实际目标正文，而非仅检查章节名存在。",
+    "evidence": [
+      "probes.json",
+      "../agent-rule-consolidation-and-execution-efficiency-design-2026-11-20/implementation/.cursor__rules__cronpilot-project.mdc.before.log:514–522",
+      ".cursor/rules/cronpilot-format-guard.mdc:204–206"
+    ]
+  },
+  {
+    "id": "R3",
+    "severity": "P2",
+    "title": "限定保留的Simpleboot要求，否则与Redesign门禁冲突",
+    "file": ".cursor/rules/cronpilot-project.mdc",
+    "line": 136,
+    "origin": "原有冲突被本轮原样带入，尚未收敛",
+    "old": "原project的UI设计表要求simpleboot control-group，迁移后仍被标原义务保留到P16。",
+    "actual": "P16没有旧模板限定，要求UI方案对齐control-group；现行check_ui_contract.py:76–85把该class列为Redesign legacy-class违规。",
+    "impact": "开发Redesign表单时遵守P16就会被现有CI拒绝；仅写“专项覆盖通则”不能消除未标明适用范围的相反指令，会继续引发反复解释/返工。",
+    "recommendation": "将旧风格约束明确限定历史/旧模板；Redesign引用已确认Mockup和现行UI契约，不新增样式或削弱legacy-class门禁。",
+    "evidence": [
+      "probes.json",
+      "scripts/check_ui_contract.py:76–85"
+    ]
+  },
+  {
+    "id": "R4",
+    "severity": "P2",
+    "title": "复验命令不得覆写历史签收证据",
+    "file": "doc/qa/evidence/agent-rule-consolidation-and-execution-efficiency-design-2026-11-20/implementation/reproduce-audit.log",
+    "line": 24,
+    "origin": "本轮新增复验载体违反历史结果保留边界",
+    "old": "测试权威/现行T04要求新空输出、保留首轮/历史证据；设计§15将该脚本作为可执行复验入口。",
+    "actual": "脚本把E固定为原implementation目录，无条件write_text覆写changed-normative-lines.log、hook-command-runtime.log、reference-audit.log和structural-audit.json；没有新run_id/输出目录或非空拒绝。",
+    "impact": "用户按文档重现会把当前运行写入原签收记录，失去原运行结果与来源的独立性；不一定能由validation内嵌摘要发现覆写。临时副本中预置历史哨兵，实际执行退出0且哨兵被替换。",
+    "recommendation": "复验写入新的拥有目录或完全只读输出；旧implementation不可写，保留每轮结果/命令/源码与关联。不得先在原目录试跑再补归档。",
+    "evidence": [
+      "probes.json",
+      "isolated-audit.stdout.log",
+      "../agent-rule-consolidation-and-execution-efficiency-design-2026-11-20/implementation/reproduce-audit.log:24,34,42,44"
+    ]
+  },
+  {
+    "id": "R5",
+    "severity": "P3",
+    "title": "Ruff与AJAX字段仍有多处完整规范展开",
+    "file": ".cursor/rules/cronpilot-testing.mdc",
+    "line": 42,
+    "origin": "本轮去重未完成；当前重复措辞尚未观察到相反行为",
+    "old": "设计要求一条义务一个权威归属，其它位置只写触发/定位。",
+    "actual": "T02和B-LINT均完整展开Ruff门禁；B22与B-AJAX重复r.errcode/r.errmsg禁止r.code/r.msg。来源可映射但没有单一展开处。",
+    "impact": "增加长期上下文及未来更新漂移风险；当前重复条款一致，不将其当作已经削弱安全或新增产品Bug。",
+    "recommendation": "选定唯一展开处，其它仅保留触发→规则ID；B-AJAX独有错误url语义保留，不整段删除。",
+    "evidence": [
+      ".cursor/rules/cronpilot-backend.mdc:198–204,317–323"
+    ]
+  }
+]

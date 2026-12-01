@@ -1,0 +1,20 @@
+from pathlib import Path
+import json,hashlib,subprocess
+r=Path.cwd();e=r/'doc/qa/evidence/agent-execution-method-postmortem-2026-11-25/nw1-clarification-20261126';b=json.loads((e/'before.json').read_text());h=lambda v:hashlib.sha256(v).hexdigest()
+old='不扩大搜索或为单文件逐次启动外部工具。';new='不无依据扩大搜索；对可批量处理的清单，不逐文件启动外部工具。'
+p=r/'.cursor/rules/cronpilot-project.mdc';before=(e/'.cursor__rules__cronpilot-project.mdc.before.log').read_bytes();after=p.read_bytes();assert after.count(new.encode())==1;assert after.replace(new.encode(),old.encode(),1)==before
+unchanged=['.cursor/rules/cronpilot-testing.mdc','AGENTS.md','tests/README.md','doc/index.html','doc/index.md']
+for n in unchanged:assert h((r/n).read_bytes())==b['paths'][n],n
+for n,v in b['history'].items():assert h((r/n).read_bytes())==v,n
+current_head=subprocess.check_output(['git','rev-parse','HEAD']).decode().strip()
+current_staged=h(subprocess.check_output(['git','diff','--cached','--binary']))
+retired=['scripts/verify_agent_rule_repair.py','tests/test_agent_rule_repair.py']
+for n in retired:
+ assert not (r/n).exists()
+ assert subprocess.run(['git','cat-file','-e',current_head+':'+n],capture_output=True).returncode!=0
+for n in ['.cursor/rules/cronpilot-project.mdc']:
+ assert subprocess.check_output(['git','show',current_head+':'+n])==(r/n).read_bytes()
+doc='doc/design/unittest-discovery-minimal-convergence-design-2026-11-25'
+for ext in ['html','md']:assert Path('/private/tmp/nw1-final.'+ext).read_bytes()==(r/(doc+'.'+ext)).read_bytes()
+result={'status':'PASS_WITH_EXTERNAL_GIT_STATE_CHANGE','scope':'NW1 one-phrase clarification only','rule':{'path':str(p.relative_to(r)),'line':after.decode().splitlines().index(next(x for x in after.decode().splitlines() if new in x))+1,'old':old,'new':new,'inverse_byte_equality':True},'semantic_cases':{'necessary_cross_file_investigation':'ALLOWED','necessary_single_file_operations':'ALLOWED','unjustified_search_expansion':'AVOID','per_file_process_for_batchable_list':'AVOID'},'preservation':{'unchanged_files':unchanged,'historical_evidence_files':len(b['history']),'history_hashes_unchanged':True,'cached_binary_diff_sha256':b['staged_diff_sha256'],'cached_diff_unchanged':current_staged==b['staged_diff_sha256'],'HEAD_before':b['head'],'HEAD_after':current_head,'HEAD_unchanged':current_head==b['head'],'external_commit_observed':True,'retired_deletions_preserved_in_current_HEAD':retired,'rule_bytes_match_current_HEAD':True,'final_doc_note_and_results_written_after_external_commit':True,'note':'This task executed no commit/stage/unstage. Concurrent commit incorporated worktree and cleared index. No rollback or amendment performed.'},'checks':{n:{'exit_code':0,'log':n+'.log'} for n in ['sync','completeness','links','terminology','pending','diff']},'http':{'html':200,'md':200,'served_bytes_match_disk':True},'browser':'Known browser.user unavailable; no new visual UI claim. Text-only clarification verified via exact served bytes.','runtime_tests':'Not rerun: no production or executable test change; mandatory runtime acceptance remains unchanged.','framework_expansion':False,'old_pin_restored':False,'commit':False,'push':False}
+(e/'results.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n');(e/'closure.log').write_bytes(Path(__file__).read_bytes());print(json.dumps({'status':'PASS_WITH_EXTERNAL_GIT_STATE_CHANGE','historical_evidence_files':len(b['history']),'rule_inverse':'PASS','staged':'EXTERNAL_COMMIT_OBSERVED','checks':6,'http':'200/200, exact bytes'},ensure_ascii=False))

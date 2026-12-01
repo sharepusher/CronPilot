@@ -1,5 +1,5 @@
 #!/bin/bash
-# CronPilot 统一入口：自动匹配 Python 3.8–3.11，无需手动指定 PY
+# CronPilot 统一入口：自动匹配 Python 3.10–3.11，无需手动指定 PY
 set -e
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
@@ -10,7 +10,7 @@ usage() {
   cat <<'USAGE'
 用法: bash scripts/cronpilot.sh <命令>
 
-命令（均自动选择 Python 3.8–3.11，无需 export PY）:
+命令（均自动选择 Python 3.10–3.11，无需 export PY）:
   start [--daemon|-d]   启动本地开发服务 (127.0.0.1:5001)
   stop                  停止本地开发服务
   restart [--daemon|-d] 先停后启（默认强制释放端口，解决旧进程占口）
@@ -26,7 +26,7 @@ usage() {
   bash scripts/stop_production.sh
   bash scripts/restart_production.sh
 
-仅当自动检测不符合预期时，可临时覆盖: PY=python3.9 bash scripts/cronpilot.sh start
+仅当自动检测不符合预期时，可临时覆盖: PY=python3.11 bash scripts/cronpilot.sh start
 USAGE
 }
 

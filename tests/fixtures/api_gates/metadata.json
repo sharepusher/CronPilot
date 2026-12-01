@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "operations": {
+    "GET /api/items": {
+      "owner": "api-team",
+      "permission": "items:read",
+      "consumers": [
+        "test-client"
+      ],
+      "fields": {
+        "/parameters/query/limit": {
+          "nullable": false,
+          "missing_behavior": "缺省20"
+        },
+        "/responses/200/content/application/json": {
+          "nullable": false,
+          "missing_behavior": "不可缺失"
+        },
+        "/responses/200/content/application/json/properties/count": {
+          "nullable": false,
+          "missing_behavior": "不可缺失"
+        },
+        "/responses/400/content/application/json": {
+          "nullable": false,
+          "missing_behavior": "不可缺失"
+        },
+        "/responses/400/content/application/json/properties/count": {
+          "nullable": false,
+          "missing_behavior": "不可缺失"
+        }
+      }
+    }
+  }
+}

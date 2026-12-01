@@ -1,6 +1,6 @@
 #!/bin/bash
-# 在 Docker 中验证 Ubuntu + CentOS 7/8 完整安装流程（含 venv、SQLite、gunicorn）
-# 用法: bash scripts/docker/verify_all.sh [ubuntu|centos8|centos7|all]
+# 在 Docker 中验证 Ubuntu 完整安装及旧解释器拒绝（含 venv、SQLite、gunicorn）
+# 用法: bash scripts/docker/verify_all.sh [ubuntu|legacy-rejection|all]
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
@@ -19,7 +19,7 @@ build_one() {
   local name="$1" dockerfile="$2" tag="$3"
   echo ""
   echo "========== Docker 验证: $name =========="
-  if docker build -f "$dockerfile" -t "$tag" . ; then
+  if docker build -f "$dockerfile" -t "$tag-${GITHUB_RUN_ID:-$$}" . ; then
     echo "OK  $name"
   else
     echo "FAIL $name" >&2
@@ -31,19 +31,22 @@ case "$TARGET" in
   ubuntu)
     build_one "Ubuntu 22.04" scripts/docker/Dockerfile.ubuntu cronpilot-verify-ubuntu
     ;;
-  centos8)
-    build_one "Rocky Linux 8 (CentOS8 路径)" scripts/docker/Dockerfile.centos8 cronpilot-verify-centos8
+  legacy-rejection)
+    bash scripts/check_python.sh
+    source scripts/lib/python.sh
+    selected_python=$(cronpilot_pick_python)
+    "$selected_python" -m unittest tests.test_python_runtime_policy -v
     ;;
-  centos7)
-    build_one "CentOS 7 (SCL python38)" scripts/docker/Dockerfile.centos7 cronpilot-verify-centos7
+  centos8|centos7)
+    echo "旧 CentOS/SCL/python39 安装正控已退役；须预置 Python 3.10/3.11。" >&2
+    exit 1
     ;;
   all)
-    build_one "Ubuntu 22.04" scripts/docker/Dockerfile.ubuntu cronpilot-verify-ubuntu
-    build_one "Rocky Linux 8" scripts/docker/Dockerfile.centos8 cronpilot-verify-centos8
-    build_one "CentOS 7" scripts/docker/Dockerfile.centos7 cronpilot-verify-centos7
+    build_one "Ubuntu 22.04 / Python 3.10" scripts/docker/Dockerfile.ubuntu cronpilot-verify-ubuntu
+    bash "$0" legacy-rejection || FAIL=$((FAIL+1))
     ;;
   *)
-    echo "用法: $0 [ubuntu|centos8|centos7|all]" >&2
+    echo "用法: $0 [ubuntu|legacy-rejection|all]" >&2
     exit 1
     ;;
 esac

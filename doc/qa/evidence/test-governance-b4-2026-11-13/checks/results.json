@@ -1,0 +1,158 @@
+{
+  "github_contacted": false,
+  "all_b4_completed": false,
+  "checks": [
+    {
+      "name": "docs",
+      "argv": [
+        "/Users/summer/projects/opensource/CronPilot/.venv-py311/bin/python",
+        "scripts/check_doc_completeness.py",
+        "--check"
+      ],
+      "status": "PASS",
+      "exit_code": 0,
+      "log": "docs.log"
+    },
+    {
+      "name": "links",
+      "argv": [
+        "/Users/summer/projects/opensource/CronPilot/.venv-py311/bin/python",
+        "scripts/check_doc_links.py",
+        "--check"
+      ],
+      "status": "PASS",
+      "exit_code": 0,
+      "log": "links.log"
+    },
+    {
+      "name": "html-markdown",
+      "argv": [
+        "/Users/summer/projects/opensource/CronPilot/.venv-py311/bin/python",
+        "scripts/html_docs_to_markdown.py",
+        "--check"
+      ],
+      "status": "PASS",
+      "exit_code": 0,
+      "log": "html-markdown.log"
+    },
+    {
+      "name": "images",
+      "argv": [
+        "/Users/summer/projects/opensource/CronPilot/.venv-py311/bin/python",
+        "scripts/check_doc_image_assets.py",
+        "--check"
+      ],
+      "status": "PASS",
+      "exit_code": 0,
+      "log": "images.log"
+    },
+    {
+      "name": "old-evidence",
+      "argv": [
+        "/Users/summer/projects/opensource/CronPilot/.venv-py311/bin/python",
+        "scripts/check_doc_debt_reconciliation.py",
+        "--check"
+      ],
+      "status": "PASS",
+      "exit_code": 0,
+      "log": "old-evidence.log"
+    },
+    {
+      "name": "postmortem",
+      "argv": [
+        "/Users/summer/projects/opensource/CronPilot/.venv-py311/bin/python",
+        "scripts/check_postmortem_completeness.py",
+        "--check"
+      ],
+      "status": "PASS",
+      "exit_code": 0,
+      "log": "postmortem.log"
+    },
+    {
+      "name": "opt",
+      "argv": [
+        "/Users/summer/projects/opensource/CronPilot/.venv-py311/bin/python",
+        "scripts/check_opt_consistency.py",
+        "--check"
+      ],
+      "status": "PASS",
+      "exit_code": 0,
+      "log": "opt.log"
+    },
+    {
+      "name": "terminology",
+      "argv": [
+        "/Users/summer/projects/opensource/CronPilot/.venv-py311/bin/python",
+        "scripts/check_terminology.py",
+        "--check"
+      ],
+      "status": "PASS",
+      "exit_code": 0,
+      "log": "terminology.log"
+    },
+    {
+      "name": "pending-sync",
+      "argv": [
+        "bash",
+        "scripts/check_pending_sync.sh"
+      ],
+      "status": "PASS",
+      "exit_code": 0,
+      "log": "pending-sync.log"
+    },
+    {
+      "name": "diff",
+      "argv": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "status": "PASS",
+      "exit_code": 0,
+      "log": "diff.log"
+    },
+    {
+      "name": "doc-contracts",
+      "argv": [
+        "/Users/summer/projects/opensource/CronPilot/.venv-py311/bin/python",
+        "-m",
+        "unittest",
+        "tests.test_check_doc_completeness",
+        "tests.test_testing_documentation",
+        "-v"
+      ],
+      "status": "PASS",
+      "exit_code": 0,
+      "log": "doc-contracts.log"
+    },
+    {
+      "name": "ruff",
+      "argv": [
+        "/Users/summer/projects/opensource/CronPilot/.venv-py311/bin/ruff",
+        "check",
+        "app/",
+        "scripts/backend_test_resources.py",
+        "scripts/verify_backend_contracts.py",
+        "scripts/verify_paused_jobstore_w0.py",
+        "scripts/verify_w2_fresh_read.py",
+        "scripts/verify_user_edit_transaction_mysql.py",
+        "tests/integration_base.py",
+        "tests/test_backend_test_resources.py"
+      ],
+      "status": "PASS",
+      "exit_code": 0,
+      "log": "ruff.log"
+    },
+    {
+      "name": "version",
+      "argv": [
+        "/Users/summer/projects/opensource/CronPilot/.venv-py311/bin/python",
+        "scripts/check_version_consistency.py",
+        "--check"
+      ],
+      "status": "FAIL",
+      "exit_code": 1,
+      "log": "version.log"
+    }
+  ]
+}

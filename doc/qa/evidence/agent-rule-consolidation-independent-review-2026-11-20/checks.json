@@ -1,0 +1,62 @@
+[
+  {
+    "name": "sync",
+    "command": ".venv-py311/bin/python scripts/html_docs_to_markdown.py --check",
+    "status": "PASS",
+    "exit_code": 0,
+    "log": "sync.log"
+  },
+  {
+    "name": "completeness",
+    "command": ".venv-py311/bin/python scripts/check_doc_completeness.py --check",
+    "status": "PASS",
+    "exit_code": 0,
+    "log": "completeness.log"
+  },
+  {
+    "name": "links",
+    "command": ".venv-py311/bin/python scripts/check_doc_links.py --check",
+    "status": "PASS",
+    "exit_code": 0,
+    "log": "links.log"
+  },
+  {
+    "name": "terminology",
+    "command": ".venv-py311/bin/python scripts/check_terminology.py --check",
+    "status": "PASS",
+    "exit_code": 0,
+    "log": "terminology-full.stdout.log",
+    "stderr_log": "terminology-full.stderr.log",
+    "note": "First failure preserved, later read-only repetition returned PASS; this review did not modify the parallel design.",
+    "attempts": [
+      {
+        "exit_code": 1,
+        "status": "FAIL",
+        "log": "terminology.log",
+        "output_limit": "initial tool output was truncated; retained as received",
+        "scope": "parallel three-p2-repair-design HTML/MD only"
+      },
+      {
+        "exit_code": 0,
+        "status": "PASS",
+        "stdout": "terminology-full.stdout.log",
+        "stderr": "terminology-full.stderr.log",
+        "reason": "rerun to retain complete output; no source changes by this review"
+      }
+    ]
+  },
+  {
+    "name": "pending",
+    "command": "bash scripts/check_pending_sync.sh",
+    "status": "PASS",
+    "exit_code": 0,
+    "log": "pending.log"
+  },
+  {
+    "name": "index-tests",
+    "command": ".venv-py311/bin/python -m unittest tests.test_check_doc_completeness -v",
+    "status": "PASS",
+    "exit_code": 0,
+    "log": "index-tests.log"
+  }
+]

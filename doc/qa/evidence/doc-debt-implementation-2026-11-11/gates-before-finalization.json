@@ -1,0 +1,135 @@
+{
+  "checked_at": "2026-11-11T17:47:43.611929+08:00",
+  "results": [
+    {
+      "command": [
+        ".venv-py311/bin/python",
+        "scripts/check_doc_debt_reconciliation.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output": "PASS:32 original occurrences preserved;32 pixel-equivalent mappings;53 historical references\n"
+    },
+    {
+      "command": [
+        ".venv-py311/bin/python",
+        "scripts/check_doc_image_assets.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output": "documentation image asset check passed\n"
+    },
+    {
+      "command": [
+        ".venv-py311/bin/python",
+        "scripts/check_qa_image_migration.py"
+      ],
+      "exit_code": 0,
+      "output": "QA image migration: all frozen paths mapped with unchanged bytes\n"
+    },
+    {
+      "command": [
+        ".venv-py311/bin/python",
+        "scripts/check_postmortem_completeness.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output": "All postmortem documentation checks passed ✓\n"
+    },
+    {
+      "command": [
+        ".venv-py311/bin/python",
+        "scripts/check_doc_completeness.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output": "OK: 441 HTML files all registered in index.html, 0 broken refs\n"
+    },
+    {
+      "command": [
+        ".venv-py311/bin/python",
+        "scripts/check_doc_links.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output": "✓ 文档链接检查通过（扫描 3551 个引用，0 broken）。\n"
+    },
+    {
+      "command": [
+        ".venv-py311/bin/python",
+        "scripts/html_docs_to_markdown.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output": "OK: all generated doc/*.md match HTML sources\n"
+    },
+    {
+      "command": [
+        ".venv-py311/bin/python",
+        "scripts/check_terminology.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output": "OK: no deprecated trigger terminology found in first-party files.\n"
+    },
+    {
+      "command": [
+        ".venv-py311/bin/python",
+        "scripts/check_version_consistency.py",
+        "--check"
+      ],
+      "exit_code": 1,
+      "output": "发现 2 个版本一致性问题：\n\n  ✗ [RELEASE_NOTES [Unreleased]] Unreleased 节含 2 个 ### 小节（疑似未合并到正式版本）：### Test validation, ### HTTP request correlation\n  ✗ [RELEASE_NOTES [Unreleased]] Unreleased 节含 13 个实质列表项（疑似未合并）\n\nCI 检查失败：请补全上述缺失项。\n"
+    },
+    {
+      "command": [
+        ".venv-py311/bin/python",
+        "scripts/check_opt_consistency.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output": "✓ OPT 编号一致性检查通过（编号无歧义引用，设计文档状态与路线图一致）。\n"
+    },
+    {
+      "command": [
+        ".venv-py311/bin/ruff",
+        "check",
+        "app/",
+        "scripts/check_doc_debt_reconciliation.py",
+        "scripts/reconcile_request_id_images.py",
+        "tests/test_doc_debt_reconciliation.py"
+      ],
+      "exit_code": 0,
+      "output": "All checks passed!\n"
+    },
+    {
+      "command": [
+        "bash",
+        "scripts/check_pending_sync.sh"
+      ],
+      "exit_code": 0,
+      "output": "OK: pending_sync guards\n"
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 2,
+      "output": "RELEASE_NOTES.md:2201: new blank line at EOF.\n"
+    }
+  ],
+  "inputs_sha256": {
+    "scripts/check_doc_debt_reconciliation.py": "1223254594d8f41d5bf2c0c3a3b139956b4f88a14aff544ba8767999c914c8a1",
+    "scripts/reconcile_request_id_images.py": "5b90bec541d05c648cfca5356c6bc727a4a5cf94882d03e48f65dc740b09483f",
+    "tests/test_doc_debt_reconciliation.py": "f0ffde8b04a1217adc1116efd3c41d9a1c3b355b63779d17b366a98967f3c9bc",
+    "requirements-doc-evidence.txt": "8fe2391680a4c5f89f21681b53df92c34ec73082594ce22b9b92aee163a2d8a5",
+    ".github/workflows/doc-completeness.yml": "0324028af0385ff9866813da5de0300167c38508dd1cca6b78c1724d650200bc"
+  },
+  "tool_dependencies": {
+    "Pillow": "12.3.0",
+    "markdownify": "1.2.3"
+  },
+  "remote_actions_executed": false
+}

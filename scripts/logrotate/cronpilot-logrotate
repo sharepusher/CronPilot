@@ -1,0 +1,7 @@
+#!/bin/sh
+# Install root-owned 0755 as /etc/cron.hourly/cronpilot-logrotate.
+set -eu
+export TZ=UTC
+exec /usr/bin/flock -n /var/lock/cronpilot-logrotate.lock \
+    /usr/sbin/logrotate --state /var/lib/logrotate/cronpilot.status \
+    /etc/cronpilot/logrotate.conf

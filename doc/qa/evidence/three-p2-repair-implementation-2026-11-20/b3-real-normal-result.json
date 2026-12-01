@@ -1,0 +1,83 @@
+{
+  "status": "PASS",
+  "scenes": [
+    {
+      "scene": "mysql-normal",
+      "status": "PASS",
+      "container_id": "bc1078e5c4c9e2a2cdec4b3d7fe33b87a056801bf7bd0676a3f365e5a801fd67",
+      "image_id": "sha256:c62ad261f3b62ee5f30c1841801f6edbc6104a9f39f1e3457fbcae69462589ab",
+      "volume": "5fd1fe68c2a375ef2b95830faa5d4f0054490304cc220609ee8632989be87b53",
+      "sentinel_unchanged": true,
+      "cleanup": "PASS"
+    },
+    {
+      "scene": "mysql-lost-response",
+      "status": "PASS",
+      "container_id": "8c571b49eea97c545647c3385145539108467ef68c1ec2123d5a0164efb01d79",
+      "image_id": "sha256:c62ad261f3b62ee5f30c1841801f6edbc6104a9f39f1e3457fbcae69462589ab",
+      "volume": "c6453df0a3fc51146c53b5bd034bc0e27eae2bf2b78564a37bf55cc8831f7719",
+      "sentinel_unchanged": true,
+      "cleanup": "PASS"
+    },
+    {
+      "scene": "mysql-remove-query-retry",
+      "status": "PASS",
+      "first_cleanup": "ERROR",
+      "cleanup": "PASS",
+      "container_id": "c6dd493b22eb06f5d08b60c465db855f147dc48434b365ee53ce1d919c45332d",
+      "volume": "fe48015b2412067c6b27325564221a93e0dcb78ccd916efd853f30f9bb6cbe15",
+      "sentinel_unchanged": true
+    },
+    {
+      "scene": "mysql-collision",
+      "status": "PASS",
+      "sentinel_unchanged": true,
+      "cleanup": "PASS"
+    },
+    {
+      "scene": "redis-normal",
+      "status": "PASS",
+      "container_id": "96f1d326d3c4321d853afc8a64739ac82f4cdb6f8bd477e5ded87f9e4266bf6f",
+      "image_id": "sha256:b7f611844a190e9c2588502856f17b049d15b6c3f2c1a7f717fab2944147ea8a",
+      "volume": "232c575ca0d5b61809b1299be6325a5688f9fe62202fc0a693bb11b9718889ad",
+      "sentinel_unchanged": true,
+      "cleanup": "PASS"
+    },
+    {
+      "scene": "redis-lost-response",
+      "status": "PASS",
+      "container_id": "09a1df3160892c70082b50afed5f5aa5a63d89610797c28e7876f548a69de480",
+      "image_id": "sha256:b7f611844a190e9c2588502856f17b049d15b6c3f2c1a7f717fab2944147ea8a",
+      "volume": "a869626cfee418d2839e2c871c436c597e474138018fc5b248ec7b22e26e6ec4",
+      "sentinel_unchanged": true,
+      "cleanup": "PASS"
+    },
+    {
+      "scene": "redis-remove-query-retry",
+      "status": "PASS",
+      "first_cleanup": "ERROR",
+      "cleanup": "PASS",
+      "container_id": "b468d82a5dd60fb52340e318bc49e768b8d6e6dd23e2b2e096c6bc7a5dc42429",
+      "volume": "90319fa55e8109e2596ced99da0bebd467c1af9eb346662c488bf2ae50fc3b5d",
+      "sentinel_unchanged": true
+    },
+    {
+      "scene": "redis-collision",
+      "status": "PASS",
+      "sentinel_unchanged": true,
+      "cleanup": "PASS"
+    }
+  ],
+  "cleanup": "PASS",
+  "boundary": "real Docker create/inspect/rm; no container start, DB connection or image pull",
+  "source_sha256": {
+    "scripts/backend_test_resources.py": "5fa26ecfef945c346d67728d9bc14319b238bc15d6f3e74e7130b35f0a4acc26",
+    "scripts/verify_backend_create_recovery.py": "2bd9e0e3f685f94a876df2328094b1f52f05c05295511e30b0cd1eaf20cd8558",
+    "scripts/verification_cancellation.py": "c32bab036d2dbb5174a749807af66fdb9505b16efb2eb0ff627aa82cfee52e76"
+  },
+  "source_after": {
+    "scripts/backend_test_resources.py": "5fa26ecfef945c346d67728d9bc14319b238bc15d6f3e74e7130b35f0a4acc26",
+    "scripts/verify_backend_create_recovery.py": "2bd9e0e3f685f94a876df2328094b1f52f05c05295511e30b0cd1eaf20cd8558",
+    "scripts/verification_cancellation.py": "c32bab036d2dbb5174a749807af66fdb9505b16efb2eb0ff627aa82cfee52e76"
+  }
+}

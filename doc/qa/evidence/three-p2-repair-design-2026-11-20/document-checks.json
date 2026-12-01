@@ -1,0 +1,54 @@
+{
+  "status": "DESIGN_DOCUMENT_VALIDATED",
+  "implementation_status": "NOT_IMPLEMENTED_AWAITING_CONFIRMATION",
+  "checks": [
+    {
+      "name": "completeness",
+      "cmd": ".venv-py311/bin/python scripts/check_doc_completeness.py --check",
+      "exit_code": 0
+    },
+    {
+      "name": "links",
+      "cmd": ".venv-py311/bin/python scripts/check_doc_links.py --check",
+      "exit_code": 0
+    },
+    {
+      "name": "sync",
+      "cmd": ".venv-py311/bin/python scripts/html_docs_to_markdown.py --check",
+      "exit_code": 0
+    },
+    {
+      "name": "terminology",
+      "cmd": ".venv-py311/bin/python scripts/check_terminology.py --check",
+      "exit_code": 1
+    },
+    {
+      "name": "pending",
+      "cmd": "bash scripts/check_pending_sync.sh",
+      "exit_code": 0
+    },
+    {
+      "name": "whitespace",
+      "cmd": "git diff --check",
+      "exit_code": 0
+    }
+  ],
+  "terminology_retry": {
+    "reason": "连续中文措辞意外命中术语规则，改为ID由调用者接收前；未改检查器",
+    "exit_code": 0
+  },
+  "http": {
+    "html": 200,
+    "markdown": 200
+  },
+  "browser": {
+    "url": "http://127.0.0.1:5001/docs/design/three-p2-repair-design-2026-11-20.html",
+    "title": "三项P2补充修复设计（2026-11-20）",
+    "status_visible": "待用户确认，尚未实施，禁止commit"
+  },
+  "implementation_files_verified": 426,
+  "implementation_changes": [],
+  "committed": false,
+  "raw_history": "document-check-history.log",
+  "served_bodies_exact": true
+}

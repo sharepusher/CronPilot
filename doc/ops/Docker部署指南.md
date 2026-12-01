@@ -2,6 +2,8 @@
 
 > HTML 版：[Docker部署指南.html](Docker部署指南.html) · [文档索引](../index.html) · [索引 Markdown](../index.md)
 
+v4.3.0兼容性政策：仅Python 3.10–3.11；旧环境保留回退，迁移须新建venv。RHEL/CentOS不再自动安装SCL3.8/python39；须预置合格解释器。发布准备及未完成验收见[唯一实施状态](../design/v4.3.0-release-blocker-closure-design-2026-12-01.html#state)。
+
 [← 文档索引](../index.html)
 运维
 Docker
@@ -126,7 +128,7 @@ docker run -d --name cronpilot \
 | --- | --- |
 | 基础镜像 | `ubuntu:22.04` |
 | Python | 3.10（deadsnakes PPA，容器内安装） |
-| 虚拟环境 | `.venv-py39`（构建期创建） |
+| 虚拟环境 | `.venv-py310`（构建期创建） |
 | 启动命令 | `bash scripts/run_production.sh` |
 | 暴露端口 | **5860**（与裸机 `gun.py` 一致） |
 
@@ -158,7 +160,7 @@ docker run -d --name cronpilot \
 
 ### 裸机安装脚本验收（非运行镜像）
 
-在 Ubuntu / Rocky8 / CentOS7 容器内验证 `install_linux.sh` 链路：
+在 受支持 Ubuntu 22.04+ 容器及旧解释器拒绝用例内验证 `install_linux.sh` 链路：
 
 ```
 bash scripts/docker/verify_all.sh all

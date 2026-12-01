@@ -1,0 +1,54 @@
+<frozen importlib._bootstrap>:1047: ImportWarning: _SixMetaPathImporter.find_spec() not found; falling back to find_module()
+<frozen importlib._bootstrap>:1047: ImportWarning: _SixMetaPathImporter.find_spec() not found; falling back to find_module()
+<frozen importlib._bootstrap>:1047: ImportWarning: _SixMetaPathImporter.find_spec() not found; falling back to find_module()
+test_completion_marker_is_exact_and_never_grants_authentication (tests.test_request_trace_auth.TestAuthTrace.test_completion_marker_is_exact_and_never_grants_authentication) ... ok
+test_context_seed_cache_and_top_level_diagnostic_isolation (tests.test_request_trace_auth.TestAuthTrace.test_context_seed_cache_and_top_level_diagnostic_isolation) ... ok
+test_csrf_session_versions_and_force_reset_remain_fail_closed (tests.test_request_trace_auth.TestAuthTrace.test_csrf_session_versions_and_force_reset_remain_fail_closed) ... ERROR
+test_logout_is_independent_and_login_result_starts_new_form (tests.test_request_trace_auth.TestAuthTrace.test_logout_is_independent_and_login_result_starts_new_form) ... ok
+test_non_testing_profile_gate_and_success_and_independent_logout (tests.test_request_trace_auth.TestAuthTrace.test_non_testing_profile_gate_and_success_and_independent_logout) ... ok
+test_password_error_and_real_success_native_and_ajax (tests.test_request_trace_auth.TestAuthTrace.test_password_error_and_real_success_native_and_ajax) ... FAIL
+test_profile_success_reloads_same_chain_and_prepares_next_form (tests.test_request_trace_auth.TestAuthTrace.test_profile_success_reloads_same_chain_and_prepares_next_form) ... ok
+test_protected_get_failed_login_correction_success_and_file_events (tests.test_request_trace_auth.TestAuthTrace.test_protected_get_failed_login_correction_success_and_file_events) ... ok
+test_registration_real_error_and_pending_success (tests.test_request_trace_auth.TestAuthTrace.test_registration_real_error_and_pending_success) ... ok
+test_actual_login_csrf_and_unsafe_next (tests.test_request_tracking_urls_integration.TestB2Integration.test_actual_login_csrf_and_unsafe_next) ... ok
+test_actual_login_success_and_three_error_branches (tests.test_request_tracking_urls_integration.TestB2Integration.test_actual_login_success_and_three_error_branches) ... ok
+test_seven_q1_runtime_call_sites (tests.test_request_tracking_urls_integration.TestB2Integration.test_seven_q1_runtime_call_sites)
+Call real views; capture their copied mapping before business work proceeds. ... ok
+test_viewer_reverse_permission_preserved (tests.test_request_tracking_urls_integration.TestB2Integration.test_viewer_reverse_permission_preserved) ... ok
+test_authentication_forms_now_have_independent_logout_context (tests.test_request_trace_forms.TestRequestTraceForms.test_authentication_forms_now_have_independent_logout_context) ... ok
+test_csrf_scope_and_viewer_denials_preserved (tests.test_request_trace_forms.TestRequestTraceForms.test_csrf_scope_and_viewer_denials_preserved) ... ok
+test_existing_id_invalid_carrier_and_independent_loads (tests.test_request_trace_forms.TestRequestTraceForms.test_existing_id_invalid_carrier_and_independent_loads) ... ok
+test_full_server_chain_logs_one_root_and_zero_downstream_generations (tests.test_request_trace_forms.TestRequestTraceForms.test_full_server_chain_logs_one_root_and_zero_downstream_generations) ... ok
+test_get_seed_adopts_http_root_without_second_generation (tests.test_request_trace_forms.TestRequestTraceForms.test_get_seed_adopts_http_root_without_second_generation) ... ok
+test_native_post_no_js_preserves_json_and_navigation_id (tests.test_request_trace_forms.TestRequestTraceForms.test_native_post_no_js_preserves_json_and_navigation_id) ... ok
+test_contextprocessor_terminal_seed_is_stable_within_request (tests.test_request_trace_b4a.TestTraceB4a.test_contextprocessor_terminal_seed_is_stable_within_request) ... ok
+test_native_group_failure_and_success_keep_id (tests.test_request_trace_b4a.TestTraceB4a.test_native_group_failure_and_success_keep_id) ... ok
+test_retire_reason_failure_and_success (tests.test_request_trace_b4a.TestTraceB4a.test_retire_reason_failure_and_success) ... ok
+test_shared_helpers_do_not_activate_other_batches (tests.test_request_trace_b4a.TestTraceB4a.test_shared_helpers_do_not_activate_other_batches) ... ok
+test_six_entry_forms_have_consistent_action_and_seed (tests.test_request_trace_b4a.TestTraceB4a.test_six_entry_forms_have_consistent_action_and_seed) ... ok
+test_task_noop_and_updated_metadata_use_original_semantics (tests.test_request_trace_b4a.TestTraceB4a.test_task_noop_and_updated_metadata_use_original_semantics) ... ok
+test_user_error_echoes_same_signed_baseline_and_trace (tests.test_request_trace_b4a.TestTraceB4a.test_user_error_echoes_same_signed_baseline_and_trace) ... ok
+test_user_noop_native_result_prepares_independent_future_form (tests.test_request_trace_b4a.TestTraceB4a.test_user_noop_native_result_prepares_independent_future_form) ... ok
+test_viewer_and_scope_reverse_paths_still_reject (tests.test_request_trace_b4a.TestTraceB4a.test_viewer_and_scope_reverse_paths_still_reject) ... ok
+
+======================================================================
+ERROR: test_csrf_session_versions_and_force_reset_remain_fail_closed (tests.test_request_trace_auth.TestAuthTrace.test_csrf_session_versions_and_force_reset_remain_fail_closed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_request_trace_auth.py", line 235, in test_csrf_session_versions_and_force_reset_remain_fail_closed
+    self.assertNotEqual(response.json['errcode'], 0)
+                        ~~~~~~~~~~~~~^^^^^^^^^^^
+TypeError: 'NoneType' object is not subscriptable
+
+======================================================================
+FAIL: test_password_error_and_real_success_native_and_ajax (tests.test_request_trace_auth.TestAuthTrace.test_password_error_and_real_success_native_and_ajax)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_request_trace_auth.py", line 160, in test_password_error_and_real_success_native_and_ajax
+    self.assertGreater(db.session.get(RbacUser, self.uid).auth_version, 1)
+AssertionError: 1 not greater than 1
+
+----------------------------------------------------------------------
+Ran 28 tests in 8.559s
+
+FAILED (failures=1, errors=1)

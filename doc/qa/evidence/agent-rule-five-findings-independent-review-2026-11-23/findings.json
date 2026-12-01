@@ -1,0 +1,30 @@
+[
+  {
+    "id": "RV1",
+    "priority": "P2",
+    "title": "AGENTS与测试入口没有批准差量检查，清空仍可PASS",
+    "file": "scripts/verify_agent_rule_repair.py",
+    "start": 211,
+    "end": 215,
+    "evidence": [
+      "empty-agents",
+      "empty-readme"
+    ],
+    "impact": "APPROVED含两个非mdc入口，但audit直接continue；run仅记录其当前指纹，不与B0批准的追加差量比较。真实CLI负控分别将AGENTS.md、tests/README.md置空，均退出0/PASS，未修改overlay或任何规则正文。这允许入口边界、专项触发或强制验收操作入口丢失后仍签范围PASS。",
+    "recommendation": "对两个入口建立可追溯的批准差量核对；保留B0原文，仅接受本轮明确追加/修改。合法追加正控、清空/无关段落删改负控必须进入实际CLI回归。并行README段落作为独立待审变化记录，不能靠忽略整个文件放行。"
+  },
+  {
+    "id": "RV2",
+    "priority": "P2",
+    "title": "规范输入集合未固定，未知规则及运行中新文件可漏检",
+    "file": "scripts/verify_agent_rule_repair.py",
+    "start": 269,
+    "end": 275,
+    "evidence": [
+      "unregistered-rule",
+      "late-rule-addition"
+    ],
+    "impact": "开始时glob到的mdc只加入当前指纹，不与批准文件清单比较；结束时只复算原paths，未重新枚举。真实CLI在新alwaysApply规则含“可跳过既有强制验收”的负控下仍PASS；对真实run/audit边界进行确定性文件IO注入，audit后新增mdc也PASS且不在inputs_after。后一个是函数/真实IO注入，不冒称CLI并发试验。未知规范/输入集合漂移没有按设计阻断。",
+    "recommendation": "固定批准规范文件集合，未批准新增/删除/重命名先FAIL；运行结束重新枚举集合与内容，任何变化ERROR。补实际CLI新增文件反例及真实边界集合漂移校准。不能将T-EDIT加入通配豁免，也不能以source“已全部在glob”替代范围批准。"
+  }
+]

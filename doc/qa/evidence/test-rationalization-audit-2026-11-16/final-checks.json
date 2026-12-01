@@ -1,0 +1,104 @@
+{
+  "scope": "文档验收与被盘点源码不变检查；非产品全量验收",
+  "commands": [
+    {
+      "command": [
+        ".venv-py311/bin/python",
+        "scripts/check_doc_completeness.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.152,
+      "output": "OK: 457 HTML files all registered in index.html, 0 broken refs\n"
+    },
+    {
+      "command": [
+        ".venv-py311/bin/python",
+        "scripts/html_docs_to_markdown.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 9.908,
+      "output": "OK: all generated doc/*.md match HTML sources\n"
+    },
+    {
+      "command": [
+        ".venv-py311/bin/python",
+        "scripts/check_doc_links.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.634,
+      "output": "✓ 文档链接检查通过（扫描 3667 个引用，0 broken）。\n"
+    },
+    {
+      "command": [
+        ".venv-py311/bin/python",
+        "scripts/check_terminology.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 1.234,
+      "output": "OK: no deprecated trigger terminology found in first-party files.\n"
+    },
+    {
+      "command": [
+        ".venv-py311/bin/python",
+        "-m",
+        "unittest",
+        "tests.test_check_doc_completeness",
+        "-v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.09,
+      "output": "test_accepts_well_formed_list (tests.test_check_doc_completeness.TestIndexStructureGate.test_accepts_well_formed_list) ... ok\ntest_detects_cut_paste_corruption (tests.test_check_doc_completeness.TestIndexStructureGate.test_detects_cut_paste_corruption) ... ok\ntest_detects_unclosed_block_tag (tests.test_check_doc_completeness.TestIndexStructureGate.test_detects_unclosed_block_tag) ... ok\ntest_ignores_attribute_text_inside_code_samples (tests.test_check_doc_completeness.TestIndexStructureGate.test_ignores_attribute_text_inside_code_samples) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.001s\n\nOK\n"
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check",
+        "--",
+        "doc/index.html",
+        "doc/index.md",
+        "doc/_pending_sync/已合并补丁记录.md"
+      ],
+      "exit_code": 0,
+      "seconds": 0.023,
+      "output": ""
+    },
+    {
+      "command": [
+        "sqlite3",
+        "-readonly",
+        "datas/job_log.sqlite",
+        ".tables"
+      ],
+      "exit_code": 0,
+      "seconds": 0.007,
+      "output": "alembic_version                   rbac_audit_logs                 \napscheduler_jobs                  rbac_registration_request_groups\ncp_schema_flags                   rbac_registration_requests      \ncron_infos                        rbac_users                      \njob_health                        resource_groups                 \njob_log                           tags                            \njob_log_events                    task_groups                     \njob_log_items                     task_tags                       \noperation_log                     user_groups                     \n"
+    }
+  ],
+  "source_drift": [
+    "tests/test_b44_lifecycle_contracts.py",
+    "scripts/verify_acceptance.py"
+  ],
+  "source_files_checked": 212,
+  "archive_member_sha_verified": true,
+  "report_file_details": 123,
+  "browser": "NOT_RUN: file URL blocked by browser security policy; no workaround attempted",
+  "initial_document_checks": [
+    {
+      "check": "doc_links",
+      "result": "FAIL",
+      "reason": "审查草稿中一处HTML源码引用URL相对层级错误；最终改为源码路径定位，保留HTML/MD文档链接"
+    },
+    {
+      "check": "terminology",
+      "result": "FAIL",
+      "reason": "全量原始方法ID含判定器历史术语样本；原始字节完整归档并回读SHA，正文该两项按文件行号定位，未改产品/测试/门禁豁免"
+    }
+  ],
+  "documentation_status": "PASS",
+  "status": "SOURCE_CHANGED"
+}

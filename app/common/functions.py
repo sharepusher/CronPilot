@@ -10,6 +10,7 @@ import time
 import urllib
 import uuid
 from functools import wraps
+from inspect import signature
 
 import redis
 import requests
@@ -215,47 +216,53 @@ def send_text(content):
 
 # 单节点任务装饰器，被装饰的任务在分布式多节点下同一时间只能运行一次
 # OPT-P0-09：SET NX EX 原子抢锁 + token 安全释放（替代 GET+SET 竞态）
-def single_task():
+def single_task(*, inherit_http=False):
     def wrap(func):
+        call_signature = signature(func)
         @wraps(func)
         def inner(*args, **kwargs):
-            from app.metrics import _ctx_enqueue_time
-            _ctx_enqueue_time.set(time.time())
-            task = func.__name__
+            from app.execution_tracking import execution_scope
+            arguments = call_signature.bind(*args, **kwargs).arguments
+            with execution_scope(inherit_http=inherit_http,
+                                 trigger_source=arguments.get("trigger_source", "schedule"),
+                                 cron_id=arguments.get("cron_id")):
+                from app.metrics import _ctx_enqueue_time
+                _ctx_enqueue_time.set(time.time())
+                task = func.__name__
 
-            config = configs()
+                config = configs()
 
-            is_single = config.get('is_single')
+                is_single = config.get('is_single')
 
-            if is_single and is_single != '1':
+                if is_single and is_single != '1':
 
-                if config.get('redis_pwd'):
-                    pool = redis.ConnectionPool(host=config.get('redis_host'), port=config.get('redis_port') or 6379,
-                                                db=config.get('redis_db') or 0, password=config.get('redis_pwd'))
+                    if config.get('redis_pwd'):
+                        pool = redis.ConnectionPool(host=config.get('redis_host'), port=config.get('redis_port') or 6379,
+                                                    db=config.get('redis_db') or 0, password=config.get('redis_pwd'))
+                    else:
+                        pool = redis.ConnectionPool(host=config.get('redis_host'), port=config.get('redis_port') or 6379,
+                                                    db=config.get('redis_db') or 0)
+
+                    r = redis.Redis(connection_pool=pool)
+
+                    task_id = args[0] if args else ''
+
+                    task_name = "task:%s:%s" % (task, task_id)
+                    token = acquire_task_lock(r, task_name)
+                    if not token:
+                        from app.metrics import EXECUTION_SUPPRESSED
+                        EXECUTION_SUPPRESSED.labels(reason='redis_lock').inc()
+                        _logger.info(
+                            'scheduled execution suppressed by redis lock',
+                            extra={'event': 'cron.suppressed.redis_lock', 'task': task, 'cron_id': task_id},
+                        )
+                        return
+                    try:
+                        return func(*args, **kwargs)
+                    finally:
+                        release_task_lock(r, task_name, token)
                 else:
-                    pool = redis.ConnectionPool(host=config.get('redis_host'), port=config.get('redis_port') or 6379,
-                                                db=config.get('redis_db') or 0)
-
-                r = redis.Redis(connection_pool=pool)
-
-                task_id = args[0] if args else ''
-
-                task_name = "task:%s:%s" % (task, task_id)
-                token = acquire_task_lock(r, task_name)
-                if not token:
-                    from app.metrics import EXECUTION_SUPPRESSED
-                    EXECUTION_SUPPRESSED.labels(reason='redis_lock').inc()
-                    _logger.info(
-                        'scheduled execution suppressed by redis lock',
-                        extra={'event': 'cron.suppressed.redis_lock', 'task': task, 'cron_id': task_id},
-                    )
-                    return
-                try:
-                    return func(*args, **kwargs)
-                finally:
-                    release_task_lock(r, task_name, token)
-            else:
-                result = func(*args, **kwargs)
-                return result
+                    result = func(*args, **kwargs)
+                    return result
         return inner
     return wrap

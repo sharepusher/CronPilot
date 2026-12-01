@@ -1,11 +1,38 @@
 # -*- coding:utf-8 -*-
 """Cron 任务表单校验（Web / API 共用）。"""
+import json
+from urllib.parse import parse_qsl, urlsplit
+
 from datas.utils.times import get_now_time
 
 from .cron_schedule_display import schedule_configured_from_normalized
 from .url_security import validate_trigger_url
 
 _WEEK_NAMES = frozenset(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'])
+_TRIGGER_RESERVED_KEYS = frozenset(('cronpilot_trace_id', 'cronpilot_sign'))
+
+
+def validate_trigger_parameters(req_url, req_method, req_body):
+    """Pure input check, also used for the transaction's merged request candidate."""
+    try:
+        keys = {key for key, _value in parse_qsl(urlsplit(req_url).query, keep_blank_values=True)}
+    except ValueError:
+        return '触发 URL 格式有误', 'req_url'
+    reserved = sorted(keys & _TRIGGER_RESERVED_KEYS)
+    if reserved:
+        return '触发 URL query 不可配置系统保留字段：' + '、'.join(reserved), 'req_url'
+    if req_body:
+        try:
+            parsed = json.loads(req_body)
+        except ValueError:
+            return '请求 body 格式有误，须为合法的 JSON 字符串', 'req_body'
+        if not isinstance(parsed, dict):
+            return '请求 body 须为 JSON 对象（object）', 'req_body'
+        if req_method == 'POST':
+            reserved = sorted(set(parsed) & _TRIGGER_RESERVED_KEYS)
+            if reserved:
+                return '请求 JSON Body 不可配置系统保留字段：' + '、'.join(reserved), 'req_body'
+    return None, None
 
 
 def _validate_day_of_week(value):
@@ -196,14 +223,9 @@ def normalize_cron_form(datas, is_dev, *, mode='add', api_mode=False):
         return _fail('请求方式只能为 GET 或 POST', 'req_method')
 
     req_body = (datas.get('req_body') or '').strip()
-    if req_body:
-        import json
-        try:
-            parsed = json.loads(req_body)
-        except ValueError:
-            return _fail('请求 body 格式有误，须为合法的 JSON 字符串', 'req_body')
-        if not isinstance(parsed, dict):
-            return _fail('请求 body 须为 JSON 对象（object）', 'req_body')
+    err, field = validate_trigger_parameters(req_url, req_method, req_body)
+    if err:
+        return _fail(err, field)
 
     # Web/旧 API 提供字符串，Schema 反序列化后提供 int；统一输出 int/None。
     timeout_sec_raw = datas.get('timeout_sec')

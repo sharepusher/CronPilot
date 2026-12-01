@@ -46,11 +46,16 @@
     $form.trigger(preflight, [$btn]);
     if (preflight.isDefaultPrevented()) return;
 
+    var trace = window.CpTrace && window.CpTrace.capture($form[0]);
+
     $btn.data('loading', true);
     var origText = $btn.text();
     $btn.text(origText + '中…').prop('disabled', true).addClass('disabled');
 
-    var url = $btn.data('action') || $form.attr('action');
+    var url = (trace ? $btn.attr('data-action') : $btn.data('action')) || $form.attr('action');
+    function navigation(target) {
+      return trace ? window.CpTrace.url(target, trace.ctx) : target;
+    }
 
     var formData = $form.serialize();
     var csrfToken = $('meta[name=csrf-token]').attr('content');
@@ -64,6 +69,7 @@
       type: 'POST',
       data: formData,
       dataType: 'json',
+      headers: trace ? window.CpTrace.headers(url, trace.ctx) : {},
       success: function(data) {
         $btn.removeClass('disabled').prop('disabled', false).text(origText);
 
@@ -125,14 +131,15 @@
 
         if (outcome === 'no_change' || outcome === 'already_applied' ||
             outcome === 'confirm_required') {
+          if (trace && outcome !== 'confirm_required') window.CpTrace.complete($form[0], trace.ctx);
           return;
         } else if (data.url && data.errcode === 0) {
-          window.location.href = data.url;
+          window.location.href = navigation(data.url);
         } else if (data.url && data.errcode !== 0) {
-          setTimeout(function() { window.location.href = data.url; }, 800);
+          setTimeout(function() { window.location.href = navigation(data.url); }, 800);
         } else if (data.errcode === 0) {
           var loc = window.location;
-          loc.href = loc.pathname + loc.search;
+          loc.href = navigation(loc.pathname + loc.search);
         }
       },
       error: function(xhr) {
@@ -145,6 +152,7 @@
         }
       },
       complete: function() {
+        if (trace) trace.finish();
         $btn.data('loading', false);
       }
     });

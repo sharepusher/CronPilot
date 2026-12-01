@@ -1,0 +1,185 @@
+{
+  "status": "PASS",
+  "scope": "Design and existing unit review only; B4 implementation acceptance NOT_RUN",
+  "github_connection_allowed": false,
+  "checks": [
+    {
+      "name": "documentation",
+      "argv": [
+        "/Users/summer/projects/opensource/CronPilot/.venv-py311/bin/python",
+        "scripts/check_doc_completeness.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "documentation.log"
+    },
+    {
+      "name": "links",
+      "argv": [
+        "/Users/summer/projects/opensource/CronPilot/.venv-py311/bin/python",
+        "scripts/check_doc_links.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "links.log"
+    },
+    {
+      "name": "html-markdown",
+      "argv": [
+        "/Users/summer/projects/opensource/CronPilot/.venv-py311/bin/python",
+        "scripts/html_docs_to_markdown.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "html-markdown.log"
+    },
+    {
+      "name": "images",
+      "argv": [
+        "/Users/summer/projects/opensource/CronPilot/.venv-py311/bin/python",
+        "scripts/check_doc_image_assets.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "images.log"
+    },
+    {
+      "name": "old-evidence",
+      "argv": [
+        "/Users/summer/projects/opensource/CronPilot/.venv-py311/bin/python",
+        "scripts/check_doc_debt_reconciliation.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "old-evidence.log"
+    },
+    {
+      "name": "postmortem",
+      "argv": [
+        "/Users/summer/projects/opensource/CronPilot/.venv-py311/bin/python",
+        "scripts/check_postmortem_completeness.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "postmortem.log"
+    },
+    {
+      "name": "opt",
+      "argv": [
+        "/Users/summer/projects/opensource/CronPilot/.venv-py311/bin/python",
+        "scripts/check_opt_consistency.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "opt.log"
+    },
+    {
+      "name": "terminology",
+      "argv": [
+        "/Users/summer/projects/opensource/CronPilot/.venv-py311/bin/python",
+        "scripts/check_terminology.py",
+        "--check"
+      ],
+      "exit_code": 1,
+      "status": "FAIL",
+      "log": "terminology.log"
+    },
+    {
+      "name": "pending-sync",
+      "argv": [
+        "bash",
+        "scripts/check_pending_sync.sh"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "pending-sync.log"
+    },
+    {
+      "name": "diff",
+      "argv": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "diff.log"
+    },
+    {
+      "name": "index-regression",
+      "argv": [
+        "/Users/summer/projects/opensource/CronPilot/.venv-py311/bin/python",
+        "-m",
+        "unittest",
+        "tests.test_check_doc_completeness",
+        "-v"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "index-regression.log"
+    },
+    {
+      "name": "version",
+      "argv": [
+        "/Users/summer/projects/opensource/CronPilot/.venv-py311/bin/python",
+        "scripts/check_version_consistency.py",
+        "--check"
+      ],
+      "exit_code": 1,
+      "status": "FAIL",
+      "log": "version.log"
+    },
+    {
+      "name": "terminology-final",
+      "argv": [
+        ".venv-py311/bin/python",
+        "scripts/check_terminology.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "terminology-final.log"
+    },
+    {
+      "name": "html-markdown-final",
+      "argv": [
+        ".venv-py311/bin/python",
+        "scripts/html_docs_to_markdown.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "html-markdown-final.log"
+    },
+    {
+      "name": "diff-final",
+      "argv": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "diff-final.log"
+    }
+  ],
+  "release_gate_waived": false,
+  "all_repository_gates_passed": false,
+  "protected_evidence_files": 481,
+  "changed_evidence": [],
+  "reviewed_source_changes": [],
+  "implementation_written": false,
+  "backend_services_started": false,
+  "draft_wording_review": {
+    "section": "3.1",
+    "change": "Use explicit cleanup action terminology; meaning unchanged; initial gate output retained",
+    "checker_modified": false
+  }
+}

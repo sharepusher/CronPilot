@@ -1,0 +1,48 @@
+{
+  "scope": "AST-extracted existing hook in isolated Flask contexts; not full application/concurrency validation",
+  "project_app_imported": false,
+  "database_accessed": false,
+  "observations": [
+    {
+      "incoming": "not-a-uuid",
+      "g_trace_id": "not-a-uuid",
+      "context_after_test_request": "not-a-uuid"
+    },
+    {
+      "incoming": "4ba91ec2-46e3-4622-b727-d016bdc9c38c",
+      "g_trace_id": "4ba91ec2-46e3-4622-b727-d016bdc9c38c",
+      "context_after_test_request": "4ba91ec2-46e3-4622-b727-d016bdc9c38c"
+    },
+    {
+      "incoming": "4ba91ec2-46e3-4622-b727-d016bdc9c38c",
+      "g_trace_id": "4ba91ec2-46e3-4622-b727-d016bdc9c38c",
+      "context_after_test_request": "4ba91ec2-46e3-4622-b727-d016bdc9c38c"
+    },
+    {
+      "incoming": null,
+      "g_trace_id": "8ccc6b7a-97b8-40ab-9bdf-30774272c86b",
+      "context_after_test_request": "8ccc6b7a-97b8-40ab-9bdf-30774272c86b"
+    },
+    {
+      "incoming": null,
+      "g_trace_id": "6b599901-b8e9-40f0-bdec-eab5aba04d94",
+      "context_after_test_request": "6b599901-b8e9-40f0-bdec-eab5aba04d94"
+    }
+  ],
+  "findings": {
+    "invalid_value_accepted_by_existing_hook": true,
+    "same_caller_id_preserved": true,
+    "missing_id_generates_different_values": true,
+    "hook_has_no_context_reset": true
+  },
+  "source_sha256": {
+    "app/__init__.py": "f2ece729097a7ac7468cc8faad3d344f70b56791e5c2cbe987204cd8b635d9fc",
+    "app/logging_config.py": "0fa712ddb919d7945a3ef84d942d098ec2a0983ba55747ba7cfbe8959855700a",
+    "app/static/js/common-redesign.js": "e33c3bc927de5f8d8e39446d1ebe67304377c2bb85e2ca9c71dfe49b89d4906f",
+    "app/templates/redesign/register.html": "f1019012fce7bef2446d94becbbead578534a8ce04378d05e825c00f13beaaa4",
+    "app/templates/redesign/users.html": "fde84716a3f112bcf0ac209ab31d351225127c50ffeb54b78e303c93d8dbbf4a",
+    "app/rbac/services.py": "7bb2848cd1ca6790a6126c81636e7ddebac874c3c6286fa2b491cb24757c7dcc",
+    "doc/design/P0-A-lite-Request-ID协议设计-2026-10.html": "3b602bf014dbe030b582be28fa540579eae916d05f04b12588373bc37db29bdd",
+    "doc/design/scheduling-operation-state-machine-2026-11-04.html": "0c665675b59200dd3821f2c08d2ef66e667d0e04e9b5d6093e4a950eb556b065"
+  }
+}

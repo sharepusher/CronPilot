@@ -1,0 +1,173 @@
+{
+  "started_at": "2026-11-12T02:39:47.520717+00:00",
+  "status": "FAIL",
+  "checks": [
+    {
+      "name": "documentation",
+      "argv": [
+        "/Users/summer/projects/opensource/CronPilot/.venv-py311/bin/python",
+        "scripts/check_doc_completeness.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "log": "documentation-final.log",
+      "status": "PASS"
+    },
+    {
+      "name": "links",
+      "argv": [
+        "/Users/summer/projects/opensource/CronPilot/.venv-py311/bin/python",
+        "scripts/check_doc_links.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "log": "links-final.log",
+      "status": "PASS"
+    },
+    {
+      "name": "postmortem",
+      "argv": [
+        "/Users/summer/projects/opensource/CronPilot/.venv-py311/bin/python",
+        "scripts/check_postmortem_completeness.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "log": "postmortem-final.log",
+      "status": "PASS"
+    },
+    {
+      "name": "html-markdown",
+      "argv": [
+        "/Users/summer/projects/opensource/CronPilot/.venv-py311/bin/python",
+        "scripts/html_docs_to_markdown.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "log": "html-markdown-final.log",
+      "status": "PASS"
+    },
+    {
+      "name": "images",
+      "argv": [
+        "/Users/summer/projects/opensource/CronPilot/.venv-py311/bin/python",
+        "scripts/check_doc_image_assets.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "log": "images-final.log",
+      "status": "PASS"
+    },
+    {
+      "name": "historical-images",
+      "argv": [
+        "/Users/summer/projects/opensource/CronPilot/.venv-py311/bin/python",
+        "scripts/check_qa_image_migration.py"
+      ],
+      "exit_code": 0,
+      "log": "historical-images-final.log",
+      "status": "PASS"
+    },
+    {
+      "name": "original-preservation",
+      "argv": [
+        "/Users/summer/projects/opensource/CronPilot/.venv-py311/bin/python",
+        "scripts/check_doc_debt_reconciliation.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "log": "original-preservation-final.log",
+      "status": "PASS"
+    },
+    {
+      "name": "terminology",
+      "argv": [
+        "/Users/summer/projects/opensource/CronPilot/.venv-py311/bin/python",
+        "scripts/check_terminology.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "log": "terminology-final.log",
+      "status": "PASS"
+    },
+    {
+      "name": "opt",
+      "argv": [
+        "/Users/summer/projects/opensource/CronPilot/.venv-py311/bin/python",
+        "scripts/check_opt_consistency.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "log": "opt-final.log",
+      "status": "PASS"
+    },
+    {
+      "name": "ruff",
+      "argv": [
+        "/Users/summer/projects/opensource/CronPilot/.venv-py311/bin/ruff",
+        "check",
+        "app/",
+        "scripts/run_test_gates.py",
+        "scripts/run_unittest_gate.py",
+        "scripts/verify_test_governance_b2.py",
+        "scripts/verify_test_governance_browser.py",
+        "scripts/visual_baseline_contract.py",
+        "scripts/verify_visual_gate.py",
+        "scripts/capture_visual_baseline.py",
+        "scripts/compare_visual_regression.py",
+        "tests/test_run_test_gates.py",
+        "tests/test_csrf_integration.py"
+      ],
+      "exit_code": 0,
+      "log": "ruff-final.log",
+      "status": "PASS"
+    },
+    {
+      "name": "pending-sync",
+      "argv": [
+        "bash",
+        "scripts/check_pending_sync.sh"
+      ],
+      "exit_code": 0,
+      "log": "pending-sync-final.log",
+      "status": "PASS"
+    },
+    {
+      "name": "diff",
+      "argv": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "log": "diff-final.log",
+      "status": "PASS"
+    },
+    {
+      "name": "workflow-yaml",
+      "argv": [
+        "ruby",
+        "-e",
+        "require \"yaml\"; ARGV.each {|p| h=YAML.load_file(p); abort p unless h[\"jobs\"].is_a?(Hash); puts \"PASS #{p}\"}",
+        ".github/workflows/unit-tests.yml",
+        ".github/workflows/visual-regression.yml",
+        ".github/workflows/visual-baseline-candidate.yml"
+      ],
+      "exit_code": 0,
+      "log": "workflow-yaml-final.log",
+      "status": "PASS"
+    },
+    {
+      "name": "version",
+      "argv": [
+        "/Users/summer/projects/opensource/CronPilot/.venv-py311/bin/python",
+        "scripts/check_version_consistency.py",
+        "--check"
+      ],
+      "exit_code": 1,
+      "log": "version-final.log",
+      "status": "FAIL"
+    }
+  ],
+  "finished_at": "2026-11-12T02:40:16.950145+00:00",
+  "reason": "version remains release-blocking; visual approval/remote Actions pending separately"
+}

@@ -234,7 +234,8 @@ class TestR3Permissions(unittest.TestCase):
         self.assertEqual(resp.status_code, 302)
         loc = resp.headers['Location']
         self.assertIn('/rbac/login?next=', loc)
-        self.assertIn('/cron_list', loc)
+        from urllib.parse import parse_qs, urlsplit
+        self.assertEqual(parse_qs(urlsplit(loc).query)['next'], ['/cron_list'])
 
 
 class TestLifecycleNoDelete(unittest.TestCase):
@@ -336,7 +337,7 @@ class TestLifecycleNoDelete(unittest.TestCase):
 
 
 class TestCronListRetireButtonVisibility(unittest.TestCase):
-    """未下线任务对所有角色展示「下线」；仅 admin 可进表单，其它角色为提示入口。"""
+    """下线动作仅对拥有 cron:retire 的账号展示。"""
 
     def setUp(self):
         app = Flask(
@@ -402,30 +403,29 @@ class TestCronListRetireButtonVisibility(unittest.TestCase):
                     select(RbacUser.id).where(RbacUser.username == sess['username'])
                 )
 
-    def test_operator_sees_retire_denied_tip_not_form_link(self):
+    def test_operator_has_no_retire_action(self):
         self._login('operator')
         html = self.client.get('/cron_list').get_data(as_text=True)
         tbody = html.split('</tbody>')[0].split('id="cp-dashboard-tbody"')[1]
-        # Redesign: operator 有 cron:write，行内可见下线入口（AJAX modal，非 /cron_retire?id= 链接）
-        self.assertIn('onclick="cpRetire(', tbody)
+        self.assertNotIn('onclick="cpRetire(', tbody)
         self.assertNotIn('/cron_retire?id=', html)
 
-    def test_viewer_sees_retire_denied_tip(self):
+    def test_viewer_has_no_retire_action(self):
         self._login('viewer')
         html = self.client.get('/cron_list').get_data(as_text=True)
         tbody = html.split('</tbody>')[0].split('id="cp-dashboard-tbody"')[1]
         self.assertNotIn('onclick="cpRetire(', tbody)
         self.assertNotIn('>下线</a>', tbody)
 
-    def test_admin_sees_retire_form_link(self):
+    def test_business_admin_has_retire_action(self):
         self._login('admin')
         html = self.client.get('/cron_list').get_data(as_text=True)
         tbody = html.split('</tbody>')[0].split('id="cp-dashboard-tbody"')[1]
         self.assertIn('onclick="cpRetire(', tbody)
         self.assertIn('>下线</a>', tbody)
-        self.assertIn("$.post('/cron_retire'", html)
+        self.assertIn("$.ajax({url: '/cron_retire', type: 'POST'", html)
 
-    def test_seed_admin_sees_retire_denied_tip(self):
+    def test_seed_admin_has_no_retire_action(self):
         with self.client.session_transaction() as sess:
             sess['is_login'] = True
             sess['role'] = 'admin'

@@ -4,7 +4,7 @@ import logging
 import traceback
 from types import SimpleNamespace
 
-from flask import current_app, jsonify, redirect, render_template, request, session, url_for
+from flask import current_app, g, jsonify, redirect, render_template, request, session, url_for
 from sqlalchemy import and_, desc, select
 
 from app import db
@@ -22,6 +22,8 @@ from app.rbac.services import list_resource_groups
 from app.repositories.cron_repository import CronRepository
 from app.repositories.job_log_repository import JobLogRepository
 from app.repositories.operation_log_repository import OperationLogRepository
+from app.request_trace_forms import form_result_url
+from app.request_tracking_urls import business_args, business_values, trace_url
 from app.security.csrf import csrf_protect
 from app.services.cron_edit_concurrency import (
     TaskEditError,
@@ -199,7 +201,7 @@ def _apply_scope_from_form(datas):
 @main.route('/', methods=['GET', 'POST'])
 @require_permission('cron:read')
 def cron_list():
-    keyword = request.args.to_dict()
+    keyword = business_args().to_dict()
     page_query = PageQuery.from_args(request.args)
     task_name = keyword.get('task_name')
     role = session.get('role') or ''
@@ -579,7 +581,7 @@ def task_detail_v2():
 @main.route('/job_log_list', methods=['GET', 'POST'])
 @require_permission('log:read')
 def job_log_list():
-    keywords = request.args.to_dict()
+    keywords = business_args().to_dict()
 
     page_query = PageQuery.from_args(request.args)
     id = request.args.get('id')
@@ -724,7 +726,7 @@ def job_log_detail():
 @main.route('/job_log_all_list', methods=['GET', 'POST'])
 @require_permission('log:read')
 def job_log_all_list():
-    keywords = request.args.to_dict()
+    keywords = business_args().to_dict()
 
     page_query = PageQuery.from_args(request.args)
     outcome = _parse_log_outcome_param()
@@ -813,7 +815,7 @@ def cron_add():
     scope_ctx = _scope_form_context()
     if request.method == 'POST':
         try:
-            datas = request.values.to_dict()
+            datas = business_values().to_dict()
             scope_err = _apply_scope_from_form(datas)
             if scope_err:
                 return web_api_return(code=1, msg=scope_err)
@@ -824,7 +826,7 @@ def cron_add():
             if err:
                 payload = {'field': field} if field else None
                 return web_api_return(code=1, msg=err, data=payload)
-            return web_api_return(code=0, msg='添加成功', url='/cron_list')
+            return web_api_return(code=0, msg='添加成功', url=trace_url('/cron_list', getattr(g, 'request_id', None)))
         except Exception as e:
             trace_info = traceback.format_exc()
             wechat_info_err(str(e), trace_info)
@@ -860,16 +862,16 @@ def cron_edit():
     id = request.values.get('id')
     cif = db.session.get(CronInfos, id)
     if not cif:
-        return web_api_return(code=1, msg='任务不存在', url='/cron_list')
+        return web_api_return(code=1, msg='任务不存在', url=form_result_url('/cron_list'))
     denied = authorize_resource('cron:write', cif)
     if denied:
         return denied
     if cif.status == -1:
-        return web_api_return(code=1, msg='任务已下线，不能编辑；请新建任务', url='/cron_list')
+        return web_api_return(code=1, msg='任务已下线，不能编辑；请新建任务', url=form_result_url('/cron_list'))
     edit_message = None
     token = request.form.get('edit_snapshot', '')
     if request.method == 'POST':
-        datas = request.values.to_dict()
+        datas = business_values().to_dict()
         # OPT-P1-11：标签
         raw_tags = request.form.get('tags', '').strip()
         datas['tag_names'] = [t.strip() for t in raw_tags.split(',') if t.strip()] if raw_tags else []
@@ -877,12 +879,12 @@ def cron_edit():
         outcome = result['outcome']
         if outcome in ('no_change', 'already_applied'):
             if request.headers.get('X-Requested-With') != 'XMLHttpRequest':
-                return redirect(url_for('main.cron_edit', id=cif.id, outcome=outcome))
+                return redirect(form_result_url(url_for('main.cron_edit', id=cif.id, outcome=outcome)))
             return web_api_return(
                 code=0, msg=result['msg'], data={'outcome': outcome},
             )
         if outcome == 'updated':
-            return web_api_return(code=0, msg=result['msg'], url='/cron_list')
+            return web_api_return(code=0, msg=result['msg'], url=form_result_url('/cron_list'))
         if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
             return web_api_return(code=1, msg=result['msg'], data={
                 'outcome': outcome, 'field': result['field'],
@@ -1028,7 +1030,7 @@ def cron_retire():
     id = request.args.get('id') or request.values.get('id')
     cif = db.session.get(CronInfos, id)
     if not cif:
-        return web_api_return(code=1, msg='项目不存在', url='/cron_list')
+        return web_api_return(code=1, msg='项目不存在', url=form_result_url('/cron_list'))
     denied = authorize_resource('cron:retire', cif)
     if denied:
         return denied
@@ -1036,13 +1038,13 @@ def cron_retire():
     if cif.status == -1:
         if request.method == 'GET' and not request.values.get('reason'):
             return render_template(tpl, cif=cif, already=True)
-        return web_api_return(code=0, msg='任务已下线', url='/cron_list')
+        return web_api_return(code=0, msg='任务已下线', url=form_result_url('/cron_list'))
     if request.method == 'GET':
         return render_template(tpl, cif=cif, already=False)
     err, _ = retire_cron_by_id(id, request.values.get('reason'))
     if err:
         return web_api_return(code=1, msg=err, data={'field': 'reason'})
-    return web_api_return(code=0, msg='任务已下线', url='/cron_list')
+    return web_api_return(code=0, msg='任务已下线', url=form_result_url('/cron_list'))
 
 
 @main.route('/cron_reschedule', methods=['POST'])
@@ -1078,7 +1080,7 @@ def operation_log_list():
         operation_result_label,
     )
 
-    keywords = request.args.to_dict()
+    keywords = business_args().to_dict()
     page_query = PageQuery.from_args(request.args)
     role = session.get('role') or ''
     group_ids = session_group_ids()

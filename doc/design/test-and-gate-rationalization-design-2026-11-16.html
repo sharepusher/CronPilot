@@ -1,0 +1,183 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>测试与门禁精简：简明实施清单（历史机制已退役，24项skip单列）</title><style>body{font:16px/1.75 system-ui,sans-serif;max-width:1120px;margin:auto;padding:24px;color:CanvasText;background:Canvas}table{border-collapse:collapse;width:100%;font-size:.92em}th,td{border:1px solid GrayText;padding:8px;text-align:left;vertical-align:top}code,a{overflow-wrap:anywhere}h2{margin-top:1.8em}li{margin-bottom:12px}</style></head><body><main><h1>测试与门禁精简：简明实施清单</h1>
+<p><strong>2026-11-26 · 原测试精简已收尾；本次历史机制退役验收通过，24项skip继续单列。</strong>沿用原文档URL；不再新增版本系列、治理层或并行台账。无产品、API或前端可见变更。</p>
+<h2>变更记录与决定</h2>
+<p>本次按用户“优先明确重复、无效测试和弱断言”的要求收敛。确认后，仅以下三批替代旧TS1—TS6实施安排；确认前旧安排也不继续执行。旧rev.4全文保存在Git提交 <code>ab0ee9c112e69edcca479c0714027ca91a0faf5b</code> 的本路径，原审计与<a href="../qa/test-and-gate-rationalization-ts0-review-2026-11-17.html">TS0评审</a>保留作历史定位，不重做冻结、不把历史结果当当前验收。其他专题已落地的工具保持，不回滚或重做。</p>
+<h2 id="closeout">收尾汇总（2026-11-26）</h2>
+<p><strong>本轮约定工作已完成，不再追加实施或治理。</strong>三批结果及API夹具修复均已获用户确认评审；本节沿用原清单和原证据，不升版、不新增报告或台账。测试任务收尾时受记录源码、解释器和依赖与当次unit原件匹配，四份归档及逐成员SHA回读通过；该节记录当时的收尾结果。后续独立规则落地见本页落地记录，不将原unit代签规则差量后的当前全仓候选。</p>
+<ul>
+<li><strong>第一批：维护精简。</strong>16个告警/徽章方法归为2个矩阵，净减14个方法、30行测试源码；告警8行、徽章11行，旧输入和精确期望及独立保护保留。四模块72→58项，改前后均通过，无skip；不宣称提速。</li>
+<li><strong>第二批：减少重复初始化。</strong>Metrics模块13→9个方法，净减4个；正常加载5→1，两次变异仍各起独立子进程，实际启动7→3，确定少4次启动。旧参数、操作链和完整导出检查保留，9项通过。单次观测器墙钟1.462399→0.721417秒，少约0.741秒，仅作该次观察，不承诺稳定或全仓提速。</li>
+<li><strong>第三批：加强正确性。</strong>两处允许路由改为精确状态、跳转及页面/记录身份断言，13个就地反例阻断登录页、错误正文、错记录和站外跳转。Viewer拒绝新建，授权日志可读元数据但隐藏敏感正文，范围外两个日志入口拒绝。23项定向测试及8个真实浏览器场景通过；方法数不减，不宣称提速。</li>
+</ul>
+<p>两次合并合计净减18个测试方法，代表重复包装减少，未删除18个业务场景；各阶段定向、浏览器与完整unit计数不相加。收尾另按明确授权，仅在两项API测试增加局部请求上下文，原断言和产品字节不变，模块7项通过。产品、CI及依赖均未因本清单改动，无提交或发布。</p>
+<p><strong>最终验收：完整unit门禁PASS。</strong>1665项发现/运行，1641通过、0失败、0错误、24跳过，退出0，606.739秒，源码稳定检查通过。两项原API夹具错误已消除；历史FAIL原件继续保留，不覆盖。最终运行及原生方法清单见上文API夹具修复证据；阶段定向结果、浏览器角色/Scope链及复盘见各批记录。</p>
+<p><strong>24项跳过单列，均未计为通过；方法ID及原因与前一轮完全一致：</strong></p>
+<ul><li>任务操作实时集成7项：显式SKIP_INTEGRATION=1。</li><li>CSRF实时集成4项：显式SKIP_INTEGRATION=1。</li><li>发布shell测试13项：当前环境缺jq。</li></ul>
+<p>未安装依赖消除skip；上述24项未获得实际执行通过结论，unit门禁PASS不代签这些实时HTTP或发布能力。不再延伸全站、真实后端、CI或其它历史测试治理。源证据链接、四次评审结论及当前状态均在本页，原URL与双索引保持。</p>
+<p id="closeout-review"><strong>收尾结果评审（2026-11-26）：未发现必须调整的问题。</strong>四份归档及逐成员SHA复核通过；净减方法14＋4＝18、第一批少30行与第二批实际启动7→3均可重算，原案例保留，未把方法减少解释为业务覆盖减少。0.740982秒只列单次观测，第三批只计精确断言和反例的质量收益，未夸大提速。阶段58/9/23项及8浏览器场景未累加为独立覆盖；API修复7项、最终1665＝1641通过＋24skip与原生日志一致，0失败/错误、退出0，当前受记录源码和运行时匹配最终证据。24个skip的ID/原因与前轮一致，任务操作7、CSRF4、缺jq发布shell13单列且未计通过；历史FAIL和未验证能力保留。本轮确认范围的收尾无遗漏或收益夸大，未延伸范围外义务。本次仅补记原清单及生成MD，不改代码、不重复启动有效完整unit。</p>
+<h2>问题与范围</h2>
+<p>开工核对时，源码有同一函数的分散重复断言、重复启动fallback解释器，以及两处放行200/302的弱断言。此前把局部精简与执行器、证据平台绑在一起，收益排序失衡。本次只改下面列出的测试；先保全旧输入和独立保护，再减少重复。不能证明无独立价值的测试继续保留，不按数量删测试。</p>
+<h2>验收契约</h2>
+<table><thead><tr><th>对象与主体</th><th>必须保留的边界</th><th>非法结果/关联</th><th>验证与交付</th></tr></thead><tbody>
+<tr><td>纯函数、fallback测试</td><td>原输入/类型/精确期望/操作链；独立异常与SQL保护</td><td>负向结果不计成功；方法与case诊断可定位</td><td>对应现有模块；本页记录当批差量和结果</td></tr>
+<tr><td>Operator新建页、授权日志详情；Viewer/范围外主体</td><td>当前角色/Scope；trace只到本记录</td><td>登录页、错误正文、错记录、站外跳转不得通过</td><td>原fixture与少量就地反例；隔离浏览器目标路径；本页与同名MD</td></tr>
+</tbody></table>
+<h2 id="batches">按收益顺序实施</h2>
+<ol>
+<li><h3>合并告警/徽章重复断言（原TS2a）</h3>
+<p><strong>收益：</strong>原16个分散方法收敛为2张输入表，减少重复维护；不承诺可感知提速。</p>
+<p><strong>最小改动：</strong>仅 <code>test_b1_execution_status.py</code> 的 <code>TestShouldAlert</code>、<code>TestJobLogBadge</code>，以及 <code>test_job_log_outcome.py</code> 的 <code>test_should_alert</code>、<code>test_job_log_display.py</code> 的 <code>test_badge</code>。分别在后两文件承接完整告警/徽章矩阵，再移除前者重复方法；不搬整个文件。</p>
+<p><strong>必要验收：</strong>六状态告警布尔值、徽章精确文案/tone及None/未知值逐行subTest，期望不能由生产函数生成；旧输入无遗漏。运行上述三个模块及 <code>tests.test_job_log_outcome_filter</code>，保留其它HTTP、异常、模型/SQL和旧class保护，无新增skip。<code>test_all_statuses_have_text</code> 在精确矩阵覆盖后无独立价值，可随该重复类移除；不是先删后补。</p></li>
+<li><h3>合并fallback正常路径的重复初始化（原TS2c）</h3>
+<p><strong>收益：</strong>一次目标运行从7次解释器启动降到3次，明确少4次；耗时以当批实测为准，不外推全仓收益。</p>
+<p><strong>最小改动：</strong>只改 <code>tests/test_metrics.py</code> 的 <code>TestMetricsNoOp</code>：四个独立正常操作与完整导出检查合入一个正常子进程；保留现有helper和两个独立变异子进程，不改产品NoOp实现。</p>
+<p><strong>必要验收：</strong>原labels参数、inc/observe/set、连续labels和完整导出均原样执行；删除导出、损坏方法两个反例分别因预期原因失败。运行 <code>tests.test_metrics</code>，核对实际启动数为“正常1＋变异2”，记录一次同环境前后耗时；只有结果或环境改变才补跑，不做全仓多轮压测。</p></li>
+<li><h3>加强两处允许路径断言（原TS1）</h3>
+<p><strong>收益：</strong>堵住登录重定向或错误页被当成业务成功的漏洞；这是质量收益，不承诺减少方法数。</p>
+<p><strong>最小改动：</strong>仅在 <code>tests/test_redesign_sidebar.py::test_operator_allowed_cron_add</code> 和 <code>tests/test_job_log_detail_integration.py::test_job_log_item_list_by_trace_id</code> 及其就地反例中修改。前者要求200和新建任务页身份；后者要求302到 <code>/job_log_detail?id=本记录ID</code>，再检查最终200与本记录身份。复用现有fixture，不新建通用解析器、执行器或测试框架。</p>
+<p><strong>必要验收：</strong>合法响应通过，登录页/错误正文/错记录/站外跳转反例被原因明确地拒绝，无关异常不能充当反例成功；Viewer拒绝新建任务页；允许读取授权范围内的日志元数据并隐藏敏感正文；范围外日志请求拒绝。运行上述两个模块，并在独立拥有的内存服务中用目标角色真实POST登录，完成目标路由正反浏览器验证。仅验证这两条路由及角色/渲染链，不扩到全站截图、真实MySQL或新视觉审批。</p></li>
+</ol>
+<h2>本轮明确不做</h2>
+<ul><li>不新增严格runner、事件协议、结果聚合、指纹平台或CI治理；不改工作流和四版本矩阵，不靠安装依赖消除历史skip。</li>
+<li>不做14个时间方法的形式合并：执行行数不减，当前收益低。旧徽章filter和ui_mode仍有注册/夹具引用，不能直接判废；旧功能退役退出本清单，不顺手删产品代码。</li>
+<li>权限/Scope、认证/编辑保护、HTTP/异常/SQL过滤、真实后端和发布义务保持；历史数据库漂移不在本清单调查或修复。所有测试使用本次拥有的隔离资源，不读写开发库、不操作用户5001服务。</li></ul>
+<h2>每批统一出口</h2><p>主要风险是合并漏掉旧输入、弱化期望或把独立故障混在同一进程；以逐行定位、精确期望和两个独立变异约束，不以减少方法数替代保护保全。</p>
+<p>开工只核对本批当前源码、原输入/断言和资源前置；采用<code>tests/README.md</code>现行命令与隔离入口，不复用11月17日环境推定安全。各批独立验收，失败仅回退或修正本批差量，不牵连其余批次。第三批沿用原路由浏览器义务；如发现必须改产品才能通过，停止该项并报告，不临时扩范围。</p>
+<p>全部实际改动结束后，按现行README完成一次同候选完整unit门禁（同候选已有有效证据则复用）；如有其它必需层级仍按源规范执行。记录实际方法/进程变化、保留案例和未满足项，不能把少跑、skip或不同环境拼成收益。修复复盘直接写在本页当批结果处，不另建长报告；实施与验收结果见下方各批记录。</p>
+<h2 id="compact-review">确认前评审（2026-11-25，历史意见）</h2>
+<p><strong>三批方向合理；仅一处必须澄清，不扩范围、不实施。</strong>第一批是维护精简：16个现有方法归并为2个矩阵方法，场景仍保留，不等于减少14个业务场景，也不承诺提速。第二批五次正常加载合一、两次故障加载独立，启动数7→3的结构收益成立；生产fallback无跨调用状态，保留原参数/链/导出后可安全合并。第三批两处旧断言确实允许登录302等假阳性，精确页面/记录身份及局部反例有必要。现有最小改动与分层验收足够，不再追加测试平台或其它门禁。</p>
+<p><strong>必须澄清第三批角色预期：</strong>“Viewer与范围外拒绝保持”应明确为“Viewer拒绝新建任务页；对有Scope的日志，Viewer仍可访问trace跳转和详情元数据，敏感正文隐藏；范围外主体按现行权限/Scope契约拒绝”。不能把Viewer写成两条路由均拒绝，也不能把日志读取权限等同于正文权限。依据：<code>app/rbac/policy.py</code>的viewer含log:read；<code>app/main/views.py</code>两日志入口按log:read和资源Scope授权；<code>tests/test_job_log_detail_integration.py</code>现有多角色详情200与Viewer隐藏正文测试。该澄清是保留既有保护，不是改变权限或增加功能。该意见已按用户要求落实到第三批，仅澄清角色预期；其他实施条款保持不变，不升版，仍待Review、暂不实施。</p>
+<h2 id="batch1-results">第一批实施结果与复盘（2026-11-25）</h2>
+<p><strong>第一批完成，后两批未开始。</strong>仅修改三个目标测试文件：16个目标方法归并为2个矩阵方法，净减少14个方法、测试源码净减少30行。告警矩阵8行；徽章矩阵11行，包含六状态常量、None/未知值和旧success/fail/pending字面量输入。保留原独立期望，未由生产函数生成。维护收益成立；单测内部计时0.007→0.008秒，不宣称提速。</p>
+<p>同一受控环境（TEST_DATABASE_URL=sqlite:///:memory:、CRONPILOT_SCHEDULER_ENABLED=false、SKIP_INTEGRATION=1）运行 <code>.venv-py311/bin/python -m unittest tests.test_b1_execution_status tests.test_job_log_outcome tests.test_job_log_display tests.test_job_log_outcome_filter -v</code>：改前72项、改后58项，均退出0且无失败/错误/skip。三个目标文件Ruff F检查通过。完整unit门禁按本清单保留至实际改动全部结束；本次不是全量或浏览器验收。</p>
+<p><a href="../qa/evidence/test-rationalization-batch1-2026-11-25.tar.gz">本批原始日志、前后源码、差量与保全检查</a> · <a href="../qa/evidence/test-rationalization-batch1-2026-11-25-manifest.json">逐成员SHA清单</a>；原始产物在新建/private/tmp目录产生，归档逐成员回读通过。开发库只按规范只读核对表清单，现有表均可枚举；未用作fixture，未执行DML，不以此声称全库数据不变。</p>
+<dl>
+<dt><strong>复盘：告警/徽章断言重复与徽章期望不完整。</strong></dt>
+<dt>定位</dt><dd><code>tests/test_b1_execution_status.py</code>的TestShouldAlert/TestJobLogBadge，与两个服务测试模块的test_should_alert/test_badge重复。</dd>
+<dt>根因</dt><dd>阶段测试和服务测试分别维护同一纯函数契约，新增状态检查散落在重复方法中。</dd>
+<dt>原测试漏洞</dt><dd>部分徽章只断言文案非空，错误但非空的文案仍可通过；现有三个字面量的精确检查不能代签另外三状态。</dd>
+<dt>最小修复</dt><dd>服务测试中集中两个精确矩阵，随后移除14个重复方法及无用import；保留常量输入与独立字面量，不改产品。</dd>
+<dt>防护验证</dt><dd>8行告警以精确布尔值判定，11行徽章以完整文案/tone二元组判定；四模块58项全部通过。保全脚本核对旧8次告警调用的期望、旧4项精确徽章二元组均有承接，六状态非空保护由完整期望蕴含。</dd>
+<dt>同类排查</dt><dd>其余56个方法AST相同，旧class/模型/HTTP/异常/SQL保护保留；被移除测试类无现行Python消费者，历史审计引用保留。preflight源码差量仅三个已批准测试文件；产品、脚本、CI及后两批目标字节未变。</dd>
+<dt>新增预防措施</dt><dd>精确期望集中在<code>tests/test_job_log_outcome.py::test_should_alert</code>与<code>tests/test_job_log_display.py::test_badge</code>，加入None/未知值并保留持久化字符串行；以后在同一矩阵补状态及期望，不重建阶段重复类。第三方用上述四模块命令复验，故障可按subTest的status/case定位。</dd>
+</dl>
+<p id="batch1-result-review"><strong>第一批结果评审（2026-11-25）：未发现必须调整的问题。</strong>独立回读归档SHA、前后源码与原始日志：旧8次告警调用期望、旧4项徽章精确二元组、六状态tone/非空及None保护均完整承接；原字符串输入保留，新增精确期望独立于生产函数。删除的两类无独立fixture，其余56个方法AST一致，SQL过滤/异常/模型/旧class保护保持。四模块58个不同方法均记录ok，无skip；这对本批纯函数测试合并充分，不代签最终完整unit或其他层验收。16→2、四模块72→58、源码381→351均可重算，收益限维护精简，无提速依据。当前测试字节及解释器/已记录依赖匹配原证据，产品与后两批未变；本轮未重跑产品测试，未开始后两批。</p>
+<h2 id="batch2-results">第二批实施结果与复盘（2026-11-25）</h2>
+<p><strong>第二批完成；代码仅修改tests/test_metrics.py，第三批未开始。</strong>五段正常操作合入一个子进程，原四个操作表达式与原完整导出循环逐字保留；_run_noop、_exercise和整个独立变异测试函数原样保留。真实Metrics导入/操作/ContextVar测试AST不变。模块方法13→9，删去4个正常路径包装方法，没有删操作或导出检查。</p>
+<p>使用同一个仓库外一次性测量脚本，在相同解释器与显式内存/关闭scheduler环境中运行真实unittest模块，并观察实际Popen事件（未mock进程）：改前13项通过、启动7次＝正常5＋变异2；改后9项通过、启动3次＝正常1＋变异2，无失败/错误/skip。单次观测器墙钟1.462399→0.721417秒，约少0.741秒；确定收益是少4次解释器启动，不将单次耗时差全部归因于本改动，也不承诺稳定提速。</p>
+<p>Ruff F与源码/参数保全检查通过；preflight源码差量仅tests/test_metrics.py，产品、第一批成果、第三批目标及CI字节未变。移除的方法无现行Python消费者，历史映射保留。开发库仅按现行规范只读枚举表清单，没有作为fixture或执行DML。完整unit继续保留到清单实际改动全部结束，本次不冒称全量验收。</p>
+<p><a href="../qa/evidence/test-rationalization-batch2-2026-11-25.tar.gz">第二批前后源码、真实进程日志与保全脚本</a> · <a href="../qa/evidence/test-rationalization-batch2-2026-11-25-manifest.json">逐成员SHA清单</a>；产物先生成在新/空/private/tmp目录，归档成员回读匹配。</p>
+<p><strong>复盘：fallback正常路径重复初始化。</strong>定位：TestMetricsNoOp的五个正常用例分别调用会启动解释器的helper；根因：把操作分例与昂贵初始化绑在一起；原测试盲区：只保证正确性，没有核对启动成本；实际修复：完整五段程序合一，两个变异仍各起独立子进程；防护验证：9项通过，实际启动3次，其中变异2次，原参数/链/循环与helper保全；同类排查：真实Metrics类及本批外源码均未变，不扩改其它子进程；新增预防措施：正常操作集中在一个既有用例中并注明预算边界，新增API检查追加此程序，变异保持独立。归档measure.py使用真实进程事件并断言3＝1＋2，第三方可在新的隔离输出中用同脚本参数3复验，不新增仓库runner或CI层。</p>
+<p id="batch2-result-review"><strong>第二批结果评审（2026-11-26）：未发现必须调整的问题。</strong>回读归档与逐成员SHA，当前测试字节匹配归档；四个旧操作的参数、数值和链式调用与原十项导出循环逐字保留，helper及完整变异方法字节一致，真实Metrics测试AST不变。两个变异分别调用subprocess.run，每次新解释器重新装载生产模块后才注入，分别检查非零退出及对应诊断，不共享变异状态；生产fallback无状态，合并正常操作没有移除独立fixture保护。原始日志13→9项均通过、无skip，真实Popen事件7→3＝正常5→1＋变异2不变，少4次启动可信。观测器同脚本单次墙钟1.462399→0.721417秒可复核，仅支持本次少约0.741秒，原清单已限定不代表稳定提速。评审复用匹配的源码与原始证据，未重跑耗时测量、未修改测试、未开始第三批。</p>
+<h2 id="batch3-results">第三批实施结果与复盘（2026-11-26）</h2>
+<p><strong>第三批首次验收：改动与定向/浏览器完成，当时完整unit未通过；后续获批夹具修复与复验见下节。</strong>用户本轮确认第二批评审并明确授权第三批及最终完整unit。代码仅修改原列出的两个测试方法，其他方法/夹具AST一致，产品、前两批成果与CI字节未变；不新增测试方法、通用解析器或执行器。</p>
+<p>新建任务页要求200、新建页标题和本站表单action；trace入口要求302精确跳转到本记录，再验证详情200、执行ID、Trace ID及任务身份。13个就地错误响应反例覆盖登录302/登录200、错误正文、错误记录/Trace/任务及站外跳转；只接受带指定诊断的AssertionError，无关异常不能计作反例成功。原Viewer新建页403保护保留；日志用例实测admin/operator/viewer合法读取，Viewer隐藏正文及敏感值，并在同一内存fixture切换到范围外GROUP后验证operator/viewer的trace及详情均403。</p>
+<p>定向命令：<code>TEST_DATABASE_URL=sqlite:///:memory: CRONPILOT_SCHEDULER_ENABLED=false SKIP_INTEGRATION=1 .venv-py311/bin/python -m unittest tests.test_redesign_sidebar tests.test_job_log_detail_integration -v</code>；23项通过、无失败/错误/skip，Ruff F通过。两处旧宽状态断言均被替换，收益为阻断假阳性，不宣称方法数减少或提速。原Sidebar夹具的注册申请表诊断留在原始日志，不影响这23项结果，不扩修fixture。</p>
+<p>真实Chrome 158.0.8127.88在独立随机端口内存工厂服务中，经有效CSRF真实POST登录operator/viewer，8个场景全部通过：两角色新建页200/403、范围内trace302→本记录详情200、Viewer正文隐藏，以及两角色范围外trace/详情403。检查真实DOM与跳转链，留存6张截图；scheduler为禁用替身、外发阻断，不声称真实JobStore/外联或全站验收。首轮沙箱启动受阻及新目录冲突保留；浏览器第二轮将折叠正文误当可见文字检查失败，第三轮真实点击展开响应区后通过，产品/测试未因此修改。拥有服务已关闭、线程退出、内存engine释放，未操作用户5001服务。</p>
+<p><strong>API夹具修复前完整unit：FAIL（历史记录）。</strong>现行<code>scripts/run_test_gates.py --gates unit</code>完整发现并运行1665项，耗时612.071秒；1639通过、0失败、2错误、24跳过，退出1，runner源码稳定检查未报漂移。跳过为11项显式实时集成与13项缺jq的发布shell测试，不计通过；不安装依赖消除skip，也不代签其它业务层。两项错误位于本轮未修改的API返回协议测试：仅有app_context时调用make_response转换Werkzeug Response，缺request context。两项单独复验同样错误，相关测试与app/decorated.py均匹配开工前SHA。准确ID与完整诊断见归档；不将其归为本批回归，也不越范围修复，整体验收仍受阻。</p>
+<p><a href="../qa/evidence/test-rationalization-batch3-2026-11-26.tar.gz">第三批前后源码、定向/浏览器/完整unit原件及失败记录</a> · <a href="../qa/evidence/test-rationalization-batch3-2026-11-26-manifest.json">归档与逐成员SHA</a>。产物由本轮新建/private/tmp目录生成；开发库仅在验证后以只读方式枚举18张表，未作为fixture或执行DML，不据此声称全库字节不变。</p>
+<p><strong>复盘：允许路由弱断言。</strong>定位：原清单列出的新建页与trace跳转两方法；根因：200/302集合只排除部分错误，未确认业务页面及记录；漏洞：登录跳转、错误200和错记录可假通过；最小修复：仅两方法内精确身份断言、13反例和角色/Scope路径；防护结果：23项及8浏览器场景通过，完整unit如实FAIL；同类排查：已批准两处弱断言全部替换，其余测试/夹具不动，不扩大扫描治理；新增预防：就地反例与精确诊断随同原方法执行，第三方复验上述两个模块即可检出这些假阳性，新增允许响应须同时通过身份断言。</p>
+<p id="batch3-result-review"><strong>第三批结果评审（2026-11-26）：未发现必须调整的问题。</strong>独立核对归档及41个成员SHA、前后源码和原始日志，当前受记录源码与解释器/依赖匹配；差量仅获批两方法，其余方法/夹具保持。新建页200/标题/本站form及trace302精确目标、详情200/执行ID/Trace/任务身份断言有效；反例为新建页4个、trace/详情9个，实际调用同一断言并限定AssertionError及对应诊断，无关异常不计成功。Viewer新建403、授权日志元数据与正文隐藏、两日志入口范围外403均覆盖；原有角色保护保留。浏览器采用真实工厂、POST登录与CSRF，GROUP内授权和另一GROUP拒绝，经真实重定向链、DOM、点击展开及截图支撑8场景，对本批两路由充分，不代签全站或其他后端。完整unit原件支持1665＝1639通过＋2错误＋24跳过；两错误的make_response/request context诊断及独立复验一致，相关文件与开工前SHA相同，属于本批外既有夹具问题。skip精确为任务操作7＋CSRF4＝11项实时集成，以及13项缺jq发布shell；均未计通过。原清单保持最终unit FAIL、整体验收未完成的表述正确。本轮仅评审落库，复用匹配证据，未重跑产品/全量测试、未修复范围外问题。</p>
+<h2 id="api-context-repair">API测试请求上下文夹具修复（2026-11-26）</h2>
+<p><strong>获批修复完成，完整unit门禁PASS；24项skip继续单列。</strong>用户确认第三批评审并明确授权仅修复两项API测试缺请求上下文，不改产品、不安装依赖消除skip。本轮仅在<code>tests/test_api_deal_return.py</code>的两处原make_response调用外增加局部test_request_context及一条说明注释；共享app_context/cleanup、原输入与全部断言、其它五个方法保持。去掉这两个with包装后，整个模块AST与开工前一致；preflight至收尾源码差量仅此测试文件，产品、前三批成果、runner和CI字节未变。</p>
+<p>定向：<code>TEST_DATABASE_URL=sqlite:///:memory: CRONPILOT_SCHEDULER_ENABLED=false SKIP_INTEGRATION=1 .venv-py311/bin/python -m unittest tests.test_api_deal_return -v</code>，7项通过、无skip，Ruff F通过。两项原错误现已执行通过原响应头、状态码及正文断言，未删断言、未mock转换或吞掉异常。</p>
+<p>最终复验：同环境一次执行<code>.venv-py311/bin/python scripts/run_test_gates.py --gates unit --output-dir /private/tmp/cronpilot-api-context-20261126-pipyozam/unit</code>，运行ID <code>76f42f5f-fcc4-405e-839a-9d51c0ce3dc0</code>，1665项发现/运行、1641通过、0失败、0错误、24跳过，606.739秒，退出0；runner源码稳定核对通过。24个跳过的方法ID及原因与上一轮逐项一致：任务操作7＋CSRF4＝11项显式实时集成；发布shell 13项缺jq。skip未计通过，不安装依赖，不以unit门禁PASS声称1665项全部执行通过或代签实时HTTP/发布能力。</p>
+<p><strong>复盘：API测试夹具缺请求上下文。</strong>定位：本文件的两处Werkzeug Response元组转换；根因：Flask.make_response转为Flask响应时读取request.environ，原夹具只push app_context；原测试盲区：在业务断言前抛异常，断言尚未执行；实际最小修复：仅两处局部请求上下文，with结束自动退出，不改变其它用例条件；防护验证：本模块7项和完整unit均通过，所有原断言保留；同类排查：本模块全部7方法核对，其余五方法和共享夹具无需改变，未扩大扫描或改产品；新增预防：在转换点注释说明request.environ前置，两项真实转换及原断言随模块命令常规执行，后续维护保留局部上下文，避免用产品分支或弱化断言规避夹具错误。</p>
+<p><a href="../qa/evidence/test-rationalization-api-context-fix-2026-11-26.tar.gz">API夹具修复前后源码、定向与完整unit原件</a> · <a href="../qa/evidence/test-rationalization-api-context-fix-2026-11-26-manifest.json">归档及逐成员SHA</a>。原失败证据继续保留在第三批归档，本归档复制的旧诊断只作修复前证据，已核对原测试SHA。开发库仅验证后以只读方式枚举18张表，未作fixture或执行DML。没有产品/页面/权限变化，不重启用户服务、不重复浏览器或真实后端验收。</p>
+<p id="api-context-repair-review"><strong>API夹具修复评审（2026-11-26）：未发现必须调整的问题。</strong>核对归档及20个成员SHA、前后源码、当前受记录源码与解释器/依赖，均匹配。已安装Flask的make_response在转换Werkzeug Response时实际读取request.environ，两处局部test_request_context提供正确前置；with自动退出且复用原app_context，不需要改变共享夹具或其它五项。移除两个with包装后整模块AST还原，原参数、响应头/状态码/正文等断言完整保留，没有mock或吞异常；本轮生产、其它测试、runner与CI字节不变。定向7项真实ok；完整unit原生输出与结果一致，1665个不同方法ID，1641通过、24skip、0失败/错误、退出0，源码稳定。24个skip的方法ID和原因与前轮完全一致，精确为任务操作7、CSRF4、缺jq发布shell13；skip未计通过，门禁PASS的表述准确。评审复用匹配原件，未重复运行完整unit、未修改测试或产品；本次仅补记原清单并同步MD，不扩范围。</p>
+<h2 id="execution-method-postmortem">执行方法深度复盘与两项规则补充（2026-11-26，已落实）</h2>
+<p><strong>复盘：执行中存在重复处理、低效等待和方案收益评估不足。</strong>可直接证实的执行问题由Agent承担；早期方案规模的评价须结合当时授权，不能由后续缩围结果反推全部早期工作无必要。用户明确要求的Review、逐批暂停、真实验收和最终完整unit是有效约束，不能归为用户“确认太多”。用户已确认两项补充及必要的历史夹具调整；生效文本仅归属project P06/P-E2，本节保留复盘与确认依据，不作为并行规则。原测试任务继续保持正式结束，24项skip记录不变；未增加执行器、门禁、台账或审批层。</p>
+<h3>1. 事实、代价与责任边界</h3>
+<ol>
+<li><strong>早期方案规模需要结合当时授权评价。</strong>用户最初要求全面分析所有测试与门禁，随后确认正式设计及分批工作；全面审计、冻结、已确认设计和用户要求的复审均有授权背景。后续用户另行要求收敛，才形成最终三批实施范围。早期方案包含严格runner与事件归因，围绕TS4经历rev.2—rev.4补缺，这些是事实；“新增机制的复杂度相对本轮直接收益偏高、应更早比较局部替代方案”是方案选择的专业评价，不能仅凭最终局部落地证明初始审计、冻结或所有复审都属于浪费。应改进收益排序与增量成本说明，不追加历史审计来证明这一判断。依据：会话中的初始全面审计要求、正式设计确认、后续缩围指令及本页原方案存档定位。</li>
+<li><strong>首次契约不够准确。</strong>早期简明清单对Viewer拒绝路径表述不清，未把log:read、正文权限和Scope清楚区分，后续才明确“拒绝新建、允许授权元数据、隐藏正文、范围外拒绝”。权限源实现和已有测试本来可读，首次设计应先确认业务允许什么，再确定断言。此类契约错误会制造真实返工，不能靠更多复审掩盖初稿质量问题。</li>
+<li><strong>等待工具使用失当。</strong>会话工具轨迹中，对同一exec运行单元连续多次使用1秒wait，且多次取无新内容输出；完整unit期间也有频繁尾读和重复播报。P-E3早已要求复用句柄、有界退避和增量信息，这属于未遵守现行规范。短等待增加工具往返和用户阅读负担，但没有完整调用耗时账单，不能计算其占总工时比例。</li>
+<li><strong>读取与复审没有充分复用。</strong>同一轮次或相邻复审中，多次完整读取未变规范、归档和长段结果；大量输出被截断，又触发补读。当前结论、历史方案和多轮“无必须调整问题”段落持续追加，正文越来越长。用户要求的复审必须认真完成，Agent应聚焦本次审查问题和变化，复用已核实且依赖匹配的事实，不将复审自动扩成全量再调查。此项主要是上下文与维护负担，不冒称已测得显著运行时间损失。</li>
+<li><strong>验收准备有可避免错误。</strong>浏览器沙箱拒绝后，重试撞上已存在输出目录；后续在折叠响应区读取可见文字导致脚本失败，再通过真实点击展开完成验收。前者是重试准备遗漏，后者是页面状态假设错误；均不应归为产品故障，也不能通过放宽正文保护断言解决。依据：第三批实施记录及browser-2/browser-3原件。</li>
+<li><strong>必要验证耗时不能一概称为浪费。</strong>两次完整unit分别612.071秒和606.739秒，合计1218.810秒；首次暴露本批外API夹具问题，用户随后另行授权修复，修改后重跑全量符合要求。不能把这约20分19秒全部归入低效，也不能为了提速省掉第二次。改进点是：已知错误、已知待改源码和工具前置应在昂贵门禁前处理；不要求预检穷尽未知错误，也不额外把所有模块先重复跑一遍。</li>
+</ol>
+<p><strong>共同根因：</strong>把“解释得更完整、证据再核一次、设计再细一点”当作默认推进方式，缺少每项动作对用户结果的必要性判断；把已有规范当成资料引用，没有转成启动、复用、等待和停止时的实际选择。现有P-E1～P-E3/T04及<a href="unittest-discovery-minimal-convergence-design-2026-11-25.html#method-postmortem">另一项工作方法复盘</a>已记录类似问题，说明单纯再增加规范数量不能解决执行不遵守的问题。</p>
+<h3>2. 执行依据：直接引用现行规则</h3>
+<p>本草案不另设七条规范、六步流程或逐任务情景清单。行为与流程直接采用既有唯一归属，不重复登记、审批或验收：</p>
+<ul>
+<li><strong>P05/P15与P-E1：</strong>授权、交付及原设计中的唯一执行状态。</li>
+<li><strong>P-E2：</strong>最小调查、决定重开、来源读取复用与独立操作批量执行。</li>
+<li><strong>P-E3：</strong>一次启动、原句柄等待、有界轮询及有信息的进度更新。</li>
+<li><strong>T04：</strong>必需验收、同候选证据复用、依赖变化后的失效判定及结果边界。</li>
+</ul>
+<h3>3. 两项已确认补充的设计说明</h3>
+<p><strong>行动必要性按目的判断。</strong>每项工具行动应服务于已授权交付、源规范要求的验证/清理，或具体待判断问题之一；不要求所有命令都产生新知识。已授权修改、文档生成、资源清理和必需验收，即使目的与预期结果已知，也应按原要求执行；不得以“预计没有新信息”为由跳过。只有调查类行动需要按P-E2说明待判断问题及结果将改变的下一步。本说明不增加行动前填写表格或逐条留痕要求。</p>
+<p><strong>新增机制先比较最小替代。</strong>拟引入通用runner、协议、解析器或证据平台时，应在原方案中简述当前缺口、局部替代、预期收益与引入成本，供已有设计决策使用；不新增审批节点，不要求普通局部实现另写方案。授权与确认条件仍以P05/P15及用户明确指令为准。</p>
+<p><strong>应用与验证边界：</strong>两项已按用户明确确认落入P06/P-E2，生效文字以project规则为唯一来源；AGENTS已有定位适用，不重复追加入口。现行P-E1、P-E3及T04未变，复盘情景不构成另一套清单。新增规则文本按批准差量与原义保全核对；规则专项按下文明确区分历史回放和本次文本验收，不以历史unit或历史CLI代签本次新规则。未新增台账、门禁或未来时间节省承诺。</p>
+<p id="rule-supplements-application"><strong>两项补充落地（2026-11-26）：已完成。</strong>用户确认修订后评审，并明确批准两项规则文字及额外一处最小历史夹具调整。本次仅在project P06增加新增机制的缺口、最小替代、收益与成本说明，在P-E2增加工具行动可服务授权交付、必需验证/清理或调查问题的说明；P-E1/P-E3/T04、其它规则、AGENTS、校验器和pin原字节保持。测试夹具改读既有k3-physical-inputs.tar.gz中的历史mdc，并逐项比对原批准SHA；全部原测试方法及断言AST保持，只新增冻结输入、读取与SHA检查，不增加规则文件或门禁。</p>
+<p><strong>必要验收：</strong>现行规则专项模块44项全部通过、0失败/错误/skip，62.310秒；Ruff F通过。新规则文本与用户确认的准备补丁逐字一致，移除两段后完整project规则还原；去除新增夹具块及两个标准库import后完整旧测试AST还原，源码差量仅两个获批文件。另在拥有临时副本中真实篡改冻结归档成员，夹具按确切坏SHA与原SHA在校验处拒绝，未将无关异常当作成功。文档及范围核对见本批证据，未执行完整unit或重启业务服务。</p>
+<p><strong>固定摘要的适用边界：</strong>11月23日固定摘要用于防止该次批准方案在回放时漂移，不能用作所有未来规则修改的永久准入。原夹具“复制当前规则、要求匹配历史SHA”混用了时间点；现改为复制冻结历史输入。专项中的CLI健康/拒绝回归证明历史校验器保护仍在，不代表本次新增P06/P-E2被旧CLI批准。本次文本验收来自明确授权、准确差量及旧义务保全；直接将当前新规则交给旧CLI仍被拒绝属于其固定范围，不修改旧pin或校验器放行。</p>
+<p><strong>复盘：历史夹具与当前规则耦合。</strong>定位为RepairFixture.setUp复制实时mdc；根因是固定历史批准摘要与实时输入混用；原测试盲区是未独立固定历史规则来源，合法后续修订也会让历史健康例失败；最小修复仅增加冻结归档输入及原SHA核对，原断言不动；防护为44项原专项及真实成员篡改否定校准；同类排查覆盖夹具中的mdc来源与既有AGENTS/README完整后像恢复，前者改读冻结、后者原样保留，未扩大到其它任务；新增预防为夹具每次从批准摘要校验历史规范字节，按原模块命令复验，不再从当前规则推导历史批准。</p>
+<p><a href="../qa/evidence/agent-rule-two-supplements-2026-11-26.tar.gz">本次规则/夹具前后源码、专项与SHA否定校准原件</a> · <a href="../qa/evidence/agent-rule-two-supplements-2026-11-26-manifest.json">逐成员SHA与归档摘要</a>。本次规则落地完成，不提交或发布；原测试精简任务保持关闭，既有1665项unit与24项skip记录作为原批准候选的历史结果，不冒称本次规则差量后的全仓验收。只读核对开发库18张表，不作fixture或DML。</p>
+<section id="mechanism-proportionality-assessment">
+<h3>固定摘要与历史回放机制的必要性结论（2026-11-26，仅评估）</h3>
+<p>以下为退役前评估依据；随后已按用户明确确认的最小清单执行，当前结果见本页退役执行记录。原测试任务及其历史unit结果仍保留，不将历史文件存在视为继续开放旧CLI。</p>
+<p><strong>结论：作为一次规则迁移的专用验收有合理用途；作为本项目长期、默认运行的规则准入明显过重，应从日常流程收敛或退役。</strong>需要保留的是批准依据、当前约束的有效性、证据可追溯和安全资源边界，并非这整套固定旧全文/旧集合/旧计划的协议。上次夹具修复解决了时间点混用，技术上正确，但没有证明整个历史框架值得长期维护；不应把“修好可运行”当成“必须继续保留”。本结论不反推当年批准迁移的全部验收无必要。</p>
+<p><strong>依据与限度：</strong>当前专用脚本533行、测试964行、44个方法，固定9个规范文件及241个历史文件；最近规则专项一次运行62.310秒。规模及单次耗时不是单独判废标准，但其主要对象是已结束的历史规则变更。代码引用搜索只发现该脚本、对应测试及tests/README，未见产品运行调用；单元门禁和CI通过test_*.py自动发现它，因此历史专项会随日常完整unit运行。固定SHA可检出字节变化，不能判定规则语义正确；同仓库内代码、输入与摘要并不构成独立的人为批准证明。现有明确确认与变更审查不能被摘要替代。本次未重跑专项或审计其它测试。</p>
+<ul>
+<li><strong>必须保留的目标与保护：</strong>明确用户授权、可审查差量及版本定位；仍适用规则的关键约束与必要验证；已有证据/失败原件及其索引。只要历史工具仍可执行，其新/拥有输出目录、拒绝覆写旧证据和清理边界必须保留。无需因此保留每条旧关键词断言或每个测试名称。</li>
+<li><strong>可以简化：</strong>常规规则修改以授权记录、Git差量和必要语义核对为主，不要求匹配旧日期全文。历史档案保存现有归档/清单即可；按需读取、复验或恢复时校验相关原件，不让普通业务unit反复校验整套历史。日常自动发现中的历史专项可移为按需历史复验；这不是取消现行安全或业务验收，也不新增门禁。</li>
+<li><strong>可以从现行流程删除或下线：</strong>把实时规则绑定旧批准全文/集合的准入要求，以及README中直接对当前工作区执行旧批准计划、容易被理解为现行通用验收的入口。若该历史校验器不再作为维护工具，对应专用脚本、旧计划/overlay处理代码和仅保护它的测试可一起归档退役；旧归档与原始记录不删。不得只删SHA拒绝条件、保留旧“审批校验器”并让任意新内容返回PASS。44个方法不能仅凭数量整包判为无效，删除前须确认仍需的保护点已有承接。</li>
+</ul>
+<p><strong>推荐取舍：</strong>保留历史记录，停止将历史批准协议当日常规则门禁；优先退出默认unit中的整套历史回放，保留少量当前约束/安全工具保护所需的验证，不再扩建摘要链或历史批准框架。具体保留哪几个测试、如何移除入口属于后续获批差量，本次不给新增迁移项目、审批或自动化方案。</p>
+<p><strong>执行边界：</strong>仅形成必要性结论，未修改规则、测试、校验器、pin、README、CI或历史原件；未删除文件，未启动测试或业务服务，原测试任务保持结束。已生效P06/P-E2两项补充不受本次评估影响。</p>
+</section>
+<section id="minimal-retirement-checklist">
+<h3>固定摘要与历史回放最小退役清单（2026-11-26，已实施并验收）</h3>
+<p><strong>推荐差量：退役旧CLI；旧44项中迁移保留1项、合并0项、下线43项。</strong>保留项进入已有UI测试模块，不保留RepairFixture或另建历史执行器；43项与其被测的旧协议实现一起下线，不将旧工具放宽为任意输入PASS。原业务测试、安全规范、P06/P-E2补充和24项skip历史记录不变。本清单只规划本机制退役，不重开已结束的测试精简任务。</p>
+<h4>1. 具体文件与入口处置</h4>
+<ul>
+<li><code>scripts/verify_agent_rule_repair.py</code>：在完整归档当前源码后，从现行源码删除，退出CLI；不留exit 0兼容壳、不新增替代CLI。其旧plan、全文/集合pin、overlay解释、历史映射、快照与输出管理实现一并退役，不能只删拒绝分支。旧命令不再是当前工作区验收入口。</li>
+<li><code>tests/test_agent_rule_repair.py</code>：先承接下列1项，再归档并删除该模块及其历史夹具；44个旧方法ID均退出原模块。单元发现器和CI配置保持不变，由原test_*.py发现自然反映删除；不得用skip、筛选名单或修改发现器隐藏旧测试。</li>
+<li><code>tests/test_check_ui_contract.py</code>：将旧<code>TestRuleContracts</code>中的<code>test_existing_ui_guard_real_positive_and_negatives()</code>迁入现有<code>TestLegacyClassDetection</code>类，方法名和原4个输入/期望保持。直接调用现行<code>check_legacy_classes</code>，不继承RepairFixture、不导入旧audit、不读取历史归档。这里保留的是现行函数的返回契约：合法cp-page输入返回空列表，三种legacy token均产生非空结果且首项type为legacy-class；已有具体detail/行号/前缀反例全部不动。无需强行合并到四个旧方法而扩大diff。</li>
+<li><code>tests/README.md</code>：仅替换“Agent规则五项修复复验”一节，撤下旧CLI与旧测试模块的现行可执行命令，保留历史设计/证据定位并明确已退役、不得用于判定当前规则获批；不追加另一套操作流程。其它现行命令和未验能力不变。</li>
+<li><code>AGENTS.md</code>：仅调整“五项审查修复与当前有效映射”和“RV1/RV2范围修订与规范整合”两个历史专项段落，将旧迁移映射/pin限定为历史溯源，不再作为当前规则修改准入。保留旧危险reproduce脚本禁止在真实仓库执行、历史原件不可覆写的警示；P05及现行安全/验收义务不变。不新建规则文件，不修改其它mdc。</li>
+<li>删除前按既有要求，只在<code>doc/_pending_sync/已合并补丁记录.md</code>登记上述两个完整删除路径、退役理由与对应归档/SHA；本页及生成MD、既有双索引同步状态。不删现有历史文档或索引，不改旧台账、overlay、pin或已归档版本。</li>
+</ul>
+<h4>2. 44项逐项处置</h4>
+<p>以下为源码符号清单，七组共44项：保留迁移1、合并0、下线43。下线项未被判成“原测试无效”：它们保护的历史审批/校验器职责不再属于现行维护。完整方法源码及原始诊断归档保留，不在本清单重写旧测试。</p>
+<details><summary><code>TestOutputSafety</code>：9项</summary><p>9项均下线：保护旧CLI的输出、覆盖、并发及异常边界；CLI同时删除后该写入能力消失，不迁成通用框架。</p><ol><li><code>test_new_empty_two_runs_independent()</code> — 下线并归档</li><li><code>test_historical_writable_and_new_child_rejected_before_write()</code> — 下线并归档</li><li><code>test_files_nonempty_inputs_and_symlinks()</code> — 下线并归档</li><li><code>test_same_output_concurrent_and_retry_never_overwrites()</code> — 下线并归档</li><li><code>test_manifest_tamper_cannot_bypass_history()</code> — 下线并归档</li><li><code>test_internal_exception_is_error_not_negative_pass()</code> — 下线并归档</li><li><code>test_real_output_collision_and_input_change_error()</code> — 下线并归档</li><li><code>test_real_read_failure_is_error()</code> — 下线并归档</li><li><code>test_disabled_history_and_nonempty_guards_are_detected()</code> — 下线并归档</li></ol></details><details><summary><code>TestRuleContracts</code>：7项</summary><p>1项迁移保留、6项下线：保留直接调用现行UI检查器的正反例，其余为旧规则迁移、关键词、overlay或专用解析器契约。</p><ol><li><code>test_final_candidate_full_cli()</code> — 下线并归档</li><li><code>test_rule_deletions_mandatory_scope_build_and_owners()</code> — 下线并归档</li><li><code>test_overlay_bad_sources_body_targets_aliases_and_missing_clauses()</code> — 下线并归档</li><li><code>test_immutable_missing_bytes_and_subobligation_targets()</code> — 下线并归档</li><li><code>test_empty_body_duplicate_owner_and_unique_url_loss()</code> — 下线并归档</li><li><code>test_heading_body_and_fenced_fake_ids()</code> — 下线并归档</li><li><code>test_existing_ui_guard_real_positive_and_negatives()</code> — 迁移保留至现有UI模块</li></ol></details><details><summary><code>TestRevisionEntries</code>：4项</summary><p>4项均下线：旧批准全文、旧计划及附件pin协议随CLI退出；人工明确授权与P05审查保持。</p><ol><li><code>test_exact_approved_images_positive()</code> — 下线并归档</li><li><code>test_empty_boundary_deletion_and_unapproved_append()</code> — 下线并归档</li><li><code>test_required_plan_and_tamper_cannot_self_approve()</code> — 下线并归档</li><li><code>test_reviewed_postimage_attachment_is_pinned()</code> — 下线并归档</li></ol></details><details><summary><code>TestNormativeInventory</code>：5项</summary><p>5项均下线：旧固定规范集合、运行期快照和相应变异校准随CLI退出；不是取消其它工具各自的输入稳定性义务。</p><ol><li><code>test_unregistered_top_nested_hidden_suffix_and_guidance()</code> — 下线并归档</li><li><code>test_initial_rename_missing_and_types_are_not_pass()</code> — 下线并归档</li><li><code>test_late_addition_uses_fixed_view_and_errors()</code> — 下线并归档</li><li><code>test_runtime_delete_rename_type_and_byte_changes_error()</code> — 下线并归档</li><li><code>test_disabling_set_guard_and_final_rescan_is_detected()</code> — 下线并归档</li></ol></details><details><summary><code>TestApprovedIntegration</code>：5项</summary><p>5项均下线：历史T-EDIT/README精确后像、历史集合及该CLI的原工作区输出保护随整体退役；当前源规范内容不变。</p><ol><li><code>test_tedit_exact_append_preserved_not_globally_editable()</code> — 下线并归档</li><li><code>test_parallel_readme_sections_cannot_disappear_or_reorder()</code> — 下线并归档</li><li><code>test_clone_cannot_output_into_original_workspace()</code> — 下线并归档</li><li><code>test_original_workspace_case_alias_rejected()</code> — 下线并归档</li><li><code>test_history_content_and_members_are_immutable()</code> — 下线并归档</li></ol></details><details><summary><code>TestOverlaySourceBinding</code>：5项</summary><p>5项均下线：旧overlay路径、父摘要、消费来源及对应变异只服务旧校验器；历史overlay原件继续保留。</p><ol><li><code>test_canonical_actual_consumption_and_independent_runs()</code> — 下线并归档</li><li><code>test_alternative_paths_even_identical_bytes_rejected_before_write()</code> — 下线并归档</li><li><code>test_canonical_unapproved_review_fields_fail_fixed_parent()</code> — 下线并归档</li><li><code>test_consumption_hash_guard_independently_calibrated()</code> — 下线并归档</li><li><code>test_overlay_drift_and_disabled_path_guard_calibration()</code> — 下线并归档</li></ol></details><details><summary><code>TestAuthoritySnapshotConsistency</code>：9项</summary><p>9项均下线：旧校验器的元数据采集、解析、不可变快照、并发漂移及独立变异机制一起退出，不修改其它运行器。</p><ol><li><code>test_owned_hash_parse_bytes_and_nested_immutability()</code> — 下线并归档</li><li><code>test_initial_invalid_metadata_and_types_cli()</code> — 下线并归档</li><li><code>test_loader_to_collect_persistent_drift_all_metadata()</code> — 下线并归档</li><li><code>test_analysis_and_final_reads_observe_metadata_not_cached()</code> — 下线并归档</li><li><code>test_parse_does_not_reread_mutated_disk_after_acquisition()</code> — 下线并归档</li><li><code>test_capture_and_snapshot_guard_calibration_without_masking()</code> — 下线并归档</li><li><code>test_cached_end_observation_mutant_and_unrelated_error()</code> — 下线并归档</li><li><code>test_hash_parse_split_mutant_is_detected_at_actual_parse_boundary()</code> — 下线并归档</li><li><code>test_read_during_acquisition_metadata_changes_are_errors()</code> — 下线并归档</li></ol></details>
+<h4>3. 保护点如何承接</h4>
+<ul>
+<li><strong>现行UI保护：</strong>保留的1项原样迁入已有轻量类，原4个输入与返回type断言真实执行；其余现有UI测试和产品检查器不变。这是唯一需要迁移的旧测试行为。</li>
+<li><strong>规则内容与批准：</strong>保留现行规则原字节（仅AGENTS历史路由按上述撤下），当前规则改动继续依P05/P06/P-E1及用户确认审查。旧R1/R2/R3/R5的精确历史措辞和迁移映射自动证明随工具退出，不新增关键词检查器；现有build、lint、smoke、UI等业务门禁继续原样执行，但不能宣称它们等价验证了旧迁移文字。</li>
+<li><strong>文件与资源安全：</strong>旧CLI及其可写实现全部退出，9项输出安全及其它旧资源场景随之下线；不把安全分支删掉后继续开放旧CLI。其它工具独立的资源、隔离、清理与源码稳定保护不在本次变更中，未声称由它们自动承接本CLI的全部向量。若实施时发现旧audit有额外现行消费者，先停止相关删除并报告，不静默扩大迁移。</li>
+<li><strong>历史完整性：</strong>当前脚本/44项完整测试及夹具在删除前按原相对路径归入一份现有证据规范下的归档，附源文件及逐成员SHA，读取回验一致后才删；旧历史目录、原归档、manifest、迁移账与失败原件全部原字节保留。历史源代码只作溯源，不因保留归档而继续默认执行，也不提供自动恢复/回放工具。</li>
+</ul>
+<h4>4. 同一批准内两步执行及必要验收</h4>
+<p>以下保留用户已确认的实施步骤；实际执行按同一批准先承接/归档、再撤入口并删除，结果见本节执行记录，未增加逐步审批。</p>
+<ol>
+<li><strong>先承接、后删除。</strong>记录实施起点的相关源码和实际测试集合；核对仍为本清单44项。将UI方法迁入既有类，确认原方法的参数/操作/断言保全，运行<code>PYTHONDONTWRITEBYTECODE=1 .venv-py311/bin/python -m unittest tests.test_check_ui_contract -v</code>，全部通过、无新增skip；新测试不依赖旧模块/归档。完成当前两份退役源代码归档、逐成员回读与删除登记。已有44项通过原件可按T04匹配复用，不为删除再次跑历史专项。源码或方法集合与本清单不符时报告差异，不套用旧数量强删。</li>
+<li><strong>一次完成撤下与最终验证。</strong>修改两处当前入口文档，删除旧CLI/测试模块；以rg及AST核对现行scripts/tests/AGENTS/README/CI无运行调用或import残留，明确历史设计与证据不算现行调用。运行<code>.venv-py311/bin/python -m unittest tests.test_testing_documentation -v</code>及目标UI模块Ruff F。然后按原README执行一次现行<code>scripts/run_test_gates.py --gates unit</code>，显式内存数据库、关闭scheduler、SKIP_INTEGRATION=1、新/空文档树外输出目录；只有源/依赖改变或失败才重跑，不新增门禁。</li>
+</ol>
+<p><strong>源码收集器的现有约束：</strong>两个拟删文件均受Git跟踪，现有test_preflight按git ls-files读取文件，未暂存删除会被判为source_missing_or_symlink。实施时只对这两个已批准删除路径作精确暂存，使原门禁正确识别删除；不暂存其它工作、不改收集器、不commit/push。若这两个路径已有他人暂存差量，不覆盖并报告。该索引操作已获用户明确确认并完成；当前仅两处删除已暂存，UI迁移、入口文档等其余变更未暂存，未commit/push。完整unit验证的是当前工作树，不是仅两处删除的暂存树；不得把本结果代签未来不完整的提交。</p>
+<p><strong>最终验收判据：</strong>默认发现集合应等于实施前实际集合减旧模块44项、加迁移UI项1，净减43个方法；旧CLI和旧模块不再被发现/导入/调用，unit退出0、无失败/错误，源码前后稳定。若起点仍为1665项，预期1622项；不能把历史1665强当当前基线。24项原skip按ID/原因独立核对，同环境应保持，未计通过；不装依赖消除skip。当前规则、产品及其它测试非批准部分字节保持，UI四个原向量通过，旧证据与归档回读一致；标准文档同步、双索引、链接、术语、pending和diff检查通过。按原测试规范只读核对开发库表清单，不将其作为fixture。本次无产品/页面/后端变化，不做服务重启、业务浏览器或真实数据库扩验；未来unit属退役差量验收，不重开原测试任务。</p>
+<h4>5. 收益与风险界限</h4>
+<p>确定收益是旧44项的默认历史夹具/CLI链退出，保留1项轻量UI契约，净减43个方法和两个现行专用文件；不声称少测43个业务场景，也不承诺固定节省62秒。主要风险是漏掉现行消费者、误删UI保护或误写历史，以上承接/引用/归档检查用于拦截；验证不满足就不标完成，仅撤回本次有归属差量，禁止整工作区reset或刷新历史pin求绿。回退源码可用本次归档，不因此自动恢复旧CLI为日常批准门禁。</p>
+<p id="retirement-execution"><strong>退役执行状态（2026-11-26）：已完成，必要验收PASS。</strong>用户明确确认最小清单及仅精确暂存两处删除，不新增规则文件/治理层/门禁，不提交/push或重启服务。现行旧CLI与原测试模块已归档、回读并登记后删除；保留UI方法已原样迁入现有TestLegacyClassDetection，原4输入/期望及原方法AST不变，其余UI模块AST保持。默认发现1665→1622，实际执行ID集合精确等于旧集合减旧44项、加迁移1项；43项历史协议测试随其唯一被测工具一起退役，未删仍运行工具的安全分支。</p>
+<p><strong>验收结果：</strong>UI模块34项通过、无skip；当前文档引用2项通过；Ruff F通过。完整unit仅运行一次，run_id <code>3c3ef5bf-fb05-4a62-a87f-e19b4b24581e</code>，1622项发现/运行，1598通过、24跳过、0失败、0错误，退出0，554.502秒；执行集合无遗漏/额外项，源码前后稳定。24个skip的ID与原因与既有原件完全一致：任务操作7＋CSRF4＝11项显式实时集成，发布shell13项缺jq；未计通过、未安装依赖。此次只接受退役差量及当前Python unit，不代签其它专题的HTTP/浏览器/后端/发布能力。</p>
+<p><strong>保全与边界：</strong>源代码归档按原相对路径保留旧CLI及全部44项/夹具，成员SHA与删除前原件一致；241份旧历史文件仍匹配其既有记录，旧plan/overlay/pin未动。暂存区只有两个批准删除，其他索引条目保持；UI、README、AGENTS和文档等仍为未暂存差量，无commit/push。源码差量仅为这两个删除、UI迁移及AGENTS历史路由；README只替换指定历史专项节，mdc/产品/运行器/CI及其它测试不变。开发库仅只读枚举18张表，未作fixture或DML。后续无自动恢复CLI或追加治理动作。</p>
+<p><strong>实际收益与复盘：</strong>旧历史协议进入默认业务unit，曾使合法规则修订触发旧摘要冲突，处理收益与维护成本不相称；本次将保留的现行UI契约与旧协议分开，活动源码退出两个专用文件、默认方法净减43，历史字节仍可溯源。原防护盲区是将“历史工具正确性”和“现行产品保护”混在同一重夹具；同类核对仅限旧CLI消费者、44方法及入口，确认唯一UI承接后未扩到其它工具。新增预防为保留UI用例独立于历史fixture、README/AGENTS明确旧协议退役；第三方按本节当前UI模块与既有unit入口复验，不再维护替代批准器。554.502秒是本次全量实测，不以不同候选的历史时差承诺固定提速。</p>
+<p><a href="../qa/evidence/agent-rule-retirement-2026-11-26-source.tar.gz">删除前原路径源码归档</a> · <a href="../qa/evidence/agent-rule-retirement-2026-11-26-source-manifest.json">源码逐成员SHA</a> · <a href="../qa/evidence/agent-rule-retirement-2026-11-26-evidence.tar.gz">定向/完整unit、精确ID差量、索引和历史保全原件</a> · <a href="../qa/evidence/agent-rule-retirement-2026-11-26-manifest.json">执行归档及逐成员SHA</a>。文档检查随本次收尾完成，未重启业务服务。</p>
+<p id="minimal-retirement-review"><strong>最小退役实施结果评审（2026-11-26）：未发现必须调整的问题。</strong>原清单评审后，本次独立复核源码归档与37个执行证据成员SHA、当前完整源码集合/模式及运行时，均匹配；两个退役文件不存在，现行引用/import消费者已退出。UI原方法AST完全相同，4个输入/期望及type断言保留，去掉迁移方法后目标模块AST与原件一致，无历史夹具依赖。实际执行ID集合精确为1665减旧44加迁移1，共1622个不同方法；原生日志支持1598通过、24skip、0失败/错误、退出0，24项ID/原因与前轮完全一致（任务操作7、CSRF4、缺jq发布13），未计通过。两处删除精确暂存，其他索引条目与实施前相同；AGENTS/README仅批准段落变化，241份旧历史文件及原路径源码归档回读一致。保全、安全退出和完整工作树验收成立；本结果不代签仅含删除的暂存树或其它专题能力。本轮只更新原评审记录和生成MD，未提交/push、未启动专项或完整unit、未重启业务服务。</p>
+</section>
+<div id="execution-method-draft-review">
+<p><strong>执行方法草案评审记录（2026-11-26）：修订后复审未发现必须调整的问题。</strong>三项问题已解决：重复清单改为现行条款引用及两项补充，行动目的覆盖授权交付和必需验证/清理，早期方案归因区分授权事实与专业判断。未发现与P-E1～P-E3/T04的实质冲突；补充嵌入既有决策，不新增必填材料、审批或验收。以下保留修订前的三项历史意见，其章节编号不作为当前执行清单；本结论不表示草案已获用户批准或已修改生效规则。</p>
+<ol>
+<li><strong>消除并行规范重复。</strong>§2七条、§3六步、§4七个情景反复展开唯一状态、调查重开、证据复用、等待及收尾，与P-E1～P-E3/T04已存在义务高度重叠。“不新增治理层”的声明不足以消除实际阅读/执行负担。应保留事实复盘，将规范压缩为现行条款引用与确有必要的差量说明；情景只作解释，不能变成逐任务登记/验收的另一套清单。</li>
+<li><strong>修正每个命令必须解决未知的绝对表述。</strong>§2第3条“不能说明就不执行”未覆盖已授权修改、清理、文档生成及已明确要求的验收；这些行动可以目的和结果已知，仍须执行。应改为每项行动对应授权交付、必需验证/清理或具体待判断问题之一；不得以预计没有新信息为由跳过P15/T04等源规范必需义务。</li>
+<li><strong>收窄早期过度设计的事实归因。</strong>§1第1条省略了用户最初要求全面分析所有测试与门禁的授权背景，并用最终三批局部落地支撑早期“问题选大了”，有范围收敛后倒推原审计无必要的风险。应区分全面审计、已确认设计、后续缩围及新增机制的收益评估；“新增机制与当前收益不成比例”可作为专业判断，不能据此把初始审计/冻结/所有复审一并算作拖沓。仅澄清结论边界，不追加历史审计。短轮询、截断补读和浏览器准备错误的归因及必要完整unit成本的区分可以保留。</li>
+</ol>
+<p>本次仅修改三项草案问题：压缩重复规范、修正行动必要性表述、收窄早期方案归因。AGENTS/.mdc、产品、测试、旧验收原件及已关闭任务状态保持；不升版、不新增治理层、不重跑完整unit。</p>
+</div>
+<h2 id="execution">原测试精简关闭记录</h2>
+<p>本段为原任务关闭时状态；后续独立规则补充与历史机制退役分别以本页相应实施记录为准，原任务未重开。</p>
+<p>需求：测试与门禁精简；设计：原简明清单，不升版。用户2026-11-26确认API夹具修复评审，并明确要求完成清单收尾、汇总三批实际收益与最终验收、24项skip单列、不扩范围。当前：本轮约定工作已完成并收尾，三批实施与API最小夹具修复评审均确认；最终完整unit门禁PASS（1641通过、24skip、无失败/错误），24项skip不计通过。证据：各批及API修复的四份既有归档，历史FAIL保留；收益与限制见收尾汇总。本轮无新增代码改动、未完成实施或阻塞；无后续实施动作，未执行的24项不推定为新增授权。工作区归属仅本页/生成MD及既有双索引状态文字，不提交、不处理他人差量。</p>
+<p id="doc-checks">2026-11-26本轮：双索引完整性、4项结构自测、链接、术语、pending及diff检查通过，同名MD由HTML生成；最终HTML/MD同步输出及归档逐成员核对见修复证据。产品字节未变，未重启用户服务；24项skip未计通过。</p>
+<footer><a href="test-and-gate-rationalization-design-2026-11-16.md">Markdown版</a> · <a href="../index.html">文档索引</a></footer>
+</main></body></html>

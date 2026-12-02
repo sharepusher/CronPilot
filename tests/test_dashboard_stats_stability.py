@@ -96,28 +96,26 @@ class TestDashboardStatsStability(unittest.TestCase):
             sess['role'] = 'admin'
             sess['group_ids'] = []
 
-    def _get_v2_dashboard(self, **params):
-        """Fetch the v2 dashboard and return the rendered HTML."""
-        with self.client.session_transaction() as sess:
-            sess['ui_version'] = 'v2'
+    def _get_dashboard(self, **params):
+        """Fetch the Redesign dashboard and return the rendered HTML."""
         return self.client.get('/cron_list', query_string=params)
 
     def test_total_task_count_stable_across_status_filter(self):
         """metrics.total should be the same regardless of ?status= param."""
         self._login_as_seed()
-        resp_all = self._get_v2_dashboard()
+        resp_all = self._get_dashboard()
         self.assertEqual(resp_all.status_code, 200)
 
-        resp_running = self._get_v2_dashboard(status='1')
+        resp_running = self._get_dashboard(status='1')
         self.assertEqual(resp_running.status_code, 200)
 
-        resp_paused = self._get_v2_dashboard(status='0')
+        resp_paused = self._get_dashboard(status='0')
         self.assertEqual(resp_paused.status_code, 200)
 
     def test_stat_line_shows_status_and_attention_only(self):
         """标题保留状态/风险，不重复展示总任务数或今日失败。"""
         self._login_as_seed()
-        resp = self._get_v2_dashboard()
+        resp = self._get_dashboard()
         self.assertEqual(resp.status_code, 200)
         html = resp.get_data(as_text=True)
         # Seed: 3 running + 2 paused
@@ -137,8 +135,6 @@ class TestDashboardStatsStability(unittest.TestCase):
     def test_partial_stats_include_running_and_paused(self):
         """AJAX partial stats 须带 running/paused，且口径不受 status 筛选影响。"""
         self._login_as_seed()
-        with self.client.session_transaction() as sess:
-            sess['ui_version'] = 'v2'
         resp = self.client.get('/cron_list', query_string={'partial': '1', 'status': '0'})
         self.assertEqual(resp.status_code, 200)
         data = resp.get_json()
@@ -149,10 +145,10 @@ class TestDashboardStatsStability(unittest.TestCase):
     def test_stats_stable_with_search_filter(self):
         """Stats should not change when task_name search is applied."""
         self._login_as_seed()
-        resp_all = self._get_v2_dashboard()
+        resp_all = self._get_dashboard()
         self.assertEqual(resp_all.status_code, 200)
 
-        resp_search = self._get_v2_dashboard(task_name='running_1')
+        resp_search = self._get_dashboard(task_name='running_1')
         self.assertEqual(resp_search.status_code, 200)
 
     def test_scope_filters_exclude_display_filters(self):
@@ -172,7 +168,7 @@ class TestDashboardStatsStability(unittest.TestCase):
             {'status': '0', 'health': 'overdue'},
         ]
         for params in combos:
-            resp = self._get_v2_dashboard(**params)
+            resp = self._get_dashboard(**params)
             self.assertEqual(
                 resp.status_code, 200,
                 'Failed for params: %s' % params,

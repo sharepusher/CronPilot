@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""OPT-P1-17: Test AJAX partial refresh for v2 dashboard filters."""
+"""OPT-P1-17: Test AJAX partial refresh for Redesign dashboard filters."""
 import json
 import os
 import sys
@@ -36,11 +36,6 @@ def _make_app():
     app.register_blueprint(main_blueprint)
     from app.rbac import rbac as rbac_blueprint
     app.register_blueprint(rbac_blueprint)
-
-    @app.before_request
-    def _set_ui_version():
-        from flask import g as _g
-        _g.ui_version = 'v2'
 
     return app, db
 

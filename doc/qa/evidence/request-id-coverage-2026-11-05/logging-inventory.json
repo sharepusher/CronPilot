@@ -1,0 +1,950 @@
+{
+  "scope": "AST application logger calls using logging/logger/_logger/_log/log/current_app.logger or receiver ending .logger; no runtime business calls; third-party/server handlers excluded",
+  "callsite_count": 98,
+  "file_count": 17,
+  "source_sha256": {
+    "app/__init__.py": "f2ece729097a7ac7468cc8faad3d344f70b56791e5c2cbe987204cd8b635d9fc",
+    "app/api/__init__.py": "c8a9c90c3b92183f96894cd6bd364885bfbf4f21b328b712a15aae23f979a2ee",
+    "app/common/functions.py": "66eba59dc6437e999f37dc7a10822b2e6de4336424dedaacf641816c8f8da80d",
+    "app/crons.py": "9718a54f892db6052b517948f6b1e8d041ee78627c8ef9e324fcb8633d6bd166",
+    "app/decorated.py": "1e12a4d99ea4c7273d54e82a1d00ea31e93565baee6096e6f822f1e067fe86f4",
+    "app/main/errors.py": "390112eddb11d41480961432420fd8ce7ea1b090dadb1690129a9fc8d2e4e3c9",
+    "app/main/views.py": "08a1fcf37c6298f7cc7866861d887ee44bec09bef1bdbcf50ca465a2d88f14ed",
+    "app/rbac/__init__.py": "90e9ba97af5ff74f02f25d29f738f0ccb07ab257c979902de4503c8bd4611bc6",
+    "app/rbac/context.py": "e18cd11a8ecedf711e4a2abcaa2f1c061f4c33c33a398287212a4fa3c2fcd61d",
+    "app/rbac/services.py": "7bb2848cd1ca6790a6126c81636e7ddebac874c3c6286fa2b491cb24757c7dcc",
+    "app/rbac/views.py": "e5297cbb1b5db7cf7e3cf956e3acb876fb4b150a536f0c3f029ad3fe0ded729d",
+    "app/services/cron_edit_apply.py": "bf31c194c8723f0f1e536c0051423041370598a795a0fdfec2958a2f88185749",
+    "app/services/cron_edit_concurrency.py": "eb635deb4269de9063bad2fcf3f2a73cfb88c56a18790f7a48058355fb4a7bec",
+    "app/services/cron_service.py": "22626a567dba0272fe117693ff7b26eabd6acd910399f3a7e21dd80faec8a731",
+    "app/services/cron_status_apply.py": "d0abaae60bb85b95741df1fe4b7683a4cb131040a2d814910b4930c1c8cf7fbf",
+    "app/services/operation_log_service.py": "a0c757128b05786caf962e50362425564024999153865fbc642ccf745de3fa57",
+    "app/services/sqlite_write_boundary.py": "01fe00314e7fb1dd3b1da1cbc991ac4afafab34705c6a14ed8fe9d672b71ff72"
+  },
+  "rows": [
+    {
+      "source": "app/__init__.py",
+      "line": 80,
+      "level": "error",
+      "receiver": "logging.getLogger('cronpilot.init')",
+      "message_source": "'cron_check() failed during startup — scheduler reconciliation incomplete'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/api/__init__.py",
+      "line": 69,
+      "level": "error",
+      "receiver": "logger",
+      "message_source": "'API token guard: failed to read config, denying request'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/api/__init__.py",
+      "line": 150,
+      "level": "warning",
+      "receiver": "logger",
+      "message_source": "'user token resolution failed'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/api/__init__.py",
+      "line": 202,
+      "level": "warning",
+      "receiver": "logger",
+      "message_source": "'api deny audit write failed'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/common/functions.py",
+      "line": 153,
+      "level": "info",
+      "receiver": "current_app.logger",
+      "message_source": "req.json()",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/common/functions.py",
+      "line": 163,
+      "level": "error",
+      "receiver": "current_app.logger",
+      "message_source": "'web_hook有误'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/common/functions.py",
+      "line": 207,
+      "level": "info",
+      "receiver": "current_app.logger",
+      "message_source": "'dingding response: %s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/common/functions.py",
+      "line": 69,
+      "level": "error",
+      "receiver": "current_app.logger",
+      "message_source": "'推送有BUG【%s】' % str(e)",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/common/functions.py",
+      "line": 173,
+      "level": "error",
+      "receiver": "current_app.logger",
+      "message_source": "'web_hook请求有误:%s' % str(e)",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/common/functions.py",
+      "line": 185,
+      "level": "error",
+      "receiver": "current_app.logger",
+      "message_source": "'钉钉通知提醒未设置'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/common/functions.py",
+      "line": 209,
+      "level": "exception",
+      "receiver": "current_app.logger",
+      "message_source": "f'钉钉发送通知报错了:{str(e)}'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/common/functions.py",
+      "line": 248,
+      "level": "info",
+      "receiver": "_logger",
+      "message_source": "'scheduled execution suppressed by redis lock'",
+      "events": [
+        "cron.suppressed.redis_lock"
+      ],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/crons.py",
+      "line": 249,
+      "level": "info",
+      "receiver": "current_app.logger",
+      "message_source": "'cron_do start'",
+      "events": [
+        "cron.start"
+      ],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/crons.py",
+      "line": 763,
+      "level": "info",
+      "receiver": "current_app.logger",
+      "message_source": "'job log retention sweep skipped: automatic deletion is disabled'",
+      "events": [
+        "cron.job_log_retention.disabled"
+      ],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/crons.py",
+      "line": 188,
+      "level": "exception",
+      "receiver": "current_app.logger",
+      "message_source": "'health update failed'",
+      "events": [
+        "health.update_failed"
+      ],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/crons.py",
+      "line": 314,
+      "level": "error",
+      "receiver": "current_app.logger",
+      "message_source": "'ORPHAN_JOB: scheduler has cron_%s but cron_infos record missing. Likely legacy cron_del residue. Action: remove from cron.sqlite.'",
+      "events": [
+        "cron.orphan_detected"
+      ],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/crons.py",
+      "line": 620,
+      "level": "error",
+      "receiver": "current_app.logger",
+      "message_source": "'cron_do fatal exception'",
+      "events": [
+        "cron.fatal"
+      ],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/crons.py",
+      "line": 702,
+      "level": "warning",
+      "receiver": "current_app.logger",
+      "message_source": "'reconciliation complete: %d orphan task(s) detected, no auto-retire — manual action required'",
+      "events": [
+        "cron_check.orphan_summary"
+      ],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/crons.py",
+      "line": 747,
+      "level": "error",
+      "receiver": "current_app.logger",
+      "message_source": "'cron_check exception'",
+      "events": [
+        "cron_check.exception"
+      ],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/crons.py",
+      "line": 782,
+      "level": "error",
+      "receiver": "current_app.logger",
+      "message_source": "'cron_del_operation_log exception'",
+      "events": [
+        "cron_del_operation_log.exception"
+      ],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/crons.py",
+      "line": 336,
+      "level": "warning",
+      "receiver": "current_app.logger",
+      "message_source": "'cron url missing'",
+      "events": [
+        "cron.url_missing"
+      ],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/crons.py",
+      "line": 721,
+      "level": "warning",
+      "receiver": "current_app.logger",
+      "message_source": "'ghost job detected: %s (task=%s, status=-1) — removing from scheduler'",
+      "events": [
+        "cron_check.ghost"
+      ],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/crons.py",
+      "line": 352,
+      "level": "warning",
+      "receiver": "current_app.logger",
+      "message_source": "'cron url invalid scheme'",
+      "events": [
+        "cron.url_invalid"
+      ],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/crons.py",
+      "line": 686,
+      "level": "warning",
+      "receiver": "current_app.logger",
+      "message_source": "'orphan task detected: cron_%s (%s) — not in JobStore, manual action required'",
+      "events": [
+        "cron_check.orphan"
+      ],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/crons.py",
+      "line": 732,
+      "level": "warning",
+      "receiver": "current_app.logger",
+      "message_source": "'stale scheduler entry: %s — no matching cron_infos record, manual action required'",
+      "events": [
+        "cron_check.stale"
+      ],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/crons.py",
+      "line": 377,
+      "level": "warning",
+      "receiver": "current_app.logger",
+      "message_source": "'cron ssrf validation failed'",
+      "events": [
+        "cron.ssrf_blocked"
+      ],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/crons.py",
+      "line": 729,
+      "level": "error",
+      "receiver": "current_app.logger",
+      "message_source": "'failed to remove ghost job %s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/crons.py",
+      "line": 415,
+      "level": "info",
+      "receiver": "current_app.logger",
+      "message_source": "'sending trigger request'",
+      "events": [
+        "cron.http_sending"
+      ],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/crons.py",
+      "line": 519,
+      "level": "error",
+      "receiver": "current_app.logger",
+      "message_source": "'cron http trigger failed'",
+      "events": [
+        "cron.http_error"
+      ],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/crons.py",
+      "line": 528,
+      "level": "info",
+      "receiver": "current_app.logger",
+      "message_source": "'cron http trigger ok'",
+      "events": [
+        "cron.http_ok"
+      ],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/crons.py",
+      "line": 586,
+      "level": "error",
+      "receiver": "current_app.logger",
+      "message_source": "'cron http request exception'",
+      "events": [
+        "cron.exception"
+      ],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/decorated.py",
+      "line": 33,
+      "level": "error",
+      "receiver": "logging.getLogger(__name__)",
+      "message_source": "'api_deal_return exception: %s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/main/errors.py",
+      "line": 27,
+      "level": "error",
+      "receiver": "logger",
+      "message_source": "'500 Internal Server Error: %s\\n%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/main/views.py",
+      "line": 91,
+      "level": "warning",
+      "receiver": "logger",
+      "message_source": "'_scope_groups_for_form: list_resource_groups failed'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/main/views.py",
+      "line": 293,
+      "level": "debug",
+      "receiver": "logger",
+      "message_source": "'cron_list: bypass scope_groups refresh failed'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/main/views.py",
+      "line": 831,
+      "level": "error",
+      "receiver": "current_app.logger",
+      "message_source": "'cron_add exception: %s\\n%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/main/views.py",
+      "line": 913,
+      "level": "exception",
+      "receiver": "current_app.logger",
+      "message_source": "'task edit snapshot failed task_id=%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/main/views.py",
+      "line": 1131,
+      "level": "debug",
+      "receiver": "logger",
+      "message_source": "'execution_logs: bypass scope_groups refresh failed'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/rbac/__init__.py",
+      "line": 56,
+      "level": "warning",
+      "receiver": "logger",
+      "message_source": "'pending_registration_count: DB query failed'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/rbac/context.py",
+      "line": 88,
+      "level": "warning",
+      "receiver": "logger",
+      "message_source": "'get_current_user_groups: DB query failed, returning empty'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/rbac/services.py",
+      "line": 947,
+      "level": "error",
+      "receiver": "logger",
+      "message_source": "'update_user_management requires a clean top-level request session'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/rbac/services.py",
+      "line": 2054,
+      "level": "warning",
+      "receiver": "logger",
+      "message_source": "'registration approval storage invalid request_id=%s reason=%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/rbac/services.py",
+      "line": 2067,
+      "level": "warning",
+      "receiver": "logger",
+      "message_source": "'registration approval storage mismatch request_id=%s expected=%s actual=%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/rbac/services.py",
+      "line": 232,
+      "level": "exception",
+      "receiver": "logger",
+      "message_source": "'ensure_seed_admin commit failed'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/rbac/services.py",
+      "line": 257,
+      "level": "exception",
+      "receiver": "logger",
+      "message_source": "'ensure_existing_users_have_token commit failed for %d users'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/rbac/services.py",
+      "line": 339,
+      "level": "exception",
+      "receiver": "logger",
+      "message_source": "'write_audit_log commit failed action=%s resource=%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/rbac/services.py",
+      "line": 449,
+      "level": "exception",
+      "receiver": "logger",
+      "message_source": "'resolve_user_management_actor read failed actor_user_id=%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/rbac/services.py",
+      "line": 549,
+      "level": "exception",
+      "receiver": "logger",
+      "message_source": "'validate_user_scope_assignment read failed actor_user_id=%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/rbac/services.py",
+      "line": 636,
+      "level": "exception",
+      "receiver": "logger",
+      "message_source": "'save_profile_completion commit failed user_id=%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/rbac/services.py",
+      "line": 676,
+      "level": "exception",
+      "receiver": "logger",
+      "message_source": "'update_own_profile commit failed user_id=%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/rbac/services.py",
+      "line": 881,
+      "level": "exception",
+      "receiver": "logger",
+      "message_source": "'create_user commit failed username=%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/rbac/services.py",
+      "line": 924,
+      "level": "exception",
+      "receiver": "logger",
+      "message_source": "'update_user commit failed user_id=%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/rbac/services.py",
+      "line": 1247,
+      "level": "exception",
+      "receiver": "logger",
+      "message_source": "'update_user_management transaction failed user_id=%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/rbac/services.py",
+      "line": 1254,
+      "level": "exception",
+      "receiver": "logger",
+      "message_source": "'update_user_management commit result unknown user_id=%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/rbac/services.py",
+      "line": 1324,
+      "level": "exception",
+      "receiver": "logger",
+      "message_source": "'set_user_active commit failed user_id=%s active=%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/rbac/services.py",
+      "line": 1357,
+      "level": "exception",
+      "receiver": "logger",
+      "message_source": "'trigger_password_reset commit failed user_id=%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/rbac/services.py",
+      "line": 1394,
+      "level": "exception",
+      "receiver": "logger",
+      "message_source": "'change_own_password commit failed user_id=%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/rbac/services.py",
+      "line": 1451,
+      "level": "exception",
+      "receiver": "logger",
+      "message_source": "'create_resource_group commit failed name=%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/rbac/services.py",
+      "line": 1479,
+      "level": "exception",
+      "receiver": "logger",
+      "message_source": "'update_resource_group commit failed group_id=%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/rbac/services.py",
+      "line": 1512,
+      "level": "exception",
+      "receiver": "logger",
+      "message_source": "'issue_user_api_token commit failed user_id=%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/rbac/services.py",
+      "line": 1527,
+      "level": "debug",
+      "receiver": "logger",
+      "message_source": "'_invalidate_api_scope_cache failed user_id=%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/rbac/services.py",
+      "line": 1587,
+      "level": "exception",
+      "receiver": "logger",
+      "message_source": "'set_user_groups commit failed user_id=%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/rbac/services.py",
+      "line": 1921,
+      "level": "exception",
+      "receiver": "logger",
+      "message_source": "'submit_registration group lookup failed'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/rbac/services.py",
+      "line": 2005,
+      "level": "exception",
+      "receiver": "logger",
+      "message_source": "'submit_registration failed for email=%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/rbac/services.py",
+      "line": 2153,
+      "level": "exception",
+      "receiver": "logger",
+      "message_source": "'registration rejection consistency check failed trace_id=%s request_id=%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/rbac/services.py",
+      "line": 2223,
+      "level": "exception",
+      "receiver": "logger",
+      "message_source": "'registration approval consistency check failed trace_id=%s request_id=%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/rbac/services.py",
+      "line": 2329,
+      "level": "exception",
+      "receiver": "logger",
+      "message_source": "'approve_registration failed trace_id=%s request_id=%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/rbac/services.py",
+      "line": 2399,
+      "level": "exception",
+      "receiver": "logger",
+      "message_source": "'reject_registration commit failed trace_id=%s request_id=%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/rbac/services.py",
+      "line": 842,
+      "level": "exception",
+      "receiver": "logger",
+      "message_source": "'overwrite disabled user commit failed username=%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/rbac/services.py",
+      "line": 1243,
+      "level": "exception",
+      "receiver": "logger",
+      "message_source": "'update_user_management flush failed user_id=%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/rbac/services.py",
+      "line": 2451,
+      "level": "exception",
+      "receiver": "logger",
+      "message_source": "'expire_stale_registrations commit failed count=%d'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 1466,
+      "level": "exception",
+      "receiver": "current_app.logger",
+      "message_source": "'registration batch item failed trace_id=%s operation=%s request_id=%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 204,
+      "level": "error",
+      "receiver": "current_app.logger",
+      "message_source": "'user scope denial audit failed entry=%s reason=%s target_user_id=%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 376,
+      "level": "warning",
+      "receiver": "current_app.logger",
+      "message_source": "'last_login_at update failed for user_id=%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/services/cron_edit_apply.py",
+      "line": 29,
+      "level": "exception",
+      "receiver": "logger",
+      "message_source": "'edit version read failed task_id=%s revision=%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/services/cron_edit_apply.py",
+      "line": 87,
+      "level": "exception",
+      "receiver": "logger",
+      "message_source": "'edit scheduler call uncertain task_id=%s revision=%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/services/cron_edit_apply.py",
+      "line": 92,
+      "level": "exception",
+      "receiver": "logger",
+      "message_source": "'edit scheduler query failed task_id=%s revision=%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/services/cron_edit_concurrency.py",
+      "line": 245,
+      "level": "exception",
+      "receiver": "current_app.logger",
+      "message_source": "'task edit save failed task_id=%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/services/cron_service.py",
+      "line": 95,
+      "level": "info",
+      "receiver": "_log",
+      "message_source": "'scheduler registered: cron_%s trigger=%s %s'",
+      "events": [
+        "cron.scheduler_registered"
+      ],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/services/cron_service.py",
+      "line": 151,
+      "level": "info",
+      "receiver": "logger",
+      "message_source": "'orphan task rescheduled: cron_%s (%s)'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/services/cron_service.py",
+      "line": 215,
+      "level": "info",
+      "receiver": "_log",
+      "message_source": "'task created: cron_%s (%s)'",
+      "events": [
+        "cron.created"
+      ],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/services/cron_service.py",
+      "line": 289,
+      "level": "exception",
+      "receiver": "logger",
+      "message_source": "'edit commit uncertain task_id=%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/services/cron_service.py",
+      "line": 343,
+      "level": "info",
+      "receiver": "_log",
+      "message_source": "'job %s already absent from scheduler'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/services/cron_service.py",
+      "line": 345,
+      "level": "error",
+      "receiver": "_log",
+      "message_source": "'remove_job failed for %s, aborting retire'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/services/cron_service.py",
+      "line": 371,
+      "level": "info",
+      "receiver": "_log",
+      "message_source": "'job %s already absent from scheduler'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/services/cron_service.py",
+      "line": 373,
+      "level": "error",
+      "receiver": "_log",
+      "message_source": "'remove_job failed for %s, aborting retire'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/services/cron_status_apply.py",
+      "line": 148,
+      "level": "info",
+      "receiver": "logger",
+      "message_source": "'status applied task_id=%s revision=%s target=%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/services/cron_status_apply.py",
+      "line": 54,
+      "level": "exception",
+      "receiver": "logger",
+      "message_source": "'status application uncertain task_id=%s revision=%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/services/cron_status_apply.py",
+      "line": 134,
+      "level": "exception",
+      "receiver": "logger",
+      "message_source": "'status persistence failed task_id=%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/services/cron_status_apply.py",
+      "line": 144,
+      "level": "exception",
+      "receiver": "logger",
+      "message_source": "'status retry unavailable task_id=%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/services/cron_status_apply.py",
+      "line": 104,
+      "level": "exception",
+      "receiver": "logger",
+      "message_source": "'status retry configuration read failed task_id=%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/services/cron_status_apply.py",
+      "line": 60,
+      "level": "exception",
+      "receiver": "logger",
+      "message_source": "'status observation unavailable task_id=%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/services/operation_log_service.py",
+      "line": 240,
+      "level": "exception",
+      "receiver": "logger",
+      "message_source": "'operation_log write failed action=%s'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/services/sqlite_write_boundary.py",
+      "line": 17,
+      "level": "exception",
+      "receiver": "logger",
+      "message_source": "'user_edit rollback failed; discarding session connections'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/services/sqlite_write_boundary.py",
+      "line": 56,
+      "level": "exception",
+      "receiver": "logger",
+      "message_source": "'user_edit busy_timeout restore failed; discarding connection'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/services/sqlite_write_boundary.py",
+      "line": 21,
+      "level": "exception",
+      "receiver": "logger",
+      "message_source": "'user_edit session invalidation failed'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/services/sqlite_write_boundary.py",
+      "line": 60,
+      "level": "exception",
+      "receiver": "logger",
+      "message_source": "'user_edit invalidation after restore failure failed'",
+      "events": [],
+      "direct_callsite_edit": false
+    },
+    {
+      "source": "app/services/sqlite_write_boundary.py",
+      "line": 64,
+      "level": "exception",
+      "receiver": "logger",
+      "message_source": "'user_edit connection invalidation fallback failed'",
+      "events": [],
+      "direct_callsite_edit": false
+    }
+  ]
+}

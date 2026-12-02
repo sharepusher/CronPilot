@@ -1,0 +1,88 @@
+{
+  "status": "REVIEW_COMPLETE_CHANGES_REQUESTED",
+  "findings": {
+    "P2": 2
+  },
+  "probe_count": 6,
+  "reviewed_source_modified": false,
+  "no_commit": true,
+  "checks": [
+    {
+      "name": "markdown",
+      "command": ".venv-py311/bin/python scripts/html_docs_to_markdown.py --check",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "markdown.log"
+    },
+    {
+      "name": "completeness",
+      "command": ".venv-py311/bin/python scripts/check_doc_completeness.py --check",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "completeness.log"
+    },
+    {
+      "name": "links",
+      "command": ".venv-py311/bin/python scripts/check_doc_links.py --check",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "links.log"
+    },
+    {
+      "name": "terminology",
+      "command": ".venv-py311/bin/python scripts/check_terminology.py --check",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "terminology.log"
+    },
+    {
+      "name": "pending",
+      "command": "bash scripts/check_pending_sync.sh",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "pending.log"
+    },
+    {
+      "name": "index-tests",
+      "command": ".venv-py311/bin/python -m unittest tests.test_check_doc_completeness -v",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "index-tests.log"
+    },
+    {
+      "name": "diff-check",
+      "command": "git diff --check -- doc/index.html doc/index.md",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "diff-check.log"
+    }
+  ],
+  "protected_review_inputs": 234,
+  "reviewed_source_drift": [],
+  "indexes": {
+    "html": {
+      "removed_existing_lines": [],
+      "registered": true
+    },
+    "md": {
+      "removed_existing_lines": [],
+      "registered": true
+    }
+  },
+  "http": {
+    "html": {
+      "status": 200,
+      "bytes_equal": true
+    },
+    "md": {
+      "status": 200,
+      "bytes_equal": true
+    }
+  },
+  "browser": {
+    "status": "PASS",
+    "url": "http://127.0.0.1:5002/qa/agent-rule-five-findings-independent-review-2026-11-23.html",
+    "observed": "actual page includes 2 P2 findings, R1-R5 source conclusions, 148-file scope, live T-EDIT FAIL, and handling recommendations"
+  },
+  "implementation_changes": false
+}

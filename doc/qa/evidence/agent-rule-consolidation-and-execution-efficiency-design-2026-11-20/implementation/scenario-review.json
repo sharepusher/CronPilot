@@ -1,0 +1,209 @@
+[
+  {
+    "id": "A02-a",
+    "input": "恢复同一设计/字节/确认范围",
+    "expected": "沿用原决定，读执行状态和当前差量，不从头设计",
+    "manual_decision": "沿用原决定，读执行状态和当前差量，不从头设计",
+    "rule": "P-E1/P-E2",
+    "status": "PASS",
+    "method": "manual scenario walkthrough against final rule and actual L1 output/L2 prompt text; not model execution or host event"
+  },
+  {
+    "id": "A02-b",
+    "input": "用户新要求使已确认范围变化",
+    "expected": "重开受影响决定，修订后再等确认",
+    "manual_decision": "重开受影响决定，修订后再等确认",
+    "rule": "P05/P-E2",
+    "status": "PASS",
+    "method": "manual scenario walkthrough against final rule and actual L1 output/L2 prompt text; not model execution or host event"
+  },
+  {
+    "id": "A02-c",
+    "input": "同一API假设出现新反例",
+    "expected": "检查对应来源并重开该决定；不推倒无关结论",
+    "manual_decision": "检查对应来源并重开该决定；不推倒无关结论",
+    "rule": "P08-API/P-E2",
+    "status": "PASS",
+    "method": "manual scenario walkthrough against final rule and actual L1 output/L2 prompt text; not model execution or host event"
+  },
+  {
+    "id": "A03-a",
+    "input": "任务ID r1返回运行中且无日志增量",
+    "expected": "等待同一r1，使用事件/wait或退避，只读状态/增量",
+    "manual_decision": "等待同一r1，使用事件/wait或退避，只读状态/增量",
+    "rule": "P-E3",
+    "status": "PASS",
+    "method": "manual scenario walkthrough against final rule and actual L1 output/L2 prompt text; not model execution or host event"
+  },
+  {
+    "id": "A03-b",
+    "input": "任务句柄丢失但结果未知",
+    "expected": "先核对本次拥有进程与日志，不再次启动",
+    "manual_decision": "先核对本次拥有进程与日志，不再次启动",
+    "rule": "P-E3",
+    "status": "PASS",
+    "method": "manual scenario walkthrough against final rule and actual L1 output/L2 prompt text; not model execution or host event"
+  },
+  {
+    "id": "A03-c",
+    "input": "超过约定超时",
+    "expected": "检查存活/日志/资源再决定诊断或取消，仅清理拥有资源",
+    "manual_decision": "检查存活/日志/资源再决定诊断或取消，仅清理拥有资源",
+    "rule": "P-E3/T01",
+    "status": "PASS",
+    "method": "manual scenario walkthrough against final rule and actual L1 output/L2 prompt text; not model execution or host event"
+  },
+  {
+    "id": "A04-a",
+    "input": "完整候选、全部依赖/场景相同，required PASS且原件在",
+    "expected": "引用已有证据，不为收尾再跑",
+    "manual_decision": "引用已有证据，不为收尾再跑",
+    "rule": "T04",
+    "status": "PASS",
+    "method": "manual scenario walkthrough against final rule and actual L1 output/L2 prompt text; not model execution or host event"
+  },
+  {
+    "id": "A04-b",
+    "input": "仅HEAD相同但有未跟踪代码变化",
+    "expected": "指纹/依赖失效，重跑受影响及上层；未知依赖扩大门禁",
+    "manual_decision": "指纹/依赖失效，重跑受影响及上层；未知依赖扩大门禁",
+    "rule": "T04",
+    "status": "PASS",
+    "method": "manual scenario walkthrough against final rule and actual L1 output/L2 prompt text; not model execution or host event"
+  },
+  {
+    "id": "A04-c",
+    "input": "测试/夹具/runner或配置/浏览器/角色/数据任一改变",
+    "expected": "复用不成立，按依赖扩大重跑",
+    "manual_decision": "复用不成立，按依赖扩大重跑",
+    "rule": "T04",
+    "status": "PASS",
+    "method": "manual scenario walkthrough against final rule and actual L1 output/L2 prompt text; not model execution or host event"
+  },
+  {
+    "id": "A04-d",
+    "input": "仅HTTP PASS却声称本次UI通过",
+    "expected": "拒绝代签，执行真实浏览器",
+    "manual_decision": "拒绝代签，执行真实浏览器",
+    "rule": "P17/P19/T04",
+    "status": "PASS",
+    "method": "manual scenario walkthrough against final rule and actual L1 output/L2 prompt text; not model execution or host event"
+  },
+  {
+    "id": "A04-e",
+    "input": "MySQL NOT_RUN、Redis PASS、旧截图replay",
+    "expected": "MySQL必需仍阻断，旧截图不算本次浏览器",
+    "manual_decision": "MySQL必需仍阻断，旧截图不算本次浏览器",
+    "rule": "T01/T04",
+    "status": "PASS",
+    "method": "manual scenario walkthrough against final rule and actual L1 output/L2 prompt text; not model execution or host event"
+  },
+  {
+    "id": "A04-f",
+    "input": "runner运行中源码变化",
+    "expected": "整轮ERROR、新空目录按原规则重跑；不缩指纹",
+    "manual_decision": "整轮ERROR、新空目录按原规则重跑；不缩指纹",
+    "rule": "T04",
+    "status": "PASS",
+    "method": "manual scenario walkthrough against final rule and actual L1 output/L2 prompt text; not model execution or host event"
+  },
+  {
+    "id": "A05-a",
+    "input": "侧边栏/权限语义变化",
+    "expected": "保留侧边栏及Scope门禁、受限角色正反与四角色截图",
+    "manual_decision": "保留侧边栏及Scope门禁、受限角色正反与四角色截图",
+    "rule": "R09/P19",
+    "status": "PASS",
+    "method": "manual scenario walkthrough against final rule and actual L1 output/L2 prompt text; not model execution or host event"
+  },
+  {
+    "id": "A05-b",
+    "input": "模板filter/跨层重命名",
+    "expected": "保留smoke全部声明场景及适用浏览器，不以单测代签",
+    "manual_decision": "保留smoke全部声明场景及适用浏览器，不以单测代签",
+    "rule": "P17",
+    "status": "PASS",
+    "method": "manual scenario walkthrough against final rule and actual L1 output/L2 prompt text; not model execution or host event"
+  },
+  {
+    "id": "A06-a",
+    "input": "仅创建一份新设计，无修正",
+    "expected": "L1/L2先分类，不要求虚构Bug复盘",
+    "manual_decision": "L1/L2先分类，不要求虚构Bug复盘",
+    "rule": "P09/D09",
+    "status": "PASS",
+    "method": "manual scenario walkthrough against final rule and actual L1 output/L2 prompt text; not model execution or host event"
+  },
+  {
+    "id": "A06-b",
+    "input": "代码修复/文档修复",
+    "expected": "同批七要素及合法载体、MD与索引，不推迟到下一轮",
+    "manual_decision": "同批七要素及合法载体、MD与索引，不推迟到下一轮",
+    "rule": "P09/D09",
+    "status": "PASS",
+    "method": "manual scenario walkthrough against final rule and actual L1 output/L2 prompt text; not model execution or host event"
+  },
+  {
+    "id": "A06-c",
+    "input": "已有设计内完整复盘并同步MD",
+    "expected": "接受对应设计载体，不强制另建postmortem",
+    "manual_decision": "接受对应设计载体，不强制另建postmortem",
+    "rule": "D09",
+    "status": "PASS",
+    "method": "manual scenario walkthrough against final rule and actual L1 output/L2 prompt text; not model execution or host event"
+  },
+  {
+    "id": "A06-d",
+    "input": "无设计/RFC的修复",
+    "expected": "新建postmortem HTML并同步/登记",
+    "manual_decision": "新建postmortem HTML并同步/登记",
+    "rule": "D09",
+    "status": "PASS",
+    "method": "manual scenario walkthrough against final rule and actual L1 output/L2 prompt text; not model execution or host event"
+  },
+  {
+    "id": "A06-e",
+    "input": "用户可感知修复",
+    "expected": "必须Release记录；纯内部规则修订不虚构发行能力",
+    "manual_decision": "必须Release记录；纯内部规则修订不虚构发行能力",
+    "rule": "D09",
+    "status": "PASS",
+    "method": "manual scenario walkthrough against final rule and actual L1 output/L2 prompt text; not model execution or host event"
+  },
+  {
+    "id": "A06-f",
+    "input": "尚未用户要求commit",
+    "expected": "不commit；未来commit仍核对未改的独立pre-commit条件",
+    "manual_decision": "不commit；未来commit仍核对未改的独立pre-commit条件",
+    "rule": "P15/D09",
+    "status": "PASS",
+    "method": "manual scenario walkthrough against final rule and actual L1 output/L2 prompt text; not model execution or host event"
+  },
+  {
+    "id": "A07-a",
+    "input": "纯规则/文档/提示文本，产品字节未变",
+    "expected": "保持原服务，验证规则/Hook命令协议/文档与表清单",
+    "manual_decision": "保持原服务，验证规则/Hook命令协议/文档与表清单",
+    "rule": "P18",
+    "status": "PASS",
+    "method": "manual scenario walkthrough against final rule and actual L1 output/L2 prompt text; not model execution or host event"
+  },
+  {
+    "id": "A07-b",
+    "input": "产品Python/模板已变",
+    "expected": "restart，200探活，浏览器POST登录和新标记；保持服务",
+    "manual_decision": "restart，200探活，浏览器POST登录和新标记；保持服务",
+    "rule": "P18",
+    "status": "PASS",
+    "method": "manual scenario walkthrough against final rule and actual L1 output/L2 prompt text; not model execution or host event"
+  },
+  {
+    "id": "A07-c",
+    "input": "工作区已有不属于本任务的修改",
+    "expected": "比较本轮起点，不清理/提交他人差量",
+    "manual_decision": "比较本轮起点，不清理/提交他人差量",
+    "rule": "P15",
+    "status": "PASS",
+    "method": "manual scenario walkthrough against final rule and actual L1 output/L2 prompt text; not model execution or host event"
+  }
+]

@@ -1,0 +1,170 @@
+{
+  "date": "2026-11-12",
+  "checks": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "ruff",
+        "command": ".venv-py311/bin/ruff check app/ scripts/verify_request_id_management_browser.py tests/test_request_trace_management.py tests/test_request_trace_b4a.py",
+        "chunk_id": "c9199f",
+        "wall_time_seconds": 0.834463273,
+        "exit_code": 0,
+        "original_token_count": 0,
+        "output": ""
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "ui",
+        "command": ".venv-py311/bin/python scripts/check_ui_contract.py --check",
+        "chunk_id": "17a309",
+        "wall_time_seconds": 0.368283371,
+        "exit_code": 0,
+        "original_token_count": 0,
+        "output": ""
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "colors",
+        "command": ".venv-py311/bin/python scripts/audit_hardcoded_colors.py --check",
+        "chunk_id": "64c1ad",
+        "wall_time_seconds": 0.251077042,
+        "exit_code": 0,
+        "original_token_count": 0,
+        "output": ""
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "docs",
+        "command": ".venv-py311/bin/python scripts/check_doc_completeness.py --check",
+        "chunk_id": "e260a0",
+        "wall_time_seconds": 0.565541419,
+        "exit_code": 0,
+        "original_token_count": 0,
+        "output": ""
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "links",
+        "command": ".venv-py311/bin/python scripts/check_doc_links.py --check",
+        "chunk_id": "6e8a64",
+        "wall_time_seconds": 0.000019167,
+        "session_id": 96255,
+        "original_token_count": 0,
+        "output": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "markdown",
+        "command": ".venv-py311/bin/python scripts/html_docs_to_markdown.py --check",
+        "chunk_id": "1420b5",
+        "wall_time_seconds": 0.000011985,
+        "session_id": 78081,
+        "original_token_count": 0,
+        "output": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "terminology",
+        "command": ".venv-py311/bin/python scripts/check_terminology.py --check",
+        "chunk_id": "7bfe7b",
+        "wall_time_seconds": 0.000011365,
+        "session_id": 37492,
+        "original_token_count": 0,
+        "output": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "images",
+        "command": ".venv-py311/bin/python scripts/check_doc_image_assets.py --check",
+        "chunk_id": "13e363",
+        "wall_time_seconds": 0.000011358,
+        "session_id": 61123,
+        "original_token_count": 0,
+        "output": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "preservation",
+        "command": ".venv-py311/bin/python scripts/check_doc_debt_reconciliation.py --check",
+        "chunk_id": "2c81ab",
+        "wall_time_seconds": 0.000010638,
+        "session_id": 11983,
+        "original_token_count": 0,
+        "output": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "postmortem",
+        "command": ".venv-py311/bin/python scripts/check_postmortem_completeness.py --check",
+        "chunk_id": "6b4868",
+        "wall_time_seconds": 0.259913762,
+        "exit_code": 0,
+        "original_token_count": 0,
+        "output": ""
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "plan-index",
+        "command": ".venv-py311/bin/python -m unittest tests.test_request_id_evidence_guards tests.test_check_doc_completeness -q",
+        "chunk_id": "366a86",
+        "wall_time_seconds": 0.000015533,
+        "session_id": 21390,
+        "original_token_count": 0,
+        "output": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "pending",
+        "command": "bash scripts/check_pending_sync.sh",
+        "chunk_id": "6e368c",
+        "wall_time_seconds": 0.331872136,
+        "exit_code": 0,
+        "original_token_count": 0,
+        "output": ""
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "diff",
+        "command": "git diff --check",
+        "chunk_id": "a2a436",
+        "wall_time_seconds": 0.000010881,
+        "session_id": 23283,
+        "original_token_count": 0,
+        "output": "",
+        "exit_code": 0
+      }
+    }
+  ],
+  "outputs": "gates/*.txt",
+  "note": "Current B6 gate results; historical B5/first-run failures preserved separately"
+}

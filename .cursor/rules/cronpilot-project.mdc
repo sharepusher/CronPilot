@@ -5,35 +5,33 @@ alwaysApply: true
 
 # CronPilot 项目总则
 
-## 定位与仓库
+## P01 · 定位与仓库
 
 - **CronPilot**：独立演进仓库（HTTP 定时触发调度台），承接 Phase A/B/C 改造与发布。
 - **aniu-lee/xiaoniu_cron**：上游参考仓库，**默认不修改、不同步回写**；新功能与文档在 CronPilot 完成。
 - 品牌与对外表述统一为 **CronPilot**；Release/README 中避免「小牛定时任务管理系统」等旧品牌主导表述，也避免突出「破坏性变更」标题化叙事（变更写清楚即可）。
 
-## 技术栈约束
+## P02 · 技术栈约束
 
-- Python **3.8～3.11**（勿默认 3.12+；DEC-008 / A1）。运行时栈：**Flask 2.3.3 + SA 2.0.36 + FSA 3.1.1 + gevent 23**（Phase D1）。
+- Python **3.10～3.11**（勿默认 3.12+；v4.3.0政策按已确认`doc/design/v4.3.0-release-blocker-closure-design-2026-12-01.html`；DEC-008历史不改写）。运行时栈：**Flask 2.3.3 + SA 2.0.36 + FSA 3.1.1 + gevent 23**（Phase D1）。
 - 许可：**Apache-2.0**（`LICENSE`、`NOTICE`、`THIRD_PARTY_NOTICES.md`）；新增依赖需可合规分发。
 - 配置：仅提交 `conf.ini.example`；**勿提交** `conf.ini`、`.venv*`、`datas/*.db`、本地日志。
 
-## 命名与协议（绿field，不做旧名兼容）
+## P03 · 命名与协议（绿field，不做旧名兼容）
 
 - 定时触发 query：`cronpilot_trace_id`、`cronpilot_sign`；验签：`get_cronpilot_sign()`。
 - 进度回传：`POST /api/cron/add_log`（必传 `cronpilot_trace_id`、`content`）。
 - 术语统一：调度器主动发起的 HTTP 请求统一称为“触发请求/触发 URL”，禁止使用旧术语描述该模型。
 - **不保留** `xiaoniu_cron_*` 等旧协议别名（除非用户明确要求兼容层）。
 
-## 需求编号与缩写（强制）
+## P04 · 需求编号与缩写（强制）
 
 - **权威**：`doc/需求编号与缩写规范.html`。
 - **四轨**：产品优先级 P0/P1/P2 · 功能 **OPT-P\*-\*** · 依赖 **Tier \***（OPT-P2-11）· ORM/框架 **Phase \***（如 Phase D3）· 决策 **DEC-\***。
 - 路线图 / RELEASE / 回复标题须写全称（如 `OPT-P1-03`、`Phase D3（OPT-P2-11）`）；禁止用裸「P1」「D1」作跨文档唯一标识。
 - 「Phase A（P0）」历史发行用语 ≠ 现行 ORM Phase A Query Contract；「B1」须标明 DEC-008 或 UI。
 
-## 工作方式（避免重复沟通）
-
-### 设计先行（强制 · 优化与功能开发）
+## P05 · 设计先行（强制 · 优化与功能开发）
 
 **凡优化（OPT / Tier / Phase / 依赖演进）与功能开发，一律：**
 
@@ -51,7 +49,7 @@ alwaysApply: true
 | 纯文档同步 | 仅 `html_docs_to_markdown` / 已交付事实对齐，无新行为 |
 | 用户明示跳过 | 用户写明「跳过设计 / 直接修」的紧急热修；事后须补设计要点到 RELEASE 或设计稿 |
 
-### 设计必备要素（缺一不可）
+## P06 · 设计必备要素（缺一不可）
 
 | 要素 | 要求 |
 |------|------|
@@ -63,9 +61,11 @@ alwaysApply: true
 | **验收** | 可执行门禁：命令、浏览器/会话路径、断言标记；对照下方「优化验收」表 |
 | **风险** | 主要回归面与回滚/降级注意点（可简） |
 
+拟引入通用runner、协议、解析器或证据平台时，在原方案中简述当前缺口、局部替代、预期收益与引入成本；不新增审批节点，不要求普通局部实现另写方案。
+
 UI / 管理端另须补齐下表「交互契约」「**页面对比**」等行。
 
-### 前端页面对比 Demo（强制 · 2026-09）
+## P07 · 前端页面对比 Demo（强制 · 2026-09）
 
 **凡涉及前端页面可见效果的改动**（管理端模板、Redesign CSS/组件样式、导航/筛选/统计行/badge/表单布局、页面内文案与信息架构等），设计稿在用户确认前 **必须** 含可 Review 的 **Before / After 页面对比**，禁止只写文字方案而无画面对照。
 
@@ -81,7 +81,7 @@ UI / 管理端另须补齐下表「交互契约」「**页面对比**」等行�
 
 **违反教训**：方案与对比拆成两份导致 Review 跳转（`doc/postmortem/2026-09-UX设计方案与页面对比拆分.html`）；用户明确要求「所有前端页面相关改动都要有页面对比」后升级为本条总则。子设计 AFTER 偏离父 Demo §B（`doc/postmortem/2026-09-R3-C设计偏离原方案DemoUI.html`）。
 
-### 设计安全契约与抢跑半成品（强制 · 2026-09 OPT-P0-22）
+## P08 · 设计安全契约与抢跑半成品（强制 · 2026-09 OPT-P0-22）
 
 | 规则 | 要求 |
 |---|---|
@@ -91,97 +91,7 @@ UI / 管理端另须补齐下表「交互契约」「**页面对比**」等行�
 
 **违反教训**：`doc/postmortem/2026-09-auth-version-session-failopen.html`（rev.2）。
 
-### Bug 修复复盘（强制 · 所有问题修复）
-
-**触发条件（满足任一即必须复盘）**：
-
-| 触发来源 | 示例 |
-|---|---|
-| 用户报告的 bug | 页面报错、功能不可用、数据错误 |
-| 代码 Review / Bugbot / Security Review | 静态分析发现的缺陷 |
-| **自查 / 审计发现的问题** | 文档断链、编号冲突、配置漂移、测试遗漏、CI 盲区 |
-| **批量修复中的单项** | 一次修 30 处断链，仍须对根因做一次合并复盘 |
-
-**核心原则**：**修复了问题 ≡ 必须复盘**。无论问题来源，无论严重程度，只要执行了修复动作，交付回复中就必须包含复盘要素。批量同根因修复可合并为一份复盘，但不得省略。
-
-**复盘要素（7 项缺一不可）**：
-
-| # | 要素 | 要求 |
-|---|---|---|
-| 1 | **Bug 定位** | 哪行/哪个函数/哪个路径；截图或 curl 证据 |
-| 2 | **根因** | 为何出现（数据流、测试盲区、代码不对称、格式字符串错误等） |
-| 3 | **测试漏洞** | 现有哪条测试「本应」能发现它但没有？根因是什么？ |
-| 4 | **修复** | 最小 diff；不超出 bug 涉及范围 |
-| 5 | **防护测试** | 为此 bug 新增或补强的测试（名称 + 断言内容） |
-| 6 | **同类排查** | 是否存在同类问题（相同代码模式在其它路径？）；列举结论 |
-| 7 | **预防方案** | **必须**提出至少 1 项可落地的预防措施（规范新增 / CI 门禁 / 代码结构调整 / 检查清单等），并明确落地位置（文件路径或流程步骤） |
-
-**第 7 项"预防方案"是复盘的核心目的**——复盘不是为了记录历史，而是为了防止同类问题再次发生。缺少预防方案的复盘等于没有复盘。
-
-**交付前自检**：在撰写交付总结/回复用户时，执行以下检查：
-1. 本轮是否执行了任何修复动作（含文档修正、链接修复、编号更正）？
-2. 若是 → 回复中是否已包含上述 **7 项**复盘要素（或合并复盘）？
-3. 第 7 项"预防方案"是否有**具体措施 + 落地位置**（而非泛泛而谈）？
-4. 若缺失 → **停止发送回复，先补充复盘再发送**。
-
-**复盘质量门禁（逐项通过才算合格）**：
-
-| # | 检查项 | 不合格标志 |
-|---|---|---|
-| Q1 | 预防方案是否**新增了可验证的措施**（规范条目 / CI 脚本 / 自动化测试）？ | 仅写「已有规范应执行但未执行」≡ 不合格 |
-| Q2 | 预防方案能否**被第三方重现验证**（给出文件路径 + 测试命令 / grep 命令）？ | 「注意…」「加强…」等抽象描述 ≡ 不合格 |
-| Q3 | 根因分析是否追到了**行为层**（为什么没执行规范、为什么测试没覆盖）？ | 只写「凭记忆」「粗心」等表象 ≡ 不合格 |
-| Q4 | 预防方案与根因是否**因果对应**（方案直接解决根因，非间接相关）？ | 根因是 import 错误，方案是「加强 Code Review」≡ 不合格 |
-
-**不合格处理**：重写复盘，直到 Q1-Q4 全部通过。不允许用形式完整掩盖内容空洞。
-
-**AskQuestion 前置门禁（强制 · 2026-08）**：
-
-Agent 在 invoke `AskQuestion`（或任何形式的"下一步？"提问）**之前**，必须执行以下自检：
-1. 本轮回复中是否包含任何 `StrReplace`/`Write` 操作，且目的是**纠正一个不正确的状态**（代码 bug、文案错误、文档不一致、配置漂移等）？
-2. 若是 → 回复中是否已包含对应的**7 项复盘要素**？
-3. 若缺失 → **停止，先补充复盘，再 invoke AskQuestion**。
-
-**程序化强制（L1+L2 Hook · 2026-08 追加）**：
-- **L1**（`postToolUse` hook）：每次 `Write`/`StrReplace` 后注入上下文提醒"你刚做了修复，需要复盘"。
-- **L2**（`stop` prompt hook）：Agent 结束前评估是否遗漏复盘，遗漏则自动续行要求补充。
-- **L3**（TodoWrite 原子绑定）：每个修复类 Todo（如 `fix-xxx`）必须配对 `fix-xxx-postmortem` 项，两者同时 `completed` 才算任务完成。
-- Hook 配置：`.cursor/hooks.json` + `.cursor/hooks/postmortem-reminder.sh`。
-
-**禁止行为**：
-- 修复后直接 AskQuestion 而跳过复盘
-- 将复盘推迟到"下一轮"
-- 认为"自发现的问题"不需要复盘
-- 认为"文案/文档修复"不需要复盘
-
-**根因复盘（2026-08 元复盘）**：Agent 反复违反复盘规范的结构性原因：①将复盘视为"修复的附加步骤"而非"修复的原子组成部分"；②AskQuestion 用户规则创造了"急于到达下一步"的流程锚点，导致中间步骤被跳过；③复盘触发条件在执行时被窄化为"用户报告的代码 bug"，遗漏了自发现问题和非代码修复。④ **纯文字规范被证明无法阻止反复违规**（至少 3 次被用户指出），因此升级为程序化 Hook 强制。
-
-**禁止**：只写"已修复"而不分析测试盲区；只新增单元测试而实际故障发生在 JS/浏览器层却不说明分层差距；**修复后直接跳到总结/提交而跳过复盘**；**复盘缺少预防方案就宣称交付完成**。
-
-### 复盘文档化（强制 · 2026-08）
-
-**所有复盘内容必须持久化到文档**，不允许仅存在于聊天对话中。
-
-| # | 要求 | 说明 |
-|---|---|---|
-| 1 | **HTML 文档** | 复盘记录到对应的设计/RFC 文档（`doc/design/*.html` 或 `doc/rfc/*.html`），或在无对应文档时新建 `doc/postmortem/YYYY-MM-功能名.html` |
-| 2 | **Markdown 同步** | `python scripts/html_docs_to_markdown.py --check` 通过 |
-| 3 | **RELEASE_NOTES** | 涉及用户可感知变更的复盘，需在 `RELEASE_NOTES.md` 对应版本条目中提及 |
-| 4 | **规范落地** | 预防方案中涉及的规范新增/修改，必须同步更新 `.cursor/rules/` 和 `AGENTS.md` |
-
-**禁止**：复盘只在对话中给出而不落库；规范修改了但未更新 AGENTS.md；HTML 文档更新了但 Markdown 未同步。
-
-**测试分层认知（必须在复盘中明确）**：
-
-| 层级 | 工具 | CronPilot 现状 | 适合拦截 |
-|---|---|---|---|
-| 单元 | `unittest` / `pytest` | 完善 | Python 函数逻辑 |
-| 集成 | `requests.Session` | **待补充** | HTTP 全链路（含 CSRF cookie 流程） |
-| E2E/Browser | Playwright / Selenium | **缺失** | JS 运行时行为（CSRF 注入、DOM 交互） |
-
-当 bug 发生在集成或 E2E 层，必须在此层新增测试（`tests/test_*_integration.py`），而非只在单元层加断言。
-
-### 大文件修改前结构分析（强制 · 防「作用域误判」）
+## P11 · 大文件修改前结构分析（强制 · 防「作用域误判」）
 
 **凡修改 300 行以上的 JS / Python / 模板文件，在决定插入或追加位置前必须：**
 
@@ -199,27 +109,7 @@ Agent 在 invoke `AskQuestion`（或任何形式的"下一步？"提问）**之�
 | 静态测试只检查 `cp-submitting` 字符串是否存在 | 假阳性 — 字符串存在但代码从未在页面加载时执行 |
 | 第一次实现未做 CDP 验证就宣称完成 | 用户触发浏览器验证后才发现根本无效 |
 
-### 表单交互变更影响分析（强制 · 防「全局守卫冲突」）
-
-**凡修改表单提交机制（按钮 type 变更、新增模态框确认、改用 AJAX 提交等），必须检查全局 JS 对该表单的隐式依赖：**
-
-| 步骤 | 强制操作 | 禁止 |
-|------|---------|------|
-| **1 · 守卫选择器审计** | `grep` 所有 `common.js` / 全局 JS 中对 `[type="submit"]`、`form:not(...)` 等选择器的监听，确认改动后这些选择器仍能匹配目标元素 | 改按钮 type 后不检查全局 JS 选择器依赖 |
-| **2 · 表单提交方式确认** | 明确改动后表单使用哪种提交方式（原生 `form.submit()`、jQuery `.submit()`、AJAX），并确认该方式与全局守卫的交互结果（放行/阻止/无效） | 假设 jQuery `.submit()` 和原生 `submit()` 行为相同 |
-| **3 · 端到端提交验证** | 在浏览器中走完 **填写→触发提交→服务端响应→页面跳转/反馈** 全流程，取得跳转后 URL 或 JSON 响应证据 | 只验证模态框弹出或按钮文案变化，不验证表单是否实际提交成功 |
-
-**关键知识**：`$('form').submit()` 触发 jQuery 事件链（包括全局 `on('submit')` 守卫）；`document.querySelector('form').submit()` 原生方法**绕过** jQuery 事件链。当全局守卫可能阻止提交时，须选择正确的提交方式。
-
-**典型失误（2026-08 注册确认模态框事件）**：
-
-| 失误 | 后果 |
-|------|------|
-| 「提交申请」从 `type="submit"` 改为 `type="button"`，未检查 `common.js` 守卫 | 守卫 `!$btn.length → return false` 阻止表单提交，用户反复点击确认但表单永不提交 |
-| 模态框「确认提交」用 `$('form').submit()`（jQuery）而非原生 `submit()` | jQuery 事件链触发守卫，守卫找不到 `[type="submit"]` 后 `return false` |
-| 浏览器验证只验了模态框弹出和关闭，未验证「确认提交→跳转到登录页」全流程 | 假绿验收，用户实际使用时发现表单无法提交 |
-
-### 策略变更影响分析（强制 · 防「策略断点遗漏」）
+## P13 · 策略变更影响分析（强制 · 防「策略断点遗漏」）
 
 **凡引入或修改业务策略（如"停用不可恢复"、权限提升限制、字段校验规则等），必须执行以下分析，不得仅在单一入口实现策略检查：**
 
@@ -239,57 +129,13 @@ Agent 在 invoke `AskQuestion`（或任何形式的"下一步？"提问）**之�
 | `create_user()` 和 `submit_registration()` 的用户名冲突检查逻辑不一致 | 管理员手动创建同名用户被拒，但注册审批可通过 |
 | admin 角色注册变更只改了代码和测试 | 设计文档仍写着"admin 不能通过注册申请" |
 
-### 浏览器端 DOM / CSS / JS 修改（强制 · 防「用户反复空验收」）
-
-凡写 CSS 选择器、JavaScript 注入（包括 iframe 注入）或第三方 UI 组件定制，**必须遵守「DOM 优先」规程**：
-
-| 步骤 | 强制操作 | 禁止 |
-|---|---|---|
-| **1 · 查 DOM 再写选择器** | 先用 CDP `Runtime.evaluate` 或 `browser_cdp` 取真实 HTML（`innerHTML`、`querySelectorAll` 等），确认目标元素的**实际 class/标签**后再写代码 | 凭记忆或经验假设第三方库的类名（如 `.no-parameters`）直接写选择器 |
-| **2 · 干跑验证（dry-run）** | 用 CDP 在当前 DOM 上模拟 `hideEmptyParams(document.body)` 等函数，返回 `wouldHide: true/false`，确认逻辑正确 | 只写代码不跑 dry-run 就宣称逻辑正确 |
-| **3 · 端对端 CDP 断言** | restart 后导航到目标页，用 CDP 模拟用户操作（click → 等待 → 查 `style.display`），**取得 `display:none` 的断言证据** | 没有 CDP 断言证据就说「请你自行验证」 |
-| **4 · 截图** | 取得 `browser_take_screenshot` 截图附在交付回复中 | 仅文字描述，不附截图 |
-
-**iframe 内注入专项**：
-- iframe 内的第三方 JS 框架（如 React-based Swagger UI）使用合成事件，标准 `MouseEvent.dispatchEvent` 无法触发。**不要试图用 CDP click 展开 React 组件**；应改用对已展开组件的静态 DOM 检查，或先在独立页面（非 iframe）中展开再取 DOM。
-- 注入脚本失效的常见原因：选择器不存在、`onload` 时机过早、iframe `contentDocument` 为 `null`。每次应逐项 CDP 排查，不得连续换方案而不诊断失效原因。
-
-**典型失误（2026-07 API doc Parameters 隐藏事件）**：
-
-| 失误 | 教训 |
-|---|---|
-| 用了不存在的 `.no-parameters` class | 应先 `innerHTML` 取 DOM，再写选择器 |
-| 3 次改代码都让用户验证，未先 CDP 自证 | 自己先 dry-run，green 才告知用户 |
-| 隐藏了 `.opblock-section` 父级，把 Request body 也藏了 | 应先取 DOM 层级图再决定隐藏哪一层 |
-
-### 交付闭环（强制顺序）
-
-任一步未通过则 **修复 → 重新验证 → 同步更新相关文档**，再进入下一步或 commit。
-
-| 步骤 | 动作 | 门禁 |
-|------|------|------|
-| 1 · **设计** | 按「设计必备要素」出稿（`doc/*.html` 或等价结构化回复） | **用户确认前不写实现代码** |
-| 2 · **实现** | 按已确认分批最小 diff；改 `app/` 前先读 `cron_validator` / `cron_service` / 现有 `views` | 不得超出已确认范围 |
-| 2.5 · **复盘**（所有修复） | **凡本轮执行了任何修复动作**（bug 修复、Review 发现的问题修复、文档修正、编号更正等），**必须**在回复中写出 `## 复盘：<问题名称>` + 7 要素（Bug 定位 / 根因 / 测试漏洞 / 修复 / 防护测试 / 同类排查 / **预防方案**）。**复盘必须在同一条回复中**，不得"下一轮补"。**在给出 AskQuestion 选项之前必须自检：本轮是否有修复？有则先复盘再选项。** | **缺少复盘或预防方案，视为交付不完整，不得进入验证步骤** |
-| 3 · **验证** | 按已确认验收项 + 下方「优化验收」表 | **未通过不得更新「已交付」文档、不得 commit** |
-| 4 · **可验证本地环境** | 见下「交付后可验证本地环境」：restart → 给出 URL/登录/步骤/断言 → Agent 自证 → **默认保持服务运行** | **未给出可访问入口与断言证据，不得宣称交付完成** |
-| 5 · **文档** | `RELEASE_NOTES.md` + 相关 `doc/*.html`（RFC、PRD、部署、UI 设计等）→ `html_docs_to_markdown.py --check`；**打 tag / Release 前**须同步 `doc/交付状态与路线图.html`（已交付 vs 未完成总览） | 与代码变更 **同一轮** 完成 |
-| 6 · **提交** | 仅用户明确要求时 `commit`/`push`；**代码 + 文档同一 commit**（除非用户要求拆 PR） | 工作区干净 |
-
-**禁止**：只改代码不更文档就宣称交付；只更文档不跑验证；验证通过但文档/commit 留到下一轮；**单测绿了却不给用户可访问的本地/Docker 验收入口**。
-
-1. **最小 diff**：只改与任务相关的文件；不顺手重构、不扩 scope。
-2. **Git**：不擅自 force push、不 amend 已推送提交。
-3. **删除纪律**：删除 `doc/_pending_sync/` 或其它仓库文件时，须在回复/提交说明与 `doc/_pending_sync/已合并补丁记录.md` 中写明 **完整相对路径** 与 **充分删除原因**（附主文档对照证据），避免误删。
-4. **部署说明**：裸机优先写 `README` 部署节 + `doc/ops/非Docker部署指南.html`（及生成 MD）；管理端与文档同端口 `/docs/`。
-
-### UI / 功能设计确认（在「设计必备要素」之上追加）
+## P16 · UI / 功能设计确认（在「设计必备要素」之上追加）
 
 | 项 | 内容 |
 |----|------|
 | 问题 | 用户看到什么、与预期差在哪 |
 | 根因 | 数据模型 / 协议 / 交互误导 / 样式不一致等 |
-| 方案 | 推荐方案 + 备选；须对齐现有 simpleboot 表单风格（`control-group` + 行内灰字说明） |
+| 方案 | 推荐方案 + 备选；旧Simpleboot模板沿用既有表单风格（`control-group` + 行内灰字说明）；Redesign必须对齐已确认Mockup对应节、现有组件/作用域及UI契约，不使用旧control-group/controls（format F04；现有check_ui_contract.py仍强制拦截legacy-class） |
 | **页面对比** | **强制**：内嵌（或合规独立）Before/After Demo，见上节「前端页面对比 Demo」；缺对比不得进入确认 |
 | 交互契约 | **Ajax 表单**（`js-ajax-form` + `js-ajax-submit` + JSON `url` 跳转）/ **普通跳转** / 两者兼有 — 须写明；新建表单以 `task_form.html` / `cron_retire.html` 为对照样板 |
 | **选项排序** | 下拉/多选中的高权限/全局操作项（如「全部」「admin」）**必须**放在末尾，降低误选概率 |
@@ -299,39 +145,9 @@ Agent 在 invoke `AskQuestion`（或任何形式的"下一步？"提问）**之�
 
 未确认前：**还原或不要提交** 试探性 UI / 功能 diff。
 
-### 优化验收（验证通过后再写文档）
+## P19 · 大变更浏览器关键路径验证（强制 · 2026-07 追加）
 
-| 变更类型 | 最低验收 |
-|----------|----------|
-| 后端 / API / 服务层 | `bash scripts/cronpilot.sh test` + `bash scripts/verify_golden_path.sh` |
-| **跨层重命名 / 模板 filter 变更** | `python scripts/smoke_routes.py --check`（86 条路由 v1+v2 含 GET/POST/API/错误路径） |
-| **管理端表单 / 导航 / 可见交互** | 上表 **外加**：① 静态门禁 `tests.test_ajax_form_guard`；② **浏览器或等价会话**走通目标路径；③ **必须先 `cronpilot.sh restart`（见下「本地进程与热更新」）再验收 HTML**，禁止只让用户「刷新浏览器」；④ **涉及多组/多角色**的功能，必须以至少一个**受限用户**（非 bypass）登录验证显示完整性 |
-| 依赖升级（Tier N） / `requirements*.txt` 侧车补丁 | `cronpilot.sh test` + **`docker compose up --build -d` 后容器内确认 pin**（如 `pip show requests urllib3`）+ **`smoke_http_suite` 或 `verify_all.sh --docker-only --with-compose`**；**通过前不得 commit** |
-| 部署 / 启动脚本 | `verify_install_flow.sh` 或 `verify_all.sh` 中对应节 |
-| 仅文档 | `html_docs_to_markdown.py --check` + `check_pending_sync.sh`（无代码则可不跑服务） |
-
-**禁止**：无提交按钮的空壳 `js-ajax-form`（历史删除流勿再套）；缺 `js-ajax-submit` 会导致浏览器整页 POST 落在裸 JSON。
-
-### 交付后可验证本地环境（强制 · 防「测过但用户无法验收」）
-
-**目标**：每一轮优化/功能在对外说「已完成 / 请验收」时，用户必须能**立刻**在本地（或约定的 Docker）打开并按步骤复现，而不是只看到「单测通过」。
-
-**适用**：凡改动 `app/`、`scripts/` 启动行为、管理端模板、配置门禁、或用户可感知行为的优化；纯文档同步可豁免「起服务」，但仍须给出 `--check` 证据。
-
-**强制清单（回复用户时须写全）**：
-
-| # | 要求 | 说明 |
-|---|------|------|
-| 1 | **进程就绪** | `bash scripts/cronpilot.sh restart --daemon`（或 Docker：`compose up/restart`）；`lsof -nP -iTCP:5001 -sTCP:LISTEN`（或 `:5860`）确认新 PID |
-| 2 | **访问入口** | 写明 URL（默认 `http://127.0.0.1:5001/`）、登录账号来源（如种子 `admin` / `conf.ini` 的 `login_pwd`） |
-| 3 | **验收步骤** | 3～8 步可执行路径（curl 或浏览器）；每步带**期望结果**（状态码、文案、JSON 字段、文件是否生成等） |
-| 4 | **Agent 自证** | 本轮至少执行并摘录一条关键断言证据（命令输出摘要）；禁止只说「请你自行验证」 |
-| 5 | **保持可用** | 交付回复后**默认保持**本地/容器服务运行；勿擅自 `stop` / `compose down`（用户明确要求关闭或下一任务需独占端口除外） |
-| 6 | **无 UI 变更** | 仍须起服务并给出与本轮相关的可执行断言（如：弱 `SECRET_KEY` 拒启、锁单测+集群配置说明）；不可用「无界面」跳过整节 |
-
-**禁止话术**：「单测已通过，功能可用」——若未附 URL + 步骤 + 自证证据，视为未完成交付闭环第 4 步。
-
-### 大变更浏览器关键路径验证（强制 · 2026-07 追加）
+所有UI/模板/前端交互变更完成后必须自动执行真实浏览器验证（自动登录、导航、完整操作、截图），无需另问是否验证；下列大变更还须目标角色正反路径。
 
 **适用**：凡涉及 RBAC 鉴权、Scope 过滤、用户管理、权限矩阵变更、导航/页面可见性变更等**大变更**（影响 ≥ 3 个文件或涉及权限/可见性语义），必须在浏览器中主动验证关键路径，不得仅靠单元测试 + curl 宣称交付。
 
@@ -347,13 +163,74 @@ Agent 在 invoke `AskQuestion`（或任何形式的"下一步？"提问）**之�
 
 **禁止**：仅用 curl 看 HTTP 200 就宣称"浏览器验收通过"；仅在种子 admin 下验证而未测试受限角色。
 
-### Redesign 侧边栏角色权限回归（强制 · 2026-08 追加）
+## P24 · 删除功能全仓库引用搜索（追加 2026-08）
 
-**适用**：凡修改 `app/templates/redesign/_sidebar.html`、`app/rbac/policy.py`、`app/rbac/context.py` 或权限字符串定义。
+**触发条件**：删除/移除任何功能、路由、函数、模板时。
 
-**回归门禁**：`python -m unittest tests.test_redesign_sidebar -v`（12 个用例）
+**强制规则**：
+- 必须在全仓库搜索被删功能的**中文名称**（如"合并"）、**英文名称**（如"merge"）、**函数名**（如 `merge_tags`），确认无残留引用（含注释、错误提示文案、文档描述）。
+- 残留引用须一并修正或明确注释为历史引用。
 
-### Redesign Mockup 逐节对照（强制 · 2026-08 追加）
+**根因复盘**：2026-08 移除标签合并功能时，`rename_tag` 的错误提示和文件头注释仍引用"合并功能"。若执行 `grep -r "合并" app/` 可立即发现。
+
+### P08-API · 设计API假设核对
+
+**设计文档 API 假设验证（强制 · 2026-09 追加）**：凡设计文档的"方案"或"设计决策"节中包含具体 Python API 调用（如 `scheduler.get_job()`、`db.session.xxx()`、第三方库方法），**必须在该设计决策写入前 `Read` 相关实现文件**确认 API 实际行为与设计假设一致。禁止凭印象写 API 调用细节。自检：`grep -n 'scheduler\.\|db\.session\.' doc/design/新文档.html` 对每一条结果都要能说出对应的代码验证依据。**违反教训**：2026-09 D-2 建议 `scheduler.get_job().next_run_time`，未查 `CuGeventScheduler.py`，导致设计方案不可靠（`next_run_time` 在 `submit_job()` 后同步更新为下次时间，函数执行期间已是下一周期值）。
+
+### P11-EDIT · 连续替换与重命名
+
+**连续 StrReplace 后必须读回验证（强制 · 2026-08 路由丢失事故教训）**：对同一文件连续执行 ≥ 2 次 StrReplace 时，每次替换完成后**必须 Read 受影响行（±20 行）**确认关键装饰器/语句未被下一次替换覆盖或消除。验证路由完整性：`python scripts/check_route_completeness.py --check app/rbac/views.py`。**跨批次重命名后**，须 `rg` 全仓库确认被调用方的旧方法名/旧属性名不存在于任何调用方中。自检：`rg "旧方法名" app/ --glob '*.py' && echo FAIL || echo OK`。**违反教训**：2026-08 B2 重命名 Repo 方法后，B4 未同步 views.py 调用方，导致详情页 500。
+
+## P09 · 修复复盘与提问前自检
+
+凡纠正不正确状态（用户报告、自查、Review/Bugbot/Security Review、CI、文案/断链/编号/配置/测试缺口），同批必须复盘；同根因批量修复可合并。纯创建先分类，不虚构Bug。
+七要素：①定位（路径/函数/行及截图、curl或适用证据）；②根因（追到行为层）；③测试漏洞（原应拦截的用例和盲区）；④实际最小修复；⑤新增/补强防护验证的名称、断言和真实结果；⑥同类模式的完整排查与结论；⑦至少一项新增、可落地的预防措施，给位置与可复现命令。
+Q1–Q4：措施须新增且可验证；第三方能按路径/命令复现；根因不能停在“粗心/凭记忆”；措施与根因直接因果对应。只有“已有规范应执行”、泛泛“加强Review”或形式齐全均不合格，须重写。
+修复前建立复盘骨架与防护计划，验证后在同批补真实结果；不得为了先写完复盘编造PASS，也不得因需结果而禁止运行验证。发生在哪一层，就补该实际边界验证；单测不能代替浏览器故障验证，层级按testing T01。
+交付回复必须含“复盘：问题名称”及七要素；内容同时按documentation D09落库。不得下一轮再补，不得只写“已修复”。调用AskQuestion或任何“下一步”选项前，先自检本轮是否修复、七要素及具体预防措施是否齐全，缺失先补再提问。
+现有L1 postToolUse提醒分类，L2 stop提示核对遗漏，L3修复Todo与复盘Todo原子绑定（支持Todo的宿主）；二者均完成才算修复完成。配置为.cursor/hooks.json与.cursor/hooks/postmortem-reminder.sh。配置存在不等于当前宿主已触发；平台批准仍按平台要求，不用Hook提示自行扩大权限。
+
+## P10 · 专项入口
+
+持久化/索引/源数值：documentation D09–D12；测试分层与隔离：testing T01–T03；前端表单/DOM：format F08–F09；侧边栏/Scope回归：rbac R09；发布与版本：release L03/L08。触发专项时必须读取，不能把链接当作义务已执行。
+
+## P15 · 交付闭环与验证自主性
+
+设计（正式doc/design HTML，P05–P08）→用户明确确认→按批最小实现→修复复盘骨架→按P17及专项验证→同批完善七要素复盘→可验证环境（P18）→HTML/MD/索引等文档→按 P15-GIT 处理 Git 操作。设计确认前不能实现；未通过不能标“已交付”或commit；有修复不得跳过P09。
+任一步失败：定位/最小修复→重跑失效验证→更新相关文档，再继续；一批应可独立验收，不等多模块全部合完才测。改app前先读cron_validator、cron_service和现有views；不顺手重构、不扩scope。
+技术准备（测试账号、权限、数据、角色登录切换、验证环境故障）在已有授权内自主解决；不询问“是否需要验证”。仅需求歧义、等价方案偏好、破坏性操作授权需用户决定；平台或自动审查要求批准时按要求请求并解释，不能绕过或冒称通过。
+Git不force push、不amend已推送提交。仅处理本任务归属差量，不为“工作区干净”清除/提交他人工作；同一文件混合改动须按起点与差量核对。代码与文档同commit，除非用户要求拆PR；无commit指令不自动提交。
+删除任何仓库文件（含未跟踪和_pending_sync）前，先在doc/_pending_sync/已合并补丁记录.md登记完整相对路径、充分理由与对照证据，回复/提交说明复述；不删除有源文件的索引。部署说明裸机优先README与doc/ops/非Docker部署指南.html，文档沿服务端口/docs/。
+
+### P15-GIT · 远端操作由用户执行
+
+- 所有访问 Git 远端的操作由用户亲自执行，包括 `git ls-remote`、`clone`、`fetch`、`pull`、`push` 及远端分支、标签、PR、CI 和 Release 的查询或变更。Agent 不发起这些操作的工具授权，也不通过 `gh`、API、浏览器、插件或自动化代办。发布标签按发布流程交由用户创建及推送。
+- 每次需要远端操作时，Agent 先核对本地可确认的事实，再说明本次操作的具体目的、必要性和预期结果，提供可复制执行的命令。命令须写明执行目录或 `git -C` 路径、目标仓库及适用的分支、标签或提交 SHA。缺少必要值时说明如何取得，由用户回传结果后再给依赖该结果的命令。
+- Agent 可执行不联网的本地检查，例如 `git status`、`git rev-parse HEAD` 和 `git remote -v`。本地跟踪引用只代表最近一次已知状态。Agent 仅在用户明确要求时提交本地改动。
+
+## P17 · 优化验收（最低义务，不因复用而减少）
+
+| 变更类型 | 最低验收 |
+|----------|----------|
+| 后端 / API / 服务层 | `bash scripts/cronpilot.sh test` + `bash scripts/verify_golden_path.sh` |
+| **跨层重命名 / Jinja2 filter注册变更 / 模板语法变更 / 其它影响model→service→repo→view→template渲染链路的改动** | 实现完成后必须执行 `python scripts/smoke_routes.py --check`，对当前Redesign全部声明请求场景（GET/POST/API/错误路径）逐项运行且渲染无500；数量以声明集合和本轮输出为准。现有真实浏览器、角色正反与其它适用门禁继续叠加，不能替代此完整矩阵；运行服务的有限`--live`探针见tests/README.md，不能代签完整业务验收 |
+| **管理端表单 / 导航 / 可见交互** | 上表 **外加**：① 静态门禁 `tests.test_ajax_form_guard`；② **真实浏览器**走通目标路径；③ **必须先 `cronpilot.sh restart`（按P18适用条件）再验收 HTML**，禁止只让用户「刷新浏览器」；④ **涉及多组/多角色**的功能，必须以至少一个**受限用户**（非 bypass）登录验证显示完整性 |
+| 依赖升级（Tier N） / `requirements*.txt` 侧车补丁 | `cronpilot.sh test` + **`docker compose up --build -d` 后容器内确认 pin**（如 `pip show requests urllib3`）+ **`smoke_http_suite` 或 `verify_all.sh --docker-only --with-compose`**；**通过前不得 commit** |
+| 部署 / 启动脚本 | `verify_install_flow.sh` 或 `verify_all.sh` 中对应节 |
+| 仅文档 | `html_docs_to_markdown.py --check` + `check_pending_sync.sh`（无代码则可不跑服务） |
+
+表单完整性与js-ajax-submit要求统一执行format F07。
+现行测试命令与资源前置从tests/README.md读取；验证复用仅按testing T04，无对应当前证据时仍须执行上述全部适用最低门禁。
+
+## P18 · 本地进程与可验证交付
+
+产品Python、模板、配置加载或启动行为发生变化时，最终可验证版本对外展示前执行bash scripts/cronpilot.sh restart --daemon；debug=False/use_reloader=False下不能靠刷新加载新Python/模板。后续再次改变相关输入才需重新restart，不为重复汇报重启同一候选。
+重启后先curl -s http://127.0.0.1:5001/rbac/login -w "%{http_code}"断言200，再浏览器POST登录，确认主页正常和本轮新文案/class/行为；lsof -nP -iTCP:5001 -sTCP:LISTEN确认实际新PID，不能命中旧进程假验收。stop/kill权限失败须按平台批准处理，不在端口未释放时冒称完成，也不得按端口杀他人服务。
+本地http://127.0.0.1:5001/与Docker :5860进程独立，必须验收改动的一侧；镜像/挂载代码变更按部署路径restart或rebuild，不能只刷新。完成新标记自证后才可提示硬刷新；不要用start管道tail掩盖失败。
+纯文档/测试工具且产品字节未改，保留用户服务，不为预览重启；仍须对应文档URL/门禁、工具本身行为验证及开发库表清单核对。无UI的产品/配置变更仍须起服务并给相关断言，不属于此例外。
+交付必须给URL、登录方式/账号来源（不泄露凭据）、3–8步可执行验收及每步预期、Agent实际自证输出；默认保持用户可验证服务运行，不擅自stop/compose down（用户要求或下一任务确需独占端口除外且仅管理有权资源）。禁止只报单测通过。
+
+## P20 · Redesign Mockup逐节对照
 
 **适用**：实现 `doc/design/CronPilot-2026-redesign-mockup.html` 中已定义的任何页面/组件。
 
@@ -375,162 +252,34 @@ Agent 在 invoke `AskQuestion`（或任何形式的"下一步？"提问）**之�
 | Icon-only 按钮实现为文字按钮 | 视觉与 Mockup 严重不一致 |
 | 首次验证只确认"数据显示正确" | 结构偏离直到用户全面 Review 才暴露 |
 
-**覆盖矩阵**：
 
-| 角色 | 预期导航项数 | 反向 403 拦截验证 |
-|------|:-----------:|----------|
-| Seed Admin | 12 | `/rbac/users` → 200 |
-| Biz Admin | 12 | 同上 |
-| Operator | 7 | `/rbac/users` → 403；`/cron_add` → 200 |
-| Viewer | 6 | `/cron_add` → 403；`/rbac/users` → 403；`/operation_log_list` → 403 |
+**Mockup 评估权威文件（强制 · 2026-08 追加）**：进行 Mockup 对比评估前，必须先确认参考文件为 `doc/design/CronPilot-2026-redesign-mockup.html`（项目内部设计规格，含完整 view-* 区块）。`Downloads` 目录中的 HTML 文件为外部演示版（简化版），不得作为实施依据。若用户提供 Downloads 路径，必须交叉核查内部文件，以内部文件为准。验证命令：`grep -l "mockup" doc/design/*.html`（应包含 `CronPilot-2026-redesign-mockup.html`）。**违反教训**：2026-08 连续 7 轮评估均错误使用外部简化版 Mockup，导致操作记录目标列数完全相反（5 列 vs 正确的 7 列），详见 `doc/postmortem/2026-08-错误Mockup文件评估复盘.html`。
 
-**权限字符串对照**（7 个）：`cron:read` · `cron:write` · `cron:retire` · `log:read` · `operation:read` · `user:manage` · `audit:read`
+## P27 · 路线图与历史边界
 
-**修改侧边栏后交付闭环**：① 单测通过 → ② restart + 浏览器 4 角色截图 → ③ 更新本文件角色矩阵（如导航项数变化）
+进度、已发布与下一动作只读doc/交付状态与路线图.html及doc/deps/依赖升级RFC.html；OPT/Tier/Phase/DEC编号以doc/需求编号与缩写规范.html为准。历史阶段表不当本轮授权，未明确要求不越级实现。
 
-**Scope 隔离回归测试（强制 · 2026-08）**：凡修改 `app/rbac/scope.py`、`app/rbac/policy.py`（`user_bypasses_scope`）、`app/main/views.py`（`build_scope_filter_clause` 调用）时，必须运行 `python -m unittest tests.test_rbac_scope.TestScopeIntegration -v` 确认 Scope 隔离完整。覆盖场景：单组 operator 不可见其他组；双组 operator 可见两组；Biz Admin 有组时受限；Seed Admin 绕过全部。
+## P-E1 · 唯一执行状态与决定记录
 
-**Redesign 交互回归约束（强制 · 2026-08 追加）**：凡 v1 已有 AJAX 交互的功能（筛选、翻页、搜索），v2 Redesign 必须保持等效或优化交互方式，**不得降级为整页刷新**。Redesign 设计文档须包含"交互模式对比"维度（v1 行为 vs v2 行为）。验证命令：`grep -n "onchange.*location.href" app/templates/redesign/dashboard.html | wc -l`（修复后应为 0）。**根因复盘**：2026-08 任务中心筛选交互降级事件 — v2 去 Vue 依赖时丢弃了 AJAX 筛选逻辑而未用原生 JS 重写，详见 `doc/postmortem/2026-08-Redesign筛选交互降级.html`。
+在对应已确认设计内维护唯一“执行状态”，不另建平行状态文件。最小字段：需求标识、设计版本、用户确认原文/消息定位及日期/范围、当前批次、已完成证据、未完成项、阻塞、下一步与工作区归属。仅状态/决定/验证结果变化时更新，短任务沿用设计，不为每个命令写长报告。
+恢复会话先读状态、确认范围、当前diff与有关文件字节；保留已经完成的工作，不从头重做。决定只记录问题、选择、依据定位、关键取舍与重开条件，不记录内部思维链；不得自行填“用户已确认”。
 
-### 本地进程与热更新（强制 · 防「刷新无效」）
+## P-E2 · 调查与决策重开
 
-**事实**：`scripts/start_local_full.sh` 以 `app.run(..., debug=False, use_reloader=False)` 常驻。Flask `DEBUG=False` 时 **Jinja 默认不按 mtime 重载模板**；Python 模块亦只在进程启动时 import 一次。因此改 `app/**/*.py` 或 `app/templates/**` 后，**浏览器刷新不能加载新代码**。
+工具行动可服务于已授权交付、源规范要求的验证/清理或具体待判断问题；不要求每个命令产生新知识，不以预计没有新信息为由跳过必需义务，也不增加逐条填写或留痕要求。
+每组调查先对应一个待确认问题、预期证据和结果后的动作分支。独立只读可批量；依赖操作、编辑、批准与等待顺序执行，不以并行制造输入竞态。
+无新证据不重开已确认决定。只有用户改需求/撤回确认、源规范或依赖行为变化、反例/验证失败、依赖文件变化使假设失效才重开受影响部分，并记录原因；换轮次/上下文压缩不是重开理由。
+同一问题连续两次调查没有新证据，第三次前须明确缺口并改变观测、缩小复现或检查依赖，不能换措辞重试，也不因计数强行结束任务。
+来源字节未变且已完整读过时复用定位；截断输出、源变动、作用域不明必须补读。P08-API、P11及源规格读取的触发检查不能被“读过”省掉。
+同层规则只按明确授权及已确认窄例外解释通则；没有覆盖依据时暂停受影响动作澄清，继续独立工作，不按日期选更弱规则。平台及更高层指令优先。确认范围内按批继续，不重复索要已获得授权；补充设计后按P05再次等待确认。
 
-**根因复盘（2026-07 顶栏/角色色事故）**：
+修复开始先区分原始缺陷的完成条件与新增验证机制的独立义务；新增通用机制前比较最小替代、接受域和维护代价。近邻反例持续推翻同一基础假设时先复核边界，不默认叠加守卫。
+查询优先批量读取清单后做集合差；先按本次操作所属profile核对前置，不无依据扩大搜索；对可批量处理的清单，不逐文件启动外部工具。已有设计范围内修复沿原载体更新，不机械新增设计与确认轮次；批准范围变化仍按P05。
 
-| 失误 | 后果 |
-|------|------|
-| Agent 改完模板/文案后只提示用户「刷新」 | 用户连到旧进程，以为改动未交付 |
-| `stop`/`kill` 在沙箱或端口残留失败后仍 `curl` 验收 | curl 命中旧 PID，验收假绿或假红 |
-| `start \| tail` 阻塞或未 `--force` 启动失败却未察觉 | 旧进程继续服务 |
-| 与 Docker `:5860` / 本地 `:5001` 混淆 | 改了裸机、看的是容器（或反过来） |
+## P-E3 · 长任务一次启动与有界等待
 
-**强制策略（Agent 与人工同等遵守）**：
-
-1. **任一**会影响管理端 HTML/行为的改动（`app/templates/`、`app/rbac/`、`app/main/views.py`、静态 CSS 注入进 base 等）→ 对外宣称「请看效果」**之前**必须：
-   ```bash
-   bash scripts/cronpilot.sh restart --daemon
-   # 确认新进程在听：
-   lsof -nP -iTCP:5001 -sTCP:LISTEN
-   ```
-   若 `stop`/`kill` 因权限失败，**申请 `all` 权限重跑**，不得带着占用端口继续验收。
-2. **验收证据**：登录会话下 `curl`/`浏览器` 断言 **本轮新增标记**（如新 class、新中文/英文文案）；**禁止**仅凭单测通过就让用户刷新。**重启后须先 `curl -s http://127.0.0.1:5001/rbac/login -w "%{http_code}"` 确认 200**，排除 DB 表缺失等全局 500，再进入功能验收。
-3. 回复用户时写清端口：本地默认 **`http://127.0.0.1:5001/`**；Docker 默认 **`:5860`**。两者进程独立，改一侧须在对应侧 restart / `compose restart`。
-4. **禁止话术**：「刷新即可看到」——除非已完成步骤 1–2 且 curl 已见新标记。正确话术：「已 `restart`，请硬刷新（Cmd+Shift+R）`http://127.0.0.1:5001/`」。
-5. Docker 路径同理：改挂载/镜像内代码后须 `docker compose restart`（或 rebuild），**不要**只刷新浏览器。
-
-大批量改写（如查询 backlog）建议 **单文件（或单模块）→ 验收 → 文档**，避免多文件改完才测。
-
-### 优化后文档同步清单
-
-按变更勾选相关落点（详 `.cursor/rules/cronpilot-documentation.mdc`）：
-
-- [ ] `RELEASE_NOTES.md` + `doc/RELEASE_NOTES.html`
-- [ ] 依赖路线：`doc/deps/依赖升级RFC.html`
-- [ ] 架构/方案/PRD：对应 `doc/*.html`
-- [ ] 部署/验收：`README`、`doc/ops/非Docker部署指南.html`、`doc/qa/P0测试用例与验收手册.html`（若影响验收）
-- [ ] `AGENTS.md` / `.cursor/rules/`（若流程或命令变更）
-- [ ] `python scripts/html_docs_to_markdown.py --check` 通过
-- [ ] 若删除 `doc/_pending_sync/*`：`已合并补丁记录.md` 已记完整路径与原因
-
-### 设计变更后文档即时同步（追加 2026-08）
-
-**触发条件**：在同一 OPT/功能的实现过程中发生**设计变更**（如 rollback → 重新设计、删除/新增功能点、模型结构调整等）。
-
-**强制规则**：
-- 设计变更确认后，必须**立即**更新 `RELEASE_NOTES.md` 草稿中对应章节的描述，使其反映**当前实际设计**，不可等最终 commit 时才补。
-- 特别关注：数量（测试数）、模型关系（一对一/多对多）、API 字段名（`group_id` vs `group_ids`）、功能可用性（是否已移除）。
-- **Review 交叉验证**：全面 review 时须逐条对比 RELEASE_NOTES 描述与代码实际行为是否一致。
-
-**根因复盘**：2026-08 OPT-P1-11 三次设计变更（多组→单组、合并→移除、全局标签→组隔离），RELEASE_NOTES 仅在首次实现时写入，后续变更未触发同步，导致 4 处事实性错误。
-
-### 删除功能全仓库引用搜索（追加 2026-08）
-
-**触发条件**：删除/移除任何功能、路由、函数、模板时。
-
-**强制规则**：
-- 必须在全仓库搜索被删功能的**中文名称**（如"合并"）、**英文名称**（如"merge"）、**函数名**（如 `merge_tags`），确认无残留引用（含注释、错误提示文案、文档描述）。
-- 残留引用须一并修正或明确注释为历史引用。
-
-**根因复盘**：2026-08 移除标签合并功能时，`rename_tag` 的错误提示和文件头注释仍引用"合并功能"。若执行 `grep -r "合并" app/` 可立即发现。
-
-### 禁止在中间整合文档中重复源文档数值（追加 2026-08）
-
-**触发条件**：凡创建或编辑「整合型文档」（汇总/索引/手册等引用多个源文档的文档）。
-
-**强制规则**：
-- **禁止**将源文档中的精确数值（色值、字号、间距、尺寸、CSS 属性值等）复制到整合文档中。
-- 整合文档只允许包含：① 架构决策（定性描述）② 源文档定位索引（文件名 + 章节号 + 行号） ③ 流程/规程描述。
-- 需要引用具体数值时，使用 **链接 + 位置指示**（如「见视觉规格书 §1.3 行 86–110」），不得内联写出数值。
-- **实现代码**在编写时必须 `Read` 源文档获取数值，禁止从整合文档或记忆中获取。
-
-**根因复盘**：2026-08 统一执行手册 v1 从视觉规格书/Mockup 抄写数值时引入 15 处偏差。Agent 在"综合写入"步骤中依赖记忆而非机械复制。改为 v2 纯索引架构后根除此问题。详见 `doc/postmortem/2026-08-统一手册数值重复偏离.html`。
-
-### GitHub Release 发布文案规范（追加 2026-07）
-
-- 面向 GitHub 的发布说明（Release title / Release notes）统一使用**专业英文**，保持客观、简洁、可执行（包含影响范围、升级/回滚要点、验证摘要）。
-- 禁止口语化或中英混杂标题（例如“已修好/快看”）；禁止仅贴原始日志而不做结构化说明。
-- 发布文案至少覆盖：`What changed`、`Why`、`Validation`、`Compatibility/Risk` 四段。
-- 若本轮涉及发布流程调整，需同步更新 `RELEASE_NOTES.md` 与 `doc/RELEASE_NOTES.html`，避免“代码已改但发布文案规范未落库”。
-
-## 路线图优先级（未明确要求不越级实现）
-
-| 阶段 | 范围 | 状态 |
-|------|------|------|
-| Phase A (P0) | SQL ORM、密码哈希、SSRF、JSON 契约、cron 校验统一 | 已交付，回归时勿回退 |
-| Phase B (P1) | 执行 status、失败规则、详情页、立即执行等 | 文档/PRD 为主，实现需用户确认 |
-| Phase C (P2) | SSE、图表、OAuth 等 | 同上 |
-| 依赖升级 (OPT-P2-11) | Tier 0 ✓ → Tier 1 ✓ SA 1.4 → **Tier 2 ✓** gevent/gunicorn/APS/Python → **Tier 3 前置 ✓**（去 records）→ Tier 3a/4 | 权威路线 `doc/deps/依赖升级RFC.html`；RBAC 可与 Tier 1 后并行 |
-
-## 测试
-
-- 单元测试：`python -m unittest tests.test_p0_phase_a tests.test_cronpilot_sign -v` 或 `bash scripts/cronpilot.sh test`
-- 集成冒烟：`bash scripts/verify_golden_path.sh`；全量 `bash scripts/verify_all.sh`（Docker 用 `--docker-only --with-compose`）
-- 用例应覆盖真实行为（SSRF、密码、校验、JSON、签名），不写无意义断言。
-- CI 已配置：**Unit tests**、**Docs HTML ↔ Markdown sync**、**Hardcoded color audit**、**Frontend dist freshness**、**Ruff lint**（E/W/F/I 规则）；改 `doc/*.html` 后须 `--check` 通过。
-- **Ruff lint 门禁（强制 · 2026-08）**：`ruff check app/` 必须通过（0 违规）。凡 commit 涉及函数废弃、变量移除、模板参数删减、import 变更，须在提交前运行 `ruff check app/` 确认无新增 F841（未使用变量）/ F811（未使用导入）/ F821（不可达代码）违规。配置文件：`pyproject.toml`。CI workflow：`.github/workflows/ruff-lint.yml`。
-- **顺序**：见上文「交付闭环」5 步。Docker 验收后若需用户手工验证，**保持容器运行**，给出 URL/密码，勿擅自 `docker compose down`。
-
-### 测试数据库隔离（强制 · 2026-08 system err 事故教训）
-
-**事故根因**：测试代码 `from manage import app, db` 将 `db` 绑定到开发数据库 `datas/job_log.sqlite`，`tearDown` 中 `db.drop_all()` 删除了全部 11 张业务表，导致服务启动后全站 500。测试套件本身因各自独立的内存数据库仍全部通过，掩盖了对磁盘数据库的破坏。
-
-**强制规范**：
-
-| 规则 | 要求 |
-|---|---|
-| **禁止 `from manage import`** | 测试文件中**严禁** `from manage import app` 或 `from manage import db`。`manage.py` 在模块级别执行 `create_app('development')`，导入即绑定开发数据库 |
-| **必须使用内存数据库** | 所有测试必须使用 `sqlite:///:memory:` 创建独立 Flask app；参考 `_make_app()` 工厂模式（`test_registration.py`） |
-| **`drop_all()` 仅在内存上下文** | `tearDown` 中的 `db.drop_all()` 必须在内存 app 的 `app_context()` 中调用 |
-| **测试后验证数据库完整性** | 改动测试文件后，须在测试完成后执行 `sqlite3 datas/job_log.sqlite ".tables"` 确认表未被破坏 |
-| **交付前端到端验证** | `cronpilot.sh test` 通过后，必须 `cronpilot.sh restart` → 浏览器登录（POST，非仅 GET）→ 确认主页正常加载 |
-
-**自检命令**：
-```bash
-# 测试文件中不应出现 from manage import
-grep -r "from manage import" tests/ && echo "FAIL: 测试禁止 from manage import" && exit 1
-```
-
-## 颜色规范（强制）
-
-- **禁止**在 `app/templates/**/*.html` 和 `frontend/src/**/*.vue` 中硬编码十六进制颜色（`#xxxxxx`）。
-- 所有颜色必须使用 `app/static/css/console-theme.css` 中定义的 CSS 变量（`var(--cp-*)`）。
-- 新增颜色需求：先在 `console-theme.css` 的 `:root` 中定义语义变量（`--cp-新语义名: #色值;`），再在模板/组件中引用 `var(--cp-新语义名)`。
-- CI 门禁：`python scripts/audit_hardcoded_colors.py --check` 会阻断含硬编码颜色的 PR。
-- Vue 组件改动后须 `cd frontend && npm run build`，构建产物须随源码一起提交（CI `frontend-build.yml` 检查）。
-- 审计工具：`python scripts/audit_hardcoded_colors.py`（完整报告）/ `--mapping`（映射表）/ `--csv`（导出）。
-
-## 表单防重复提交（强制）
-
-- 所有 `method="post"` 的 `<form>` 必须有防重复提交保护。
-- **`js-ajax-form`**：已由 `common.js` 的 `btn.data("loading")` 守卫保护，无需额外处理。
-- **普通 POST 表单**（非 `js-ajax-form`）：由 `common.js` 底部的全局守卫自动保护——提交时禁用 submit 按钮 + 文案追加「中…」，3 秒后自动恢复。
-- **GET 搜索表单**：幂等操作，无需防重复提交。
-- **新增表单时**：确认使用了 `js-ajax-form` + `js-ajax-submit`（推荐）或确认全局守卫可覆盖；**禁止**新增无保护的 POST 表单。
-- **独立页面**（如 `register.html`、`login.html` 不继承 `_base.html`）：须确认引入了 `common.js`（含全局守卫），或自行实现等效保护。
-
-## 版本一致性（强制）
-
-- CI 门禁：`python scripts/check_version_consistency.py --check` 校验所有 `vX.Y.Z` git tag 在 README 版本表、`doc/交付状态与路线图.html` 已发布版本表、`RELEASE_NOTES.md` 中均有对应条目。
-- **发版必须同步更新**：① README 版本表行 ② README 概述行版本号 ③ 路线图版本行 ④ RELEASE_NOTES 章节 ⑤ 路线图中已交付 OPT/RFC 状态。
-- **编号分配前**须 `grep 'OPT-P[0-2]-' doc/交付状态与路线图.html` 确认编号未被占用。
+记录运行ID、命令、任务/进程句柄、日志路径、开始时间、预计耗时/超时与完成判据。优先事件通知或已有wait接口；“运行中”后等待原句柄，不重启同一任务。句柄丢失先查拥有进程/日志，不把未知当未运行。
+确需轮询时建议10→20→40→60秒退避；遵守接口允许范围，单次等待建议不超过60秒以保持沟通。已知预期耗时可直接合理等待。测试自身TTL/锁/采样间隔由源契约决定，不受此进度查询节奏替代。
+无变化只取简短状态或日志增量，不反复读整日志。进度更新报告新证据、明确阻塞或下一诊断动作，不逐次播报“仍运行”；按宿主沟通要求及时更新。等待时只推进不影响待测输入的独立工作。
+超出约定超时，检查进程存活、日志增量、资源与错误，再依据证据决定继续/诊断/取消。取消只限本次拥有任务，先保存日志并核验清理；不按端口kill外部服务。重试保留首轮失败及条件变化，不能掩盖必需NOT_RUN/ERROR。
+完整门禁启动前完成关键正反定向及新增/变更执行器的路径、忽略文件和输出目录前置核对，确认无已知待改输入；前置按风险用最小样本，不为每个常规命令新增校准。启动后只推进不影响待测输入的工作。

@@ -1,0 +1,17 @@
+{
+  "unittest.TestCase.addClassCleanup": {
+    "source": "    @classmethod\n    def addClassCleanup(cls, function, /, *args, **kwargs):\n        \"\"\"Same as addCleanup, except the cleanup items are called even if\n        setUpClass fails (unlike tearDownClass).\"\"\"\n        cls._class_cleanups.append((function, args, kwargs))\n",
+    "installed_file": "/usr/local/Cellar/python@3.11/3.11.4/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/case.py",
+    "file_sha256": "f062e82d6bcdc231865b62bd3f8fc8847e49211f4884c685ec696216e227b957"
+  },
+  "SQLAlchemyJobStore.start": {
+    "source": "    def start(self, scheduler, alias):\n        super(SQLAlchemyJobStore, self).start(scheduler, alias)\n        self.jobs_t.create(self.engine, True)\n",
+    "installed_file": "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/apscheduler/jobstores/sqlalchemy.py",
+    "file_sha256": "2c803d89218cbee3d356a187773b6042ce1816660dd71a97be925ab9834ae3bd"
+  },
+  "SQLAlchemyJobStore.shutdown": {
+    "source": "    def shutdown(self):\n        self.engine.dispose()\n",
+    "installed_file": "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/apscheduler/jobstores/sqlalchemy.py",
+    "file_sha256": "2c803d89218cbee3d356a187773b6042ce1816660dd71a97be925ab9834ae3bd"
+  }
+}

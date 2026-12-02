@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -64,6 +65,27 @@ TECHNICAL_IDENTIFIER = re.compile(r"\bcallback_executed\b")
 FROZEN_DIAGNOSTIC_PATH = "doc/qa/evidence/commit-review-2026-11-03/gates.json"
 FROZEN_DIAGNOSTIC_COMMAND = ".venv-py311/bin/python scripts/check_terminology.py --check"
 JSON_STRING = re.compile(r'"(?:[^"\\]|\\.)*"')
+# Frozen Request-ID evidence uses these exact historical schema identifiers.
+# Mask tokens only after validating the complete original byte fingerprint;
+# unrelated text on the same line is still checked.
+FROZEN_REQUEST_EVIDENCE = {
+    'doc/qa/evidence/request-id-b0-2026-11-05/environment-targets.json': (
+        '7e9a2f763e25fc1c4743c9d6090b165419afcaf367ce22d94f1c88ae51b18b0b', ('callback_support',)),
+    'doc/qa/evidence/request-id-b0-2026-11-05/inspect_environment.py': (
+        'd7d3c878add6a2c896a5dc8a00ab19e6ce01ea834431460de0a904ad33ea50b8', ('callback_support',)),
+    'doc/qa/evidence/request-id-coverage-2026-11-05/request-chain-map.json': (
+        '836000974785543b1e6a045064e68a952156a85dd48802cb3c94f92b80ff01fd',
+        ('external_callback', 'separate authenticated callback;')),
+}
+
+
+def mask_frozen_request_evidence(rel_path, text):
+    registered = FROZEN_REQUEST_EVIDENCE.get(rel_path)
+    if not registered or hashlib.sha256(text.encode('utf-8')).hexdigest() != registered[0]:
+        return text
+    for token in registered[1]:
+        text = text.replace(token, ' ' * len(token))
+    return text
 
 
 def is_business_terminology_violation(line):
@@ -148,11 +170,13 @@ def find_violations():
     hits = []
     for p in sorted(set(_iter_files())):
         try:
-            text = p.read_text(encoding="utf-8")
+            # Preserve CRLF and every UTF-8 source byte for frozen fingerprints.
+            with p.open(encoding="utf-8", newline="") as source:
+                text = source.read()
         except Exception:
             continue
         rel_path = p.relative_to(ROOT).as_posix()
-        scan_lines = mask_frozen_diagnostics(rel_path, text).splitlines()
+        scan_lines = mask_frozen_diagnostics(rel_path, mask_frozen_request_evidence(rel_path, text)).splitlines()
         for idx, line in enumerate(scan_lines, 1):
             if is_business_terminology_violation(line):
                 hits.append((rel_path, idx, text.splitlines()[idx - 1].strip()))

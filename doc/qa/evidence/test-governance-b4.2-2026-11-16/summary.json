@@ -1,0 +1,170 @@
+{
+  "date": "2026-11-16",
+  "batch": "B4.2",
+  "accepted": false,
+  "github_contacted": false,
+  "unit": {
+    "status": "PASS",
+    "tests": 72,
+    "skipped": 0,
+    "log": ".artifacts/b4.2-20261116/final-unit.log"
+  },
+  "sqlite": {
+    "status": "PASS",
+    "scenes": [
+      {
+        "scene": "fresh_read",
+        "status": "PASS",
+        "observations": {
+          "identity_map_stale": true,
+          "independent_read_current": true,
+          "caller_pending_work_untouched": true
+        }
+      },
+      {
+        "scene": "paused_jobstore",
+        "status": "PASS",
+        "observations": [
+          "cron_replacement_paused",
+          "date_replacement_paused",
+          "wrapper_temporarily_unpaused",
+          "base_modify_paused",
+          "missing_job_rejected",
+          "failed_ack_can_be_applied",
+          "stale_pause_can_override_concurrent_resume",
+          "restart_preserves_pause",
+          "explicit_resume_cron_and_date",
+          "zero_task_executions"
+        ]
+      },
+      {
+        "scene": "file_lock_calibration",
+        "status": "PASS",
+        "observations": {
+          "status": "calibration_passed",
+          "run_id": "8c952646fbbbf87e",
+          "calibration": [
+            {
+              "mode": "DELETE",
+              "unprotected": {
+                "state": "committed"
+              },
+              "protected": {
+                "state": "busy",
+                "code": 5
+              },
+              "after_release": {
+                "state": "committed"
+              },
+              "passed": true
+            },
+            {
+              "mode": "WAL",
+              "unprotected": {
+                "state": "committed"
+              },
+              "protected": {
+                "state": "busy",
+                "code": 5
+              },
+              "after_release": {
+                "state": "committed"
+              },
+              "passed": true
+            }
+          ],
+          "temporary_files_removed": true
+        }
+      }
+    ],
+    "source_stable": true
+  },
+  "mysql": {
+    "status": "ERROR",
+    "reason": "docker_command_failed",
+    "exit_code": 2,
+    "scenes": [
+      {
+        "scene": "user_edit_mysql",
+        "status": "NOT_RUN"
+      },
+      {
+        "scene": "tag_delete_mysql",
+        "status": "NOT_RUN"
+      },
+      {
+        "scene": "cron_edit_mysql",
+        "status": "NOT_RUN"
+      },
+      {
+        "scene": "fresh_read_mysql",
+        "status": "NOT_RUN"
+      },
+      {
+        "scene": "paused_jobstore_mysql",
+        "status": "NOT_RUN"
+      },
+      {
+        "scene": "lock_disconnect_mysql",
+        "status": "NOT_RUN"
+      }
+    ],
+    "tls_controls": "NOT_RUN",
+    "resource_cleanup": "PASS",
+    "source_note": "MySQL attempt predates final TLS control/tests; stopped before container creation; no runtime coverage claimed"
+  },
+  "original_assertions": [
+    {
+      "path": "scripts/verify_task_tag_delete_mysql.py",
+      "original": 6,
+      "current": 6,
+      "original_assertions_preserved": true
+    },
+    {
+      "path": "scripts/verify_cron_edit_noop_mysql.py",
+      "original": 17,
+      "current": 17,
+      "original_assertions_preserved": true
+    },
+    {
+      "path": "scripts/verify_w2_lock_calibration.py",
+      "original": 17,
+      "current": 18,
+      "original_assertions_preserved": true
+    }
+  ],
+  "preservation": {
+    "watched_files": 1212,
+    "protected_files": 1070,
+    "protected_changes": [
+      ".github/workflows/smoke-routes.yml"
+    ],
+    "other_changes": [
+      ".github/workflows/smoke-routes.yml"
+    ],
+    "note": "Other workspace product drift reported independently; no claim that all watched product bytes are unchanged",
+    "original_evidence_assets_changed": [],
+    "workspace_workflow_drift": [
+      ".github/workflows/smoke-routes.yml"
+    ]
+  },
+  "archive_roundtrip": "PASS",
+  "source_members": [
+    "scripts/backend_test_resources.py",
+    "scripts/verify_backend_contracts.py",
+    "scripts/verify_user_edit_transaction_mysql.py",
+    "scripts/verify_task_tag_delete_mysql.py",
+    "scripts/verify_cron_edit_noop_mysql.py",
+    "scripts/verify_w2_fresh_read.py",
+    "scripts/verify_paused_jobstore_w0.py",
+    "scripts/verify_w2_lock_calibration.py",
+    "tests/test_backend_mysql_contracts.py",
+    "tests/test_backend_test_resources.py"
+  ],
+  "remaining": [
+    "real MySQL six scenes",
+    "real TLS positive and CA-negative controls",
+    "B4.3 and B4.4 not implemented",
+    "remote CI not run by user restriction"
+  ]
+}

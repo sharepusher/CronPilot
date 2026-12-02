@@ -1,0 +1,122 @@
+[
+  {
+    "command": [
+      ".venv-py311/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_request_id_acceptance.TestCoverageOracle",
+      "-v"
+    ],
+    "exit_code": 1,
+    "output": "test_disabled_caller_guard_admits_its_mutant_but_not_unrelated_failure (tests.test_request_id_acceptance.TestCoverageOracle.test_disabled_caller_guard_admits_its_mutant_but_not_unrelated_failure) ... ERROR\ntest_inventory_is_not_reported_as_runtime_coverage (tests.test_request_id_acceptance.TestCoverageOracle.test_inventory_is_not_reported_as_runtime_coverage) ... ok\ntest_review_digest_rejects_metadata_rewrite_and_disabled_guard_calibrates (tests.test_request_id_acceptance.TestCoverageOracle.test_review_digest_rejects_metadata_rewrite_and_disabled_guard_calibrates) ... ok\ntest_reviewed_positive_and_targeted_negatives (tests.test_request_id_acceptance.TestCoverageOracle.test_reviewed_positive_and_targeted_negatives) ... ERROR\ntest_source_change_cannot_be_accepted_as_reviewed (tests.test_request_id_acceptance.TestCoverageOracle.test_source_change_cannot_be_accepted_as_reviewed) ... ok\n\n======================================================================\nERROR: test_disabled_caller_guard_admits_its_mutant_but_not_unrelated_failure (tests.test_request_id_acceptance.TestCoverageOracle.test_disabled_caller_guard_admits_its_mutant_but_not_unrelated_failure)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/summer/projects/opensource/CronPilot/tests/test_request_id_acceptance.py\", line 163, in test_disabled_caller_guard_admits_its_mutant_but_not_unrelated_failure\n    validate_contract(self.actual, self.routes, contract, check_callers=False)\n  File \"/Users/summer/projects/opensource/CronPilot/scripts/verify_request_id_acceptance.py\", line 118, in validate_contract\n    require((ROOT / name).is_file() and digest(ROOT / name) == expected_sha, 'reviewed_source_changed:' + name)\n  File \"/Users/summer/projects/opensource/CronPilot/scripts/verify_request_id_acceptance.py\", line 39, in require\n    raise Rejection(reason)\nscripts.verify_request_id_acceptance.Rejection: reviewed_source_changed:app/templates/redesign/_dashboard_rows.html\n\n======================================================================\nERROR: test_reviewed_positive_and_targeted_negatives (tests.test_request_id_acceptance.TestCoverageOracle.test_reviewed_positive_and_targeted_negatives)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/summer/projects/opensource/CronPilot/tests/test_request_id_acceptance.py\", line 143, in test_reviewed_positive_and_targeted_negatives\n    validate_contract(self.actual, self.routes, self.contract)\n  File \"/Users/summer/projects/opensource/CronPilot/scripts/verify_request_id_acceptance.py\", line 118, in validate_contract\n    require((ROOT / name).is_file() and digest(ROOT / name) == expected_sha, 'reviewed_source_changed:' + name)\n  File \"/Users/summer/projects/opensource/CronPilot/scripts/verify_request_id_acceptance.py\", line 39, in require\n    raise Rejection(reason)\nscripts.verify_request_id_acceptance.Rejection: reviewed_source_changed:app/templates/redesign/_dashboard_rows.html\n\n----------------------------------------------------------------------\nRan 5 tests in 0.071s\n\nFAILED (errors=2)\n"
+  },
+  {
+    "command": [
+      ".venv-py311/bin/python",
+      "scripts/check_doc_completeness.py",
+      "--check"
+    ],
+    "exit_code": 0,
+    "output": "OK: 468 HTML files all registered in index.html, 0 broken refs\n"
+  },
+  {
+    "command": [
+      ".venv-py311/bin/python",
+      "scripts/check_doc_links.py",
+      "--check"
+    ],
+    "exit_code": 1,
+    "output": "发现 2 个 broken 文档链接：\n\n  ✗ [doc/index.html] → qa/uncommitted-full-review-2026-11-20.md\n  ✗ [doc/qa/uncommitted-full-review-2026-11-20.html] → uncommitted-full-review-2026-11-20.md\n\nCI 检查失败：请修复上述 broken 链接。\n"
+  },
+  {
+    "command": [
+      ".venv-py311/bin/python",
+      "scripts/html_docs_to_markdown.py",
+      "--check"
+    ],
+    "exit_code": 0,
+    "output": "OK: all generated doc/*.md match HTML sources\n"
+  },
+  {
+    "command": [
+      ".venv-py311/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_check_doc_completeness",
+      "-q"
+    ],
+    "exit_code": 0,
+    "output": "----------------------------------------------------------------------\nRan 4 tests in 0.001s\n\nOK\n"
+  },
+  {
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit_code": 0,
+    "output": ""
+  },
+  {
+    "command": [
+      "sqlite3",
+      "datas/job_log.sqlite",
+      ".tables"
+    ],
+    "exit_code": 0,
+    "output": "alembic_version                   rbac_audit_logs                 \napscheduler_jobs                  rbac_registration_request_groups\ncp_schema_flags                   rbac_registration_requests      \ncron_infos                        rbac_users                      \njob_health                        resource_groups                 \njob_log                           tags                            \njob_log_events                    task_groups                     \njob_log_items                     task_tags                       \noperation_log                     user_groups                     \n"
+  },
+  {
+    "phase": "after_markdown_generation",
+    "command": [
+      ".venv-py311/bin/python",
+      "scripts/check_doc_links.py",
+      "--check"
+    ],
+    "exit_code": 0,
+    "output": "✓ 文档链接检查通过（扫描 3738 个引用，0 broken）。\n"
+  },
+  {
+    "phase": "after_markdown_generation",
+    "command": [
+      ".venv-py311/bin/python",
+      "scripts/html_docs_to_markdown.py",
+      "--check"
+    ],
+    "exit_code": 0,
+    "output": "OK: all generated doc/*.md match HTML sources\n"
+  },
+  {
+    "phase": "source_integrity",
+    "source_changed_files": [],
+    "head_unchanged": true,
+    "boundary": "preflight roots exclude doc; report and indexes intentionally added/updated"
+  },
+  {
+    "phase": "http",
+    "url": "http://127.0.0.1:5001/docs/qa/uncommitted-full-review-2026-11-20.html",
+    "exit_code": 0,
+    "status": "200",
+    "bytes_match": true
+  },
+  {
+    "phase": "http",
+    "url": "http://127.0.0.1:5001/docs/qa/uncommitted-full-review-2026-11-20.md",
+    "exit_code": 0,
+    "status": "200",
+    "bytes_match": true
+  },
+  {
+    "phase": "http",
+    "url": "http://127.0.0.1:5001/docs/qa/evidence/uncommitted-review-2026-11-20/browser-chrome-evidence.tar.gz",
+    "exit_code": 0,
+    "status": "200",
+    "bytes_match": true
+  },
+  {
+    "phase": "http",
+    "url": "http://127.0.0.1:5001/rbac/login",
+    "exit_code": 0,
+    "status": "200"
+  }
+]

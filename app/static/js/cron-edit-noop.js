@@ -38,6 +38,7 @@
       }
       if (hasError || state() !== original) return;
       event.preventDefault();
+      if (window.CpTrace) window.CpTrace.complete($form[0]);
       if (window.CpToast) window.CpToast.success('未检测到变更，无需保存');
     });
     // Native Enter submit must use the same preflight and double-submit guard as clicking.
@@ -49,7 +50,10 @@
       if (!window.CpConfirm) return;
       CpConfirm.show({title: '重新加载编辑页',
         body: '重新加载将放弃未保存的输入，并读取任务的当前配置。',
-        onConfirm: function() { window.location.assign($form.attr('action')); }});
+        onConfirm: function() {
+          var target = $form.attr('action');
+          window.location.assign(window.CpTrace ? window.CpTrace.withoutTrace(target) : target);
+        }});
     });
     $(document).on('cp:form-outcome', function(event, response, sourceForm) {
       if (!sourceForm || sourceForm[0] !== $form[0]) return;

@@ -1,0 +1,863 @@
+{
+  "info": {
+    "title": "CronPilot",
+    "version": "1.0.0"
+  },
+  "tags": [
+    {
+      "name": "CronPilot Open API"
+    }
+  ],
+  "paths": {
+    "/metrics": {
+      "get": {
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response"
+          }
+        },
+        "summary": "Metrics"
+      }
+    },
+    "/api/test": {
+      "get": {
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response"
+          }
+        },
+        "tags": [
+          "系统"
+        ],
+        "summary": "接口连通性测试"
+      }
+    },
+    "/api/cron": {
+      "post": {
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$",
+              "minLength": 36,
+              "maxLength": 36
+            },
+            "description": "Optional correlation UUID (not authentication or idempotency). Valid IDs are normalized to lowercase. Missing, invalid or conflicting carriers create a new correlation fragment without changing the business response status or body."
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$",
+                  "minLength": 36,
+                  "maxLength": 36
+                },
+                "description": "Effective correlation UUID."
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            },
+            "description": "Validation error",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$",
+                  "minLength": 36,
+                  "maxLength": 36
+                },
+                "description": "Effective correlation UUID."
+              }
+            }
+          }
+        },
+        "tags": [
+          "任务管理"
+        ],
+        "summary": "新增或更新定时任务",
+        "description": "以 task_name 为唯一键，存在则更新，不存在则新建。\n\n**调度字段**：至少填写 hour/minute/day/day_of_week 之一（定时模式），或填写 run_date（具体时间模式）。\n\n**认证**：同 /api/cron/add_log。",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/CronUpsertIn"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cron/add": {
+      "get": {
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$",
+              "minLength": 36,
+              "maxLength": 36
+            },
+            "description": "Optional correlation UUID (not authentication or idempotency). Valid IDs are normalized to lowercase. Missing, invalid or conflicting carriers create a new correlation fragment without changing the business response status or body."
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$",
+                  "minLength": 36,
+                  "maxLength": 36
+                },
+                "description": "Effective correlation UUID."
+              }
+            }
+          }
+        },
+        "tags": [
+          "CronPilot Open API"
+        ],
+        "summary": "旧路径兼容层：/api/cron/add（GET 或 POST form），不做 Schema 注入。",
+        "description": "新调用方请使用 POST /api/cron。\naccess_token 鉴权由 Blueprint before_request 统一处理。"
+      },
+      "post": {
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$",
+              "minLength": 36,
+              "maxLength": 36
+            },
+            "description": "Optional correlation UUID (not authentication or idempotency). Valid IDs are normalized to lowercase. Missing, invalid or conflicting carriers create a new correlation fragment without changing the business response status or body."
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$",
+                  "minLength": 36,
+                  "maxLength": 36
+                },
+                "description": "Effective correlation UUID."
+              }
+            }
+          }
+        },
+        "tags": [
+          "CronPilot Open API"
+        ],
+        "summary": "旧路径兼容层：/api/cron/add（GET 或 POST form），不做 Schema 注入。",
+        "description": "新调用方请使用 POST /api/cron。\naccess_token 鉴权由 Blueprint before_request 统一处理。"
+      }
+    },
+    "/api/cron/logs": {
+      "get": {
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$",
+              "minLength": 36,
+              "maxLength": 36
+            },
+            "description": "Optional correlation UUID (not authentication or idempotency). Valid IDs are normalized to lowercase. Missing, invalid or conflicting carriers create a new correlation fragment without changing the business response status or body."
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$",
+                  "minLength": 36,
+                  "maxLength": 36
+                },
+                "description": "Effective correlation UUID."
+              }
+            }
+          }
+        },
+        "tags": [
+          "查询"
+        ],
+        "summary": "查询任务执行日志（只读）",
+        "description": "按任务名称查询执行日志（倒序）。\n\n需要参数：`task_name`；可选参数：`limit`、`offset`。"
+      }
+    },
+    "/api/auth/token": {
+      "post": {
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$",
+              "minLength": 36,
+              "maxLength": 36
+            },
+            "description": "Optional correlation UUID (not authentication or idempotency). Valid IDs are normalized to lowercase. Missing, invalid or conflicting carriers create a new correlation fragment without changing the business response status or body."
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$",
+                  "minLength": 36,
+                  "maxLength": 36
+                },
+                "description": "Effective correlation UUID."
+              }
+            }
+          }
+        },
+        "tags": [
+          "认证"
+        ],
+        "summary": "获取/续签 API Token",
+        "description": "用 HTTP Basic Auth（`Authorization: Basic base64(username:password)`）或 form 参数 `username` + `password` 认证，签发有效期 30 天的 API Token。\n\n**Token 过期后需重新调用此接口获取新 Token。**\n\n返回 `{errcode:0, result: {token, expires_at}}`。"
+      }
+    },
+    "/api/cron/query": {
+      "get": {
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$",
+              "minLength": 36,
+              "maxLength": 36
+            },
+            "description": "Optional correlation UUID (not authentication or idempotency). Valid IDs are normalized to lowercase. Missing, invalid or conflicting carriers create a new correlation fragment without changing the business response status or body."
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$",
+                  "minLength": 36,
+                  "maxLength": 36
+                },
+                "description": "Effective correlation UUID."
+              }
+            }
+          }
+        },
+        "tags": [
+          "查询"
+        ],
+        "summary": "查询任务（只读）",
+        "description": "按权限与 Scope 过滤查询任务。\n\n支持参数：`task_name`（精确）、`keyword`（模糊）、`status`（-1/0/1）、`limit`、`offset`。"
+      }
+    },
+    "/api/cron/detail": {
+      "get": {
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$",
+              "minLength": 36,
+              "maxLength": 36
+            },
+            "description": "Optional correlation UUID (not authentication or idempotency). Valid IDs are normalized to lowercase. Missing, invalid or conflicting carriers create a new correlation fragment without changing the business response status or body."
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$",
+                  "minLength": 36,
+                  "maxLength": 36
+                },
+                "description": "Effective correlation UUID."
+              }
+            }
+          }
+        },
+        "tags": [
+          "查询"
+        ],
+        "summary": "查询单个任务详情（只读）",
+        "description": "按 `task_name`（或 `id`）查询单个任务详情，受 Scope 控制。"
+      }
+    },
+    "/api/cron/retire": {
+      "post": {
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$",
+              "minLength": 36,
+              "maxLength": 36
+            },
+            "description": "Optional correlation UUID (not authentication or idempotency). Valid IDs are normalized to lowercase. Missing, invalid or conflicting carriers create a new correlation fragment without changing the business response status or body."
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$",
+                  "minLength": 36,
+                  "maxLength": 36
+                },
+                "description": "Effective correlation UUID."
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            },
+            "description": "Validation error",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$",
+                  "minLength": 36,
+                  "maxLength": 36
+                },
+                "description": "Effective correlation UUID."
+              }
+            }
+          }
+        },
+        "tags": [
+          "任务管理"
+        ],
+        "summary": "永久下线定时任务",
+        "description": "将任务置为下线（status=-1）状态，不可恢复，后续须以新 task_name 新建。\n\n**认证**：同 /api/cron/add_log。",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/CronRetireIn"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cron/status": {
+      "post": {
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$",
+              "minLength": 36,
+              "maxLength": 36
+            },
+            "description": "Optional correlation UUID (not authentication or idempotency). Valid IDs are normalized to lowercase. Missing, invalid or conflicting carriers create a new correlation fragment without changing the business response status or body."
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$",
+                  "minLength": 36,
+                  "maxLength": 36
+                },
+                "description": "Effective correlation UUID."
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            },
+            "description": "Validation error",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$",
+                  "minLength": 36,
+                  "maxLength": 36
+                },
+                "description": "Effective correlation UUID."
+              }
+            }
+          }
+        },
+        "tags": [
+          "任务管理"
+        ],
+        "summary": "切换或指定任务运行状态",
+        "description": "不传 status 时取反（运行中→停止，停止→运行中）。\n\nstatus=0 停止，status=1 运行中。\n\n**认证**：同 /api/cron/add_log。",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/CronStatusIn"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cron/add_log": {
+      "post": {
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$",
+              "minLength": 36,
+              "maxLength": 36
+            },
+            "description": "Optional correlation UUID (not authentication or idempotency). Valid IDs are normalized to lowercase. Missing, invalid or conflicting carriers create a new correlation fragment without changing the business response status or body."
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$",
+                  "minLength": 36,
+                  "maxLength": 36
+                },
+                "description": "Effective correlation UUID."
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            },
+            "description": "Validation error",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$",
+                  "minLength": 36,
+                  "maxLength": 36
+                },
+                "description": "Effective correlation UUID."
+              }
+            }
+          }
+        },
+        "tags": [
+          "执行日志"
+        ],
+        "summary": "业务方回传执行进度",
+        "description": "业务方在处理 CronPilot 定时触发时，可调用此接口写入阶段性进度记录。\n\n**认证**：conf.ini 配置 `api_access_token` 后，需通过 `Authorization: Bearer <token>` Header 或 `access_token` query/form 参数传递。",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/AddLogIn"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cron/log/detail": {
+      "get": {
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$",
+              "minLength": 36,
+              "maxLength": 36
+            },
+            "description": "Optional correlation UUID (not authentication or idempotency). Valid IDs are normalized to lowercase. Missing, invalid or conflicting carriers create a new correlation fragment without changing the business response status or body."
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$",
+                  "minLength": 36,
+                  "maxLength": 36
+                },
+                "description": "Effective correlation UUID."
+              }
+            }
+          }
+        },
+        "tags": [
+          "查询"
+        ],
+        "summary": "查询单条执行日志详情（只读）",
+        "description": "按 `id`（或 `trace_id`）查询单条执行日志详情，受任务 Scope 控制。"
+      }
+    }
+  },
+  "openapi": "3.0.3",
+  "components": {
+    "schemas": {
+      "ValidationError": {
+        "properties": {
+          "detail": {
+            "type": "object",
+            "properties": {
+              "<location>": {
+                "type": "object",
+                "properties": {
+                  "<field_name>": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "CronUpsertIn": {
+        "type": "object",
+        "properties": {
+          "task_name": {
+            "type": "string",
+            "description": "任务名称（唯一键）"
+          },
+          "task_keyword": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "任务说明（用途、需求链接等），1-500 字"
+          },
+          "req_url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "触发 URL，由调度器到点发起 GET/POST 请求"
+          },
+          "req_method": {
+            "type": "string",
+            "default": "GET",
+            "enum": [
+              "GET",
+              "POST"
+            ],
+            "description": "请求方式：GET（默认）或 POST"
+          },
+          "req_body": {
+            "type": "string",
+            "default": null,
+            "description": "POST 时的 JSON 对象字符串（系统会注入 cronpilot_trace_id / cronpilot_sign）",
+            "nullable": true
+          },
+          "run_date": {
+            "type": "string",
+            "default": "",
+            "description": "具体执行时刻（ds_ms=1 时必填），格式 YYYY-MM-DD HH:MM"
+          },
+          "ds_ms": {
+            "type": "string",
+            "default": "",
+            "enum": [
+              "",
+              "1",
+              "2"
+            ],
+            "description": "定时方式：1=具体时间，2=定时模式（cron）"
+          },
+          "day": {
+            "type": "string",
+            "default": "",
+            "description": "日（1-31），支持 * */n a-b a,b"
+          },
+          "day_of_week": {
+            "type": "string",
+            "default": "",
+            "description": "星期（0-6 或 mon-sun），支持组合"
+          },
+          "hour": {
+            "type": "string",
+            "default": "",
+            "description": "小时（0-23），支持 * */n a-b a,b"
+          },
+          "minute": {
+            "type": "string",
+            "default": "",
+            "description": "分钟（0-59），支持 * */n a-b a,b"
+          },
+          "second": {
+            "type": "string",
+            "default": "",
+            "description": "秒（0-59），支持 * */n a-b a,b"
+          },
+          "timeout_sec": {
+            "type": "integer",
+            "default": null,
+            "minimum": 1,
+            "maximum": 120,
+            "description": "单任务 HTTP 超时（秒），1-120；不传则使用系统默认 5s",
+            "nullable": true
+          },
+          "group_name": {
+            "type": "string",
+            "default": null,
+            "description": "业务组名称（可选）；单组用户自动推断，多组用户必传",
+            "nullable": true
+          }
+        },
+        "required": [
+          "req_url",
+          "task_keyword",
+          "task_name"
+        ],
+        "additionalProperties": false
+      },
+      "CronRetireIn": {
+        "type": "object",
+        "properties": {
+          "task_name": {
+            "type": "string",
+            "description": "任务名称"
+          },
+          "reason": {
+            "type": "string",
+            "default": null,
+            "minLength": 0,
+            "maxLength": 500,
+            "description": "下线原因（可选，最多 500 字）",
+            "nullable": true
+          }
+        },
+        "required": [
+          "task_name"
+        ],
+        "additionalProperties": false
+      },
+      "CronStatusIn": {
+        "type": "object",
+        "properties": {
+          "task_name": {
+            "type": "string",
+            "description": "任务名称"
+          },
+          "status": {
+            "type": "integer",
+            "default": null,
+            "minimum": 0,
+            "maximum": 1,
+            "description": "目标状态：0=停止，1=运行中；不传则取反",
+            "nullable": true
+          }
+        },
+        "required": [
+          "task_name"
+        ],
+        "additionalProperties": false
+      },
+      "AddLogIn": {
+        "type": "object",
+        "properties": {
+          "cronpilot_trace_id": {
+            "type": "string",
+            "description": "CronPilot 定时触发时生成的 Trace ID (UUID)"
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10000,
+            "description": "进度/日志内容，最多 10000 字"
+          }
+        },
+        "required": [
+          "content",
+          "cronpilot_trace_id"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

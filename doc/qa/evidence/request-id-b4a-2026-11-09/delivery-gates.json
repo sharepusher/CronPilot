@@ -1,0 +1,37 @@
+[
+  {
+    "command": ".venv-py311/bin/python scripts/check_doc_completeness.py --check",
+    "exit_code": 0,
+    "output": "OK: 433 HTML files all registered in index.html, 0 broken refs\n"
+  },
+  {
+    "command": ".venv-py311/bin/python scripts/check_doc_links.py --check",
+    "exit_code": 0,
+    "output": "✓ 文档链接检查通过（扫描 3308 个引用，0 broken）。\n"
+  },
+  {
+    "command": ".venv-py311/bin/python scripts/html_docs_to_markdown.py --check",
+    "exit_code": 0,
+    "output": "OK: all generated doc/*.md match HTML sources\n"
+  },
+  {
+    "command": ".venv-py311/bin/python -m unittest tests.test_check_doc_completeness -v",
+    "exit_code": 0,
+    "output": "test_accepts_well_formed_list (tests.test_check_doc_completeness.TestIndexStructureGate.test_accepts_well_formed_list) ... ok\ntest_detects_cut_paste_corruption (tests.test_check_doc_completeness.TestIndexStructureGate.test_detects_cut_paste_corruption) ... ok\ntest_detects_unclosed_block_tag (tests.test_check_doc_completeness.TestIndexStructureGate.test_detects_unclosed_block_tag) ... ok\ntest_ignores_attribute_text_inside_code_samples (tests.test_check_doc_completeness.TestIndexStructureGate.test_ignores_attribute_text_inside_code_samples) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.001s\n\nOK\n"
+  },
+  {
+    "command": "bash scripts/check_pending_sync.sh",
+    "exit_code": 0,
+    "output": "OK: pending_sync guards\n"
+  },
+  {
+    "command": "git diff --check",
+    "exit_code": 0,
+    "output": ""
+  },
+  {
+    "command": ".venv-py311/bin/ruff check app/ tests/test_request_trace_b4a.py scripts/verify_request_id_browser.py scripts/verify_request_id_b4a_evidence.py",
+    "exit_code": 0,
+    "output": "All checks passed!\n"
+  }
+]

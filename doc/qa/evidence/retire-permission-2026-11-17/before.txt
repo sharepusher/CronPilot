@@ -1,0 +1,128 @@
+test_business_admin_has_retire_action (tests.test_rbac_phase.TestCronListRetireButtonVisibility.test_business_admin_has_retire_action) ... ok
+test_operator_has_no_retire_action (tests.test_rbac_phase.TestCronListRetireButtonVisibility.test_operator_has_no_retire_action) ... FAIL
+test_seed_admin_has_no_retire_action (tests.test_rbac_phase.TestCronListRetireButtonVisibility.test_seed_admin_has_no_retire_action) ... ok
+test_viewer_has_no_retire_action (tests.test_rbac_phase.TestCronListRetireButtonVisibility.test_viewer_has_no_retire_action) ... ok
+test_operator_direct_get_and_valid_csrf_post_denied_without_protected_writes (tests.test_retire_button_permissions.TestRetireButtonPermissions.test_operator_direct_get_and_valid_csrf_post_denied_without_protected_writes) ... ok
+test_role_state_orphan_matrix_for_full_and_partial_rows (tests.test_retire_button_permissions.TestRetireButtonPermissions.test_role_state_orphan_matrix_for_full_and_partial_rows) ... 
+  test_role_state_orphan_matrix_for_full_and_partial_rows (tests.test_retire_button_permissions.TestRetireButtonPermissions.test_role_state_orphan_matrix_for_full_and_partial_rows) (role='operator', status=1, orphan=False, partial=False) ... FAIL
+  test_role_state_orphan_matrix_for_full_and_partial_rows (tests.test_retire_button_permissions.TestRetireButtonPermissions.test_role_state_orphan_matrix_for_full_and_partial_rows) (role='operator', status=1, orphan=False, partial=True) ... FAIL
+  test_role_state_orphan_matrix_for_full_and_partial_rows (tests.test_retire_button_permissions.TestRetireButtonPermissions.test_role_state_orphan_matrix_for_full_and_partial_rows) (role='operator', status=1, orphan=True, partial=False) ... FAIL
+  test_role_state_orphan_matrix_for_full_and_partial_rows (tests.test_retire_button_permissions.TestRetireButtonPermissions.test_role_state_orphan_matrix_for_full_and_partial_rows) (role='operator', status=1, orphan=True, partial=True) ... FAIL
+  test_role_state_orphan_matrix_for_full_and_partial_rows (tests.test_retire_button_permissions.TestRetireButtonPermissions.test_role_state_orphan_matrix_for_full_and_partial_rows) (role='operator', status=0, orphan=False, partial=False) ... FAIL
+  test_role_state_orphan_matrix_for_full_and_partial_rows (tests.test_retire_button_permissions.TestRetireButtonPermissions.test_role_state_orphan_matrix_for_full_and_partial_rows) (role='operator', status=0, orphan=False, partial=True) ... FAIL
+  test_role_state_orphan_matrix_for_full_and_partial_rows (tests.test_retire_button_permissions.TestRetireButtonPermissions.test_role_state_orphan_matrix_for_full_and_partial_rows) (role='operator', status=0, orphan=True, partial=False) ... FAIL
+  test_role_state_orphan_matrix_for_full_and_partial_rows (tests.test_retire_button_permissions.TestRetireButtonPermissions.test_role_state_orphan_matrix_for_full_and_partial_rows) (role='operator', status=0, orphan=True, partial=True) ... FAIL
+  test_role_state_orphan_matrix_for_full_and_partial_rows (tests.test_retire_button_permissions.TestRetireButtonPermissions.test_role_state_orphan_matrix_for_full_and_partial_rows) (role='operator', status=-1, orphan=True, partial=False) ... FAIL
+  test_role_state_orphan_matrix_for_full_and_partial_rows (tests.test_retire_button_permissions.TestRetireButtonPermissions.test_role_state_orphan_matrix_for_full_and_partial_rows) (role='operator', status=-1, orphan=True, partial=True) ... FAIL
+  test_role_state_orphan_matrix_for_full_and_partial_rows (tests.test_retire_button_permissions.TestRetireButtonPermissions.test_role_state_orphan_matrix_for_full_and_partial_rows) (role='admin', status=-1, orphan=True, partial=False) ... FAIL
+  test_role_state_orphan_matrix_for_full_and_partial_rows (tests.test_retire_button_permissions.TestRetireButtonPermissions.test_role_state_orphan_matrix_for_full_and_partial_rows) (role='admin', status=-1, orphan=True, partial=True) ... FAIL
+test_scoped_admin_outside_denied_and_inside_retire_succeeds (tests.test_retire_button_permissions.TestRetireButtonPermissions.test_scoped_admin_outside_denied_and_inside_retire_succeeds) ... ok
+
+======================================================================
+FAIL: test_operator_has_no_retire_action (tests.test_rbac_phase.TestCronListRetireButtonVisibility.test_operator_has_no_retire_action)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_rbac_phase.py", line 410, in test_operator_has_no_retire_action
+    self.assertNotIn('onclick="cpRetire(', tbody)
+AssertionError: 'onclick="cpRetire(' unexpectedly found in '>\n      \n\n\n\n<tr>\n  \n  <td>\n    <a href="/task_detail?id=1" class="tc-name" data-tooltip="visible-retire">visible-retire</a>\n    <div class="tc-id">说明</div>\n    <div class="tc-tags">\n      <span class="tc-lifecycle active">运行中</span>\n      \n      \n      \n      \n    </div>\n  </td>\n  \n  <td>\n    \n    <div class="sched-human">未配置调度</div>\n    <div class="sched-expr">—</div>\n    \n  </td>\n  \n  <td>\n    \n    <span class="health-badge unknown">N/A</span>\n    \n  </td>\n  \n  <td class="lr-cell">\n    \n    <span class="lr-time">—</span>\n    \n  </td>\n  \n  <td>\n    \n    <span class="nr">—</span>\n  </td>\n  \n  \n  \n  <td>\n    <div class="row-acts">\n      \n      <a class="act-btn" href="/job_log_list?id=1" data-tooltip="执行记录" aria-label="执行记录">\n        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"/></svg>\n      </a>\n      \n      \n      <button class="act-btn run" onclick="cpRunNow(1, this)" data-tooltip="立即执行" aria-label="立即执行">\n        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>\n      </button>\n      \n      \n      <div class="c-dd">\n        <button class="act-btn" onclick="var dd=this.parentElement;dd.classList.toggle(\'open\');var tr=dd.closest(\'tr\');if(tr){tr.classList.toggle(\'c-dd-elevated\',dd.classList.contains(\'open\'))}" data-tooltip="更多" aria-label="更多操作">\n          <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>\n        </button>\n        <div class="c-dd-menu">\n          \n          <a onclick="cpToggleStatus(1, 0, this)">暂停</a>\n          \n          <a href="/cron_edit?id=1">编辑</a>\n          <div class="c-div"></div>\n          <a class="c-danger" onclick="cpRetire(1, this)">下线</a>\n        </div>\n      </div>\n      \n      \n    </div>\n  </td>\n</tr>\n\n    '
+
+======================================================================
+FAIL: test_role_state_orphan_matrix_for_full_and_partial_rows (tests.test_retire_button_permissions.TestRetireButtonPermissions.test_role_state_orphan_matrix_for_full_and_partial_rows) (role='operator', status=1, orphan=False, partial=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_retire_button_permissions.py", line 73, in test_role_state_orphan_matrix_for_full_and_partial_rows
+    self.assertEqual(len(actions), int(role == 'admin' and status != -1))
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_role_state_orphan_matrix_for_full_and_partial_rows (tests.test_retire_button_permissions.TestRetireButtonPermissions.test_role_state_orphan_matrix_for_full_and_partial_rows) (role='operator', status=1, orphan=False, partial=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_retire_button_permissions.py", line 73, in test_role_state_orphan_matrix_for_full_and_partial_rows
+    self.assertEqual(len(actions), int(role == 'admin' and status != -1))
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_role_state_orphan_matrix_for_full_and_partial_rows (tests.test_retire_button_permissions.TestRetireButtonPermissions.test_role_state_orphan_matrix_for_full_and_partial_rows) (role='operator', status=1, orphan=True, partial=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_retire_button_permissions.py", line 73, in test_role_state_orphan_matrix_for_full_and_partial_rows
+    self.assertEqual(len(actions), int(role == 'admin' and status != -1))
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_role_state_orphan_matrix_for_full_and_partial_rows (tests.test_retire_button_permissions.TestRetireButtonPermissions.test_role_state_orphan_matrix_for_full_and_partial_rows) (role='operator', status=1, orphan=True, partial=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_retire_button_permissions.py", line 73, in test_role_state_orphan_matrix_for_full_and_partial_rows
+    self.assertEqual(len(actions), int(role == 'admin' and status != -1))
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_role_state_orphan_matrix_for_full_and_partial_rows (tests.test_retire_button_permissions.TestRetireButtonPermissions.test_role_state_orphan_matrix_for_full_and_partial_rows) (role='operator', status=0, orphan=False, partial=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_retire_button_permissions.py", line 73, in test_role_state_orphan_matrix_for_full_and_partial_rows
+    self.assertEqual(len(actions), int(role == 'admin' and status != -1))
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_role_state_orphan_matrix_for_full_and_partial_rows (tests.test_retire_button_permissions.TestRetireButtonPermissions.test_role_state_orphan_matrix_for_full_and_partial_rows) (role='operator', status=0, orphan=False, partial=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_retire_button_permissions.py", line 73, in test_role_state_orphan_matrix_for_full_and_partial_rows
+    self.assertEqual(len(actions), int(role == 'admin' and status != -1))
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_role_state_orphan_matrix_for_full_and_partial_rows (tests.test_retire_button_permissions.TestRetireButtonPermissions.test_role_state_orphan_matrix_for_full_and_partial_rows) (role='operator', status=0, orphan=True, partial=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_retire_button_permissions.py", line 73, in test_role_state_orphan_matrix_for_full_and_partial_rows
+    self.assertEqual(len(actions), int(role == 'admin' and status != -1))
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_role_state_orphan_matrix_for_full_and_partial_rows (tests.test_retire_button_permissions.TestRetireButtonPermissions.test_role_state_orphan_matrix_for_full_and_partial_rows) (role='operator', status=0, orphan=True, partial=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_retire_button_permissions.py", line 73, in test_role_state_orphan_matrix_for_full_and_partial_rows
+    self.assertEqual(len(actions), int(role == 'admin' and status != -1))
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_role_state_orphan_matrix_for_full_and_partial_rows (tests.test_retire_button_permissions.TestRetireButtonPermissions.test_role_state_orphan_matrix_for_full_and_partial_rows) (role='operator', status=-1, orphan=True, partial=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_retire_button_permissions.py", line 73, in test_role_state_orphan_matrix_for_full_and_partial_rows
+    self.assertEqual(len(actions), int(role == 'admin' and status != -1))
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_role_state_orphan_matrix_for_full_and_partial_rows (tests.test_retire_button_permissions.TestRetireButtonPermissions.test_role_state_orphan_matrix_for_full_and_partial_rows) (role='operator', status=-1, orphan=True, partial=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_retire_button_permissions.py", line 73, in test_role_state_orphan_matrix_for_full_and_partial_rows
+    self.assertEqual(len(actions), int(role == 'admin' and status != -1))
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_role_state_orphan_matrix_for_full_and_partial_rows (tests.test_retire_button_permissions.TestRetireButtonPermissions.test_role_state_orphan_matrix_for_full_and_partial_rows) (role='admin', status=-1, orphan=True, partial=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_retire_button_permissions.py", line 73, in test_role_state_orphan_matrix_for_full_and_partial_rows
+    self.assertEqual(len(actions), int(role == 'admin' and status != -1))
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_role_state_orphan_matrix_for_full_and_partial_rows (tests.test_retire_button_permissions.TestRetireButtonPermissions.test_role_state_orphan_matrix_for_full_and_partial_rows) (role='admin', status=-1, orphan=True, partial=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_retire_button_permissions.py", line 73, in test_role_state_orphan_matrix_for_full_and_partial_rows
+    self.assertEqual(len(actions), int(role == 'admin' and status != -1))
+AssertionError: 1 != 0
+
+----------------------------------------------------------------------
+Ran 7 tests in 8.885s
+
+FAILED (failures=13)

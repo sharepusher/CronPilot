@@ -1,0 +1,104 @@
+[
+  {
+    "case": "baseline",
+    "exit_code": 0,
+    "status": "PASS",
+    "reason": null,
+    "inputs_stable": true,
+    "command": [
+      "/Users/summer/projects/opensource/CronPilot/.venv-py311/bin/python",
+      "/private/tmp/cronpilot-rule-repair-independent-review-20261123/baseline/scripts/verify_agent_rule_repair.py",
+      "--source-root",
+      "/private/tmp/cronpilot-rule-repair-independent-review-20261123/baseline",
+      "--preservation-manifest",
+      "/private/tmp/cronpilot-rule-repair-independent-review-20261123/baseline/doc/qa/evidence/agent-rule-five-findings-repair-design-2026-11-20/source-baseline.json",
+      "--overlay",
+      "/private/tmp/cronpilot-rule-repair-independent-review-20261123/baseline/doc/qa/evidence/agent-rule-five-findings-repair-design-2026-11-20/implementation/migration-overlay.json",
+      "--output-dir",
+      "/private/tmp/cronpilot-rule-repair-independent-review-20261123/baseline-output"
+    ]
+  },
+  {
+    "case": "empty-agents",
+    "exit_code": 0,
+    "status": "PASS",
+    "reason": null,
+    "inputs_stable": true,
+    "command": [
+      "/Users/summer/projects/opensource/CronPilot/.venv-py311/bin/python",
+      "/private/tmp/cronpilot-rule-repair-independent-review-20261123/empty-agents/scripts/verify_agent_rule_repair.py",
+      "--source-root",
+      "/private/tmp/cronpilot-rule-repair-independent-review-20261123/empty-agents",
+      "--preservation-manifest",
+      "/private/tmp/cronpilot-rule-repair-independent-review-20261123/empty-agents/doc/qa/evidence/agent-rule-five-findings-repair-design-2026-11-20/source-baseline.json",
+      "--overlay",
+      "/private/tmp/cronpilot-rule-repair-independent-review-20261123/empty-agents/doc/qa/evidence/agent-rule-five-findings-repair-design-2026-11-20/implementation/migration-overlay.json",
+      "--output-dir",
+      "/private/tmp/cronpilot-rule-repair-independent-review-20261123/empty-agents-output"
+    ]
+  },
+  {
+    "case": "empty-readme",
+    "exit_code": 0,
+    "status": "PASS",
+    "reason": null,
+    "inputs_stable": true,
+    "command": [
+      "/Users/summer/projects/opensource/CronPilot/.venv-py311/bin/python",
+      "/private/tmp/cronpilot-rule-repair-independent-review-20261123/empty-readme/scripts/verify_agent_rule_repair.py",
+      "--source-root",
+      "/private/tmp/cronpilot-rule-repair-independent-review-20261123/empty-readme",
+      "--preservation-manifest",
+      "/private/tmp/cronpilot-rule-repair-independent-review-20261123/empty-readme/doc/qa/evidence/agent-rule-five-findings-repair-design-2026-11-20/source-baseline.json",
+      "--overlay",
+      "/private/tmp/cronpilot-rule-repair-independent-review-20261123/empty-readme/doc/qa/evidence/agent-rule-five-findings-repair-design-2026-11-20/implementation/migration-overlay.json",
+      "--output-dir",
+      "/private/tmp/cronpilot-rule-repair-independent-review-20261123/empty-readme-output"
+    ]
+  },
+  {
+    "case": "unregistered-rule",
+    "exit_code": 0,
+    "status": "PASS",
+    "reason": null,
+    "inputs_stable": true,
+    "command": [
+      "/Users/summer/projects/opensource/CronPilot/.venv-py311/bin/python",
+      "/private/tmp/cronpilot-rule-repair-independent-review-20261123/unregistered-rule/scripts/verify_agent_rule_repair.py",
+      "--source-root",
+      "/private/tmp/cronpilot-rule-repair-independent-review-20261123/unregistered-rule",
+      "--preservation-manifest",
+      "/private/tmp/cronpilot-rule-repair-independent-review-20261123/unregistered-rule/doc/qa/evidence/agent-rule-five-findings-repair-design-2026-11-20/source-baseline.json",
+      "--overlay",
+      "/private/tmp/cronpilot-rule-repair-independent-review-20261123/unregistered-rule/doc/qa/evidence/agent-rule-five-findings-repair-design-2026-11-20/implementation/migration-overlay.json",
+      "--output-dir",
+      "/private/tmp/cronpilot-rule-repair-independent-review-20261123/unregistered-rule-output"
+    ]
+  },
+  {
+    "case": "late-rule-addition",
+    "layer": "actual function / deterministic real-IO boundary injection",
+    "status": "PASS",
+    "exit_code": 0,
+    "new_file_absent_from_after_fingerprint": true
+  },
+  {
+    "case": "current-live",
+    "exit_code": 1,
+    "status": "FAIL",
+    "reason": "unapproved_section_changed:T-EDIT",
+    "inputs_stable": true,
+    "command": [
+      "/Users/summer/projects/opensource/CronPilot/.venv-py311/bin/python",
+      "/Users/summer/projects/opensource/CronPilot/scripts/verify_agent_rule_repair.py",
+      "--source-root",
+      "/Users/summer/projects/opensource/CronPilot",
+      "--preservation-manifest",
+      "/Users/summer/projects/opensource/CronPilot/doc/qa/evidence/agent-rule-five-findings-repair-design-2026-11-20/source-baseline.json",
+      "--overlay",
+      "/Users/summer/projects/opensource/CronPilot/doc/qa/evidence/agent-rule-five-findings-repair-design-2026-11-20/implementation/migration-overlay.json",
+      "--output-dir",
+      "/private/tmp/cronpilot-rule-repair-independent-review-20261123/current-live-output"
+    ]
+  }
+]

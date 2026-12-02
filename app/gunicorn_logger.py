@@ -16,9 +16,10 @@ import json
 import logging
 import os
 from datetime import datetime, timezone
-from logging.handlers import TimedRotatingFileHandler
 
 from gunicorn.glogging import Logger
+
+from app.logging_config import _SafeWatchedFileHandler, report_logging_failure
 
 _basedir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _ACCESS_LOG_PATH = os.path.join(_basedir, 'datas', 'logs', 'access.log')
@@ -29,12 +30,11 @@ def _ensure_log_dir():
     os.makedirs(log_dir, exist_ok=True)
 
 
-def _build_access_handler() -> TimedRotatingFileHandler:
+def _build_access_handler() -> _SafeWatchedFileHandler:
     _ensure_log_dir()
-    handler = TimedRotatingFileHandler(
+    handler = _SafeWatchedFileHandler(
         _ACCESS_LOG_PATH,
-        when='D', interval=1, backupCount=7,
-        encoding='UTF-8', delay=False, utc=True,
+        mode='a', encoding='UTF-8', delay=False,
     )
     handler.setFormatter(logging.Formatter('%(message)s'))
     return handler
@@ -45,10 +45,19 @@ class CronPilotLogger(Logger):
 
     def setup(self, cfg):
         super().setup(cfg)
+        previous = getattr(self, '_access_handler', None)
+        if previous is not None:
+            previous.close()
         self._access_handler = _build_access_handler()
 
     def access(self, resp, req, environ, request_time):
         """Called once per HTTP request; emit a JSON line to access.log."""
+        try:
+            self._write_access(resp, environ, request_time)
+        except Exception:
+            report_logging_failure()
+
+    def _write_access(self, resp, environ, request_time):
         status = resp.status
         if isinstance(status, str):
             try:
@@ -83,6 +92,6 @@ class CronPilotLogger(Logger):
             'user_agent': environ.get('HTTP_USER_AGENT', ''),
             'referrer': environ.get('HTTP_REFERER', ''),
         }
-        self._access_handler.emit(
+        self._access_handler.handle(
             logging.makeLogRecord({'msg': json.dumps(record, ensure_ascii=False)})
         )

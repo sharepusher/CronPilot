@@ -1,0 +1,92 @@
+test_adjacent_record_is_checked_and_keeps_original_line_number (tests.test_check_terminology.TestPreciseEvidenceExceptions.test_adjacent_record_is_checked_and_keeps_original_line_number) ... ok
+test_current_repository_has_no_business_terminology_violations (tests.test_check_terminology.TestPreciseEvidenceExceptions.test_current_repository_has_no_business_terminology_violations) ... ok
+test_duplicate_json_keys_do_not_create_an_exemption (tests.test_check_terminology.TestPreciseEvidenceExceptions.test_duplicate_json_keys_do_not_create_an_exemption) ... ok
+test_exact_identifier_is_technical_but_not_a_line_exemption (tests.test_check_terminology.TestPreciseEvidenceExceptions.test_exact_identifier_is_technical_but_not_a_line_exemption) ... ok
+test_frozen_diagnostic_value_is_allowed_in_both_json_encodings (tests.test_check_terminology.TestPreciseEvidenceExceptions.test_frozen_diagnostic_value_is_allowed_in_both_json_encodings) ... ok
+test_other_fields_and_malformed_records_are_not_hidden (tests.test_check_terminology.TestPreciseEvidenceExceptions.test_other_fields_and_malformed_records_are_not_hidden) ... ok
+test_other_paths_commands_and_success_records_remain_checked (tests.test_check_terminology.TestPreciseEvidenceExceptions.test_other_paths_commands_and_success_records_remain_checked) ... ok
+test_real_cli_exit_code_with_a_business_violation (tests.test_check_terminology.TestPreciseEvidenceExceptions.test_real_cli_exit_code_with_a_business_violation) ... ok
+test_request_evidence_masks_only_exact_registered_tokens_and_bytes (tests.test_check_terminology.TestPreciseEvidenceExceptions.test_request_evidence_masks_only_exact_registered_tokens_and_bytes) ... ok
+test_allows_historical_citations (tests.test_check_terminology.TestTerminologyGate.test_allows_historical_citations) ... ok
+test_allows_scheduler_callback_api (tests.test_check_terminology.TestTerminologyGate.test_allows_scheduler_callback_api) ... ok
+test_allows_unrelated_trigger_wording (tests.test_check_terminology.TestTerminologyGate.test_allows_unrelated_trigger_wording) ... ok
+test_detects_business_callback_wording (tests.test_check_terminology.TestTerminologyGate.test_detects_business_callback_wording) ... ok
+test_action_label (tests.test_operation_log.TestOperationLogHelpers.test_action_label) ... ok
+test_build_cron_diff (tests.test_operation_log.TestOperationLogHelpers.test_build_cron_diff) ... ok
+test_format_detail_summary_toggle (tests.test_operation_log.TestOperationLogHelpers.test_format_detail_summary_toggle) ... ok
+test_format_detail_summary_update (tests.test_operation_log.TestOperationLogHelpers.test_format_detail_summary_update) ... ok
+test_admin_lists_rows (tests.test_operation_log.TestOperationLogListAndWrite.test_admin_lists_rows) ... pending_registration_count: DB query failed
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 1967, in _exec_single_context
+    self.dialect.do_execute(
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/sqlalchemy/engine/default.py", line 941, in do_execute
+    cursor.execute(statement, parameters)
+sqlite3.OperationalError: no such table: rbac_registration_requests
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/app/rbac/__init__.py", line 53, in _get_pending_reg_count
+    return repo.get_pending_count_all()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/summer/projects/opensource/CronPilot/app/repositories/registration_request_repository.py", line 117, in get_pending_count_all
+    return self.session.scalar(stmt) or 0
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/sqlalchemy/orm/scoping.py", line 1843, in scalar
+    return self._proxied.scalar(
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/sqlalchemy/orm/session.py", line 2410, in scalar
+    return self._execute_internal(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/sqlalchemy/orm/session.py", line 2247, in _execute_internal
+    result: Result[Any] = compile_state_cls.orm_execute_statement(
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/sqlalchemy/orm/context.py", line 305, in orm_execute_statement
+    result = conn.execute(
+             ^^^^^^^^^^^^^
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 1418, in execute
+    return meth(
+           ^^^^^
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/sqlalchemy/sql/elements.py", line 515, in _execute_on_connection
+    return connection._execute_clauseelement(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 1640, in _execute_clauseelement
+    ret = self._execute_context(
+          ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 1846, in _execute_context
+    return self._exec_single_context(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 1986, in _exec_single_context
+    self._handle_dbapi_exception(
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 2355, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 1967, in _exec_single_context
+    self.dialect.do_execute(
+  File "/Users/summer/projects/opensource/CronPilot/.venv-py311/lib/python3.11/site-packages/sqlalchemy/engine/default.py", line 941, in do_execute
+    cursor.execute(statement, parameters)
+sqlalchemy.exc.OperationalError: (sqlite3.OperationalError) no such table: rbac_registration_requests
+[SQL: SELECT count(*) AS count_1 
+FROM rbac_registration_requests 
+WHERE rbac_registration_requests.status = ?]
+[parameters: ('pending',)]
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+ok
+test_duplicate_task_name_returns_field (tests.test_operation_log.TestOperationLogListAndWrite.test_duplicate_task_name_returns_field) ... ok
+test_operator_can_list_rows (tests.test_operation_log.TestOperationLogListAndWrite.test_operator_can_list_rows) ... ok
+test_operator_forbidden_on_list (tests.test_operation_log.TestOperationLogListAndWrite.test_operator_forbidden_on_list) ... ok
+test_retire_writes_operation_log (tests.test_operation_log.TestOperationLogListAndWrite.test_retire_writes_operation_log) ... ok
+test_trim_keeps_newest (tests.test_operation_log.TestOperationLogListAndWrite.test_trim_keeps_newest) ... ok
+test_web_create_writes_operation_log (tests.test_operation_log.TestOperationLogListAndWrite.test_web_create_writes_operation_log) ... ok
+test_system_operator_explicit (tests.test_operation_log.TestRecordOperationIsolated.test_system_operator_explicit) ... ok
+test_api_path_is_api_client (tests.test_operation_log.TestResolveOperator.test_api_path_is_api_client) ... ok
+test_no_request_is_system (tests.test_operation_log.TestResolveOperator.test_no_request_is_system) ... ok
+test_web_session_user (tests.test_operation_log.TestResolveOperator.test_web_session_user) ... ok
+test_unauthenticated_redirects_to_rbac_login_with_next (tests.test_rbac_phase.TestR3Permissions.test_unauthenticated_redirects_to_rbac_login_with_next) ... ok
+test_viewer_cron_retire_returns_403 (tests.test_rbac_phase.TestR3Permissions.test_viewer_cron_retire_returns_403) ... ok
+test_viewer_cron_write_routes_return_403 (tests.test_rbac_phase.TestR3Permissions.test_viewer_cron_write_routes_return_403) ... ok
+test_viewer_log_delete_returns_410 (tests.test_rbac_phase.TestR3Permissions.test_viewer_log_delete_returns_410) ... ok
+
+----------------------------------------------------------------------
+Ran 32 tests in 14.295s
+
+OK

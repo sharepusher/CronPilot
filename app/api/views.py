@@ -7,6 +7,7 @@ from sqlalchemy import func, select
 
 from app import db
 from app.decorated import api_deal_return, api_err_return
+from app.request_tracking_urls import business_values
 from app.services.cron_service import upsert_cron_by_task_name
 from datas.model.cron_infos import CronInfos
 from datas.model.job_log import JobLog
@@ -718,7 +719,7 @@ def crons_legacy():
 
     CRON_CONFIG = current_app.config.get('CRON_CONFIG')
     is_dev = int(CRON_CONFIG.get('is_dev'))
-    datas = request.values.to_dict()
+    datas = business_values().to_dict()
     task_name = datas.get('task_name')
 
     if not task_name:

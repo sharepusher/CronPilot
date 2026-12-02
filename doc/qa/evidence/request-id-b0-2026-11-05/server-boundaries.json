@@ -1,0 +1,830 @@
+{
+  "scope": "AST URL builders/response URLs and configured Python HTTP calls/execution decorators; no evaluation or network. URL builder calls overlap actual responses.",
+  "count": 103,
+  "rows": [
+    {
+      "source": "app/common/functions.py",
+      "line": 72,
+      "caller": "web_api_return",
+      "kind": "response_url",
+      "expression": "json_response(errcode=code, errmsg=msg, url=url or None, data=data)",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/common/functions.py",
+      "line": 122,
+      "caller": "get_access_token",
+      "kind": "outbound_HTTP",
+      "expression": "requests.get(url)",
+      "batch": "B7a-review-side-channel-scope"
+    },
+    {
+      "source": "app/common/functions.py",
+      "line": 152,
+      "caller": "qyweixin_push",
+      "kind": "outbound_HTTP",
+      "expression": "requests.post(url=url, data=json.dumps(data))",
+      "batch": "B7a-review-side-channel-scope"
+    },
+    {
+      "source": "app/common/functions.py",
+      "line": 169,
+      "caller": "web_hook_push",
+      "kind": "outbound_HTTP",
+      "expression": "requests.get(error_web_hook)",
+      "batch": "B7a-review-side-channel-scope"
+    },
+    {
+      "source": "app/common/functions.py",
+      "line": 171,
+      "caller": "web_hook_push",
+      "kind": "outbound_HTTP",
+      "expression": "requests.get(error_web_hook, params={'content': content})",
+      "batch": "B7a-review-side-channel-scope"
+    },
+    {
+      "source": "app/common/functions.py",
+      "line": 206,
+      "caller": "dd_push",
+      "kind": "outbound_HTTP",
+      "expression": "requests.post(url=url, data=json.dumps(data), headers=headers)",
+      "batch": "B7a-review-side-channel-scope"
+    },
+    {
+      "source": "app/crons.py",
+      "line": 218,
+      "caller": "cron_check_db_sleep",
+      "kind": "execution_entry",
+      "expression": "single_task()",
+      "batch": "B7a"
+    },
+    {
+      "source": "app/crons.py",
+      "line": 231,
+      "caller": "cron_do",
+      "kind": "execution_entry",
+      "expression": "single_task()",
+      "batch": "B7a"
+    },
+    {
+      "source": "app/crons.py",
+      "line": 446,
+      "caller": "cron_do",
+      "kind": "outbound_HTTP",
+      "expression": "_http.post(req_url, json=post_body, timeout=timeout_sec, headers={'user-agent': 'CronPilot'}, allow_redirects=False)",
+      "batch": "B7a-business-trigger"
+    },
+    {
+      "source": "app/crons.py",
+      "line": 455,
+      "caller": "cron_do",
+      "kind": "outbound_HTTP",
+      "expression": "_http.get(req_url, params={'cronpilot_trace_id': trace_id, 'cronpilot_sign': cronpilot_sign}, timeout=timeout_sec, headers={'user-agent': 'CronPilot'}, allow_redirects=False)",
+      "batch": "B7a-business-trigger"
+    },
+    {
+      "source": "app/crons.py",
+      "line": 671,
+      "caller": "cron_check",
+      "kind": "execution_entry",
+      "expression": "single_task()",
+      "batch": "B7a"
+    },
+    {
+      "source": "app/crons.py",
+      "line": 760,
+      "caller": "cron_del_job_log",
+      "kind": "execution_entry",
+      "expression": "single_task()",
+      "batch": "B7a"
+    },
+    {
+      "source": "app/crons.py",
+      "line": 771,
+      "caller": "cron_del_operation_log",
+      "kind": "execution_entry",
+      "expression": "single_task()",
+      "batch": "B7a"
+    },
+    {
+      "source": "app/main/views.py",
+      "line": 436,
+      "caller": "task_detail_v2",
+      "kind": "redirect_or_url_builder",
+      "expression": "redirect(url_for('main.cron_list'))",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/main/views.py",
+      "line": 436,
+      "caller": "task_detail_v2",
+      "kind": "redirect_or_url_builder",
+      "expression": "url_for('main.cron_list')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/main/views.py",
+      "line": 442,
+      "caller": "task_detail_v2",
+      "kind": "redirect_or_url_builder",
+      "expression": "redirect(url_for('main.cron_list'))",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/main/views.py",
+      "line": 442,
+      "caller": "task_detail_v2",
+      "kind": "redirect_or_url_builder",
+      "expression": "url_for('main.cron_list')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/main/views.py",
+      "line": 662,
+      "caller": "job_log_item_list",
+      "kind": "redirect_or_url_builder",
+      "expression": "redirect(url_for('main.job_log_detail', id=0))",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/main/views.py",
+      "line": 662,
+      "caller": "job_log_item_list",
+      "kind": "redirect_or_url_builder",
+      "expression": "url_for('main.job_log_detail', id=0)",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/main/views.py",
+      "line": 668,
+      "caller": "job_log_item_list",
+      "kind": "redirect_or_url_builder",
+      "expression": "redirect(url_for('main.job_log_detail', id=jl.id))",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/main/views.py",
+      "line": 668,
+      "caller": "job_log_item_list",
+      "kind": "redirect_or_url_builder",
+      "expression": "url_for('main.job_log_detail', id=jl.id)",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/main/views.py",
+      "line": 827,
+      "caller": "cron_add",
+      "kind": "response_url",
+      "expression": "web_api_return(code=0, msg='添加成功', url='/cron_list')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/main/views.py",
+      "line": 863,
+      "caller": "cron_edit",
+      "kind": "response_url",
+      "expression": "web_api_return(code=1, msg='任务不存在', url='/cron_list')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/main/views.py",
+      "line": 868,
+      "caller": "cron_edit",
+      "kind": "response_url",
+      "expression": "web_api_return(code=1, msg='任务已下线，不能编辑；请新建任务', url='/cron_list')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/main/views.py",
+      "line": 880,
+      "caller": "cron_edit",
+      "kind": "redirect_or_url_builder",
+      "expression": "redirect(url_for('main.cron_edit', id=cif.id, outcome=outcome))",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/main/views.py",
+      "line": 880,
+      "caller": "cron_edit",
+      "kind": "redirect_or_url_builder",
+      "expression": "url_for('main.cron_edit', id=cif.id, outcome=outcome)",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/main/views.py",
+      "line": 885,
+      "caller": "cron_edit",
+      "kind": "response_url",
+      "expression": "web_api_return(code=0, msg=result['msg'], url='/cron_list')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/main/views.py",
+      "line": 895,
+      "caller": "cron_edit",
+      "kind": "redirect_or_url_builder",
+      "expression": "url_for('main.cron_edit', id=cif.id)",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/main/views.py",
+      "line": 1002,
+      "caller": "cron_run_now",
+      "kind": "response_url",
+      "expression": "web_api_return(code=1, msg='任务不存在', url='/cron_list')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/main/views.py",
+      "line": 1015,
+      "caller": "cron_run_now",
+      "kind": "response_url",
+      "expression": "web_api_return(code=0, msg='执行完成', url=url_for('main.job_log_detail', id=job_log_id))",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/main/views.py",
+      "line": 1018,
+      "caller": "cron_run_now",
+      "kind": "redirect_or_url_builder",
+      "expression": "url_for('main.job_log_detail', id=job_log_id)",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/main/views.py",
+      "line": 1031,
+      "caller": "cron_retire",
+      "kind": "response_url",
+      "expression": "web_api_return(code=1, msg='项目不存在', url='/cron_list')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/main/views.py",
+      "line": 1039,
+      "caller": "cron_retire",
+      "kind": "response_url",
+      "expression": "web_api_return(code=0, msg='任务已下线', url='/cron_list')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/main/views.py",
+      "line": 1045,
+      "caller": "cron_retire",
+      "kind": "response_url",
+      "expression": "web_api_return(code=0, msg='任务已下线', url='/cron_list')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/decorators.py",
+      "line": 18,
+      "caller": "require_permission.decorator.wrapper",
+      "kind": "redirect_or_url_builder",
+      "expression": "redirect(f'/rbac/login?next={next_url}')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/decorators.py",
+      "line": 35,
+      "caller": "require_login.wrapper",
+      "kind": "redirect_or_url_builder",
+      "expression": "redirect(f'/rbac/login?next={next_url}')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/decorators.py",
+      "line": 46,
+      "caller": "require_user_management_actor.wrapper",
+      "kind": "redirect_or_url_builder",
+      "expression": "redirect(f'/rbac/login?next={next_url}')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/decorators.py",
+      "line": 56,
+      "caller": "require_user_management_actor.wrapper",
+      "kind": "response_url",
+      "expression": "json_response(errcode=1, errmsg='登录状态已失效，请重新登录', url=login_url)",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/decorators.py",
+      "line": 57,
+      "caller": "require_user_management_actor.wrapper",
+      "kind": "redirect_or_url_builder",
+      "expression": "redirect(login_url)",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 139,
+      "caller": "_check_management_scope",
+      "kind": "response_url",
+      "expression": "_users_form_response(False, '按组管理员不可操作系统管理员账号', url='/rbac/users')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 142,
+      "caller": "_check_management_scope",
+      "kind": "response_url",
+      "expression": "_users_form_response(False, '该用户不在您的管理范围内', url='/rbac/users')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 177,
+      "caller": "_users_form_response",
+      "kind": "response_url",
+      "expression": "web_api_return(code=0 if ok else 1, msg=msg, url=url if ok else '', data=data)",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 179,
+      "caller": "_users_form_response",
+      "kind": "redirect_or_url_builder",
+      "expression": "redirect(url)",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 182,
+      "caller": "_users_form_response",
+      "kind": "redirect_or_url_builder",
+      "expression": "redirect(url)",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 295,
+      "caller": "enforce_password_reset",
+      "kind": "response_url",
+      "expression": "web_api_return(code=1, msg='登录状态已失效，请重新登录', url=login_url)",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 296,
+      "caller": "enforce_password_reset",
+      "kind": "redirect_or_url_builder",
+      "expression": "redirect(login_url)",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 304,
+      "caller": "enforce_password_reset",
+      "kind": "response_url",
+      "expression": "web_api_return(code=1, msg=msg, url=reset_url)",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 305,
+      "caller": "enforce_password_reset",
+      "kind": "redirect_or_url_builder",
+      "expression": "redirect(reset_url)",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 314,
+      "caller": "enforce_password_reset",
+      "kind": "response_url",
+      "expression": "web_api_return(code=1, msg=msg, url=complete_url)",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 315,
+      "caller": "enforce_password_reset",
+      "kind": "redirect_or_url_builder",
+      "expression": "redirect(complete_url)",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 339,
+      "caller": "login",
+      "kind": "redirect_or_url_builder",
+      "expression": "redirect('/rbac/login?reg_username=%s&next=%s' % (quote(username), quote(next_url)))",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 346,
+      "caller": "login",
+      "kind": "redirect_or_url_builder",
+      "expression": "redirect('/rbac/login?msg=%s&next=%s' % (quote(lock_msg), quote(next_url)))",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 355,
+      "caller": "login",
+      "kind": "redirect_or_url_builder",
+      "expression": "redirect('/rbac/login?msg=%s&next=%s' % (quote(result['msg']), quote(next_url)))",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 386,
+      "caller": "login",
+      "kind": "redirect_or_url_builder",
+      "expression": "redirect('/rbac/password')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 387,
+      "caller": "login",
+      "kind": "redirect_or_url_builder",
+      "expression": "redirect(next_url)",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 396,
+      "caller": "logout",
+      "kind": "redirect_or_url_builder",
+      "expression": "redirect('/rbac/login')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 427,
+      "caller": "register",
+      "kind": "redirect_or_url_builder",
+      "expression": "redirect('/rbac/login?msg=%s' % quote(result['msg']))",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 465,
+      "caller": "change_password",
+      "kind": "response_url",
+      "expression": "web_api_return(code=0 if result['ok'] else 1, msg=result['msg'] if not result['ok'] else '密码已修改，请重新登录', url=login_url if result['ok'] else '', data=pw_field)",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 472,
+      "caller": "change_password",
+      "kind": "redirect_or_url_builder",
+      "expression": "redirect(login_url)",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 485,
+      "caller": "edit_profile",
+      "kind": "redirect_or_url_builder",
+      "expression": "redirect('/rbac/login')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 522,
+      "caller": "edit_profile",
+      "kind": "response_url",
+      "expression": "web_api_return(code=0 if result['ok'] else 1, msg=result['msg'], url='' if not result['ok'] else '', data=pf_field)",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 548,
+      "caller": "complete_profile",
+      "kind": "redirect_or_url_builder",
+      "expression": "redirect('/')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 562,
+      "caller": "complete_profile",
+      "kind": "response_url",
+      "expression": "web_api_return(code=0, msg='个人信息已补全', url='/')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 563,
+      "caller": "complete_profile",
+      "kind": "redirect_or_url_builder",
+      "expression": "redirect('/')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 597,
+      "caller": "api_token_reset",
+      "kind": "response_url",
+      "expression": "_users_form_response(result['ok'], result['msg'], url='/rbac/api_token')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 779,
+      "caller": "users_edit",
+      "kind": "response_url",
+      "expression": "_users_form_response(False, '参数错误', url='/rbac/users')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 782,
+      "caller": "users_edit",
+      "kind": "response_url",
+      "expression": "_users_form_response(False, '用户不存在', url='/rbac/users')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 787,
+      "caller": "users_edit",
+      "kind": "response_url",
+      "expression": "web_api_return(code=1, msg=msg, url=detail_url)",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 788,
+      "caller": "users_edit",
+      "kind": "redirect_or_url_builder",
+      "expression": "redirect(detail_url)",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 793,
+      "caller": "users_edit",
+      "kind": "response_url",
+      "expression": "web_api_return(code=1, msg=msg, url='/rbac/password')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 794,
+      "caller": "users_edit",
+      "kind": "redirect_or_url_builder",
+      "expression": "redirect('/rbac/password')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 874,
+      "caller": "users_edit",
+      "kind": "response_url",
+      "expression": "_users_form_response(False, scope_result['msg'], url='/rbac/users')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 951,
+      "caller": "users_edit",
+      "kind": "redirect_or_url_builder",
+      "expression": "redirect('/rbac/users/edit?id=%s&outcome=no_change' % user_id)",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 968,
+      "caller": "users_edit",
+      "kind": "redirect_or_url_builder",
+      "expression": "redirect('/rbac/users/edit?id=%s&outcome=already_applied' % user_id)",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 978,
+      "caller": "users_edit",
+      "kind": "redirect_or_url_builder",
+      "expression": "redirect('/rbac/users/edit?id=%s&outcome=%s' % (user_id, outcome))",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 997,
+      "caller": "users_view",
+      "kind": "redirect_or_url_builder",
+      "expression": "redirect('/rbac/users')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 1000,
+      "caller": "users_view",
+      "kind": "redirect_or_url_builder",
+      "expression": "redirect('/rbac/users')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 1028,
+      "caller": "users_reset_password",
+      "kind": "response_url",
+      "expression": "_users_form_response(False, '参数错误', url='/rbac/users')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 1033,
+      "caller": "users_reset_password",
+      "kind": "response_url",
+      "expression": "_users_form_response(result['ok'], result['msg'], url='/rbac/users')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 1051,
+      "caller": "users_reset_token",
+      "kind": "response_url",
+      "expression": "_users_form_response(False, '参数错误', url='/rbac/users')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 1056,
+      "caller": "users_reset_token",
+      "kind": "response_url",
+      "expression": "_users_form_response(result['ok'], result['msg'], url='/rbac/users')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 1072,
+      "caller": "users_set_active",
+      "kind": "response_url",
+      "expression": "_users_form_response(False, '参数错误', url='/rbac/users')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 1074,
+      "caller": "users_set_active",
+      "kind": "response_url",
+      "expression": "_users_form_response(False, '停用后不可恢复启用，如需使用请重新注册或由管理员创建', url='/rbac/users')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 1078,
+      "caller": "users_set_active",
+      "kind": "response_url",
+      "expression": "_users_form_response(False, '用户不存在', url='/rbac/users')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 1080,
+      "caller": "users_set_active",
+      "kind": "response_url",
+      "expression": "_users_form_response(False, '系统管理员账号不可停用', url='/rbac/users')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 1098,
+      "caller": "users_set_active",
+      "kind": "response_url",
+      "expression": "_users_form_response(result['ok'], result['msg'], url='/rbac/users', template=tpl, data=field_data, user=user, target_active=is_active)",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 1174,
+      "caller": "groups_add",
+      "kind": "response_url",
+      "expression": "_users_form_response(False, '按组管理员不可创建新业务组', url='/rbac/groups')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 1181,
+      "caller": "groups_add",
+      "kind": "response_url",
+      "expression": "_users_form_response(result['ok'], result['msg'], url='/rbac/groups', template='redesign/group_form.html', data=_group_field_data(result))",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 1198,
+      "caller": "groups_edit",
+      "kind": "response_url",
+      "expression": "_users_form_response(False, '参数错误', url='/rbac/groups')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 1202,
+      "caller": "groups_edit",
+      "kind": "response_url",
+      "expression": "_users_form_response(False, '该业务组不在您的管理范围内', url='/rbac/groups')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 1205,
+      "caller": "groups_edit",
+      "kind": "response_url",
+      "expression": "_users_form_response(False, '业务组不存在', url='/rbac/groups')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 1216,
+      "caller": "groups_edit",
+      "kind": "response_url",
+      "expression": "_users_form_response(result['ok'], result['msg'], url='/rbac/groups', template='redesign/group_form.html', data=_group_field_data(result), group=group)",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 1304,
+      "caller": "registration_review",
+      "kind": "redirect_or_url_builder",
+      "expression": "redirect('/rbac/login?msg=%s' % quote('登录状态已失效，请重新登录'))",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 1388,
+      "caller": "registration_approve",
+      "kind": "response_url",
+      "expression": "_users_form_response(False, '参数错误', url='/rbac/registration_review')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 1393,
+      "caller": "registration_approve",
+      "kind": "response_url",
+      "expression": "_users_form_response(result['ok'], result['msg'], url='/rbac/registration_review')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 1407,
+      "caller": "registration_reject",
+      "kind": "response_url",
+      "expression": "_users_form_response(False, '参数错误', url='/rbac/registration_review')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 1410,
+      "caller": "registration_reject",
+      "kind": "response_url",
+      "expression": "_users_form_response(False, '请填写拒绝原因', url='/rbac/registration_review')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 1416,
+      "caller": "registration_reject",
+      "kind": "response_url",
+      "expression": "_users_form_response(result['ok'], result['msg'], url='/rbac/registration_review')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 1453,
+      "caller": "_batch_review_response",
+      "kind": "response_url",
+      "expression": "web_api_return(code=code, msg=msg, url=url, data=summary)",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 1635,
+      "caller": "tag_create",
+      "kind": "response_url",
+      "expression": "web_api_return(code=0 if ok else 1, msg=msg, url='/rbac/tags')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 1654,
+      "caller": "tag_update",
+      "kind": "response_url",
+      "expression": "web_api_return(code=0 if ok else 1, msg=msg, url='/rbac/tags')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 1673,
+      "caller": "tag_rename",
+      "kind": "response_url",
+      "expression": "web_api_return(code=0 if ok else 1, msg=msg, url='/rbac/tags')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    },
+    {
+      "source": "app/rbac/views.py",
+      "line": 1712,
+      "caller": "tag_delete",
+      "kind": "response_url",
+      "expression": "web_api_return(code=0 if ok else 1, msg=msg, url='/rbac/tags')",
+      "batch": "B2 + caller B4/B5/B6 activation"
+    }
+  ]
+}

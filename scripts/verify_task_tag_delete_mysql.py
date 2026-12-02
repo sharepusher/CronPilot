@@ -1,13 +1,10 @@
 """Isolated MySQL bulk tag deletion and lock-wait verification."""
-import json
 import sys
 import time
-import uuid
 from pathlib import Path
 
 from flask import Flask
-from sqlalchemy import create_engine, select, text
-from sqlalchemy.engine import make_url
+from sqlalchemy import select, text
 from sqlalchemy.exc import OperationalError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -16,22 +13,17 @@ from app.services.tag_service import delete_tag
 from datas.model.cron_infos import CronInfos
 from datas.model.tag import Tag
 from datas.model.task_tag import TaskTag
+from scripts.backend_test_resources import require_owned_mysql
 
 
-def main():
-    database = 'cronpilot_tag_verify_' + uuid.uuid4().hex
-    url = make_url('mysql+pymysql://root@127.0.0.1:33089/?charset=utf8mb4')
-    server = create_engine(url, connect_args={'connect_timeout': 5})
-    created = False
+def verify(database_url, resource=None):
+    url = require_owned_mysql(database_url, resource)
     result = {}
-    try:
-        with server.begin() as connection:
-            connection.execute(text('CREATE DATABASE `%s` CHARACTER SET utf8mb4' % database))
-            created = True
-        app = Flask(__name__)
-        app.config.update(SQLALCHEMY_DATABASE_URI=url.set(database=database), SQLALCHEMY_TRACK_MODIFICATIONS=False)
-        db.init_app(app)
-        with app.app_context():
+    app = Flask(__name__)
+    app.config.update(SQLALCHEMY_DATABASE_URI=url, SQLALCHEMY_TRACK_MODIFICATIONS=False)
+    db.init_app(app)
+    with app.app_context():
+        try:
             db.metadata.create_all(db.engine, tables=[CronInfos.__table__, Tag.__table__, TaskTag.__table__])
             tasks = [CronInfos(task_name='verify-%04d' % i, task_keyword='verify', status=0,
                                scope_type='GLOBAL', created_at=1, updated_at=1,
@@ -69,15 +61,14 @@ def main():
             assert db.session.scalar(select(db.func.count()).select_from(CronInfos).where(
                 CronInfos.edit_revision == 1)) == len(task_ids)
             result.update(tasks=len(task_ids), lock_timeout_rollback=True, all_revisions_incremented=True)
+        finally:
             db.session.remove()
             db.engine.dispose()
-    finally:
-        if created:
-            with server.begin() as connection:
-                connection.execute(text('DROP DATABASE `%s`' % database))
-        server.dispose()
-    result['isolated_database_removed'] = True
-    print(json.dumps(result, ensure_ascii=False, default=str))
+    return result
+
+
+def main():
+    raise SystemExit('Use scripts/verify_backend_contracts.py --backend mysql with owned resources')
 
 
 if __name__ == '__main__':

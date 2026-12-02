@@ -1,0 +1,42 @@
+{
+  "scope": "B2 URL helpers, Q1 and next encoding only; no browser trace propagation",
+  "unit_tests": 64,
+  "new_b2_tests": 18,
+  "routes_passed": 86,
+  "original_b0_files_unchanged": 17,
+  "browser_fixture": "sqlite:///:memory:; real Operator/Viewer login; scheduler/outbound forbidden",
+  "browser_checks": {
+    "operator_login_post_302": true,
+    "operator_write_page_200": true,
+    "operator_users_403": true,
+    "viewer_write_page_403": true,
+    "viewer_query_200": true
+  },
+  "local_post_login": "admin -> /cron_list?task_name=b2-local-check&page=2; GET login 200",
+  "source_sha256": {
+    "app/request_tracking_urls.py": "6313620109a47ae88edf80e87ad9cfe66183e3f7b5c48a2c2f3ea72fa66f0f40",
+    "app/main/views.py": "8ada3d8f0eed2ab89d5ca9fa0be023b1a5606b39e71fc52df8b974a513a299e3",
+    "app/api/views.py": "50a551631ef5569fb99f1b84187f1bb59cebc946f30275d1fab5b4fa277ffcbd",
+    "app/rbac/decorators.py": "738e7993f75595589a250b80c4556287d5a4a671c63ebd9496676c1ef7e18a0c",
+    "app/rbac/safe_redirect.py": "09cc42dddb004a5b1a55f912d90c15fc81f230fb52c56f698cdca3d2c63c9c09",
+    "app/rbac/views.py": "260ae87e8037d5b3c417e52cd01f5580c7601caff1f5477383e5682ac4d43dcf",
+    "tests/test_request_tracking_urls.py": "a556a25b148c4ae56926ab808a17b439da34ea203fbae050e43139094015d126",
+    "tests/test_request_tracking_urls_integration.py": "4eadd1bfb52dbeae3d2da8d14156ed31957c08c59d563c5444079de02726328d"
+  },
+  "document_checks": {
+    "registered_html": 428,
+    "checked_links": 3275,
+    "broken": 0,
+    "index_tests": 4,
+    "p3_document_guard": "PASS; 3 cause-specific negative controls",
+    "pending_sync": "PASS"
+  },
+  "local_documents": {
+    "html_http_status": 200,
+    "markdown_http_status": 200,
+    "browser_report_visible": true,
+    "url": "http://127.0.0.1:5001/docs/design/request-id-b2-url-q1-2026-11-06.html#validation"
+  },
+  "original_view_function_structure_preserved": true,
+  "b1_lifecycle_unchanged": true
+}

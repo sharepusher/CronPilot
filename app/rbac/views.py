@@ -9,6 +9,7 @@ from app import db
 from app.common.functions import web_api_return
 from app.repositories.rbac_audit_log_repository import RbacAuditLogRepository
 from app.repositories.rbac_user_repository import RbacUserRepository
+from app.request_trace_forms import auth_result_url, form_result_url
 from app.security.csrf import csrf_protect, ensure_csrf_token
 from app.services.pagination import PageQuery
 
@@ -22,7 +23,7 @@ from .decorators import (
 from .login_limiter import check_login_limit, record_login_failure, record_login_success
 from .policy import is_seed_admin_username, user_bypasses_scope
 from .registration_scope import current_registration_actor_scope
-from .safe_redirect import safe_next_url
+from .safe_redirect import clean_next_url, login_redirect_url
 from .services import (
     AUDIT_ACTION_LABELS,
     DEFAULT_USER_PASSWORD,
@@ -168,6 +169,7 @@ def _wants_ajax_json():
 
 def _users_form_response(ok, msg, url='/rbac/users', template=None, data=None, **ctx):
     """Ajax → JSON（含 url 跳转）；普通 POST → 成功重定向 / 失败回渲染表单。"""
+    url = form_result_url(url)
     if _wants_ajax_json():
         if data is None and not ok and template:
             if 'user_form' in template:
@@ -290,7 +292,7 @@ def enforce_password_reset():
     path = request.path or ''
     if not web_session_user_is_valid():
         session.clear()
-        login_url = '/rbac/login?msg=%s' % quote('登录状态已失效，请重新登录')
+        login_url = auth_result_url('/rbac/login?msg=%s' % quote('登录状态已失效，请重新登录'))
         if _wants_ajax_json():
             return web_api_return(code=1, msg='登录状态已失效，请重新登录', url=login_url)
         return redirect(login_url)
@@ -298,7 +300,7 @@ def enforce_password_reset():
     if _force_reset_allowed_path(path):
         return None
     if _password_force_reset():
-        reset_url = '/rbac/password'
+        reset_url = auth_result_url('/rbac/password')
         msg = '请先修改密码后再继续使用'
         if _wants_ajax_json():
             return web_api_return(code=1, msg=msg, url=reset_url)
@@ -308,7 +310,7 @@ def enforce_password_reset():
         if _profile_completion_allowed_path(path):
             return None
         if user_needs_profile_completion(session.get('user_id')):
-            complete_url = '/rbac/complete_profile'
+            complete_url = auth_result_url('/rbac/complete_profile')
             msg = '请先补全个人信息后再继续使用'
             if _wants_ajax_json():
                 return web_api_return(code=1, msg=msg, url=complete_url)
@@ -327,24 +329,24 @@ def login():
             reg_status = check_registration_status(reg_username)
         return render_template(
             'redesign/login.html',
-            next_url=safe_next_url(request.args.get('next', '')),
+            next_url=clean_next_url(request.args.get('next', '')),
             msg=msg,
             reg_status=reg_status,
         )
     username = request.values.get('username', '').strip()
-    next_url = safe_next_url(request.values.get('next', ''))
+    next_url = clean_next_url(request.values.get('next', ''))
     # 前置检查：pending/rejected 注册申请直接回显状态，不触发认证和限流计数
     reg_status = check_registration_status(username) if username else None
     if reg_status:
         return redirect(
-            '/rbac/login?reg_username=%s&next=%s' % (quote(username), quote(next_url))
+            login_redirect_url(next_url, reg_username=username)
         )
     # OPT-P0-13: 登录防暴破 — 先检查是否被锁定
     client_ip = request.remote_addr or '0.0.0.0'
     locked, lock_msg, _retry = check_login_limit(client_ip, username)
     if locked:
         return redirect(
-            '/rbac/login?msg=%s&next=%s' % (quote(lock_msg), quote(next_url))
+            login_redirect_url(next_url, msg=lock_msg)
         )
     result = authenticate_user(
         username,
@@ -353,7 +355,7 @@ def login():
     if not result['ok']:
         record_login_failure(client_ip, username)
         return redirect(
-            '/rbac/login?msg=%s&next=%s' % (quote(result['msg']), quote(next_url))
+            login_redirect_url(next_url, msg=result['msg'])
         )
     session['is_login'] = True
     record_login_success(client_ip, username)
@@ -383,8 +385,8 @@ def login():
     ensure_csrf_token()
     write_audit_log(action='user:login', resource=result['username'])
     if result.get('must_reset_password'):
-        return redirect('/rbac/password')
-    return redirect(next_url)
+        return redirect(auth_result_url('/rbac/password'))
+    return redirect(auth_result_url(next_url))
 
 
 @rbac.route('/logout', methods=['POST'])
@@ -393,7 +395,7 @@ def logout():
     if session.get('is_login'):
         write_audit_log(action='user:logout', resource=session.get('username', ''))
     session.clear()
-    return redirect('/rbac/login')
+    return redirect(auth_result_url('/rbac/login', completed=True))
 
 
 @rbac.route('/register', methods=['GET', 'POST'])
@@ -424,7 +426,7 @@ def register():
         nickname=request.values.get('nickname', ''),
     )
     if result['ok']:
-        return redirect('/rbac/login?msg=%s' % quote(result['msg']))
+        return redirect(auth_result_url('/rbac/login?msg=%s' % quote(result['msg']), completed=True))
     return render_template(
         'redesign/register.html',
         roles=REGISTRATION_ROLES,
@@ -455,7 +457,7 @@ def change_password():
         request.values.get('new_password', ''),
         request.values.get('confirm_password', ''),
     )
-    login_url = '/rbac/login?msg=%s' % quote('密码已修改，请重新登录')
+    login_url = auth_result_url('/rbac/login?msg=%s' % quote('密码已修改，请重新登录'), completed=True)
     if result['ok']:
         session.clear()
     if _wants_ajax_json():
@@ -482,7 +484,7 @@ def edit_profile():
     from datas.model.resource_group import ResourceGroup
     user = db.session.get(RbacUser, session.get('user_id'))
     if not user:
-        return redirect('/rbac/login')
+        return redirect(auth_result_url('/rbac/login'))
 
     def _user_groups_display():
         from app.rbac.policy import user_bypasses_scope
@@ -522,10 +524,11 @@ def edit_profile():
         return web_api_return(
             code=0 if result['ok'] else 1,
             msg=result['msg'],
-            url='' if not result['ok'] else '',
+            url=auth_result_url('/rbac/profile', completed=True) if result['ok'] else '',
             data=pf_field,
         )
     db.session.refresh(user)
+    request.environ['cronpilot.form_completed'] = result['ok'] is True
     return render_template(
         'redesign/user_profile.html',
         user=user,
@@ -545,7 +548,7 @@ def complete_profile():
     from datas.model.rbac_user import RbacUser
     user = db.session.get(RbacUser, session.get('user_id'))
     if not user or not user_needs_profile_completion(user.id):
-        return redirect('/')
+        return redirect(auth_result_url('/'))
     msg = ''
     if request.method == 'POST':
         raw_jt = request.values.get('job_title', '')
@@ -559,8 +562,8 @@ def complete_profile():
         )
         if result['ok']:
             if _wants_ajax_json():
-                return web_api_return(code=0, msg='个人信息已补全', url='/')
-            return redirect('/')
+                return web_api_return(code=0, msg='个人信息已补全', url=auth_result_url('/'))
+            return redirect(auth_result_url('/'))
         msg = result['msg']
         if _wants_ajax_json():
             return web_api_return(code=1, msg=msg)
@@ -948,7 +951,7 @@ def users_edit():
                 msg=msg,
                 data={'outcome': 'no_change'},
             )
-        return redirect('/rbac/users/edit?id=%s&outcome=no_change' % user_id)
+        return redirect(form_result_url('/rbac/users/edit?id=%s&outcome=no_change' % user_id))
     result = update_user_management(
         session.get('user_id'),
         user_id,
@@ -966,7 +969,7 @@ def users_edit():
                 data={'outcome': outcome},
             )
         return redirect(
-            '/rbac/users/edit?id=%s&outcome=already_applied' % user_id
+            form_result_url('/rbac/users/edit?id=%s&outcome=already_applied' % user_id)
         )
     if outcome in ('conflict', 'commit_unknown'):
         if _wants_ajax_json():
@@ -975,7 +978,7 @@ def users_edit():
                 msg=result['msg'],
                 data={'outcome': outcome, 'field': 'uf-submit'},
             )
-        return redirect('/rbac/users/edit?id=%s&outcome=%s' % (user_id, outcome))
+        return redirect(form_result_url('/rbac/users/edit?id=%s&outcome=%s' % (user_id, outcome)))
     # Keep requested display values separate from the persistent ORM object.
     return _users_form_response(
         result['ok'],

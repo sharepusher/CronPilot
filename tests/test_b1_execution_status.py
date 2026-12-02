@@ -2,8 +2,8 @@
 """B1 执行状态机单元测试（OPT-P1-01 Phase B1）。
 
 覆盖：
-  - job_log_outcome: 状态常量 / evaluate_http_response / is_timeout_exception / should_alert
-  - job_log_display: job_log_badge / job_log_status_badge_class 全状态映射
+  - job_log_outcome: 状态常量 / evaluate_http_response / is_timeout_exception
+  - job_log_display: job_log_status_badge_class 全状态映射
   - JobLog 模型列存在性
 """
 import unittest
@@ -18,10 +18,8 @@ from app.services.job_log_outcome import (
     evaluate_http_response,
     exception_fail_reason,
     is_timeout_exception,
-    should_alert,
 )
 from app.services.job_log_display import (
-    job_log_badge,
     job_log_status_badge_class,
 )
 
@@ -97,69 +95,6 @@ class TestIsTimeoutException(unittest.TestCase):
 
     def test_exception_fail_reason_internal(self):
         self.assertEqual(exception_fail_reason(RuntimeError("boom")), 'internal')
-
-
-class TestShouldAlert(unittest.TestCase):
-    def test_fail_alerts(self):
-        self.assertTrue(should_alert(STATUS_FAIL))
-
-    def test_error_alerts(self):
-        self.assertTrue(should_alert(STATUS_ERROR))
-
-    def test_success_no_alert(self):
-        self.assertFalse(should_alert(STATUS_SUCCESS))
-
-    def test_timeout_alerts(self):
-        self.assertTrue(should_alert(STATUS_TIMEOUT))
-
-    def test_running_no_alert(self):
-        self.assertFalse(should_alert(STATUS_RUNNING))
-
-    def test_pending_no_alert(self):
-        self.assertFalse(should_alert(STATUS_PENDING))
-
-
-class TestJobLogBadge(unittest.TestCase):
-    def test_success(self):
-        text, tone = job_log_badge(STATUS_SUCCESS)
-        self.assertIsNotNone(text)
-        self.assertEqual(tone, 'ok')
-
-    def test_fail(self):
-        text, tone = job_log_badge(STATUS_FAIL)
-        self.assertIsNotNone(text)
-        self.assertEqual(tone, 'fail')
-
-    def test_error(self):
-        text, tone = job_log_badge(STATUS_ERROR)
-        self.assertIsNotNone(text)
-        self.assertEqual(tone, 'error')
-
-    def test_timeout(self):
-        text, tone = job_log_badge(STATUS_TIMEOUT)
-        self.assertIsNotNone(text)
-        self.assertEqual(tone, 'timeout')
-
-    def test_running(self):
-        text, tone = job_log_badge(STATUS_RUNNING)
-        self.assertIsNotNone(text)
-        self.assertEqual(tone, 'running')
-
-    def test_pending(self):
-        text, tone = job_log_badge(STATUS_PENDING)
-        self.assertIsNotNone(text)
-        self.assertEqual(tone, 'pending')
-
-    def test_unknown_returns_none(self):
-        text, tone = job_log_badge(None)
-        self.assertIsNone(text)
-        self.assertIsNone(tone)
-
-    def test_all_statuses_have_text(self):
-        for s in [STATUS_SUCCESS, STATUS_FAIL, STATUS_ERROR, STATUS_TIMEOUT, STATUS_RUNNING, STATUS_PENDING]:
-            text, tone = job_log_badge(s)
-            self.assertIsNotNone(text, msg='badge text None for status=%s' % s)
-            self.assertIsNotNone(tone, msg='badge tone None for status=%s' % s)
 
 
 class TestJobLogStatusBadgeClass(unittest.TestCase):

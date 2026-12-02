@@ -69,7 +69,7 @@
     <span class="pf-card-title">编辑个人资料</span>
   </div>
 
-  <form method="post" class="js-ajax-form" novalidate action="{{ url_for('rbac.edit_profile') }}">
+  <form method="post" class="js-ajax-form" novalidate {% if cp_trace_form %}data-cp-trace-id="{{ cp_trace_form.id }}" {% endif %}action="{{ cp_trace_action(url_for('rbac.edit_profile')) if cp_trace_action is defined else url_for('rbac.edit_profile') }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
     <div class="pw-row">
@@ -142,6 +142,7 @@ $(document).ready(function() {
     });
 
     $('#pf-cancel-edit').on('click', function() {
+        if (window.CpTrace) CpTrace.complete($editCard.find('form')[0]);
         $editCard.hide();
         $viewCard.show();
     });

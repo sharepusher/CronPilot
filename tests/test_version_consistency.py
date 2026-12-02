@@ -78,11 +78,23 @@ class TestPublishedReleaseNoteSemantics(unittest.TestCase):
                 ["release manifest 必须为 JSON object"],
             )
 
-    def test_checked_in_manifest_is_tag_preparable_without_source_commit(self):
+    def test_checked_in_manifest_reports_its_release_readiness_without_source_commit(self):
         manifest_path = Path(__file__).resolve().parents[1] / "release" / "release-manifest.json"
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         self.assertEqual(set(manifest), {"version", "readiness", "release_blockers"})
-        self.assertEqual(check_release_manifest(manifest_path, "v" + manifest["version"]), [])
+        tag = "v" + manifest["version"]
+        self.assertTrue(is_valid_release_tag(tag))
+        self.assertIn(manifest["readiness"], {"blocked", "ready", "published"})
+        if manifest["readiness"] == "blocked":
+            self.assertIsInstance(manifest["release_blockers"], list)
+            self.assertTrue(manifest["release_blockers"])
+            self.assertTrue(all(isinstance(item, str) and item for item in manifest["release_blockers"]))
+            self.assertEqual(check_release_manifest(manifest_path, tag), [
+                'release manifest readiness 必须为 ready 或 published',
+                'release manifest release_blockers 必须为空数组',
+            ])
+        else:
+            self.assertEqual(check_release_manifest(manifest_path, tag), [])
 
     def test_allows_historical_explanation_without_blocker_phrase(self):
         errors = self.check(

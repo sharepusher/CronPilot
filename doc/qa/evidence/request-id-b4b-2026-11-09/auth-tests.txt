@@ -1,0 +1,65 @@
+<frozen importlib._bootstrap>:1047: ImportWarning: _SixMetaPathImporter.find_spec() not found; falling back to find_module()
+<frozen importlib._bootstrap>:1047: ImportWarning: _SixMetaPathImporter.find_spec() not found; falling back to find_module()
+<frozen importlib._bootstrap>:1047: ImportWarning: _SixMetaPathImporter.find_spec() not found; falling back to find_module()
+test_completion_marker_is_exact_and_never_grants_authentication (tests.test_request_trace_auth.TestAuthTrace.test_completion_marker_is_exact_and_never_grants_authentication) ... ok
+test_context_seed_cache_and_top_level_diagnostic_isolation (tests.test_request_trace_auth.TestAuthTrace.test_context_seed_cache_and_top_level_diagnostic_isolation) ... ok
+test_csrf_session_versions_and_force_reset_remain_fail_closed (tests.test_request_trace_auth.TestAuthTrace.test_csrf_session_versions_and_force_reset_remain_fail_closed) ... FAIL
+test_logout_is_independent_and_login_result_starts_new_form (tests.test_request_trace_auth.TestAuthTrace.test_logout_is_independent_and_login_result_starts_new_form) ... FAIL
+test_non_testing_profile_gate_and_success_and_independent_logout (tests.test_request_trace_auth.TestAuthTrace.test_non_testing_profile_gate_and_success_and_independent_logout) ... ok
+test_password_error_and_real_success_native_and_ajax (tests.test_request_trace_auth.TestAuthTrace.test_password_error_and_real_success_native_and_ajax) ... FAIL
+test_profile_success_reloads_same_chain_and_prepares_next_form (tests.test_request_trace_auth.TestAuthTrace.test_profile_success_reloads_same_chain_and_prepares_next_form) ... ok
+test_protected_get_failed_login_correction_success_and_file_events (tests.test_request_trace_auth.TestAuthTrace.test_protected_get_failed_login_correction_success_and_file_events) ... FAIL
+test_registration_real_error_and_pending_success (tests.test_request_trace_auth.TestAuthTrace.test_registration_real_error_and_pending_success) ... ok
+
+======================================================================
+FAIL: test_csrf_session_versions_and_force_reset_remain_fail_closed (tests.test_request_trace_auth.TestAuthTrace.test_csrf_session_versions_and_force_reset_remain_fail_closed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_request_trace_auth.py", line 229, in test_csrf_session_versions_and_force_reset_remain_fail_closed
+    self.check_form(client.get(response.location), T)
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_request_trace_auth.py", line 64, in check_form
+    self.assertEqual(rid, expected)
+AssertionError: 'c1a6fa11-7249-4f3d-ae5d-15ce09dbd068' != '4ba91ec2-46e3-4622-b727-d016bdc9c38c'
+- c1a6fa11-7249-4f3d-ae5d-15ce09dbd068
++ 4ba91ec2-46e3-4622-b727-d016bdc9c38c
+
+
+======================================================================
+FAIL: test_logout_is_independent_and_login_result_starts_new_form (tests.test_request_trace_auth.TestAuthTrace.test_logout_is_independent_and_login_result_starts_new_form)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_request_trace_auth.py", line 111, in test_logout_is_independent_and_login_result_starts_new_form
+    main = self.check_form(page, T)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_request_trace_auth.py", line 64, in check_form
+    self.assertEqual(rid, expected)
+AssertionError: '1ca28037-d414-4d94-931d-5fbdddb1a159' != '4ba91ec2-46e3-4622-b727-d016bdc9c38c'
+- 1ca28037-d414-4d94-931d-5fbdddb1a159
++ 4ba91ec2-46e3-4622-b727-d016bdc9c38c
+
+
+======================================================================
+FAIL: test_password_error_and_real_success_native_and_ajax (tests.test_request_trace_auth.TestAuthTrace.test_password_error_and_real_success_native_and_ajax)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_request_trace_auth.py", line 146, in test_password_error_and_real_success_native_and_ajax
+    self.check_form(bad, T)
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_request_trace_auth.py", line 64, in check_form
+    self.assertEqual(rid, expected)
+AssertionError: 'ce87b9c5-a09f-471d-955e-7ff287e2bfeb' != '4ba91ec2-46e3-4622-b727-d016bdc9c38c'
+- ce87b9c5-a09f-471d-955e-7ff287e2bfeb
++ 4ba91ec2-46e3-4622-b727-d016bdc9c38c
+
+
+======================================================================
+FAIL: test_protected_get_failed_login_correction_success_and_file_events (tests.test_request_trace_auth.TestAuthTrace.test_protected_get_failed_login_correction_success_and_file_events)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_request_trace_auth.py", line 102, in test_protected_get_failed_login_correction_success_and_file_events
+    self.assertEqual(len(records), 6)
+AssertionError: 0 != 6
+
+----------------------------------------------------------------------
+Ran 9 tests in 5.398s
+
+FAILED (failures=4)

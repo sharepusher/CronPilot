@@ -1,0 +1,96 @@
+{
+  "checks": [
+    {
+      "name": "doc-completeness",
+      "cmd": ".venv-py311/bin/python scripts/check_doc_completeness.py --check",
+      "chunk_id": "2ceef7",
+      "wall_time_seconds": 0.306915812,
+      "exit_code": 0,
+      "original_token_count": 16,
+      "output": "OK: 473 HTML files all registered in index.html, 0 broken refs\n"
+    },
+    {
+      "name": "doc-links",
+      "cmd": ".venv-py311/bin/python scripts/check_doc_links.py --check",
+      "chunk_id": "c10d95",
+      "wall_time_seconds": 0.906607871,
+      "exit_code": 0,
+      "original_token_count": 18,
+      "output": "✓ 文档链接检查通过（扫描 3754 个引用，0 broken）。\n"
+    },
+    {
+      "name": "doc-sync",
+      "cmd": ".venv-py311/bin/python scripts/html_docs_to_markdown.py --check",
+      "chunk_id": "a8087b",
+      "wall_time_seconds": 1.164e-05,
+      "session_id": 2462,
+      "original_token_count": 12,
+      "output": "OK: all generated doc/*.md match HTML sources\n",
+      "exit_code": 0
+    },
+    {
+      "name": "debt",
+      "cmd": ".venv-py311/bin/python scripts/check_doc_debt_reconciliation.py --check",
+      "chunk_id": "5e234b",
+      "wall_time_seconds": 0.433272257,
+      "session_id": 23620,
+      "original_token_count": 24,
+      "output": "PASS:32 original occurrences preserved;32 pixel-equivalent mappings;53 historical references\n",
+      "exit_code": 0
+    },
+    {
+      "name": "images",
+      "cmd": ".venv-py311/bin/python scripts/check_doc_image_assets.py --check",
+      "chunk_id": "7c8811",
+      "wall_time_seconds": 1.1803e-05,
+      "session_id": 48540,
+      "original_token_count": 10,
+      "output": "documentation image asset check passed\n",
+      "exit_code": 0
+    },
+    {
+      "name": "terminology",
+      "cmd": ".venv-py311/bin/python scripts/check_terminology.py --check",
+      "chunk_id": "f63bb6",
+      "wall_time_seconds": 1.1047e-05,
+      "session_id": 94453,
+      "original_token_count": 17,
+      "output": "OK: no deprecated trigger terminology found in first-party files.\n",
+      "exit_code": 0
+    },
+    {
+      "name": "diff",
+      "cmd": "git diff --check",
+      "chunk_id": "60e85a",
+      "wall_time_seconds": 0.128762211,
+      "exit_code": 0,
+      "original_token_count": 0,
+      "output": ""
+    },
+    {
+      "name": "dev-tables",
+      "cmd": "sqlite3 datas/job_log.sqlite \".tables\"",
+      "chunk_id": "098f9e",
+      "wall_time_seconds": 0.00989907,
+      "exit_code": 0,
+      "original_token_count": 151,
+      "output": "alembic_version                   rbac_audit_logs                 \napscheduler_jobs                  rbac_registration_request_groups\ncp_schema_flags                   rbac_registration_requests      \ncron_infos                        rbac_users                      \njob_health                        resource_groups                 \njob_log                           tags                            \njob_log_events                    task_groups                     \njob_log_items                     task_tags                       \noperation_log                     user_groups                     \n"
+    }
+  ],
+  "browser": {
+    "url": "http://127.0.0.1:5001/docs/qa/four-findings-repair-review-2026-11-20.html",
+    "title": "四项修复复审与 Bugbot（2026-11-20）",
+    "visible_findings": 3
+  },
+  "http": {
+    "html": 200,
+    "markdown": 200
+  },
+  "implementation_modified": false,
+  "committed": false,
+  "login_http": 200,
+  "pending_sync": "PASS",
+  "served_html_markdown_exact": true,
+  "source_changed_during_review": [],
+  "source_files_compared": 511
+}

@@ -10,7 +10,7 @@
 {% endif %}
 
 <div class="gf-card">
-  <form method="post" class="js-ajax-form" novalidate action="{{ url_for('rbac.groups_edit') if group else url_for('rbac.groups_add') }}">
+  <form method="post" class="js-ajax-form" novalidate {% if cp_trace_form %}data-cp-trace-id="{{ cp_trace_form.id }}"{% endif %} action="{{ cp_trace_action(url_for('rbac.groups_edit') if group else url_for('rbac.groups_add')) if cp_trace_form else (url_for('rbac.groups_edit') if group else url_for('rbac.groups_add')) }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     {% if group %}<input type="hidden" name="id" value="{{ group.id }}">{% endif %}
 

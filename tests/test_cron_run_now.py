@@ -207,7 +207,7 @@ class TestCronListRunNowButton(unittest.TestCase):
         html = self.client.get('/cron_list').get_data(as_text=True)
         self.assertIn('cp-page-dashboard', html)
         self.assertIn('cpRunNow(', html)
-        self.assertIn("$.post('/cron_run_now'", html)
+        self.assertIn("$.ajax({url: '/cron_run_now', type: 'POST'", html)
         self.assertIn('act-btn run', html)
         self.assertIn('health-badge', html)
 
@@ -217,12 +217,13 @@ class TestCronListRunNowButton(unittest.TestCase):
         html = self.client.get('/cron_list').get_data(as_text=True)
         self.assertIn('cp-dashboard-tbody', html)
         self.assertIn('function cpRunNow(cronId', html)
-        self.assertIn("$.post('/cron_run_now', {id: cronId", html)
+        self.assertIn("data: {id: cronId, csrf_token: _cpCsrf}", html)
         self.assertIn('function cpToggleStatus(cronId', html)
         self.assertIn('/static/js/cron-status.js', html)
         self.assertIn('CpStatus.perform(cronId, newStatus, btn)', html)
         self.assertIn('function cpRetire(cronId', html)
-        self.assertIn("$.post('/cron_retire', {id: cronId", html)
+        self.assertIn("$.ajax({url: '/cron_retire', type: 'POST'", html)
+        self.assertIn("data: {id: cronId, reason: reason, csrf_token: _cpCsrf}", html)
         self.assertIn('tc-lifecycle active', html)
 
     def test_vue_mount_point_viewer_no_write_or_retire_url(self):
@@ -239,7 +240,7 @@ class TestCronListRunNowButton(unittest.TestCase):
         """Redesign AJAX 通过 POST body 传 id，脚本中不得拼接 ?id= 查询参数。"""
         self._login(self.admin_session)
         html = self.client.get('/cron_list').get_data(as_text=True)
-        self.assertIn("$.post('/cron_run_now', {id: cronId", html)
+        self.assertIn("data: {id: cronId, csrf_token: _cpCsrf}", html)
         script = self.client.get('/static/js/cron-status.js')
         self.assertEqual(script.status_code, 200)
         js = script.get_data(as_text=True)

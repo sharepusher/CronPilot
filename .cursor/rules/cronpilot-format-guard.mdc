@@ -6,11 +6,43 @@ alwaysApply: true
 
 # 格式风格保留规则
 
+## F00 · 任务范围外格式保留
+
 - 修改任意文件时，只允许改动任务明确要求的那部分内容，不允许对任务范围外的代码做任何格式化清理，包括但不限于：引号风格（单引号/双引号）、缩进字符（空格/Tab）、空行数量、import 语句顺序、行尾空格
 - 如果发现既有代码风格不一致或有改进空间，应该单独提出来，不要在执行其他任务时顺手「清理」
 - 改动前后对比 diff，如果 diff 里出现了与本次任务描述无关的格式变化行，应该自我修正，去掉这些无关变化
 
-## HTML 可见结构与文案约束（追加 2026-07）
+## F10 · 模板兜底值语义化（强制 · 2026-08）
+
+模板中使用 `.get(key, default)` 或 `|default()` 时：
+
+- **禁止** default 为空字符串 `''`（渲染为不可见空白）。
+- **必须**使用有语义的兜底文案：`—`、`未知`、`未分组` 等，与页面其他缺失状态的视觉一致。
+
+**BigInteger 时间戳兜底陷阱**：SQLAlchemy BigInteger 列在 SQLite 后端返回的值可能是字符串（如 `'0'`），`bool('0')` 为 `True`，因此 `{{ val|hms_short if val else '—' }}` 不安全——应使用 `{{ val|hms_short or '—' }}`（利用 `hms_to_display` 对 0/无效值返回空串的行为）或 `{% if val|int > 0 %}`。自检：`rg "if health\." app/templates/ | grep -v "int >" | grep -v "health_status"` 不应有直接 truthy 检查时间戳字段的用法。
+
+## F11 · JS 动态 hidden input 命名冲突防护（强制 · 2026-08）
+
+凡 JavaScript 中使用 `$('<input type="hidden" name="xxx">').val(...)` 动态追加隐藏表单字段：
+
+- **强制检查**：同表单内是否存在 **同名可见 input**（`<input name="xxx" ...>`、`<select name="xxx">`、`<textarea name="xxx">`）。
+- **如有同名**：移除可见 input 的 `name` 属性（或改用不同 name），确保隐藏 input 独占该字段名。
+- **根因**：Flask `request.form.get('xxx')` / Django `request.POST.get('xxx')` 均返回 **第一个** 同名字段值；若可见 input 在 DOM 前序且 value 为空，后端拿到空值。
+- **典型失误（2026-08 标签系统）**：`#tags_input` 保留 `name="tags"`，JS chip 机制追加同名 hidden input，导致标签提交全部丢失。
+
+## F12 · JS keydown 可打印字符拦截规范（强制 · 2026-08）
+
+凡在 `keydown` 事件中拦截可打印字符（空格、逗号等）并希望阻止其被输入：
+
+- **强制**：`e.preventDefault()` **后**必须附加 `setTimeout(function() { $input.val(''); }, 0)` 作为二次清除。
+- **原因**：部分浏览器（尤其 Electron webview）对可打印字符的 `keydown` 阶段 `preventDefault()` 不完全生效，浏览器在事件循环下一 tick 仍可能插入字符到 input，覆盖已清空的值。
+- **典型失误（2026-08 标签空格触发）**：`keydown` 中调用 `addTag() → $input.val('')` 后，浏览器异步插入空格字符导致输入框文本残留、视觉重复。
+
+## F13 · CDP 验证局限性声明（强制 · 2026-08）
+
+涉及JS键盘交互修复，不得只凭自动化基本逻辑宣称全部键盘/浏览器兼容性已修复。记录实际工具、输入方式、目标浏览器与覆盖场景；未覆盖真实键盘异步输入/兼容性时明确要求手动确认，不能省略现有自动化验证。CDP官方Input协议将dispatchKeyEvent定义为分发键盘事件，并区分insertText与IME接口，不能一概称为直接赋DOM；能力边界须按实际工具核对。本次不据此减少手动确认要求。来源：https://raw.githubusercontent.com/ChromeDevTools/devtools-protocol/master/pdl/domains/Input.pdl（dispatchKeyEvent/insertText/imeSetComposition）。
+
+## F01 · HTML 可见结构与文案约束（追加 2026-07）
 
 **凡改动 HTML 模板时，以下变更须在设计确认时「逐项列出」，不得在实现时顺手完成：**
 
@@ -21,7 +53,7 @@ alwaysApply: true
 | 可见按钮/链接文案变更 | 须在设计稿明确标注 |
 | CSS class 的增删（影响视觉样式） | 须列出受影响元素与类名 |
 
-**页面对比 Demo（强制 · 2026-09）**：上表任一类可见变更，对应设计稿必须含 Before/After 页面对比（默认内嵌；详见 `cronpilot-project.mdc`「前端页面对比 Demo」）。承接父 Demo / 父 TO-BE 时 AFTER 须同构，不得另造变体。缺对比不得实现模板 diff。
+可见变更必须执行project P07页面对比；以下仅负责实际模板diff与设计逐项对应。
 
 **自检要求**：交付前执行 `git diff -- app/templates/` 审查 diff，凡出现上表变更但设计稿中未列出者，须先向用户确认再提交。
 
@@ -31,15 +63,21 @@ git diff -- app/templates/ | grep '^+' | grep -v '^+++' | grep -E '<(div|span|td
 ```
 若存在未在设计文档中列出的新可见元素，禁止提交，须先提设计方案。
 
-## 颜色约束（追加 2026-07）
+## F02 · 颜色约束（追加 2026-07）
 
-- **禁止**在模板和 Vue 组件中新增硬编码十六进制颜色（`#xxxxxx`），必须使用 `var(--cp-*)` 引用 `app/static/css/console-theme.css` 中的变量。
-- 交付前执行 `python scripts/audit_hardcoded_colors.py --check`，存在硬编码颜色则不得提交。
+- **禁止**在模板和 Vue 组件中硬编码十六进制颜色（`#xxxxxx`），必须使用 `var(--cp-*)` 引用 `app/static/css/console-theme.css` 中的变量。
+- 交付前执行 `python scripts/audit_hardcoded_colors.py --check`，存在硬编码颜色则不得提交。CI同一颜色门禁阻断含硬编码颜色的PR。
 - 需要新颜色时，先在 `console-theme.css` 的 `:root` 中添加语义变量定义，再引用。
 
-## 管理端 UI 样式一致性约束（追加 2026-08）
+审计工具：`python scripts/audit_hardcoded_colors.py`（完整报告）/ `--mapping`（映射表）/ `--csv`（导出）。Vue组件修改同时执行F02-BUILD，不以颜色审计代替构建。
 
-**禁止在 HTML 模板中使用 inline style 设定尺寸/字号/间距等布局属性**（`height`、`width`、`font-size`、`padding`、`margin`、`gap` 等）。须提取为 CSS class，写在 `{% block css %}` 内或 `console-theme.css` 中。
+## F02-BUILD · Vue产物
+
+Vue组件修改后须cd frontend && npm run build，构建产物与源码同提交，CI frontend-build.yml检查；颜色审计保持。
+
+## F03 · 管理端 UI 样式一致性约束（追加 2026-08）
+
+**禁止在 HTML 模板中使用 inline style 设定尺寸/字号/间距等布局属性**（`height`、`width`、`font-size`、`padding`、`margin`、`gap` 等）。须提取为 CSS class，按下节Redesign CSS归属约束放置；旧模板才按其原block css/主题机制，不把旧机制用于Redesign。
 
 **工具栏/搜索栏标准样式规范**（对照 `cron_list.html` 和 `rbac/users.html`）：
 
@@ -55,9 +93,9 @@ git diff -- app/templates/ | grep '^+' | grep -v '^+++' | grep -E '<(div|span|td
 
 **自检要求**：交付前 `git diff -- app/templates/` 若出现 `style="height:` / `style="font-size:` 等 inline 布局属性，须重构为 CSS class。
 
-**表格列变更验收（追加 2026-08）**：凡在管理端模板中新增或删除表格列，必须在 1440px 视口下截图验证：① 所有 `<th>` 无换行；② 横向滚动正常；③ 操作列可达（通过滚动）。验证命令：`browser_cdp Emulation.setDeviceMetricsOverride {width:1440}` → 截图 → `browser_cdp Runtime.evaluate "document.querySelector('.c-table-wrap').scrollWidth > document.querySelector('.c-table-wrap').clientWidth"`（期望 true）。
+**表格列变更验收（C13）**：管理端增删列后必须在1440px视口截图，断言所有th无换行与操作列可达；先观察scrollWidth/clientWidth，有溢出则验证横向滚动及滚动后操作列可达，无溢出则验证无需滚动直接可达。不能为了固定“溢出=true”制造滚动。
 
-## Redesign CSS 归属约束（追加 2026-08）
+## F04 · Redesign CSS 归属约束（追加 2026-08）
 
 **内联 CSS 行数门禁**：Redesign 模板（`app/templates/redesign/*.html`）中 `<style>` 块内**非注释实际 CSS 行不得超过 3 行**。CI 门禁 `python scripts/check_ui_contract.py --check` 自动拦截违规。
 
@@ -79,7 +117,7 @@ git diff -- app/templates/ | grep '^+' | grep -v '^+++' | grep -E '<(div|span|td
 - **禁止**在模板 `<style>` 块中新增超过 3 行的结构性 CSS
 - 自检命令：`python scripts/check_ui_contract.py --check`（应无 `inline-css-volume` 违规）
 
-## Tooltip 分类规范（追加 2026-09）
+## F05 · Tooltip 分类规范（追加 2026-09）
 
 Redesign 模板中 tooltip 使用须按以下分类选择机制：
 
@@ -98,3 +136,73 @@ grep -r 'act-btn.*title="[^"]\+"\|um-icon-btn.*title="[^"]\+"\|cp-copy-btn.*titl
 注：`title=""` 为抑制原生 tooltip 的正常用法（配合 `data-tooltip`），不应被检出。
 
 **根因复盘**：2026-09 Redesign 操作列 tooltip 延迟事件——CSS-only `[data-tooltip]` 系统在注册审批优化中引入，但未触发全局审计和规范建立，导致 36 处 `title` 中仅 4 处使用了即时 tooltip。详见本轮修复。
+
+## F-INTERACTION · Redesign交互回归
+
+**Redesign 交互回归约束（强制 · 2026-08 追加）**：现行 Redesign 的 AJAX 交互（筛选、翻页、搜索）必须保持等效或优化交互方式，**不得降级为整页刷新**。Redesign 设计文档须包含"交互模式对比"维度（改动前行为 vs 改动后行为）。验证命令：`grep -n "onchange.*location.href" app/templates/redesign/dashboard.html | wc -l`（修复后应为 0）。**根因复盘**：2026-08 任务中心筛选交互降级事件 — v2 去 Vue 依赖时丢弃了 AJAX 筛选逻辑而未用原生 JS 重写，详见 `doc/postmortem/2026-08-Redesign筛选交互降级.html`。
+
+## F07 · POST表单与资源依赖
+
+所有POST表单必须防重复提交；js-ajax-form配js-ajax-submit使用已有loading守卫，普通POST须由实际加载的全局守卫覆盖（cp-submitting），GET搜索无需防重复。独立页必须显式加载与其模板体系对应的守卫，禁止无保护POST。
+旧模板按原common.js资源链；不得为满足旧文字重复加载旧脚本；必须运行tests.test_ajax_form_guard及TestAntiDoubleSubmitGuard验证实际覆盖。原common.js普通表单提交禁按钮/追加处理中/延迟恢复为旧路径机制，不把描述当运行验证。
+管理端Ajax表单必须js-ajax-form + js-ajax-submit，对照task_form.html/cron_retire.html；无提交按钮的空壳表单或缺submit标记不合格，仅JSON验证不能代签UI。
+**Redesign JS 依赖规则（强制 · F5）**：Redesign `_base.html` 使用 `common-redesign.js` 替代 `common.js` + `wind.js`。**jQuery 必须同步加载（无 `defer`）**——inline `<script>` 中的 `$(function(){})` 依赖 `$` 在解析时可用。其他 Redesign 模块（common-redesign, shell, theme, toast, confirm）使用 `defer`，因为它们仅通过 DOM ready 触发或用户事件访问。**禁止**在 `_base.html` 的 `jquery.js` 标签上添加 `defer`/`async`。自检：`grep 'defer.*jquery\|async.*jquery' app/templates/redesign/_base.html && echo "FAIL" || echo "OK"`。**违反教训**：2026-08 F5 保留了 Phase R5 添加的 `defer`，导致 API Token 页面 Copy/Reset 按钮完全失效，详见 `doc/postmortem/2026-08-F5-jQuery-defer-inline-script.html`。
+
+**表单必填字段标注规范（强制）**：必填字段必须在 `<label>` 内用 `<span class="uf-req">*</span>` 标注，禁止在 label 外单独添加「必填」文字 span 或使用 inline style 标明必填；下拉 placeholder option 不写「（必填）」。验证命令：`grep -n '必填' app/templates/redesign/user_form.html` 应只出现在 hint 描述文本内，而非独立 span 标签中。
+
+**禁止 form 嵌套（强制 · 2026-08 change_password 事故教训）**：HTML5 规范禁止 `<form>` 嵌套。浏览器会忽略内层 `<form>` 开标签，导致内层 submit 按钮触发外层表单提交。需要在表单内放置独立 POST 操作时，使用 `<button type="button">` + JS 动态创建 form 并 `document.body.appendChild(f); f.submit()` 提交。自检：`rg -c '<form' app/templates/redesign/*.html | awk -F: '$2 > 1 {print "CHECK:", $1}'`。详见 `doc/postmortem/2026-08-change-password-nested-form.html`。
+
+## F08 · 表单交互影响分析
+
+**凡修改表单提交机制（按钮 type 变更、新增模态框确认、改用 AJAX 提交等），必须检查全局 JS 对该表单的隐式依赖：**
+
+| 步骤 | 强制操作 | 禁止 |
+|------|---------|------|
+| **1 · 守卫选择器审计** | `grep` 所有 `common.js` / 全局 JS 中对 `[type="submit"]`、`form:not(...)` 等选择器的监听，确认改动后这些选择器仍能匹配目标元素 | 改按钮 type 后不检查全局 JS 选择器依赖 |
+| **2 · 表单提交方式确认** | 明确改动后表单使用哪种提交方式（原生 `form.submit()`、jQuery `.submit()`、AJAX），并确认该方式与全局守卫的交互结果（放行/阻止/无效） | 假设 jQuery `.submit()` 和原生 `submit()` 行为相同 |
+| **3 · 端到端提交验证** | 在浏览器中走完 **填写→触发提交→服务端响应→页面跳转/反馈** 全流程，取得跳转后 URL 或 JSON 响应证据 | 只验证模态框弹出或按钮文案变化，不验证表单是否实际提交成功 |
+
+**关键知识**：`$('form').submit()` 触发 jQuery 事件链（包括全局 `on('submit')` 守卫）；`document.querySelector('form').submit()` 原生方法**绕过** jQuery 事件链。当全局守卫可能阻止提交时，须选择正确的提交方式。
+
+**典型失误（2026-08 注册确认模态框事件）**：
+
+| 失误 | 后果 |
+|------|------|
+| 「提交申请」从 `type="submit"` 改为 `type="button"`，未检查 `common.js` 守卫 | 守卫 `!$btn.length → return false` 阻止表单提交，用户反复点击确认但表单永不提交 |
+| 模态框「确认提交」用 `$('form').submit()`（jQuery）而非原生 `submit()` | jQuery 事件链触发守卫，守卫找不到 `[type="submit"]` 后 `return false` |
+| 浏览器验证只验了模态框弹出和关闭，未验证「确认提交→跳转到登录页」全流程 | 假绿验收，用户实际使用时发现表单无法提交 |
+
+## F09 · DOM优先与真实交互
+
+凡写 CSS 选择器、JavaScript 注入（包括 iframe 注入）或第三方 UI 组件定制，**必须遵守「DOM 优先」规程**：
+
+| 步骤 | 强制操作 | 禁止 |
+|---|---|---|
+| **1 · 查 DOM 再写选择器** | 先用 CDP `Runtime.evaluate` 或 `browser_cdp` 取真实 HTML（`innerHTML`、`querySelectorAll` 等），确认目标元素的**实际 class/标签**后再写代码 | 凭记忆或经验假设第三方库的类名（如 `.no-parameters`）直接写选择器 |
+| **2 · 干跑验证（dry-run）** | 用 CDP 在当前 DOM 上模拟 `hideEmptyParams(document.body)` 等函数，返回 `wouldHide: true/false`，确认逻辑正确 | 只写代码不跑 dry-run 就宣称逻辑正确 |
+| **3 · 端对端 CDP 断言** | restart 后导航到目标页，用 CDP 模拟用户操作（click → 等待 → 查 `style.display`），**取得 `display:none` 的断言证据** | 没有 CDP 断言证据就说「请你自行验证」 |
+| **4 · 截图** | 取得 `browser_take_screenshot` 截图附在交付回复中 | 仅文字描述，不附截图 |
+
+**iframe 内注入专项**：
+- iframe 内的第三方 JS 框架（如 React-based Swagger UI）使用合成事件，标准 `MouseEvent.dispatchEvent` 无法触发。**不要试图用 CDP click 展开 React 组件**；应改用对已展开组件的静态 DOM 检查，或先在独立页面（非 iframe）中展开再取 DOM。
+- 注入脚本失效的常见原因：选择器不存在、`onload` 时机过早、iframe `contentDocument` 为 `null`。每次应逐项 CDP 排查，不得连续换方案而不诊断失效原因。
+
+**典型失误（2026-07 API doc Parameters 隐藏事件）**：
+
+| 失误 | 教训 |
+|---|---|
+| 用了不存在的 `.no-parameters` class | 应先 `innerHTML` 取 DOM，再写选择器 |
+| 3 次改代码都让用户验证，未先 CDP 自证 | 自己先 dry-run，green 才告知用户 |
+| 隐藏了 `.opblock-section` 父级，把 Request body 也藏了 | 应先取 DOM 层级图再决定隐藏哪一层 |
+
+**querySelector CSS class 可达性（强制）**：模板中 `document.querySelector('.xxx')` 引用的 CSS class 必须先 `grep` 确认在 CSS 文件或 JS 创建的 DOM 中有实际定义。禁止凭记忆或假设的 class 名编写选择器。自检命令：`grep -rn "cp-confirm-overlay" app/templates/ && echo "FAIL: non-existent class" || echo "OK"`。**违反教训**：2026-08 Escape 键守卫使用了不存在的 `.cp-confirm-overlay`（实际为 `.cp-modal-overlay`），导致对话框打开时按 Escape 仍触发页面导航。
+
+## F14 · 对话框与HTML安全
+
+Redesign危险确认使用已加载的全局CpConfirm.show，正文键body（禁止message），正文为纯文本；含表单或HTML的对话框使用redesign-confirm.js注册的全局CpModal，bodyHtml须安全构造，不在页面重复定义。两者使用cp-modal-overlay/cp-modal；严禁Bootstrap modal、$().modal('show')、bootstrap.min.js/css。
+自检：grep -r "\.modal('show')\|bootstrap.min" app/templates/redesign/；grep -rn "CpConfirm.show" app/templates/ | grep "message:"。有命中需核对，不能靠仅DOM有按钮通过；必须真实click并查snapshot里的heading/按钮，再完整确认提交/响应/跳转。
+**innerHTML XSS 防护（强制 · S4）**：模板 JS 中凡从 `data-*` / `dataset` 取值后拼入 `innerHTML` / `bodyHtml`，**必须**经 `escHtml()` 转义或改用 `textContent` + DOM API。Jinja2 自动转义仅保护 HTML 解析阶段，浏览器解码后 jQuery `.data()` 返回原始字符串 → 拼入 innerHTML 即为二次注入。**Jinja2 变量在 JS 字符串上下文**：凡 `{{ variable }}` 出现在 `<script>` 标签内的 JS 字符串拼接中（非 HTML 属性上下文），**必须**使用 `{{ variable|tojson }}` 输出（等效 JSON.stringify，转义引号/反斜杠/换行），禁止直接 `{{ variable }}` 拼入 JS 字符串。自检：`rg -n "innerHTML\s*=" app/templates/redesign/ | grep -v "= ''" | grep -v escHtml && echo WARN || echo OK`。**违反教训**：2026-08 `registration_review.html` 的 `username` 和 `tags.html` 的 `tagName` 未转义直接拼 HTML；`tags.html:99` 的 `{{ g.name }}` 直接拼入 JS 字符串构建 `<option>` 元素。
+
+**Cookie SameSite 属性（强制 · C1）**：所有 JS 中 `document.cookie = '...'` 写入必须包含 `;samesite=lax`。自检：`rg "document\.cookie\s*=" app/static/js/ app/templates/ | grep -v "samesite" && echo "WARN: missing samesite" || echo "OK"`。
+
+**AJAX 请求 URL 规范（强制 · F1 Dashboard 404 教训）**：模板中 AJAX 请求的 URL **必须**使用 `url_for()` 或与已有调用点（v1 模板 / 同页面其他调用）对齐，禁止凭记忆或惯例构造 URL。CronPilot 后端统一使用 query param / form data 传递 `id`（`request.values.get('id')`），不使用 path param（`/resource/{id}`）。自检：`rg "\.post\('/[a-z_]+/'" app/templates/ && echo "WARN: path-param URL found" || echo "OK"`。**违反教训**：2026-08 Dashboard 三个 AJAX 按钮使用 `/update_status/{id}` 格式导致 404 全部失效，而同项目 `task_detail.html` 已正确使用 `/update_status?id=`。

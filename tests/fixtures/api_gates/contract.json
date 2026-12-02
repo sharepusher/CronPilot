@@ -1,0 +1,80 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Gate fixture",
+    "version": "1"
+  },
+  "paths": {
+    "/api/items": {
+      "get": {
+        "summary": "查询条目",
+        "description": "返回当前范围的条目数",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "单页返回数量",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "example": 20
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "查询结果",
+                  "required": [
+                    "count"
+                  ],
+                  "properties": {
+                    "count": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "匹配记录总数"
+                    }
+                  }
+                },
+                "example": {
+                  "count": 0
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数非法",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "查询结果",
+                  "required": [
+                    "count"
+                  ],
+                  "properties": {
+                    "count": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "匹配记录总数"
+                    }
+                  }
+                },
+                "example": {
+                  "count": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

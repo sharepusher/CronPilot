@@ -24,7 +24,7 @@ class CronUpsertIn(Schema):
     req_url = String(
         required=True,
         validate=Length(1, 200),
-        metadata={'description': '触发 URL，由调度器到点发起 GET/POST 请求'},
+        metadata={'description': '触发 URL，由调度器到点发起 GET/POST 请求；query 禁止配置系统生成的 cronpilot_trace_id / cronpilot_sign'},
     )
     req_method = String(
         load_default='GET',
@@ -34,7 +34,7 @@ class CronUpsertIn(Schema):
     req_body = String(
         required=False,
         load_default=None,
-        metadata={'description': 'POST 时的 JSON 对象字符串（系统会注入 cronpilot_trace_id / cronpilot_sign）'},
+        metadata={'description': 'POST 时的 JSON 对象字符串；顶层禁止配置 cronpilot_trace_id / cronpilot_sign，由系统生成'},
     )
     run_date = String(
         required=False,

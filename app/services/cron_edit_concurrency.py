@@ -11,7 +11,7 @@ from sqlalchemy.orm.exc import StaleDataError
 from app import db
 from app.rbac.authorize import AuthorizationError, authorize
 from app.services.cron_edit_apply import EditWriteError, apply_edit
-from app.services.cron_validator import normalize_cron_form, validate_cron_form
+from app.services.cron_validator import normalize_cron_form, validate_cron_form, validate_trigger_parameters
 from datas.model.cron_infos import CronInfos
 from datas.model.rbac_user import RbacUser
 from datas.model.resource_group import ResourceGroup
@@ -194,6 +194,11 @@ def save_task_edit(actor_id, task_id, token, raw, is_dev, config):
                     return _result('conflict', CONFLICT)
                 candidate.update(target)
                 effective.append(name)
+            err, field = validate_trigger_parameters(
+                candidate['req_url'], candidate['req_method'], candidate['req_body'])
+            if err:
+                db.session.rollback()
+                return _result('failed', err, field)
             if not effective:
                 db.session.rollback()
                 return _result('already_applied' if intended else 'no_change',

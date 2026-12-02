@@ -1,0 +1,71 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>N2 当前候选制品与完整回退：必要性评估及最小实施方案</title><style>body{font-family:system-ui,sans-serif;max-width:1120px;margin:auto;padding:28px;line-height:1.85;color:CanvasText;background:Canvas}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{border:1px solid GrayText;padding:9px;text-align:left;vertical-align:top}pre{white-space:pre-wrap}code,a{overflow-wrap:anywhere}.note{border:2px solid GrayText;padding:14px}</style></head><body>
+<h1>N2 当前候选制品与完整回退：必要性评估及最小实施方案</h1>
+<p>2026-11-17 · rev.2 · 已按用户决定并入下次实际发布验收，暂不单独实施；未创建独立工具或执行回退演练。承接<a href="request-id-remaining-work-review-2026-11-16.html#validation">N1验收与剩余事项</a>。无前端可见变更，无新增业务表、字段、HTTP参数或API返回结构。</p>
+<h2>版本记录</h2><table><tr><th>版本</th><th>日期</th><th>范围</th></tr><tr><td>rev.2</td><td>2026-11-17</td><td>用户明确将N2合并到下次实际发布，原独立实施计划暂缓；按实际风险复用现有验收，不补造PASS。</td></tr><tr><td>rev.1</td><td>2026-11-16</td><td>核对现有制品/安装/资源/验收实现，区分发布必要性与当前开发前置，制定一组A→B→A的制品与持久数据演练；显式避免全工作区冻结和重复全量回归。</td></tr></table>
+<h2>前置交付契约矩阵</h2><table><tr><th>对象/调用方/认证</th><th>身份与关联责任</th><th>缺失/失败处理</th><th>验收及交付</th></tr>
+<tr><td>两个制品包；发布维护者/本地验收工具，无新增服务接口</td><td>A为明确回退目标，B为候选；记录各自来源、版本、包SHA、构建报告及适配配置。SHA认证包内容，不自动认证来源可信或适于回退</td><td>缺A/B或来源未确定时NOT_RUN；校验错误FAIL；不能用当前工作区/旧tag/ready字样替代</td><td>外置驱动只执行已校验包；result.json及脱敏命令/日志关联包SHA，HTML/MD成对交付</td></tr>
+<tr><td>业务HTTP与登录；专用业务管理员/Operator/Viewer及测试Token</td><td>沿用原Session、CSRF、scope与Token。各阶段使用该版本虚拟环境和进程；不以request_id证明版本或身份</td><td>登录页200/意外403不算正向；Viewer拒绝须准确403且零越权写。回退后允许重新登录，不能降低认证要求以保住旧Cookie</td><td>HTTP身份、业务码、持久数据及反向断言；本批无UI改动，不新增全页浏览器矩阵</td></tr>
+<tr><td>数据库/配置/密钥/日志；本次分配的隔离资源</td><td>A、B共用同一专用持久数据和测试密钥；依赖环境各自保留。轮转配置跟版本适配，运行数据不随包覆盖</td><td>不能重建空库、恢复旧备份后称回退兼容；不调用开发/生产任务，不自动删列/降级Schema或更改现有凭据</td><td>升级前数据、新版写入、回退后读写均核对；停止自有进程并验证清理，不停止5001或其他项目</td></tr>
+<tr><td>日志/Request ID/生产部署</td><td>已验证实现按包内相关文件及依赖复用；A缺T可以符合旧协议，B应通过有限的Header/日志关联冒烟</td><td>兼容冒烟不替代真实合作方、systemd/cron或采集；已知不安全回退目标不能因进程启动成功就称可安全上线</td><td>N2受控结果与N6生产结果分别登记；不扩大N1、B8或生产完成状态</td></tr></table>
+<p id="decision" class="note"><strong>当前决定（2026-11-17）：N2并入下次实际发布验收，当前风险判断低，暂不单独实施。</strong>此判断针对本次无数据库结构调整的Request ID接入，不宣称所有版本回退普遍低风险。原独立工具/测试与单独A→B→A演练计划暂缓；下次实际候选形成后，复用已有构建、包检查、安装/关键冒烟及必要切回记录，按实际差异裁剪，不要求另建回退框架或重复全量。未运行的制品回退仍NOT_RUN；延期不是PASS，也不作为当前N1或普通开发的前置。以下rev.1流程保留为发布参考。N3另见<a href="request-id-n3-reserved-parameters-design-2026-11-17.html">保留字段冲突设计</a>，尚未实施。</p><h2 id="conclusion">1. 结论：必要，但只是发布交付的一次小演练</h2>
+<p class="note"><strong>N2值得做，且应安排在发布候选形成时。它不是N1完成、继续开发或每次提交的前置。</strong>最小目标是证明“选定包能安装运行；升级后仍能用原包接管原数据”。不再建设发布平台、版本状态机或全站回归框架。</p>
+<p>源码测试回答的是功能逻辑是否正确；制品演练另回答：新模块/模板/脚本是否真的进包、干净环境能否装全依赖、切换后是否运行了正确代码、旧版能否读新版留下的数据。打包成功、旧客户端兼容、服务重启成功，分别不能单独证明上述整条交付链。</p>
+<p>Google的发布工程原则强调可重复构建和已知构建依赖；AWS强调新旧版本各自正常，不代表升级及回退中的数据/协议一定兼容。<a href="https://sre.google/sre-book/release-engineering/">Google Release Engineering</a>、<a href="https://aws.amazon.com/builders-library/ensuring-rollback-safety-during-deployments/">AWS Ensuring rollback safety</a>。<strong>本项目推导：</strong>采用固定包、版本匹配配置及持久数据演练即可；这些原则不要求CronPilot引入金丝雀平台、蓝绿集群或自动回退服务。</p>
+<h2>2. 已核对的现有实现与准确性判断</h2><table><tr><th>实现事实</th><th>可复用及边界</th></tr>
+<tr><td>build_release_asset.py从--ref解析commit、读取Git blob；使用当前工具所在目录的package-manifest白名单；生成tar、sha256和build.json。运行模板/代码保留原字节，文档可能按发布链接规则改写</td><td>直接复用，不新增工作区/脏文件构建模式。除source_commit外记录构建器和白名单SHA，不能把源码commit当全部构建输入的证明。包SHA覆盖最终制品；不对改写后的文档要求与Git blob逐字相同。</td></tr>
+<tr><td>check_release_asset.py检查包路径、普通文件、禁带运行文件/截图及包内链接；它没有验证A→B→A，也没有专门要求Request ID模块必须存在</td><td>复用既有检查，再增加本次候选少量关键文件/实际导入与运行身份断言。无需重写通用检查器。安全解包前另拒绝重名成员，不允许tar覆盖既有目录。</td></tr>
+<tr><td>release/release-manifest.json的ready绑定4.2.0描述；本地v4.2.0树没有app/request_tracking.py及scripts/logrotate。本轮所查release/dist/.artifacts限定层级未定位成对部署包</td><td>这是来源尚未确定，不是打包器已被证明错误，也不是远端没有包。不能把本地tag指定为“当前生产版”。A必须来自部署登记/获认可资产；B来自选定发布提交的包。</td></tr>
+<tr><td>当前release workflow已双次构建比对、包检查、提取包安装启动及发布资产核对；现行安装启动步骤调用bootstrap_venv及golden</td><td>不再新增第三次构建或另套相同包检查。golden当前调用私有工厂、development/SQLite且调度关闭；不能据此宣称完整生产Gunicorn或跨版本持久数据回退已验证。N2补的是不同的边界。</td></tr>
+<tr><td>verify_acceptance.local验证同源多次重启；installation需要显式wheelhouse，并安装requirements-core；snapshot采集源码副本。现有生命周期工具验证清理/信号/容器所有权</td><td>重启≠回退，core安装≠生产依赖。复用资源和HTTP断言的基础能力，不能把此工具原样再跑一遍当N2，更不把旧包补入当前worker或用当前应用代替旧应用。</td></tr>
+<tr><td>OwnedWorkspace验证自身inode/nonce、子进程与源；backend_test_resources有自有SQLite/MySQL资源；run_production.sh会校验配置、补表、加载Gunicorn；生产依赖在requirements.txt</td><td>新驱动只作薄编排。A/B分别从已校验包解压到自有目录，验证包与解压文件，不再对持续修改的开发仓库作整仓前后哈希门禁。</td></tr>
+<tr><td>对本地v4.2.0的只读比较：依赖清单、config.py、模型/迁移目录和ensure_business_tables未见当前差异；rbac/decorators和日志实现存在差异。旧日志用TimedRotatingFileHandler</td><td>只说明该候选比较的初步范围，不代替真实A/B兼容审查或演练。认证跳转与日志配置都需列入回退差异；不能因“Request ID不加字段”就跳过整包的其他变动。</td></tr></table>
+<h2>3. 问题与根因</h2><p>问题是“本地功能有证据，但实际待交付包与安全回退目标未建立对应关系”。根因是之前以工作区功能验证为主，固定Git ref的打包、实际安装和旧版接管新数据尚未串成一次演练。缺口在发布边界，不应转化成每批功能都重复全仓测试的要求。</p>
+<h2 id="minimal-plan">4. rev.1参考流程（已转发布时裁剪）：两个包、各自环境、同一份隔离数据，一次A→B→A</h2>
+<h3>4.1 先确定输入，不暂停其他开发</h3>
+<ol><li><strong>A：</strong>明确上一实际部署/获认可回退包及其来源、校验值、依赖与配置；优先留存原包，不临时从旧tag重建后称原部署包。只有tag时可做“重建基线”的受控兼容诊断，来源类型须明确，不能冒充实际部署回退验证。历史A若没有build.json，可用可信发布/部署登记、受信任原包SHA与实际版本检查明确身份，不能补造历史报告；新候选B仍应具备现有构建器生成的三项资产。</li>
+<li><strong>B：</strong>选定包含本次批准变更的发布commit，复用现有打包器产出的tar、sha256、build.json。当前未确定该提交，因此本稿不自动提交全部工作区、不移动tag、不发布，也不新增临时Git提交/新打包路径来制造候选。</li>
+<li><strong>运行基线：</strong>选一套Linux/Python及数据库。沿仓库生产推荐路线，建议已有受控Linux运行时＋自有MySQL 8实例，并记录实际Python/数据库版本及镜像身份；如果目标明确为SQLite，则用专用文件SQLite替代，不强制两种后端各跑一轮。目标不明时只称代表性环境，不能认证全部生产环境。</li>
+<li><strong>包生成后即可继续开发：</strong>演练只读A/B输入及其解压副本；包SHA不变即可。无须要求整个仓库停止修改。包内容变化才使相关制品证据失效。</li></ol>
+<h3>4.2 三个阶段、四组核心断言</h3>
+<table><tr><th>阶段</th><th>最少执行</th><th>具体通过条件</th></tr>
+<tr><td>A：旧包基线</td><td>验证来源/校验与包边界；在新的版本专属venv安装该包requirements.txt并pip check；用实际包应用和Gunicorn启动。生成自有业务管理员/Operator/Viewer、一个已暂停任务、关联记录及自有JobStore暂停记录</td><td>进程实际模块路径属于A，环境/启动命令对应A；真实登录与业务页面/API身份正确；Viewer写入拒绝且零副作用。记录任务ID、配置、权限与数据快照，不触发真实任务</td></tr>
+<tr><td>B：升级</td><td>停尽A自有进程，保留同一DB和测试密钥；B在独立venv安装一次生产依赖，经B正常补表/启动路径接管；读取A数据并通过实际应用保存一个标记更新或新暂停任务</td><td>旧任务ID/组/关键配置及JobStore记录保留；B业务写入真正持久化，记录预期新增/变更；进程/模块明确切到B。仅在B做一个最终响应X-Request-Id及对应应用日志的关联冒烟，确认包内接入有效</td></tr>
+<tr><td>A：回退接管</td><td>停尽B；用原A包、A环境及匹配的配置重新启动，保持B写过的同一DB；重新登录、查询并再作一次无外呼的业务保存</td><td>A能读取A原始数据与B新增/更新数据，包括B保存的暂停JobStore记录；业务保存后由新连接复核；权限拒绝仍正确。记录运行路径/包身份，排除仍是B进程；不恢复旧DB快照、不删B数据、不把数据导出后重灌A</td></tr>
+<tr><td>清理与失败路径</td><td>一次正常结束清理；小规模校准错误包校验、缺关键模块、假版本/残留进程、丢失B写入数据及清理失败</td><td>原因准确；必需项失败/未运行不汇总成PASS。只清理本次资源，保留主错误与清理错误；真实失败不自动重试业务</td></tr></table>
+<p>这里的“完整回退”指<strong>整包代码＋对应依赖环境/配置能重新接管升级后的持久数据</strong>，不是只撤request_id发送，也不是复制目录后得到HTTP 200。此次验证不承诺零停机、任务执行中断恢复或生产RTO数值。所有任务保持暂停，应用自动调度关闭；仅JobStore探针调度器处于全局暂停状态，不执行任务。实际调度切换/在途任务处置作为生产运维步骤另行验证。</p>
+<p><strong>JobStore只加一条跨版本探针：</strong>借鉴既有verify_paused_jobstore_w0的自有资源/全局暂停方式，由A、B各自包内实现保存和载入测试记录，函数引用来自包内生产可解析符号，不引用包外测试函数；记录ID及暂停状态必须保留、执行次数必须为0。已读本地APScheduler的SQLAlchemyJobStore._get_jobs实现：恢复失败会记日志并删除失败行。因此不能仅断言“载入未抛异常/服务可启动”，还要比对期望ID确实载入、DB行未被静默删除。这里只验证跨版本持久数据，不重跑W0的并发、锁、所有触发器矩阵；不把一个探针升级为新调度平台。</p><h3>4.3 日志与安全兼容：避免回退造成双重轮转</h3>
+<p>同一日志路径不能同时由旧内部handler与新外部logrotate管理。B使用已确定的WatchedFileHandler＋外部规则；A若是旧内部轮转实现，应使用A适配的日志部署配置，不继续触发B的外部轮转。测试只在自有目录调整本次runner，不修改主机/etc、systemd或真实服务。源码目录、日志目录、配置和venv是否外置，均按真实部署方式映射，不能为了好测另建一套生产目录规范。</p>
+<p><strong>配置适配不能消除旧A自身的多worker轮转风险。</strong>实际A若含不可接受的安全/日志缺陷，不能因功能接管成功就宣称可安全回退。应先确认可接受目标（必要时是保留必需修复的获认可A′），或保留“安全回退目标未批准”。本设计不批准偷偷补丁旧包、降为单worker或恢复已修复漏洞来通过测试；仅兼容诊断可单列PASS，N2安全回退必需项仍不得PASS。</p>
+<p>不执行Schema downgrade。A/B如果存在删列、改字段语义或认证版本不兼容，先判明兼容边界；不能修改数据来“修绿”。需要新迁移/回退包的情况超出本最小方案，应独立补充设计。日志轮转完整性继续复用同实现/规则/依赖的既有Linux证据，N2只检查制品携带与版本配置匹配，不再跑一轮轮转实验。</p>
+<h2>5. rev.1独立实施范围（当前暂缓，不是待开工清单）</h2><p>本节工具/测试及下列PLANNED命令不在当前实施范围；下次发布若已有命令足够，无需补建此工具。</p>
+<p><strong>确认后拟新增：</strong><code>scripts/verify_release_rollback.py</code>与对应<code>tests/test_release_rollback.py</code>，以及该设计的验收记录。驱动运行在包外，本次驱动和直接依赖取固定副本并记录摘要，不绑定其他开发脚本。A/B进程只能导入各自包，清除继承的PYTHONPATH；不向旧包注入当前应用源码。按已读实现复用OwnedWorkspace的自有资源/进程能力、backend_test_resources的资源身份及acceptance_http的准确HTTP断言；公共能力不适用处只作必要适配，不先重构它们。</p>
+<p>输入最小化：两个archive路径、明确backend、输出新空目录，以及选定Linux runtime身份；校验/构建侧车默认按包相邻文件名读取，必要的可信包身份在输入记录中预先确定。MySQL与账号由工具分配，不增加明文密码CLI参数。拟定入口如下，<strong>当前尚不存在，不作为本轮成功命令</strong>：</p>
+<pre># PLANNED：确认后实现，A/B和Linux runtime必须先选定
+python scripts/verify_release_rollback.py \
+ --previous-archive /path/to/approved-A.tar.gz \
+ --candidate-archive /path/to/candidate-B.tar.gz \
+ --backend mysql \
+ --runtime-image IMAGE_AT_DIGEST \
+ --output-dir /path/to/NEW-EMPTY</pre>
+<p>本次验证应用包与生产Python依赖、实际Gunicorn启动及数据接管，不声称重新验过sudo install_linux.sh的系统apt/yum安装过程。优先复用已有隔离Linux环境；runtime镜像仅是本机提供Linux的方式，不新增镜像构建或平台矩阵。各版本venv独立保留；可共享下载缓存/wheel缓存，不能用系统site-packages或混装环境掩盖缺依赖。不强制新建离线wheelhouse门槛：已有完整wheel源就复用，否则在准备阶段按安装授权取得所需固定依赖。A/B依赖相同可复用下载物，仍各自验证安装环境。</p>
+<p><strong>本批不改：</strong>现行release workflow、生产安装器、部署目录结构、应用/模型/API、N1/B8总判定、业务重试机制。不新增部署平台、自动回退、数据库回退服务或常驻进程。后续如需接入CI，应合并同包的既有安装验证而非叠加重复步骤，另行确认，不把流水线集成变成本地N2前置。</p>
+<h2 id="reuse">6. 避免重复验证的具体规则</h2><table><tr><th>已有证据</th><th>N2处理</th><th>何时才重跑</th></tr>
+<tr><td>源码功能测试、B0—B7、N1专项</td><td>复用已登记结论及其实际边界；N2只跑包内安装/接管/数据与少量身份、权限、Header冒烟</td><td>相关实现变更或制品行为出现新故障，再定向补测；全量发布门禁按项目既有要求对候选统一跑一次，不从N2层层再调用</td></tr>
+<tr><td>同包SHA的包检查/构建报告、现行CI双构建</td><td>可信同源结果可复用；本次输入仍校验包SHA和安全解包。不要额外为N2构建两遍、三遍</td><td>包内容、白名单或构建器变化影响输出时，重验相关层</td></tr>
+<tr><td>Linux默认/preload日志轮转</td><td>比较包内相关文件、规则与依赖，复用原实验；只核对A/B轮转责任切换</td><td>handler/轮转规则/关键运行环境发生相关变化；不能因为文档修改就重跑</td></tr>
+<tr><td>安装与HTTP环境</td><td>同一N2演练中A/B各安装一次，回退复用A保留venv；不重新下载/重装A。来自其他任务的同SHA、同环境安装证据可辅助复用，但持久数据A→B→A仍必须实际运行</td><td>环境身份或依赖变化；不能以曾安装过源码代替本包实际启动</td></tr>
+<tr><td>Browser/平台/数据库矩阵</td><td>无UI改动不重复14页截图；选一个代表性Linux＋一种目标数据库，不额外铺Windows/macOS/多Python或再跑Compose</td><td>新增UI、部署支持声明或目标环境特有风险时按影响增测；现有正式发布检查清单并未被此设计删除</td></tr></table>
+<p>证据归属以<strong>包SHA＋相关环境＋实际阶段</strong>为准。其他人在开发仓库里修改无关脚本不使已生成包变化，也不触发N2重跑。候选确实换包时复验受影响部分；只有测试逻辑修正或未解决失败才补跑相应场景。</p>
+<h2>7. rev.1分批参考（当前决定以§decision为准）</h2>
+<ol><li><strong>N2a 输入和兼容预检：</strong>确认A/B、可信来源、后端/runtime、Schema/安全/日志差异；有不可接受回退风险时先阻断，不开启反复演练。当前只完成设计层核查，未确定实际A/B。</li>
+<li><strong>N2b 薄编排与校准：</strong>确认设计后实现单一工具及小规模正负控，验证错误包/身份/数据缺失被准确拒绝、清理不影响其他资源；不为此运行B8全量。</li>
+<li><strong>N2c 一次实际演练：</strong>候选生成后只运行一组A→B→A，各阶段核心断言及清理均PASS才标N2受控验收PASS；任何必需输入/场景缺失为NOT_RUN并非零退出，业务断言失败FAIL、执行异常ERROR。不“测试未跑但总体PASS”。</li>
+<li><strong>N2d 交付登记：</strong>记录两包与配置/环境身份、原始输出、升级前/后/回退后数据、耗时和清理。若有修复按仓库要求做七项复盘。原B8记录不改写，N2通过后只登记制品回退这一项，不自动清除N6生产待办。</li></ol>
+<p><strong>明确停止条件：</strong>包不变、该组演练通过即可结束，不继续扩大覆盖率。缺真实上一部署包或候选尚未形成时，记录前置未满足，随发布候选一起补齐；不要求当前停止开发或为设计稿反复跑全量。</p>
+<h2>8. 风险、恢复与生产待办</h2>
+<ul><li>包/镜像未确定：先做可审阅计划；输入由发布事实确定，不能以本地tag猜测。缺包不是功能代码Bug。</li><li>混用venv、密钥或配置会制造假失败/假通过：由每阶段进程命令、模块路径、包SHA和同一持久数据共同证实；PID变化本身不足以证明版本切换。</li><li>数据库不可逆变更或旧版不安全：停止普通回退声明。备份恢复是另一种有RPO/数据损失边界的灾备方案，不能冒称无损整包回退；本批不设计它。</li><li>演练只创建自有数据库、账号、目录、容器与暂停数据；关闭调度，不触发生产URL。先登记清理再分配，仅删本次资源；失败时保留原包和证据。</li><li>生产仍需核实实际部署包/环境、入口流量切换、配置/密钥供给、在途任务处置、实际数据库版本、日志权限/定时/采集及允许的中断窗口。代表性环境通过不替代生产演练；无需为N2重复N6合作方联调。</li></ul>
+<h2 id="design-validation">9. 本轮实际核查、文档验收与交付</h2>
+<p>本轮只读审查本文列出的打包器、包检查器、CI、安装/启动、资源、HTTP/生命周期实现与本地Git对象；已核对设计所引用能力的实际实现。没有新建验收工具、构建候选、安装依赖、演练回退、重跑B8或访问真实合作方。源码事实与审阅文件字节记录于<a href="../qa/evidence/request-id-n2-design-2026-11-16/evidence.tar.gz">设计评估证据</a>及<a href="../qa/evidence/request-id-n2-design-2026-11-16/evidence.sha256.txt">SHA-256</a>；它们只证明设计依据，绝非N2实施PASS。</p>
+<p id="doc-validation">已执行并通过：check_doc_completeness.py --check、check_doc_links.py --check、html_docs_to_markdown.py --check、check_terminology.py --check、git diff --check；tests.test_check_doc_completeness四项通过。仅认证文档及索引，没有执行拟定N2工具或制品场景。</p>
+<p>本地5001原服务保持，不因新增设计文档重启。本文和同名Markdown可直接通过/docs读取，无需登录；打开本页应看到“待确认、未实施”，§4为推荐方案、§6为复用边界、§7为分批与停止条件。实际制品与生产验收均NOT_RUN。2026-11-17用户确认延期状态；本次状态同步的文档/索引/链接/Markdown门禁通过，未执行制品构建或回退。原设计证据归档保留原字节，本次状态同步证据见N3评估归档。</p>
+<footer><a href="request-id-n2-artifact-rollback-design-2026-11-16.md">Markdown 版</a> · <a href="../index.html">文档索引</a></footer></body></html>

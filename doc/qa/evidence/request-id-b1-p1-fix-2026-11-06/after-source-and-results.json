@@ -1,0 +1,27 @@
+{
+  "scope": "P1/F1 only; app changes limited to request_tracking.py. No new DB/API body/permissions/frontend behavior. F2/F3/production rotation unresolved.",
+  "head": "764a3ad117eb0cff4335eb4bb843144d949937f7",
+  "changed_from_b1": {
+    "app/request_tracking.py": {
+      "before": "afa441efa257284c6de98a12d80c16e57b1de172a8601be666875c1aea30698d",
+      "after": "7c8235bfa624c371478a394cb89c7ab3aa0609079e6562ae0aadcbbfed20f865"
+    },
+    "tests/test_request_tracking_integration.py": {
+      "before": "a5deb6a4f586df35315c4b6927f34704b74e2f46fc96a6100d2b3dc6215033e7",
+      "after": "2674b63e7c992b4e12c987d6442df554fb6b2b479614bbb01663156e83294953"
+    }
+  },
+  "new_test_sha256": "a09d5faa78f9548a1c7a7ba1dcaf19aa11eec8db9ebe38c599e2af8b72a94a76",
+  "validation": {
+    "red_tests": 15,
+    "red_failures": 10,
+    "green_tests": 47,
+    "route_smoke_passed": 86,
+    "http_compatibility_observations": 94,
+    "lifecycle_scenarios": 3,
+    "local_http": "local-http-after-p1.json",
+    "browser_post_login": "local-login.png",
+    "write_callable_fixture_followup": "Actual callable returned unchanged; targeted regression passed after fixture refinement."
+  },
+  "boundary": "Snapshot last accepted WSGI headers; emit once after inner Flask WSGI returns normally. Original iterable returned unchanged; no network/body success guarantee."
+}

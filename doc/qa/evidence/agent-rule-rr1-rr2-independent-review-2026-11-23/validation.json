@@ -1,0 +1,101 @@
+{
+  "status": "REVIEW_COMPLETE_NO_NEW_BLOCKER",
+  "targeted_methods": 14,
+  "targeted_exit": 0,
+  "skips": 0,
+  "independent_probes": 11,
+  "document_checks": {
+    "status": "PASS",
+    "commands": [
+      {
+        "name": "markdown",
+        "command": ".venv-py311/bin/python scripts/html_docs_to_markdown.py --check",
+        "exit_code": 0,
+        "log": "docs-markdown.log"
+      },
+      {
+        "name": "completeness",
+        "command": ".venv-py311/bin/python scripts/check_doc_completeness.py --check",
+        "exit_code": 0,
+        "log": "docs-completeness.log"
+      },
+      {
+        "name": "links",
+        "command": ".venv-py311/bin/python scripts/check_doc_links.py --check",
+        "exit_code": 0,
+        "log": "docs-links.log"
+      },
+      {
+        "name": "terminology",
+        "command": ".venv-py311/bin/python scripts/check_terminology.py --check",
+        "exit_code": 0,
+        "log": "docs-terminology.log"
+      },
+      {
+        "name": "pending",
+        "command": "bash scripts/check_pending_sync.sh",
+        "exit_code": 0,
+        "log": "docs-pending.log"
+      },
+      {
+        "name": "index-tests",
+        "command": ".venv-py311/bin/python -m unittest tests.test_check_doc_completeness -v",
+        "exit_code": 0,
+        "log": "docs-index-tests.log"
+      },
+      {
+        "name": "diff",
+        "command": "git diff --check -- doc/index.html doc/index.md",
+        "exit_code": 0,
+        "log": "docs-diff.log"
+      }
+    ]
+  },
+  "no_implementation_edits": true,
+  "no_commit": true,
+  "history_preservation": {
+    "status": "PASS",
+    "files": 439,
+    "trees": 7,
+    "includes_original371_and_RR_delivery": true
+  },
+  "candidate_source": {
+    "status": "PASS",
+    "files": 267,
+    "unchanged": true
+  },
+  "http_delivery": {
+    "html": {
+      "url": "http://127.0.0.1:5002/qa/agent-rule-rr1-rr2-independent-review-2026-11-23.html",
+      "status": 200,
+      "sha256": "8352b2bac779e6566e246d9812a05a62fa1755a0e382f1daa105422190d5d2c5",
+      "exact_local_bytes": true
+    },
+    "md": {
+      "url": "http://127.0.0.1:5002/qa/agent-rule-rr1-rr2-independent-review-2026-11-23.md",
+      "status": 200,
+      "sha256": "55cc7df00c8b2f9b81cc285c7c74e34dcb5fc31e39557054d0fc24c98c059cd2",
+      "exact_local_bytes": true
+    }
+  },
+  "browser_delivery": {
+    "status": "PASS",
+    "tab": "12",
+    "section": "conclusion",
+    "marked_deliverable": true
+  },
+  "scope": "scope-review.json",
+  "preflight": {
+    "status": "PASS",
+    "run_id": "db9e14bf-1161-4b63-aaa8-daf7e3fae63b",
+    "archive": "preflight.tar.gz",
+    "sha256": "10e74d3becdcd30c13fbd9bf32dc3fdc0eaa2cd2bdd04e033a87d1adf02346ac"
+  },
+  "readonly_development_table_names": "UNCHANGED; no DB functional claim",
+  "parallel_functional_acceptance": false,
+  "findings": {
+    "status": "NO_NEW_CONFIRMED_FINDINGS",
+    "RR1": "CLOSE_SCOPED",
+    "RR2": "CLOSE_SCOPED"
+  }
+}

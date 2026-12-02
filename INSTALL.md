@@ -1,7 +1,8 @@
 # CronPilot · Linux 安装
 
-支持 **Ubuntu / Debian**、**CentOS 7/8**、Rocky、Alma。  
-Python 3.8–3.11，自动创建 `.venv-py*`，无需手动 `source activate`。
+
+> v4.3.0 起仅支持 Python 3.10–3.11；原 3.8/3.9 环境须在新目录迁移，勿删除旧 venv。Ubuntu 22.04+ 为自动安装主路径；RHEL/Rocky/CentOS须预置合格解释器，旧 SCL/python39 自动安装已停止。下述旧系统排障说明不代表旧解释器继续受支持。
+Ubuntu 22.04+ 可自动安装。RHEL 系按预置解释器路径安装；其它平台可手动准备解释器并创建环境。脚本自动选用 `.venv-py310` 或 `.venv-py311`，无需手动激活。
 
 ## 两步分别做什么
 
@@ -21,10 +22,10 @@ CronPilot 安装分 **两层**，职责不同：
 
 | 层级 | 是否需要 sudo | 装什么 | 装在哪 |
 |------|---------------|--------|--------|
-| **Python 解释器** | apt 需要；pyenv 不需要 | `python3.9` 可执行文件 | `/usr/bin` 或 `~/.pyenv` |
-| **项目 venv** | **不需要** | Flask、gunicorn 等 pip 包 | 项目内 `.venv-py39` |
+| **Python 解释器** | apt 需要；pyenv 不需要 | `python3.11` 可执行文件 | `/usr/bin` 或 `~/.pyenv` |
+| **项目 venv** | **不需要** | Flask、gunicorn 等 pip 包 | 项目内 `.venv-py310` 或 `.venv-py311` |
 
-虚拟环境 **不能替代安装 Python**。`python3.9 -m venv .venv-py39` 要求机器上 **已有** `python3.9`；venv 只隔离 pip 依赖，**不包含 Python 本身**。
+虚拟环境依赖已安装的解释器。例如，执行 `python3.11 -m venv .venv-py311` 前须安装 Python 3.11。
 
 - **sudo apt**：解释器装到系统路径（有 root、apt 正常时推荐）。
 - **pyenv**：解释器装到 `~/.pyenv`（无 sudo 或 dpkg 损坏时）。
@@ -140,7 +141,7 @@ sudo apt-get install -y build-essential libssl-dev zlib1g-dev \
   curl git libev-dev
 ```
 
-### 步骤 2 — 部署用户：pyenv + Python 3.9（无需 sudo）
+### 步骤 2 — 部署用户：pyenv + Python 3.11（无需 sudo）
 
 ```bash
 cd CronPilot
@@ -151,10 +152,10 @@ export PYENV_ROOT="$HOME/.pyenv"
 export PATH="$PYENV_ROOT/bin:$PATH"
 eval "$(pyenv init -)"
 
-pyenv install -s 3.9.18
-pyenv local 3.9.18
+pyenv install -s 3.11.9
+pyenv local 3.11.9
 
-python --version    # 应显示 3.9.18
+python --version    # 应显示 3.11.9
 ```
 
 建议把下面三行写入 `~/.bashrc`，重新登录后生效：
@@ -168,7 +169,7 @@ eval "$(pyenv init -)"
 ### 步骤 3 — 建 venv、装依赖、启动（无需 sudo）
 
 ```bash
-export PY="$HOME/.pyenv/versions/3.9.18/bin/python"
+export PY="$HOME/.pyenv/versions/3.11.9/bin/python"
 bash scripts/bootstrap_venv.sh
 bash scripts/install_production_deps.sh
 bash scripts/run_production.sh
@@ -185,9 +186,9 @@ cp conf.ini.example conf.ini
 
 | 现象 | 处理 |
 |------|------|
-| `ModuleNotFoundError: _ssl` | `sudo apt-get install -y libssl-dev`，然后 `pyenv uninstall 3.9.18 && pyenv install 3.9.18` |
+| `ModuleNotFoundError: _ssl` | `sudo apt-get install -y libssl-dev`，然后 `pyenv uninstall 3.11.9 && pyenv install 3.11.9` |
 | `pyenv install` 整体失败 | 确认步骤 1 编译依赖已装；查看 `~/.pyenv/cache/` 下日志 |
-| `bootstrap_venv` 找不到 Python | 显式 `export PY=~/.pyenv/versions/3.9.18/bin/python` 后重试 |
+| `bootstrap_venv` 找不到 Python | 显式 `export PY=~/.pyenv/versions/3.11.9/bin/python` 后重试 |
 
 ---
 
@@ -196,7 +197,7 @@ cp conf.ini.example conf.ini
 > 完整说明：[doc/ops/Docker部署指南.md](doc/ops/Docker部署指南.md)
 
 适用：**不想在宿主机装 Python**、**apt/dpkg 有问题**、或 **快速验证**。  
-镜像基于 Ubuntu 22.04 + Python 3.9，容器内自动执行 `install_ubuntu.sh --production --sqlite`，**不依赖宿主机 PostgreSQL / deadsnakes**。
+镜像基于 Ubuntu 22.04 + Python 3.10，容器内自动执行 `install_ubuntu.sh --production --sqlite`。
 
 ### 前置
 
@@ -267,7 +268,7 @@ bash scripts/verify_cronpilot_docker_mac.sh
 
 | 旧版（已废弃） | 新版 |
 |----------------|------|
-| Ubuntu 16.04 + Python 3.6 | Ubuntu 22.04 + Python 3.9 |
+| Ubuntu 16.04 + Python 3.6 | Ubuntu 22.04 + Python 3.10 |
 | 容器 `:80` → 宿主机 `5002` | 统一 **`:5860`**（与裸机 `gun.py` 一致） |
 | Supervisor + `docker_start.sh` | 直接 `scripts/run_production.sh` |
 | 豆瓣 pip 源 | 容器内标准 `install_ubuntu.sh` |
@@ -297,7 +298,7 @@ bash scripts/start_local.sh                    # 开发启动 :5001
 bash scripts/cronpilot.sh test                 # 单元测试
 bash scripts/check_python_all.sh               # 查看 Python / venv
 sudo bash scripts/install_python_ubuntu.sh     # 仅装系统 Python（apt，需 root）
-bash scripts/bootstrap_venv.sh                 # 仅建/修 venv（需已有 Python 3.8–3.11）
+bash scripts/bootstrap_venv.sh                 # 仅建/修 venv（需已有 Python 3.10–3.11）
 ```
 
 ---
@@ -344,10 +345,10 @@ sudo bash -x /var/lib/dpkg/info/postgresql-common.postinst configure 2>&1 | tail
 |------|------|
 | `postgresql-* is not configured` | 见上节；`fix_broken_install.sh` **默认保留 PG** |
 | `redis-server is not configured` | 同上；SQLite 单机可不装 Redis |
-| 未找到 python3.8 / Unable to locate package | **Ubuntu 16.04 默认源无 3.8**；`sudo bash scripts/install_python_ubuntu.sh`；或 **路径 C pyenv** |
+| 未找到 Python 3.10/3.11 | 在 Ubuntu 22.04+ 运行 `sudo bash scripts/install_python_ubuntu.sh`，或用路径 C 预置解释器 |
 | Permission denied / dpkg lock | 所有 apt 命令前加 **sudo** |
-| `.venv-py39/bin/pip: No such file` | `rm -rf .venv-py* && bash scripts/bootstrap_venv.sh` |
-| `pip install gevent` 失败 | 确认 `--production` 且已装 `libev-dev`；或换 Python 3.9/3.10。长期见 [doc/deps/依赖升级RFC.html](doc/deps/依赖升级RFC.html) Tier 2 |
+| 机器上只有 `.venv-py38` 或 `.venv-py39` | 保留旧环境，在新目录预置 Python 3.10/3.11 后运行 `bash scripts/bootstrap_venv.sh` |
+| `pip install gevent` 失败 | 确认 `--production` 且已装 `libev-dev`；或换 Python 3.11/3.10。长期见 [doc/deps/依赖升级RFC.html](doc/deps/依赖升级RFC.html) Tier 2 |
 | 数据库迁移 CLI | `export FLASK_APP=manage:app` 后 `flask db migrate` / `flask db upgrade`（Py3.11 可用；见 [依赖升级 RFC](doc/deps/依赖升级RFC.html) Tier 0） |
 
 ---

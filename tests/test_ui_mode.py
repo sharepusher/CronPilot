@@ -1,4 +1,7 @@
-"""Tests for ui_mode context processor (OPT-P2-14 S0).
+"""Tests for the production ui_mode context processor return contract.
+
+The synthetic template below observes returned fields; these tests do not
+claim that the application still has Classic and Console page variants.
 
 Validates:
 - Default values (classic / light) when no cookies

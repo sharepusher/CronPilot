@@ -1,5 +1,5 @@
 #!/bin/bash
-# 本地开发：自动匹配 Python 3.8–3.11；启动前 ensure conf.ini / SQLite 表 / 端口
+# 本地开发：自动匹配 Python 3.10–3.11；启动前 ensure conf.ini / SQLite 表 / 端口
 set -e
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"

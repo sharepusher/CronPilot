@@ -1,6 +1,11 @@
 #!/bin/bash
 # 本地验证 Ubuntu/CentOS 安装脚本（无需 root、无需真实 yum/apt）
 set -euo pipefail
+case "$#:${1-}" in
+  0:) install_only=false ;;
+  1:--install-only) install_only=true ;;
+  *) echo "用法: bash scripts/verify_linux_install.sh [--install-only]" >&2; exit 2 ;;
+esac
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 PASS=0
@@ -71,19 +76,14 @@ route() {
 [ "$(route rocky 8.6)" = centos ] && ok "route rocky8" || bad "route rocky8"
 
 echo ""
-echo "=== 4. CentOS 安装脚本关键逻辑 ==="
-grep -q 'rh-python38' scripts/install_centos.sh && ok "centos7 SCL python38" || bad "centos7 SCL"
-grep -q 'python39' scripts/install_centos.sh && ok "centos8 python39" || bad "centos8 python39"
-grep -q 'CRONPILOT_PY_OVERRIDE' scripts/install_centos.sh && ok "PY override" || bad "PY override"
-grep -q 'install_common.sh' scripts/install_centos.sh && ok "centos uses install_common" || bad "install_common"
-
-echo ""
-echo "=== 5. bootstrap SCL PATH ==="
-grep -q 'rh-python38' scripts/bootstrap_venv.sh && ok "bootstrap SCL path" || bad "bootstrap SCL"
+echo "=== 4. Python支持/拒绝行为 ==="
+source scripts/lib/python.sh
+selected_python=$(cronpilot_pick_python)
+"$selected_python" -m unittest tests.test_python_runtime_policy -v
 
 echo ""
 echo "=== 6. 文档与 INSTALL.md ==="
-for d in "doc/linux安装与运行.md" "doc/ubuntu安装与运行.md" "doc/centos安装与运行.md" INSTALL.md; do
+for d in "doc/ops/linux安装与运行.md" "doc/ops/ubuntu安装与运行.md" "doc/ops/centos安装与运行.md" INSTALL.md; do
   [ -f "$d" ] && ok "exists $d" || bad "missing $d"
 done
 
@@ -96,8 +96,14 @@ else echo "WARN RELEASE_NOTES 未合并（需 sudo bash scripts/merge_release_no
 
 echo ""
 echo "=== 8. 单元测试 ==="
-if bash scripts/cronpilot.sh test >/tmp/cronpilot_test.log 2>&1; then ok "unit tests (14)"
-else bad "unit tests"; tail -5 /tmp/cronpilot_test.log; fi
+if "$install_only"; then
+  echo "完整单测由源码检出环境的 Python 3.10/3.11 门禁签收"
+else
+  test_log=$(mktemp)
+  trap 'rm -f "$test_log"' EXIT
+  if bash scripts/cronpilot.sh test >"$test_log" 2>&1; then ok "unit tests"
+  else bad "unit tests"; tail -5 "$test_log"; fi
+fi
 
 echo ""
 echo "=============================================="

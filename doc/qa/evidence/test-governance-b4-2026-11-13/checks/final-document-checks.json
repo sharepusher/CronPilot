@@ -1,0 +1,56 @@
+[
+  {
+    "name": "final-docs",
+    "argv": [
+      ".venv-py311/bin/python",
+      "scripts/check_doc_completeness.py",
+      "--check"
+    ],
+    "exit_code": 0
+  },
+  {
+    "name": "final-links",
+    "argv": [
+      ".venv-py311/bin/python",
+      "scripts/check_doc_links.py",
+      "--check"
+    ],
+    "exit_code": 0
+  },
+  {
+    "name": "final-sync",
+    "argv": [
+      ".venv-py311/bin/python",
+      "scripts/html_docs_to_markdown.py",
+      "--check"
+    ],
+    "exit_code": 0
+  },
+  {
+    "name": "final-terminology",
+    "argv": [
+      ".venv-py311/bin/python",
+      "scripts/check_terminology.py",
+      "--check"
+    ],
+    "exit_code": 0
+  },
+  {
+    "name": "final-postmortem",
+    "argv": [
+      ".venv-py311/bin/python",
+      "scripts/check_postmortem_completeness.py",
+      "--check"
+    ],
+    "exit_code": 0
+  },
+  {
+    "name": "final-diff",
+    "argv": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit_code": 0
+  }
+]

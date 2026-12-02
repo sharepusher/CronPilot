@@ -8,12 +8,11 @@ alwaysApply: false
 
 权威详设：`doc/design/RBAC架构设计方案.html`（**v4**）· Scope：`doc/design/资源隔离与Scope设计.html`（**OPT-P2-12**）· 落地：`doc/design/RBAC落地路线.html`、`doc/design/资源隔离落地路线.html`。
 
-## 范围声明
+## R01 · 范围声明
 
-- OPT-P2-10（三角色 Capability）与 OPT-P2-12（Resource Scope Visibility）均须用户明确要求后演进；**勿**未确认越级实现 S6（API Scope / Tenant）。
-- 遵守 `cronpilot-project.mdc` **设计先行**与交付闭环：确认前不写实现；最小 diff。
+OPT-P2-10/OPT-P2-12后续演进仍须用户明确设计确认；首期未授权S6的边界是历史批次范围，不否定backend现行API Scope/角色验收义务，也不授权本轮演进API或Tenant。协作流程见project P05/P15。
 
-## 分层约定
+## R02 · 分层约定
 
 | 职责 | 位置 | 说明 |
 |------|------|------|
@@ -25,7 +24,9 @@ alwaysApply: false
 | 用户/组/审计 | `app/rbac/services.py` | 用户 CRUD、`change_own_password`、业务组 CRUD、`set_user_groups`、审计 |
 | 数据模型 | `rbac_*`、`resource_group`、`user_group`；`cron_infos.scope_type/group_id` | |
 
-## 允许改动白名单（Scope 相关追加）
+## R03 · 允许改动白名单（Scope 相关追加）
+
+以下是Scope首期已授权批次的历史白名单；后续仅按本轮已确认设计范围，不用旧首期表否定已确认专项，也不由此扩大改动范围。
 
 | 文件 | 允许改动 |
 |------|----------|
@@ -38,9 +39,11 @@ alwaysApply: false
 | `scripts/ensure_business_tables.py` | SQLite **与 MySQL** 建表/补列（旧名 `ensure_sqlite_tables` 仍转发） |
 | 文档 | `doc/design/资源隔离*.html`、`RELEASE_NOTES`、`交付状态与路线图` |
 
-**不在白名单、默认不改**：`app/api/views.py`（`access_token` 独立，Scope 首期除外）。
+**首期不在白名单、默认不改**：`app/api/views.py`（`access_token` 独立，Scope 首期除外）。
 
-## 三角色与权限（勿增第四内置角色）
+## R04 · 三角色与权限（勿增第四内置角色）
+
+下列为既有角色结构示意，不复制成新策略；实际有效权限、种子裁剪与组范围须读取policy.py和已确认详设；本治理不改权限。
 
 ```python
 ROLE_PERMISSIONS = {
@@ -59,7 +62,7 @@ SEED_ADMIN_USERNAME = 'admin'  # 种子账号仅 user:manage + 只读；无 cron
 
 **种子停用硬规则（2026-09-09）**：任何主体（含全局 bypass 业务管理员）均不可停用种子 `admin`。必须在服务层 `set_user_active` 与 `update_user(is_active=0)` **双路径**拦截；视图 `users_set_active` 与列表/编辑 UI 须对齐。回归：`tests.test_rbac_phase.TestRbacUsersManage.test_cannot_disable_seed_admin_via_set_active_or_edit`。详 `doc/design/管理员admin-Scope差异化设计.html` 与 `doc/postmortem/2026-09-全局管理员可停用种子账号.html`。
 
-## Session
+## R05 · Session
 
 - 登录写 `role`、`user_id`、`group_ids`、`auth_version`（Flask signed cookie；**未**设 `session.permanent` / `PERMANENT_SESSION_LIFETIME`）
 - **OPT-P0-22**：`web_session_user_is_valid()` 校验账号启用 + `auth_version`；Session **缺少** `auth_version` 键必须失效（禁止 `session.get('auth_version') or 0` 与 DB 比较放行）。一次性 bump：`scripts/ensure_business_tables._bump_auth_version_once`（`cp_schema_flags.opt_p0_22_auth_version_bump`）
@@ -67,7 +70,7 @@ SEED_ADMIN_USERNAME = 'admin'  # 种子账号仅 user:manage + 只读；无 cron
 - 用户组变更后须**重新登录**生效
 - 会话超时等增强见 `doc/design/RBAC架构设计方案.html#account-session`（设计待确认，勿未确认实现）
 
-## 禁止事项
+## R06 · 禁止事项
 
 - ❌ `before_request` / `route_registry` / JWT / 多表角色权限引擎
 - ❌ 角色爆炸（研发管理员等）或 Role↔Group
@@ -77,8 +80,39 @@ SEED_ADMIN_USERNAME = 'admin'  # 种子账号仅 user:manage + 只读；无 cron
 - ❌ `rbac_enable` 旁路
 - ❌ 引入 pytest 或新 pip 依赖（除非用户确认）
 
-## 验收
+## R07 · 验收
 
 ```bash
 bash scripts/cronpilot.sh test   # 含 tests.test_rbac_scope
 ```
+
+## R09 · 侧边栏、Scope与新增路由回归
+
+**适用**：凡修改 `app/templates/redesign/_sidebar.html`、`app/rbac/policy.py`、`app/rbac/context.py` 或权限字符串定义。
+
+**回归门禁**：`python -m unittest tests.test_redesign_sidebar -v`（12 个用例）
+
+**覆盖矩阵**：
+
+| 角色 | 预期导航项数 | 反向 403 拦截验证 |
+|------|:-----------:|----------|
+| Seed Admin | 12 | `/rbac/users` → 200 |
+| Biz Admin | 12 | 同上 |
+| Operator | 7 | `/rbac/users`、`/rbac/audit` → 403；`/cron_add` → 200 |
+| Viewer | 6 | `/cron_add` → 403；`/rbac/users` → 403；`/operation_log_list` → 403 |
+
+**权限字符串对照**（7 个）：`cron:read` · `cron:write` · `cron:retire` · `log:read` · `operation:read` · `user:manage` · `audit:read`
+
+**修改侧边栏后交付闭环**：① 单测通过 → ② restart + 浏览器 4 角色截图 → ③ 更新本文件角色矩阵（如导航项数变化）
+
+**Scope 隔离回归测试（强制 · 2026-08）**：凡修改 `app/rbac/scope.py`、`app/rbac/policy.py`（`user_bypasses_scope`）、`app/main/views.py`（`build_scope_filter_clause` 调用）时，必须运行 `python -m unittest tests.test_rbac_scope.TestScopeIntegration -v` 确认 Scope 隔离完整。覆盖场景：单组 operator 不可见其他组；双组 operator 可见两组；Biz Admin 有组时受限；Seed Admin 绕过全部。
+
+
+
+新路由使用@require_permission时检查同模块_actor_bypasses_scope校验并对齐，逐入口保护；回归python3 -m unittest tests.test_tag_scope -v；策略字段所有赋值点排查依project P13。
+
+## R10 · 认证版本迁移矩阵
+
+**会话/认证版本迁移测试矩阵（强制）**：新增 Web Session 版本类能力时，测试至少覆盖：(a) 缺键旧 Cookie；(b) 版本不匹配；(c) 一次性 bump 幂等。禁止 Fixture 总是写入版本键从而消灭 (a)。回归：`python -m unittest tests.test_user_reactivation.TestDisabledSessionRevocation tests.test_user_reactivation.TestAuthVersionOneTimeBump -v`。
+
+角色断言不得把种子与业务管理员混同：种子无cron:write/cron:retire；业务管理员按policy.py的effective_permissions及user_bypasses_scope和组分配验证，不因旧AGENTS“同Seed”的缩写错误撤销已有任务权限。治理不改policy或用户权限。

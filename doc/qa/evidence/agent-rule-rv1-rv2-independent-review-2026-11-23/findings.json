@@ -1,0 +1,26 @@
+[
+  {
+    "id": "RR1",
+    "priority": "P2",
+    "file": "scripts/verify_agent_rule_repair.py",
+    "lines": [
+      429,
+      430
+    ],
+    "title": "实际消费overlay未绑定固定批准父文件",
+    "observation": "Alternate root-local overlay with unapproved interpretation passes actual CLI while original pinned parent remains intact",
+    "suggestion": "Bind consumed overlay location and snapshot hash to approved parent, add alternate-path positive/negative CLI cases."
+  },
+  {
+    "id": "RR2",
+    "priority": "P2",
+    "file": "scripts/verify_agent_rule_repair.py",
+    "lines": [
+      203,
+      215
+    ],
+    "title": "历史清单加载与快照间持存漂移漏检",
+    "observation": "Append newline after load_revision returns before collect; PASS records sidecar hash unequal approved plan; same-byte normal rerun ERROR",
+    "suggestion": "Read, hash, parse authority bytes once; bind consumed history to snapshot and pin; add load/collect boundary IO drift negatives."
+  }
+]

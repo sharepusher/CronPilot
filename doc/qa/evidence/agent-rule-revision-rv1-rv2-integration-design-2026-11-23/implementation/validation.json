@@ -1,0 +1,148 @@
+{
+  "status": "PASS_SCOPED_RV1_RV2_K3",
+  "revision_plan_sha256": "8d8449ccfe24e11f71401353638010286f377737e01014bdf056fb25ab6ecf89",
+  "rule_repair_acceptance": {
+    "RV1": "PASS",
+    "RV2": "PASS",
+    "K3": "PASS exact approved normative text; actual workspace",
+    "full_suite": {
+      "status": "PASS",
+      "methods": 30,
+      "original_methods_retained": 16,
+      "skips": 0,
+      "log": "full-physical-final.log"
+    },
+    "additional_vectors": {
+      "status": "PASS",
+      "count": 6,
+      "archive": "additional-physical-final.tar.gz"
+    },
+    "cli": {
+      "status": "PASS",
+      "run_id": "25ec74b5-88a9-45c8-9d32-93205e811e93",
+      "inputs": 267,
+      "bytes_and_set_stable": true,
+      "archive": "k3-physical-final.tar.gz"
+    }
+  },
+  "parallel_delivery_observations": {
+    "authorization": "normative text only, not functional acceptance",
+    "source_snapshot_facts": [
+      "API export FAIL; stage_authorized=false",
+      "three-P2 source delivery not overall signed off"
+    ],
+    "source": "../design-inputs.json; immutable observed provenance snapshots",
+    "resigned": false
+  },
+  "document_checks": {
+    "status": "PASS",
+    "commands": [
+      {
+        "name": "markdown",
+        "cmd": ".venv-py311/bin/python scripts/html_docs_to_markdown.py --check",
+        "exit_code": 0,
+        "log": "docs-markdown-final.log"
+      },
+      {
+        "name": "completeness",
+        "cmd": ".venv-py311/bin/python scripts/check_doc_completeness.py --check",
+        "exit_code": 0,
+        "log": "docs-completeness.log"
+      },
+      {
+        "name": "links",
+        "cmd": ".venv-py311/bin/python scripts/check_doc_links.py --check",
+        "exit_code": 0,
+        "log": "docs-links-final.log"
+      },
+      {
+        "name": "terminology",
+        "cmd": ".venv-py311/bin/python scripts/check_terminology.py --check",
+        "exit_code": 0,
+        "log": "docs-terminology.log"
+      },
+      {
+        "name": "pending",
+        "cmd": "bash scripts/check_pending_sync.sh",
+        "exit_code": 0,
+        "log": "docs-pending.log"
+      },
+      {
+        "name": "index-tests",
+        "cmd": ".venv-py311/bin/python -m unittest tests.test_check_doc_completeness -v",
+        "exit_code": 0,
+        "log": "docs-index-tests.log"
+      },
+      {
+        "name": "diff-check",
+        "cmd": "git diff --check -- AGENTS.md tests/README.md doc/index.html doc/index.md",
+        "exit_code": 0,
+        "log": "docs-diff-check.log"
+      }
+    ]
+  },
+  "ruff": {
+    "status": "PASS",
+    "log": "ruff-physical-final.log"
+  },
+  "history_preservation": {
+    "files": 241,
+    "status": "PASS final bytes and four root memberships"
+  },
+  "no_mdc_edits": true,
+  "entry_postimages": "exact plan hashes",
+  "scope": "scope-review.json",
+  "candidate": "candidate-manifest.json",
+  "no_stage_commit_push": true,
+  "service_boundary": "no product service or Docker start/restart; doc preview only",
+  "failure_logs": [
+    "c1-first.log",
+    "full-first.log"
+  ],
+  "old_candidates_retained": [
+    "k3-cli.tar.gz",
+    "k3-complete.tar.gz",
+    "k3-inputs.tar.gz",
+    "candidate-manifest-before-physical.json"
+  ],
+  "http_delivery": {
+    "html": {
+      "url": "http://127.0.0.1:5002/design/agent-rule-revision-rv1-rv2-integration-design-2026-11-23.html",
+      "status": 200,
+      "exact_local_bytes": true,
+      "sha256": "6a8acef59347060ffe1fadaa6a6211d495216159f80c02cbd3087460dc5920bc",
+      "log": "served-final-html.log"
+    },
+    "md": {
+      "url": "http://127.0.0.1:5002/design/agent-rule-revision-rv1-rv2-integration-design-2026-11-23.md",
+      "status": 200,
+      "exact_local_bytes": true,
+      "sha256": "6005945b9ba8df934c455edfeb79a0b6bf2ba944c481293008aa22535ab9bf4a",
+      "log": "served-final-md.log"
+    }
+  },
+  "browser_delivery": {
+    "status": "PASS",
+    "tab": 8,
+    "section": "state",
+    "checks": [
+      "C0–C4 completed",
+      "full30",
+      "final archive",
+      "seven elements",
+      "parallel functionality not signed"
+    ],
+    "page_marked_deliverable": true
+  },
+  "development_table_names": {
+    "status": "UNCHANGED",
+    "scope": "readonly .tables only"
+  },
+  "final_source_audit": {
+    "status": "PASS",
+    "cli_inputs_current": 267,
+    "original_methods_retained": 16,
+    "total_methods": 30,
+    "outside_C0_changes": []
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "observed_at": "2026-11-16T06:18:43.981030+00:00",
+  "checks": [
+    {
+      "name": "check_doc_completeness",
+      "argv": [
+        ".venv-py311/bin/python",
+        "scripts/check_doc_completeness.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "check_doc_completeness.log"
+    },
+    {
+      "name": "check_doc_links",
+      "argv": [
+        ".venv-py311/bin/python",
+        "scripts/check_doc_links.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "check_doc_links.log"
+    },
+    {
+      "name": "check_doc_image_assets",
+      "argv": [
+        ".venv-py311/bin/python",
+        "scripts/check_doc_image_assets.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "check_doc_image_assets.log"
+    },
+    {
+      "name": "check_doc_debt_reconciliation",
+      "argv": [
+        ".venv-py311/bin/python",
+        "scripts/check_doc_debt_reconciliation.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "check_doc_debt_reconciliation.log"
+    },
+    {
+      "name": "check_postmortem_completeness",
+      "argv": [
+        ".venv-py311/bin/python",
+        "scripts/check_postmortem_completeness.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "check_postmortem_completeness.log"
+    },
+    {
+      "name": "check_opt_consistency",
+      "argv": [
+        ".venv-py311/bin/python",
+        "scripts/check_opt_consistency.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "check_opt_consistency.log"
+    },
+    {
+      "name": "check_terminology",
+      "argv": [
+        ".venv-py311/bin/python",
+        "scripts/check_terminology.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "check_terminology.log"
+    },
+    {
+      "name": "check_version_consistency",
+      "argv": [
+        ".venv-py311/bin/python",
+        "scripts/check_version_consistency.py",
+        "--check"
+      ],
+      "exit_code": 1,
+      "status": "FAIL",
+      "log": "check_version_consistency.log"
+    },
+    {
+      "name": "html_docs_to_markdown",
+      "argv": [
+        ".venv-py311/bin/python",
+        "scripts/html_docs_to_markdown.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "html_docs_to_markdown.log"
+    },
+    {
+      "name": "pending-sync",
+      "argv": [
+        "bash",
+        "scripts/check_pending_sync.sh"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "pending-sync.log"
+    },
+    {
+      "name": "diff-check",
+      "argv": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "diff-check.log"
+    },
+    {
+      "name": "documentation-unit",
+      "argv": [
+        ".venv-py311/bin/python",
+        "-m",
+        "unittest",
+        "tests.test_testing_documentation",
+        "tests.test_check_doc_completeness",
+        "-v"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "documentation-unit.log"
+    },
+    {
+      "name": "ruff",
+      "argv": [
+        ".venv-py311/bin/ruff",
+        "check",
+        "app/",
+        "scripts/backend_test_resources.py",
+        "scripts/verify_backend_contracts.py",
+        "scripts/verify_cron_edit_noop_mysql.py",
+        "scripts/verify_task_tag_delete_mysql.py",
+        "scripts/verify_user_edit_transaction_mysql.py",
+        "scripts/verify_w2_fresh_read.py",
+        "scripts/verify_paused_jobstore_w0.py",
+        "scripts/verify_w2_lock_calibration.py",
+        "tests/test_backend_mysql_contracts.py",
+        "tests/test_backend_test_resources.py"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "ruff.log"
+    }
+  ]
+}

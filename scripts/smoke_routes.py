@@ -7,7 +7,6 @@
     python scripts/smoke_routes.py --check           # 同上，CI 门禁模式
     python scripts/smoke_routes.py --live             # 对运行中的服务 HTTP 冒烟
     python scripts/smoke_routes.py --live --port 5860 # 指定端口
-    python scripts/smoke_routes.py --ui v2            # 仅测 Redesign 模板
 
 设计目的:
     跨层重命名、模板 filter 注册、Jinja2 语法变更等改动后，
@@ -15,7 +14,7 @@
     弥补单元测试无法覆盖 view→repo→model→template 完整链路的盲区。
 
 覆盖维度:
-    1. GET 页面渲染（v1 + v2 双模板）
+    1. GET 页面渲染（当前 Redesign 界面，每个声明场景一次）
     2. POST 表单提交（登录、新增任务、修改密码等）
     3. API 端点（JSON 响应）
     4. 内容断言（关键文案存在性）
@@ -23,9 +22,14 @@
 """
 
 import argparse
+import logging
 import os
 import sys
+import threading
 import time
+from contextlib import ExitStack, contextmanager
+from contextvars import ContextVar
+from unittest.mock import patch
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -148,44 +152,132 @@ def _build_post_data(key, seed):
 # Internal (in-process) smoke test — uses Flask test client
 # ---------------------------------------------------------------------------
 
+class SmokeResourceError(RuntimeError):
+    """A forbidden resource attempt cannot become a successful smoke result."""
+
+
+_SMOKE_ACTIVE = ContextVar('cronpilot_internal_smoke', default=False)
+_SMOKE_LOCK = threading.Lock()
+
+
+@contextmanager
+def _isolated_logging():
+    """Suppress this execution context, preserving unrelated log dispatch."""
+    original = logging.Logger.callHandlers
+
+    def dispatch(logger, record):
+        if not _SMOKE_ACTIVE.get():
+            return original(logger, record)
+
+    token = _SMOKE_ACTIVE.set(True)
+    try:
+        with patch.object(logging.Logger, 'callHandlers', dispatch):
+            yield
+    finally:
+        _SMOKE_ACTIVE.reset(token)
+
+
+@contextmanager
 def _make_test_app():
-    """Create a Flask app with in-memory SQLite for smoke testing.
+    if not _SMOKE_LOCK.acquire(blocking=False):
+        raise SmokeResourceError('smoke_scope_busy')
+    try:
+        with _isolated_logging(), _owned_test_app() as resources:
+            yield resources
+    finally:
+        _SMOKE_LOCK.release()
 
-    Uses create_app('testing') with forced in-memory URI so that
-    the real blueprints, filters, and before_request hooks are
-    registered — exactly as they are in production.
-    """
-    os.environ['TEST_DATABASE_URL'] = 'sqlite:///:memory:'
-    os.environ.setdefault('FLASK_CONFIG', 'testing')
 
-    from app import create_app, db
+def _require_memory(engine):
+    if engine.url.drivername != 'sqlite' or engine.url.database != ':memory:' or engine.url.query:
+        raise SmokeResourceError('smoke_nonmemory_connection')
 
-    app = create_app('testing')
-    app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///:memory:'
-    app.config['TESTING'] = True
-    app.config['WTF_CSRF_ENABLED'] = False
-    app.config['SERVER_NAME'] = 'localhost'
 
-    # Import all models so db.create_all() sees every table
-    import datas.model.cron_infos       # noqa: F401
-    import datas.model.job_log          # noqa: F401
-    import datas.model.job_log_items    # noqa: F401
-    import datas.model.job_health       # noqa: F401
-    import datas.model.operation_log    # noqa: F401
-    import datas.model.rbac_user        # noqa: F401
-    import datas.model.rbac_audit_log   # noqa: F401
-    import datas.model.rbac_registration_request  # noqa: F401
-    import datas.model.resource_group   # noqa: F401
-    import datas.model.tag              # noqa: F401
-    import datas.model.task_tag         # noqa: F401
-    import datas.model.user_group      # noqa: F401
-    import datas.model.task_group      # noqa: F401
+@contextmanager
+def _owned_test_app():
+    """Own the full smoke lifetime, including factory failures and shared state."""
+    import importlib
+    from pathlib import Path
 
-    with app.app_context():
-        db.drop_all()
-        db.create_all()
+    from apscheduler.jobstores.memory import MemoryJobStore
+    from apscheduler.schedulers.background import BackgroundScheduler
+    from sqlalchemy.engine import Engine
 
-    return app, db
+    import app as project
+    from config import TestingConfig
+
+    db = project.db
+    scheduler = project.scheduler
+    local_scheduler = BackgroundScheduler()
+    initialized = []
+    observations = {'connections': [], 'violations': [], 'scheduler_start': 0, 'outbound': 0}
+    connect = Engine.connect
+    init_db = db.init_app
+
+    def memory_connect(engine, *args, **kwargs):
+        observations['connections'].append({'driver': engine.url.drivername, 'database': engine.url.database})
+        try:
+            _require_memory(engine)
+        except SmokeResourceError:
+            observations['violations'].append('smoke_nonmemory_connection')
+            raise
+        return connect(engine, *args, **kwargs)
+
+    def deny(kind):
+        def blocked(*args, **kwargs):
+            observations[kind] += 1
+            reason = 'smoke_forbidden_' + kind
+            observations['violations'].append(reason)
+            raise SmokeResourceError(reason)
+        return blocked
+
+    def remember_app(application):
+        # Capture even partial init_app failures, before the factory can return.
+        initialized.append(application)
+        return init_db(application)
+
+    def cleanup_apps():
+        for application in reversed(initialized):
+            if 'sqlalchemy' in application.extensions:
+                with application.app_context():
+                    try:
+                        db.session.remove()
+                    finally:
+                        for engine in db.engines.values():
+                            engine.dispose()
+
+    with ExitStack() as stack:
+        for key, value in {
+            'SQLALCHEMY_DATABASE_URI': 'sqlite:///:memory:',
+            'SQLALCHEMY_ENGINE_OPTIONS': {'pool_recycle': -1},
+            'CRONPILOT_SCHEDULER_ENABLED': False,
+            'SCHEDULER_JOBSTORES': {'default': MemoryJobStore()},
+            'JOBS': [], 'SCHEDULER_JOBS': [],
+        }.items():
+            stack.enter_context(patch.object(TestingConfig, key, value, create=True))
+        # Keep the shared wrapper identity: previously imported aliases must also
+        # forward to this run's inert scheduler, never a user's existing jobs.
+        for key in ('app', 'auth', 'api_enabled', 'api_prefix', 'endpoint_prefix', 'allowed_hosts'):
+            stack.enter_context(patch.object(scheduler, key, getattr(scheduler, key)))
+        stack.enter_context(patch.object(scheduler, '_scheduler', local_scheduler))
+        stack.enter_context(patch.object(scheduler, 'start', side_effect=deny('scheduler_start')))
+        stack.enter_context(patch.object(local_scheduler, 'start', side_effect=deny('scheduler_start')))
+        stack.enter_context(patch.object(project, 'setup_logging'))
+        stack.enter_context(patch.object(Engine, 'connect', memory_connect))
+        stack.enter_context(patch('requests.sessions.Session.request', side_effect=deny('outbound')))
+        stack.enter_context(patch.object(db, 'init_app', side_effect=remember_app))
+        stack.callback(local_scheduler.remove_all_jobs)
+        stack.callback(cleanup_apps)
+        application = project.create_app('testing')
+        application.config.update(TESTING=True, WTF_CSRF_ENABLED=False, SERVER_NAME='localhost')
+        application.extensions['smoke_resources'] = observations
+        for source in (Path(ROOT) / 'datas/model').glob('*.py'):
+            importlib.import_module('datas.model.' + source.stem)
+        with application.app_context():
+            db.create_all()
+        yield application, db
+        if observations['violations']:
+            raise SmokeResourceError(observations['violations'][0])
 
 
 def _seed_test_data(app, db):
@@ -291,7 +383,7 @@ def _check_result(status, expect, body, content_assert, label, verbose):
             print(msg)
         return False, msg
 
-    if content_assert and body and content_assert not in body:
+    if content_assert and content_assert not in (body or ''):
         msg = f'FAIL {label} → {status} missing "{content_assert}" in body'
         if verbose:
             print(msg)
@@ -302,74 +394,71 @@ def _check_result(status, expect, body, content_assert, label, verbose):
     return True, None
 
 
-def _run_internal_smoke(ui_mode='all', verbose=False):
+def _run_internal_smoke(verbose=False):
     """Run smoke tests using Flask test client (no live server needed)."""
-    app, db = _make_test_app()
+    with _make_test_app() as (app, db):
+        return _exercise_internal_smoke(app, db, verbose)
+
+
+def _exercise_internal_smoke(app, db, verbose=False):
+    """All production requests execute within the caller's owned resource scope."""
 
     passed = 0
     failed = 0
     errors = []
-
-    ui_versions = []
-    if ui_mode in ('all', 'v1'):
-        ui_versions.append('v1')
-    if ui_mode in ('all', 'v2'):
-        ui_versions.append('v2')
 
     with app.app_context():
         seed = _seed_test_data(app, db)
 
     all_get_routes = ROUTES_PAGES + ROUTES_RBAC_GET + ROUTES_WITH_DATA + ROUTES_API + ROUTES_API_WITH_DATA + ROUTES_ERROR
 
-    for ui_ver in ui_versions:
-        with app.test_client() as client:
-            client.set_cookie('cp_ui_version', ui_ver, domain='localhost')
-            _login_test_client(client, seed['username'], seed['password'])
+    with app.test_client() as client:
+        _login_test_client(client, seed['username'], seed['password'])
 
-            # --- GET routes ---
-            for method, path_tpl, need_login, need_data, expect, content_assert, desc in all_get_routes:
-                path = path_tpl.format(**seed) if need_data == 'seed' else path_tpl
-                label = f'[{ui_ver}] {method} {path} ({desc})'
+        # --- GET routes ---
+        for method, path_tpl, need_login, need_data, expect, content_assert, desc in all_get_routes:
+            path = path_tpl.format(**seed) if need_data == 'seed' else path_tpl
+            label = f'{method} {path} ({desc})'
 
-                try:
-                    resp = client.get(path)
-                    body = resp.get_data(as_text=True)
-                    ok, msg = _check_result(resp.status_code, expect, body, content_assert, label, verbose)
-                    if ok:
-                        passed += 1
-                    else:
-                        failed += 1
-                        errors.append(msg)
-                except Exception as exc:
+            try:
+                resp = client.get(path)
+                body = resp.get_data(as_text=True)
+                ok, msg = _check_result(resp.status_code, expect, body, content_assert, label, verbose)
+                if ok:
+                    passed += 1
+                else:
                     failed += 1
-                    msg = f'FAIL {label} → Exception: {exc}'
                     errors.append(msg)
-                    if verbose:
-                        print(msg)
+            except Exception as exc:
+                failed += 1
+                msg = f'FAIL {label} → Exception: {exc}'
+                errors.append(msg)
+                if verbose:
+                    print(msg)
 
-            # --- POST form submissions ---
-            if verbose:
-                print(f'\n--- [{ui_ver}] POST 表单提交 ---')
+        # --- POST form submissions ---
+        if verbose:
+            print('\n--- POST 表单提交 ---')
 
-            for method, path, need_login, need_data, post_key, expect, desc in ROUTES_POST_FORMS:
-                data = _build_post_data(post_key, seed)
-                label = f'[{ui_ver}] POST {path} ({desc})'
+        for method, path, need_login, need_data, post_key, expect, desc in ROUTES_POST_FORMS:
+            data = _build_post_data(post_key, seed)
+            label = f'POST {path} ({desc})'
 
-                try:
-                    resp = client.post(path, data=data, follow_redirects=False)
-                    body = resp.get_data(as_text=True)
-                    ok, msg = _check_result(resp.status_code, expect, body, None, label, verbose)
-                    if ok:
-                        passed += 1
-                    else:
-                        failed += 1
-                        errors.append(msg)
-                except Exception as exc:
+            try:
+                resp = client.post(path, data=data, follow_redirects=False)
+                body = resp.get_data(as_text=True)
+                ok, msg = _check_result(resp.status_code, expect, body, None, label, verbose)
+                if ok:
+                    passed += 1
+                else:
                     failed += 1
-                    msg = f'FAIL {label} → Exception: {exc}'
                     errors.append(msg)
-                    if verbose:
-                        print(msg)
+            except Exception as exc:
+                failed += 1
+                msg = f'FAIL {label} → Exception: {exc}'
+                errors.append(msg)
+                if verbose:
+                    print(msg)
 
     return passed, failed, errors
 
@@ -378,71 +467,20 @@ def _run_internal_smoke(ui_mode='all', verbose=False):
 # Live (HTTP) smoke test — curls a running server
 # ---------------------------------------------------------------------------
 
-def _run_live_smoke(port=5001, password='changeme', ui_mode='all', verbose=False):
-    """Run smoke tests against a live server via HTTP requests."""
-    import requests as req
+def _run_live_smoke(port=5001, password=None, verbose=False, username=None,
+                    expected_role=None, profile='all', api_token=None):
+    """Compatibility tuple for callers; all decisions come from shared exact contracts."""
+    from scripts.acceptance_http import run_live
+    result = run_live(f'http://127.0.0.1:{port}', username, password, expected_role,
+                      api_token, profile)
+    required = [s for s in result['scenes'] if s['required']]
+    errors = [s['id'] + ': ' + s.get('reason', s['status']) for s in required if s['status'] != 'PASS']
+    if verbose:
+        for scene in result['scenes']:
+            print(scene['status'], scene['id'])
+    return sum(s['status'] == 'PASS' for s in required), len(errors), errors
 
-    base = f'http://127.0.0.1:{port}'
-    passed = 0
-    failed = 0
-    errors = []
 
-    session = req.Session()
-    session.headers['User-Agent'] = 'CronPilot-SmokeTest/1.0'
-
-    login_html = session.get(f'{base}/rbac/login', timeout=5).text
-    import re
-    m = re.search(r'name="csrf_token"\s+value="([^"]+)"', login_html)
-    if not m:
-        m = re.search(r'value="([^"]+)"\s+name="csrf_token"', login_html)
-    if not m:
-        print('FAIL: cannot extract CSRF token from login page')
-        return 0, 1, ['Cannot extract CSRF token']
-    csrf = m.group(1)
-
-    resp = session.post(f'{base}/rbac/login', data={
-        'username': 'admin',
-        'password': password,
-        'csrf_token': csrf,
-    }, allow_redirects=True, timeout=10)
-    if resp.status_code not in (200, 302):
-        print(f'FAIL: login returned {resp.status_code}')
-        return 0, 1, [f'Login failed: {resp.status_code}']
-
-    all_get_routes = ROUTES_PAGES + ROUTES_RBAC_GET + ROUTES_API + ROUTES_ERROR
-
-    for method, path_tpl, need_login, need_data, expect, content_assert, desc in all_get_routes:
-        if need_data == 'seed':
-            continue
-
-        url = base + path_tpl
-        label = f'{method} {path_tpl} ({desc})'
-
-        try:
-            r = session.get(url, timeout=10, allow_redirects=True)
-            body = r.text
-            if r.status_code == 500 or 'system err' in body.lower():
-                failed += 1
-                msg = f'FAIL {label} → {r.status_code} (system err)'
-                errors.append(msg)
-                if verbose:
-                    print(msg)
-            else:
-                ok, msg = _check_result(r.status_code, None, body, content_assert, label, verbose)
-                if ok:
-                    passed += 1
-                else:
-                    failed += 1
-                    errors.append(msg)
-
-        except Exception as exc:
-            failed += 1
-            msg = f'FAIL {label} → {exc}'
-            errors.append(msg)
-            if verbose:
-                print(msg)
-
-    return passed, failed, errors
 
 
 # ---------------------------------------------------------------------------
@@ -450,45 +488,21 @@ def _run_live_smoke(port=5001, password='changeme', ui_mode='all', verbose=False
 # ---------------------------------------------------------------------------
 
 def main():
-    parser = argparse.ArgumentParser(description='CronPilot 关键路由冒烟测试')
-    parser.add_argument('--check', action='store_true', help='CI 门禁模式（失败返回非零退出码）')
-    parser.add_argument('--live', action='store_true', help='对运行中的服务做 HTTP 冒烟')
-    parser.add_argument('--port', type=int, default=5001, help='Live 模式端口（默认 5001）')
-    parser.add_argument('--password', default='changeme', help='Live 模式 admin 密码')
-    parser.add_argument('--ui', choices=['all', 'v1', 'v2'], default='all', help='UI 版本')
-    parser.add_argument('-v', '--verbose', action='store_true', help='显示每条路由结果')
+    # Live owns a separate credential-safe parser and five-state result.
+    if '--live' in sys.argv[1:]:
+        from scripts.acceptance_http import live_cli
+        raise SystemExit(live_cli([a for a in sys.argv[1:] if a not in ('--live', '--check', '-v', '--verbose')]))
+    parser = argparse.ArgumentParser(description='CronPilot 关键路由冒烟测试', allow_abbrev=False)
+    parser.add_argument('--check', action='store_true', help='CI 门禁模式')
+    parser.add_argument('-v', '--verbose', action='store_true')
     args = parser.parse_args()
-
-    verbose = args.verbose or args.check
     start = time.time()
-
-    if args.live:
-        passed, failed, errs = _run_live_smoke(
-            port=args.port, password=args.password,
-            ui_mode=args.ui, verbose=verbose,
-        )
-    else:
-        passed, failed, errs = _run_internal_smoke(
-            ui_mode=args.ui, verbose=verbose,
-        )
-
-    elapsed = time.time() - start
-    total = passed + failed
-
-    print(f'\n{"="*50}')
-    print(f'冒烟测试完成: {total} 路由, {passed} 通过, {failed} 失败 ({elapsed:.1f}s)')
-
-    if errs:
-        print(f'\n失败路由:')
-        for e in errs:
-            print(f'  {e}')
-
-    if failed > 0:
-        print(f'\nSMOKE_ROUTES: FAIL')
-        sys.exit(1)
-    else:
-        print(f'\nSMOKE_ROUTES: OK')
-        sys.exit(0)
+    passed, failed, errs = _run_internal_smoke(verbose=args.verbose or args.check)
+    print(f'冒烟测试完成: {passed + failed} 请求场景, {passed} 通过, {failed} 失败 ({time.time()-start:.1f}s)')
+    for error in errs:
+        print(error)
+    print('SMOKE_ROUTES: ' + ('FAIL' if failed else 'OK'))
+    raise SystemExit(1 if failed else 0)
 
 
 if __name__ == '__main__':

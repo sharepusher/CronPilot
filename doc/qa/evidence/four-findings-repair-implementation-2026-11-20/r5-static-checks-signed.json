@@ -1,0 +1,148 @@
+[
+  {
+    "command": [
+      ".venv-py311/bin/ruff",
+      "check",
+      "app/"
+    ],
+    "exit_code": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      ".venv-py311/bin/ruff",
+      "check",
+      "scripts/backend_test_resources.py",
+      "scripts/verify_backend_create_recovery.py",
+      "scripts/check_doc_debt_reconciliation.py",
+      "tests/test_backend_test_resources.py",
+      "tests/test_doc_debt_reconciliation.py",
+      "tests/test_smoke_resource_isolation.py"
+    ],
+    "exit_code": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      ".venv-py311/bin/python",
+      "scripts/check_doc_completeness.py",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "OK: 470 HTML files all registered in index.html, 0 broken refs\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      ".venv-py311/bin/python",
+      "scripts/check_doc_links.py",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "✓ 文档链接检查通过（扫描 3752 个引用，0 broken）。\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      ".venv-py311/bin/python",
+      "scripts/check_postmortem_completeness.py",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "All postmortem documentation checks passed ✓\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      ".venv-py311/bin/python",
+      "scripts/html_docs_to_markdown.py",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "OK: all generated doc/*.md match HTML sources\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      ".venv-py311/bin/python",
+      "scripts/check_doc_debt_reconciliation.py",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "PASS:32 original occurrences preserved;32 pixel-equivalent mappings;53 historical references\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      ".venv-py311/bin/python",
+      "scripts/check_doc_image_assets.py",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "documentation image asset check passed\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      ".venv-py311/bin/python",
+      "scripts/check_ui_contract.py",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "✓ check_ui_contract: 0 violations in app/templates/redesign/\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      ".venv-py311/bin/python",
+      "scripts/audit_hardcoded_colors.py",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "未发现硬编码颜色。\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      ".venv-py311/bin/python",
+      "scripts/check_terminology.py",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "OK: no deprecated trigger terminology found in first-party files.\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      ".venv-py311/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_check_doc_completeness",
+      "-v"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "test_accepts_well_formed_list (tests.test_check_doc_completeness.TestIndexStructureGate.test_accepts_well_formed_list) ... ok\ntest_detects_cut_paste_corruption (tests.test_check_doc_completeness.TestIndexStructureGate.test_detects_cut_paste_corruption) ... ok\ntest_detects_unclosed_block_tag (tests.test_check_doc_completeness.TestIndexStructureGate.test_detects_unclosed_block_tag) ... ok\ntest_ignores_attribute_text_inside_code_samples (tests.test_check_doc_completeness.TestIndexStructureGate.test_ignores_attribute_text_inside_code_samples) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.001s\n\nOK\n"
+  },
+  {
+    "command": [
+      "bash",
+      "scripts/check_pending_sync.sh"
+    ],
+    "exit_code": 0,
+    "stdout": "OK: pending_sync guards\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

@@ -1,0 +1,1472 @@
+{
+  "design_revision": "rev.4",
+  "status": "BASELINE_ONLY_NO_IMPLEMENTATION",
+  "ast_test_method_declarations": 1502,
+  "ast_boundary": "top-level test classes in tests/test_*.py; not runtime coverage or inherited/load_tests expansion",
+  "mapping_count": 59,
+  "conditional_method_count": 45,
+  "mapping": [
+    {
+      "old_id": "tests.test_b1_execution_status.TestShouldAlert.test_fail_alerts",
+      "source_line": 103,
+      "action": "合并",
+      "planned_target": "tests.test_job_log_outcome.TestJobLogOutcome.test_alert_matrix",
+      "preserved_contract": "六种状态各自精确True/False；旧FAIL/SUCCESS重复映射同一行",
+      "batch": "TS2a",
+      "current_source": "tests/test_b1_execution_status.py",
+      "current_line": 103,
+      "method_source": "def test_fail_alerts(self):\n        self.assertTrue(should_alert(STATUS_FAIL))",
+      "method_sha256": "941011f7354a4fae03cf79a6235dfb36b5c37695b6a533a2ed8cea9d53317a17",
+      "assertions_and_subtests": [
+        {
+          "line": 104,
+          "source": "self.assertTrue(should_alert(STATUS_FAIL))"
+        }
+      ],
+      "class_helper_fixture_refs": [],
+      "full_source_sha256": "ba587cf28eb8d4894f55e9c3de279fa2da46ef9bd37f9be8c948ad21efbd789f"
+    },
+    {
+      "old_id": "tests.test_b1_execution_status.TestShouldAlert.test_error_alerts",
+      "source_line": 106,
+      "action": "合并",
+      "planned_target": "tests.test_job_log_outcome.TestJobLogOutcome.test_alert_matrix",
+      "preserved_contract": "六种状态各自精确True/False；旧FAIL/SUCCESS重复映射同一行",
+      "batch": "TS2a",
+      "current_source": "tests/test_b1_execution_status.py",
+      "current_line": 106,
+      "method_source": "def test_error_alerts(self):\n        self.assertTrue(should_alert(STATUS_ERROR))",
+      "method_sha256": "ce1eb68b5fb37e0cbced75eb5e4e1cd51aca4917260b07fdf2e07147dd7a5332",
+      "assertions_and_subtests": [
+        {
+          "line": 107,
+          "source": "self.assertTrue(should_alert(STATUS_ERROR))"
+        }
+      ],
+      "class_helper_fixture_refs": [],
+      "full_source_sha256": "ba587cf28eb8d4894f55e9c3de279fa2da46ef9bd37f9be8c948ad21efbd789f"
+    },
+    {
+      "old_id": "tests.test_b1_execution_status.TestShouldAlert.test_success_no_alert",
+      "source_line": 109,
+      "action": "合并",
+      "planned_target": "tests.test_job_log_outcome.TestJobLogOutcome.test_alert_matrix",
+      "preserved_contract": "六种状态各自精确True/False；旧FAIL/SUCCESS重复映射同一行",
+      "batch": "TS2a",
+      "current_source": "tests/test_b1_execution_status.py",
+      "current_line": 109,
+      "method_source": "def test_success_no_alert(self):\n        self.assertFalse(should_alert(STATUS_SUCCESS))",
+      "method_sha256": "9dad31a66877b19e1bb76758f3a932b297dc69ad2cb032522651b6712f65ff39",
+      "assertions_and_subtests": [
+        {
+          "line": 110,
+          "source": "self.assertFalse(should_alert(STATUS_SUCCESS))"
+        }
+      ],
+      "class_helper_fixture_refs": [],
+      "full_source_sha256": "ba587cf28eb8d4894f55e9c3de279fa2da46ef9bd37f9be8c948ad21efbd789f"
+    },
+    {
+      "old_id": "tests.test_b1_execution_status.TestShouldAlert.test_timeout_alerts",
+      "source_line": 112,
+      "action": "合并",
+      "planned_target": "tests.test_job_log_outcome.TestJobLogOutcome.test_alert_matrix",
+      "preserved_contract": "六种状态各自精确True/False；旧FAIL/SUCCESS重复映射同一行",
+      "batch": "TS2a",
+      "current_source": "tests/test_b1_execution_status.py",
+      "current_line": 112,
+      "method_source": "def test_timeout_alerts(self):\n        self.assertTrue(should_alert(STATUS_TIMEOUT))",
+      "method_sha256": "e0df86a08a1304d0a9304208cdbc8144b50b25e6ad058df44c0008ce5d8e8c9c",
+      "assertions_and_subtests": [
+        {
+          "line": 113,
+          "source": "self.assertTrue(should_alert(STATUS_TIMEOUT))"
+        }
+      ],
+      "class_helper_fixture_refs": [],
+      "full_source_sha256": "ba587cf28eb8d4894f55e9c3de279fa2da46ef9bd37f9be8c948ad21efbd789f"
+    },
+    {
+      "old_id": "tests.test_b1_execution_status.TestShouldAlert.test_running_no_alert",
+      "source_line": 115,
+      "action": "合并",
+      "planned_target": "tests.test_job_log_outcome.TestJobLogOutcome.test_alert_matrix",
+      "preserved_contract": "六种状态各自精确True/False；旧FAIL/SUCCESS重复映射同一行",
+      "batch": "TS2a",
+      "current_source": "tests/test_b1_execution_status.py",
+      "current_line": 115,
+      "method_source": "def test_running_no_alert(self):\n        self.assertFalse(should_alert(STATUS_RUNNING))",
+      "method_sha256": "38eb4dd353e5d1e3924eca9bb69b4515f4753b5479dba0717b0df18da7fc345d",
+      "assertions_and_subtests": [
+        {
+          "line": 116,
+          "source": "self.assertFalse(should_alert(STATUS_RUNNING))"
+        }
+      ],
+      "class_helper_fixture_refs": [],
+      "full_source_sha256": "ba587cf28eb8d4894f55e9c3de279fa2da46ef9bd37f9be8c948ad21efbd789f"
+    },
+    {
+      "old_id": "tests.test_b1_execution_status.TestShouldAlert.test_pending_no_alert",
+      "source_line": 118,
+      "action": "合并",
+      "planned_target": "tests.test_job_log_outcome.TestJobLogOutcome.test_alert_matrix",
+      "preserved_contract": "六种状态各自精确True/False；旧FAIL/SUCCESS重复映射同一行",
+      "batch": "TS2a",
+      "current_source": "tests/test_b1_execution_status.py",
+      "current_line": 118,
+      "method_source": "def test_pending_no_alert(self):\n        self.assertFalse(should_alert(STATUS_PENDING))",
+      "method_sha256": "882e2e91df7d0b20062f9c1872829ff74be18ab71062969906997aa3cb106b31",
+      "assertions_and_subtests": [
+        {
+          "line": 119,
+          "source": "self.assertFalse(should_alert(STATUS_PENDING))"
+        }
+      ],
+      "class_helper_fixture_refs": [],
+      "full_source_sha256": "ba587cf28eb8d4894f55e9c3de279fa2da46ef9bd37f9be8c948ad21efbd789f"
+    },
+    {
+      "old_id": "tests.test_b1_execution_status.TestJobLogBadge.test_success",
+      "source_line": 123,
+      "action": "合并",
+      "planned_target": "tests.test_job_log_display.TestJobLogDisplay.test_badge_matrix",
+      "preserved_contract": "六状态精确中文文案+tone、None兜底；新增bogus未知值",
+      "batch": "TS2a",
+      "current_source": "tests/test_b1_execution_status.py",
+      "current_line": 123,
+      "method_source": "def test_success(self):\n        text, tone = job_log_badge(STATUS_SUCCESS)\n        self.assertIsNotNone(text)\n        self.assertEqual(tone, 'ok')",
+      "method_sha256": "912892f967d6e2fc7e884f2ff8db9c54791dac5590b90cf380118a36644f515f",
+      "assertions_and_subtests": [
+        {
+          "line": 125,
+          "source": "self.assertIsNotNone(text)"
+        },
+        {
+          "line": 126,
+          "source": "self.assertEqual(tone, 'ok')"
+        }
+      ],
+      "class_helper_fixture_refs": [],
+      "full_source_sha256": "ba587cf28eb8d4894f55e9c3de279fa2da46ef9bd37f9be8c948ad21efbd789f"
+    },
+    {
+      "old_id": "tests.test_b1_execution_status.TestJobLogBadge.test_fail",
+      "source_line": 128,
+      "action": "合并",
+      "planned_target": "tests.test_job_log_display.TestJobLogDisplay.test_badge_matrix",
+      "preserved_contract": "六状态精确中文文案+tone、None兜底；新增bogus未知值",
+      "batch": "TS2a",
+      "current_source": "tests/test_b1_execution_status.py",
+      "current_line": 128,
+      "method_source": "def test_fail(self):\n        text, tone = job_log_badge(STATUS_FAIL)\n        self.assertIsNotNone(text)\n        self.assertEqual(tone, 'fail')",
+      "method_sha256": "0ef67fb8adf018b11ba807b5493069e3af86f4c329e4a8c1e5ddef0d90174732",
+      "assertions_and_subtests": [
+        {
+          "line": 130,
+          "source": "self.assertIsNotNone(text)"
+        },
+        {
+          "line": 131,
+          "source": "self.assertEqual(tone, 'fail')"
+        }
+      ],
+      "class_helper_fixture_refs": [],
+      "full_source_sha256": "ba587cf28eb8d4894f55e9c3de279fa2da46ef9bd37f9be8c948ad21efbd789f"
+    },
+    {
+      "old_id": "tests.test_b1_execution_status.TestJobLogBadge.test_error",
+      "source_line": 133,
+      "action": "合并",
+      "planned_target": "tests.test_job_log_display.TestJobLogDisplay.test_badge_matrix",
+      "preserved_contract": "六状态精确中文文案+tone、None兜底；新增bogus未知值",
+      "batch": "TS2a",
+      "current_source": "tests/test_b1_execution_status.py",
+      "current_line": 133,
+      "method_source": "def test_error(self):\n        text, tone = job_log_badge(STATUS_ERROR)\n        self.assertIsNotNone(text)\n        self.assertEqual(tone, 'error')",
+      "method_sha256": "6d6b4530e210a7c4f159e0216cc85be366789596698376158ed899ce1e39db06",
+      "assertions_and_subtests": [
+        {
+          "line": 135,
+          "source": "self.assertIsNotNone(text)"
+        },
+        {
+          "line": 136,
+          "source": "self.assertEqual(tone, 'error')"
+        }
+      ],
+      "class_helper_fixture_refs": [],
+      "full_source_sha256": "ba587cf28eb8d4894f55e9c3de279fa2da46ef9bd37f9be8c948ad21efbd789f"
+    },
+    {
+      "old_id": "tests.test_b1_execution_status.TestJobLogBadge.test_timeout",
+      "source_line": 138,
+      "action": "合并",
+      "planned_target": "tests.test_job_log_display.TestJobLogDisplay.test_badge_matrix",
+      "preserved_contract": "六状态精确中文文案+tone、None兜底；新增bogus未知值",
+      "batch": "TS2a",
+      "current_source": "tests/test_b1_execution_status.py",
+      "current_line": 138,
+      "method_source": "def test_timeout(self):\n        text, tone = job_log_badge(STATUS_TIMEOUT)\n        self.assertIsNotNone(text)\n        self.assertEqual(tone, 'timeout')",
+      "method_sha256": "db98a47c594bd6c688d1236fcd275ce6809b10ce8d2794817c4404419681e178",
+      "assertions_and_subtests": [
+        {
+          "line": 140,
+          "source": "self.assertIsNotNone(text)"
+        },
+        {
+          "line": 141,
+          "source": "self.assertEqual(tone, 'timeout')"
+        }
+      ],
+      "class_helper_fixture_refs": [],
+      "full_source_sha256": "ba587cf28eb8d4894f55e9c3de279fa2da46ef9bd37f9be8c948ad21efbd789f"
+    },
+    {
+      "old_id": "tests.test_b1_execution_status.TestJobLogBadge.test_running",
+      "source_line": 143,
+      "action": "合并",
+      "planned_target": "tests.test_job_log_display.TestJobLogDisplay.test_badge_matrix",
+      "preserved_contract": "六状态精确中文文案+tone、None兜底；新增bogus未知值",
+      "batch": "TS2a",
+      "current_source": "tests/test_b1_execution_status.py",
+      "current_line": 143,
+      "method_source": "def test_running(self):\n        text, tone = job_log_badge(STATUS_RUNNING)\n        self.assertIsNotNone(text)\n        self.assertEqual(tone, 'running')",
+      "method_sha256": "c5947d59a865f03493365817b0c58ae68bf0b973a4653274c84cea5202856937",
+      "assertions_and_subtests": [
+        {
+          "line": 145,
+          "source": "self.assertIsNotNone(text)"
+        },
+        {
+          "line": 146,
+          "source": "self.assertEqual(tone, 'running')"
+        }
+      ],
+      "class_helper_fixture_refs": [],
+      "full_source_sha256": "ba587cf28eb8d4894f55e9c3de279fa2da46ef9bd37f9be8c948ad21efbd789f"
+    },
+    {
+      "old_id": "tests.test_b1_execution_status.TestJobLogBadge.test_pending",
+      "source_line": 148,
+      "action": "合并",
+      "planned_target": "tests.test_job_log_display.TestJobLogDisplay.test_badge_matrix",
+      "preserved_contract": "六状态精确中文文案+tone、None兜底；新增bogus未知值",
+      "batch": "TS2a",
+      "current_source": "tests/test_b1_execution_status.py",
+      "current_line": 148,
+      "method_source": "def test_pending(self):\n        text, tone = job_log_badge(STATUS_PENDING)\n        self.assertIsNotNone(text)\n        self.assertEqual(tone, 'pending')",
+      "method_sha256": "49a71faf3717cb8dff4a128cfe97c1f743d28795b472fd7be3a351c672a5a125",
+      "assertions_and_subtests": [
+        {
+          "line": 150,
+          "source": "self.assertIsNotNone(text)"
+        },
+        {
+          "line": 151,
+          "source": "self.assertEqual(tone, 'pending')"
+        }
+      ],
+      "class_helper_fixture_refs": [],
+      "full_source_sha256": "ba587cf28eb8d4894f55e9c3de279fa2da46ef9bd37f9be8c948ad21efbd789f"
+    },
+    {
+      "old_id": "tests.test_b1_execution_status.TestJobLogBadge.test_unknown_returns_none",
+      "source_line": 153,
+      "action": "合并",
+      "planned_target": "tests.test_job_log_display.TestJobLogDisplay.test_badge_matrix",
+      "preserved_contract": "六状态精确中文文案+tone、None兜底；新增bogus未知值",
+      "batch": "TS2a",
+      "current_source": "tests/test_b1_execution_status.py",
+      "current_line": 153,
+      "method_source": "def test_unknown_returns_none(self):\n        text, tone = job_log_badge(None)\n        self.assertIsNone(text)\n        self.assertIsNone(tone)",
+      "method_sha256": "0983695a094a1c34ce0c8c644cd200a18d200cc5011908da35904499bdb532a1",
+      "assertions_and_subtests": [
+        {
+          "line": 155,
+          "source": "self.assertIsNone(text)"
+        },
+        {
+          "line": 156,
+          "source": "self.assertIsNone(tone)"
+        }
+      ],
+      "class_helper_fixture_refs": [],
+      "full_source_sha256": "ba587cf28eb8d4894f55e9c3de279fa2da46ef9bd37f9be8c948ad21efbd789f"
+    },
+    {
+      "old_id": "tests.test_b1_execution_status.TestJobLogBadge.test_all_statuses_have_text",
+      "source_line": 158,
+      "action": "合并",
+      "planned_target": "tests.test_job_log_display.TestJobLogDisplay.test_badge_matrix",
+      "preserved_contract": "六状态精确中文文案+tone、None兜底；新增bogus未知值",
+      "batch": "TS2a",
+      "current_source": "tests/test_b1_execution_status.py",
+      "current_line": 158,
+      "method_source": "def test_all_statuses_have_text(self):\n        for s in [STATUS_SUCCESS, STATUS_FAIL, STATUS_ERROR, STATUS_TIMEOUT, STATUS_RUNNING, STATUS_PENDING]:\n            text, tone = job_log_badge(s)\n            self.assertIsNotNone(text, msg='badge text None for status=%s' % s)\n            self.assertIsNotNone(tone, msg='badge tone None for status=%s' % s)",
+      "method_sha256": "ea29dbe7a69b0b402ff5adf5db4651833b963d3f0295695e5ffa4eec58ecb3f6",
+      "assertions_and_subtests": [
+        {
+          "line": 161,
+          "source": "self.assertIsNotNone(text, msg='badge text None for status=%s' % s)"
+        },
+        {
+          "line": 162,
+          "source": "self.assertIsNotNone(tone, msg='badge tone None for status=%s' % s)"
+        }
+      ],
+      "class_helper_fixture_refs": [],
+      "full_source_sha256": "ba587cf28eb8d4894f55e9c3de279fa2da46ef9bd37f9be8c948ad21efbd789f"
+    },
+    {
+      "old_id": "tests.test_b1_execution_status.TestJobLogStatusBadgeClass.test_success_label",
+      "source_line": 166,
+      "action": "条件下线",
+      "planned_target": "RETIRE: legacy_bootstrap_badge_contract",
+      "preserved_contract": "无现行消费者证明后退出旧契约；不是由新徽章API等价替代",
+      "batch": "TS3a",
+      "current_source": "tests/test_b1_execution_status.py",
+      "current_line": 166,
+      "method_source": "def test_success_label(self):\n        self.assertEqual(job_log_status_badge_class(STATUS_SUCCESS), 'label-success')",
+      "method_sha256": "888ae5485dc69eb0b188706d1f9ab1b00cd0bf86a6f4fc352ac379eed86b1f91",
+      "assertions_and_subtests": [
+        {
+          "line": 167,
+          "source": "self.assertEqual(job_log_status_badge_class(STATUS_SUCCESS), 'label-success')"
+        }
+      ],
+      "class_helper_fixture_refs": [],
+      "full_source_sha256": "ba587cf28eb8d4894f55e9c3de279fa2da46ef9bd37f9be8c948ad21efbd789f"
+    },
+    {
+      "old_id": "tests.test_b1_execution_status.TestJobLogStatusBadgeClass.test_fail_label",
+      "source_line": 169,
+      "action": "条件下线",
+      "planned_target": "RETIRE: legacy_bootstrap_badge_contract",
+      "preserved_contract": "无现行消费者证明后退出旧契约；不是由新徽章API等价替代",
+      "batch": "TS3a",
+      "current_source": "tests/test_b1_execution_status.py",
+      "current_line": 169,
+      "method_source": "def test_fail_label(self):\n        self.assertEqual(job_log_status_badge_class(STATUS_FAIL), 'label-danger')",
+      "method_sha256": "d9ebc8d7cbc8d9850a8202bb75ceb57d3f7db14ce89aa3f51d79af91b54def24",
+      "assertions_and_subtests": [
+        {
+          "line": 170,
+          "source": "self.assertEqual(job_log_status_badge_class(STATUS_FAIL), 'label-danger')"
+        }
+      ],
+      "class_helper_fixture_refs": [],
+      "full_source_sha256": "ba587cf28eb8d4894f55e9c3de279fa2da46ef9bd37f9be8c948ad21efbd789f"
+    },
+    {
+      "old_id": "tests.test_b1_execution_status.TestJobLogStatusBadgeClass.test_error_label",
+      "source_line": 172,
+      "action": "条件下线",
+      "planned_target": "RETIRE: legacy_bootstrap_badge_contract",
+      "preserved_contract": "无现行消费者证明后退出旧契约；不是由新徽章API等价替代",
+      "batch": "TS3a",
+      "current_source": "tests/test_b1_execution_status.py",
+      "current_line": 172,
+      "method_source": "def test_error_label(self):\n        self.assertEqual(job_log_status_badge_class(STATUS_ERROR), 'label-warning')",
+      "method_sha256": "0f61894c754698aa69ab97da3702f0f6c87a29e3c1923bf6c62da147a4ac419e",
+      "assertions_and_subtests": [
+        {
+          "line": 173,
+          "source": "self.assertEqual(job_log_status_badge_class(STATUS_ERROR), 'label-warning')"
+        }
+      ],
+      "class_helper_fixture_refs": [],
+      "full_source_sha256": "ba587cf28eb8d4894f55e9c3de279fa2da46ef9bd37f9be8c948ad21efbd789f"
+    },
+    {
+      "old_id": "tests.test_b1_execution_status.TestJobLogStatusBadgeClass.test_timeout_label",
+      "source_line": 175,
+      "action": "条件下线",
+      "planned_target": "RETIRE: legacy_bootstrap_badge_contract",
+      "preserved_contract": "无现行消费者证明后退出旧契约；不是由新徽章API等价替代",
+      "batch": "TS3a",
+      "current_source": "tests/test_b1_execution_status.py",
+      "current_line": 175,
+      "method_source": "def test_timeout_label(self):\n        self.assertEqual(job_log_status_badge_class(STATUS_TIMEOUT), 'label-timeout')",
+      "method_sha256": "ab308b1736662e2fcb4f590ecf38784a735cbc2c21b45293ef6dac40cd9d87e4",
+      "assertions_and_subtests": [
+        {
+          "line": 176,
+          "source": "self.assertEqual(job_log_status_badge_class(STATUS_TIMEOUT), 'label-timeout')"
+        }
+      ],
+      "class_helper_fixture_refs": [],
+      "full_source_sha256": "ba587cf28eb8d4894f55e9c3de279fa2da46ef9bd37f9be8c948ad21efbd789f"
+    },
+    {
+      "old_id": "tests.test_b1_execution_status.TestJobLogStatusBadgeClass.test_running_label",
+      "source_line": 178,
+      "action": "条件下线",
+      "planned_target": "RETIRE: legacy_bootstrap_badge_contract",
+      "preserved_contract": "无现行消费者证明后退出旧契约；不是由新徽章API等价替代",
+      "batch": "TS3a",
+      "current_source": "tests/test_b1_execution_status.py",
+      "current_line": 178,
+      "method_source": "def test_running_label(self):\n        self.assertEqual(job_log_status_badge_class(STATUS_RUNNING), 'label-running')",
+      "method_sha256": "3ab19438044e7f6c3e911f3862d6cc7393a481d3a000739ad84673da65e871ae",
+      "assertions_and_subtests": [
+        {
+          "line": 179,
+          "source": "self.assertEqual(job_log_status_badge_class(STATUS_RUNNING), 'label-running')"
+        }
+      ],
+      "class_helper_fixture_refs": [],
+      "full_source_sha256": "ba587cf28eb8d4894f55e9c3de279fa2da46ef9bd37f9be8c948ad21efbd789f"
+    },
+    {
+      "old_id": "tests.test_b1_execution_status.TestJobLogStatusBadgeClass.test_pending_label",
+      "source_line": 181,
+      "action": "条件下线",
+      "planned_target": "RETIRE: legacy_bootstrap_badge_contract",
+      "preserved_contract": "无现行消费者证明后退出旧契约；不是由新徽章API等价替代",
+      "batch": "TS3a",
+      "current_source": "tests/test_b1_execution_status.py",
+      "current_line": 181,
+      "method_source": "def test_pending_label(self):\n        self.assertEqual(job_log_status_badge_class(STATUS_PENDING), 'label-pending')",
+      "method_sha256": "1f66e28b1c822f58d2616b33a43fa6c0691aa241aab58cec42d7b237fc5e9b6f",
+      "assertions_and_subtests": [
+        {
+          "line": 182,
+          "source": "self.assertEqual(job_log_status_badge_class(STATUS_PENDING), 'label-pending')"
+        }
+      ],
+      "class_helper_fixture_refs": [],
+      "full_source_sha256": "ba587cf28eb8d4894f55e9c3de279fa2da46ef9bd37f9be8c948ad21efbd789f"
+    },
+    {
+      "old_id": "tests.test_b1_execution_status.TestJobLogStatusBadgeClass.test_none_fallback",
+      "source_line": 184,
+      "action": "条件下线",
+      "planned_target": "RETIRE: legacy_bootstrap_badge_contract",
+      "preserved_contract": "无现行消费者证明后退出旧契约；不是由新徽章API等价替代",
+      "batch": "TS3a",
+      "current_source": "tests/test_b1_execution_status.py",
+      "current_line": 184,
+      "method_source": "def test_none_fallback(self):\n        self.assertEqual(job_log_status_badge_class(None), 'label-default')",
+      "method_sha256": "7d1164185088b98d4d73aa892516780f990ecf0976445c0f2daea27366e930d4",
+      "assertions_and_subtests": [
+        {
+          "line": 185,
+          "source": "self.assertEqual(job_log_status_badge_class(None), 'label-default')"
+        }
+      ],
+      "class_helper_fixture_refs": [],
+      "full_source_sha256": "ba587cf28eb8d4894f55e9c3de279fa2da46ef9bd37f9be8c948ad21efbd789f"
+    },
+    {
+      "old_id": "tests.test_b1_execution_status.TestJobLogStatusBadgeClass.test_unknown_fallback",
+      "source_line": 187,
+      "action": "条件下线",
+      "planned_target": "RETIRE: legacy_bootstrap_badge_contract",
+      "preserved_contract": "无现行消费者证明后退出旧契约；不是由新徽章API等价替代",
+      "batch": "TS3a",
+      "current_source": "tests/test_b1_execution_status.py",
+      "current_line": 187,
+      "method_source": "def test_unknown_fallback(self):\n        self.assertEqual(job_log_status_badge_class('bogus'), 'label-default')",
+      "method_sha256": "8b82e6d5fdb6967f3869339f533efc75cbd8d7a44a3bfec1d7fb29421c555c68",
+      "assertions_and_subtests": [
+        {
+          "line": 188,
+          "source": "self.assertEqual(job_log_status_badge_class('bogus'), 'label-default')"
+        }
+      ],
+      "class_helper_fixture_refs": [],
+      "full_source_sha256": "ba587cf28eb8d4894f55e9c3de279fa2da46ef9bd37f9be8c948ad21efbd789f"
+    },
+    {
+      "old_id": "tests.test_b1_execution_status.TestJobLogStatusBadgeClass.test_all_statuses_return_nonempty_class",
+      "source_line": 190,
+      "action": "条件下线",
+      "planned_target": "RETIRE: legacy_bootstrap_badge_contract",
+      "preserved_contract": "无现行消费者证明后退出旧契约；不是由新徽章API等价替代",
+      "batch": "TS3a",
+      "current_source": "tests/test_b1_execution_status.py",
+      "current_line": 190,
+      "method_source": "def test_all_statuses_return_nonempty_class(self):\n        for s in [STATUS_SUCCESS, STATUS_FAIL, STATUS_ERROR, STATUS_TIMEOUT, STATUS_RUNNING, STATUS_PENDING]:\n            cls = job_log_status_badge_class(s)\n            self.assertTrue(cls.startswith('label-'), msg='bad class for status=%s: %s' % (s, cls))",
+      "method_sha256": "ca1a1e2cb379c12bb7a79c0cd3109ca3d4ec22ff848a0bd9cd78fc66fd4a278b",
+      "assertions_and_subtests": [
+        {
+          "line": 193,
+          "source": "self.assertTrue(cls.startswith('label-'), msg='bad class for status=%s: %s' % (s, cls))"
+        }
+      ],
+      "class_helper_fixture_refs": [],
+      "full_source_sha256": "ba587cf28eb8d4894f55e9c3de279fa2da46ef9bd37f9be8c948ad21efbd789f"
+    },
+    {
+      "old_id": "tests.test_job_log_detail_integration.TestJobLogDetailIntegration.test_job_log_item_list_by_trace_id",
+      "source_line": 299,
+      "action": "加强断言",
+      "planned_target": "tests.test_job_log_detail_integration.TestJobLogDetailIntegration.test_job_log_item_list_by_trace_id",
+      "preserved_contract": "前者精确200+新建任务页面；后者精确302到该记录详情+最终身份",
+      "batch": "TS1",
+      "current_source": "tests/test_job_log_detail_integration.py",
+      "current_line": 299,
+      "method_source": "def test_job_log_item_list_by_trace_id(self):\n        \"\"\"通过 trace_id 查询进度列表不报 500。\"\"\"\n        with self.app.test_client() as c:\n            self._login(c)\n            r = c.get(f'/job_log_item_list?trace_id={self.trace_uuid}')\n            self.assertIn(r.status_code, [200, 302])\n            if r.status_code == 200:\n                self.assertNotIn('Internal Server Error', r.data.decode())",
+      "method_sha256": "bdc1b22e9290e9a00f953f593f1f18fcc112486cdeb367cdd015e9d33e8516d7",
+      "assertions_and_subtests": [
+        {
+          "line": 304,
+          "source": "self.assertIn(r.status_code, [200, 302])"
+        },
+        {
+          "line": 306,
+          "source": "self.assertNotIn('Internal Server Error', r.data.decode())"
+        }
+      ],
+      "class_helper_fixture_refs": [
+        {
+          "name": "setUp",
+          "line": 144,
+          "sha256": "db7a381207b6cb0e7312746dfe0ccad2c42ea504b9474202251afcea659ff6c7"
+        },
+        {
+          "name": "tearDown",
+          "line": 154,
+          "sha256": "21c7ebc41d81df5852aded6834f91c38c0d2e91bf9468a5d0e8a820115497c9e"
+        },
+        {
+          "name": "_login",
+          "line": 159,
+          "sha256": "22b464f9194c2f530346b9ea849330f165173378ac9fabf6f34bada34182a6fa"
+        },
+        {
+          "name": "_login_as",
+          "line": 164,
+          "sha256": "d35d06912ea4e39fc7cc007150038c20df3c8daebc8b8d558880e3180820b700"
+        }
+      ],
+      "full_source_sha256": "cf7411ccc216bb2e87240fae606802da251e247733255b7e017f93e16223ddf4"
+    },
+    {
+      "old_id": "tests.test_job_log_display.TestJobLogDisplay.test_badge",
+      "source_line": 29,
+      "action": "合并",
+      "planned_target": "tests.test_job_log_display.TestJobLogDisplay.test_badge_matrix",
+      "preserved_contract": "六状态精确中文文案+tone、None兜底；新增bogus未知值",
+      "batch": "TS2a",
+      "current_source": "tests/test_job_log_display.py",
+      "current_line": 29,
+      "method_source": "def test_badge(self):\n        self.assertEqual(job_log_badge('success'), ('成功', 'ok'))\n        self.assertEqual(job_log_badge('fail'), ('失败', 'fail'))\n        self.assertEqual(job_log_badge('pending'), ('已入队', 'pending'))\n        self.assertEqual(job_log_badge(None), (None, None))",
+      "method_sha256": "a9f6ba65c78183cfa65f19436d05e1a91c21ce85108241de506b097e324c815b",
+      "assertions_and_subtests": [
+        {
+          "line": 30,
+          "source": "self.assertEqual(job_log_badge('success'), ('成功', 'ok'))"
+        },
+        {
+          "line": 31,
+          "source": "self.assertEqual(job_log_badge('fail'), ('失败', 'fail'))"
+        },
+        {
+          "line": 32,
+          "source": "self.assertEqual(job_log_badge('pending'), ('已入队', 'pending'))"
+        },
+        {
+          "line": 33,
+          "source": "self.assertEqual(job_log_badge(None), (None, None))"
+        }
+      ],
+      "class_helper_fixture_refs": [],
+      "full_source_sha256": "89bee73e66b546982fe5dda65fb8e0d45da35f20321bad82caa771185fd02fbc"
+    },
+    {
+      "old_id": "tests.test_job_log_outcome.TestJobLogOutcome.test_should_alert",
+      "source_line": 119,
+      "action": "合并",
+      "planned_target": "tests.test_job_log_outcome.TestJobLogOutcome.test_alert_matrix",
+      "preserved_contract": "六种状态各自精确True/False；旧FAIL/SUCCESS重复映射同一行",
+      "batch": "TS2a",
+      "current_source": "tests/test_job_log_outcome.py",
+      "current_line": 119,
+      "method_source": "def test_should_alert(self):\n        self.assertTrue(should_alert(STATUS_FAIL))\n        self.assertFalse(should_alert(STATUS_SUCCESS))",
+      "method_sha256": "8a036ed670f4175a5543bce6025cb364897573c9d7ef5c042b73b261bb3d0fb3",
+      "assertions_and_subtests": [
+        {
+          "line": 120,
+          "source": "self.assertTrue(should_alert(STATUS_FAIL))"
+        },
+        {
+          "line": 121,
+          "source": "self.assertFalse(should_alert(STATUS_SUCCESS))"
+        }
+      ],
+      "class_helper_fixture_refs": [],
+      "full_source_sha256": "4af12cd92774b130e9deb1526d8072afaa48fb690b017f4e194bf3fafee15eb9"
+    },
+    {
+      "old_id": "tests.test_metrics.TestMetricsNoOp.test_noop_inc",
+      "source_line": 81,
+      "action": "合并",
+      "planned_target": "tests.test_metrics.TestMetricsNoOp.test_production_fallback_matrix",
+      "preserved_contract": "缺依赖真实生产fallback、全部导出、inc/observe/set、重复labels、导出删除及方法损坏",
+      "batch": "TS2c",
+      "current_source": "tests/test_metrics.py",
+      "current_line": 81,
+      "method_source": "def test_noop_inc(self):\n        self._exercise(\"module.JOB_TOTAL.labels(task_name='x', status='ok').inc()\")",
+      "method_sha256": "0e4a4ce81f58300342f0daf01cb1fdc9e957e79241a322db63b2bb88f20e1d0b",
+      "assertions_and_subtests": [],
+      "class_helper_fixture_refs": [
+        {
+          "name": "_run_noop",
+          "line": 54,
+          "sha256": "05869e9230a778054181fef5572652a9516dfcf63c2f042b2e7527d1f92bb103"
+        },
+        {
+          "name": "_exercise",
+          "line": 77,
+          "sha256": "bb5eb951f0e128672d408e6462390ed6f84079e64fb69ac1cee1d63008e37a7d"
+        }
+      ],
+      "full_source_sha256": "3060a5dd66678c9e9030347241ef8440f51c89e8b17eeb721c1a45c6581d653c"
+    },
+    {
+      "old_id": "tests.test_metrics.TestMetricsNoOp.test_noop_observe",
+      "source_line": 84,
+      "action": "合并",
+      "planned_target": "tests.test_metrics.TestMetricsNoOp.test_production_fallback_matrix",
+      "preserved_contract": "缺依赖真实生产fallback、全部导出、inc/observe/set、重复labels、导出删除及方法损坏",
+      "batch": "TS2c",
+      "current_source": "tests/test_metrics.py",
+      "current_line": 84,
+      "method_source": "def test_noop_observe(self):\n        self._exercise(\"module.JOB_DURATION.labels(task_name='x', status='ok').observe(1.0)\")",
+      "method_sha256": "9e903df0dfb2cfcf737d954e6aed2e8abd23a9861b255f0f753c62050d7691b7",
+      "assertions_and_subtests": [],
+      "class_helper_fixture_refs": [
+        {
+          "name": "_run_noop",
+          "line": 54,
+          "sha256": "05869e9230a778054181fef5572652a9516dfcf63c2f042b2e7527d1f92bb103"
+        },
+        {
+          "name": "_exercise",
+          "line": 77,
+          "sha256": "bb5eb951f0e128672d408e6462390ed6f84079e64fb69ac1cee1d63008e37a7d"
+        }
+      ],
+      "full_source_sha256": "3060a5dd66678c9e9030347241ef8440f51c89e8b17eeb721c1a45c6581d653c"
+    },
+    {
+      "old_id": "tests.test_metrics.TestMetricsNoOp.test_noop_set",
+      "source_line": 87,
+      "action": "合并",
+      "planned_target": "tests.test_metrics.TestMetricsNoOp.test_production_fallback_matrix",
+      "preserved_contract": "缺依赖真实生产fallback、全部导出、inc/observe/set、重复labels、导出删除及方法损坏",
+      "batch": "TS2c",
+      "current_source": "tests/test_metrics.py",
+      "current_line": 87,
+      "method_source": "def test_noop_set(self):\n        self._exercise(\"module.JOBS_ACTIVE.labels(state='active').set(3)\")",
+      "method_sha256": "42968b6e1357c6421a5c931553068d360a958d294e19b1a2302cdc834394d2c9",
+      "assertions_and_subtests": [],
+      "class_helper_fixture_refs": [
+        {
+          "name": "_run_noop",
+          "line": 54,
+          "sha256": "05869e9230a778054181fef5572652a9516dfcf63c2f042b2e7527d1f92bb103"
+        },
+        {
+          "name": "_exercise",
+          "line": 77,
+          "sha256": "bb5eb951f0e128672d408e6462390ed6f84079e64fb69ac1cee1d63008e37a7d"
+        }
+      ],
+      "full_source_sha256": "3060a5dd66678c9e9030347241ef8440f51c89e8b17eeb721c1a45c6581d653c"
+    },
+    {
+      "old_id": "tests.test_metrics.TestMetricsNoOp.test_noop_chained_labels",
+      "source_line": 90,
+      "action": "合并",
+      "planned_target": "tests.test_metrics.TestMetricsNoOp.test_production_fallback_matrix",
+      "preserved_contract": "缺依赖真实生产fallback、全部导出、inc/observe/set、重复labels、导出删除及方法损坏",
+      "batch": "TS2c",
+      "current_source": "tests/test_metrics.py",
+      "current_line": 90,
+      "method_source": "def test_noop_chained_labels(self):\n        self._exercise(\"module.JOB_TOTAL.labels(task_name='a').labels(extra='b').observe(0.5)\")",
+      "method_sha256": "26b8eb72c4ca8862f6e113d9f97cb2b074d1d39d6e5765322475046bc6bc49ff",
+      "assertions_and_subtests": [],
+      "class_helper_fixture_refs": [
+        {
+          "name": "_run_noop",
+          "line": 54,
+          "sha256": "05869e9230a778054181fef5572652a9516dfcf63c2f042b2e7527d1f92bb103"
+        },
+        {
+          "name": "_exercise",
+          "line": 77,
+          "sha256": "bb5eb951f0e128672d408e6462390ed6f84079e64fb69ac1cee1d63008e37a7d"
+        }
+      ],
+      "full_source_sha256": "3060a5dd66678c9e9030347241ef8440f51c89e8b17eeb721c1a45c6581d653c"
+    },
+    {
+      "old_id": "tests.test_metrics.TestMetricsNoOp.test_all_production_fallback_exports_are_usable",
+      "source_line": 93,
+      "action": "合并",
+      "planned_target": "tests.test_metrics.TestMetricsNoOp.test_production_fallback_matrix",
+      "preserved_contract": "缺依赖真实生产fallback、全部导出、inc/observe/set、重复labels、导出删除及方法损坏",
+      "batch": "TS2c",
+      "current_source": "tests/test_metrics.py",
+      "current_line": 93,
+      "method_source": "def test_all_production_fallback_exports_are_usable(self):\n        self._exercise('''\nfor name in ('JOB_TOTAL', 'JOB_DURATION', 'TRIGGER_DELAY', 'JOB_LOG_WRITE_BYTES',\n             'JOBS_ACTIVE', 'ORPHAN_JOB_DETECTED', 'ORPHAN_TASKS', 'GHOST_TASKS',\n             'EXECUTION_SUPPRESSED', 'EXECUTION_EVENT_WRITE_FAILED'):\n    metric = getattr(module, name)\n    if metric.labels(probe='a') is not metric:\n        raise AssertionError('fallback chaining lost: ' + name)\n    metric.inc()\n    metric.observe(1)\n    metric.set(1)\n''')",
+      "method_sha256": "594a3e57e45197f0d89dee093304bd3666e613a05acf402c61f0f90c481c0b3a",
+      "assertions_and_subtests": [],
+      "class_helper_fixture_refs": [
+        {
+          "name": "_run_noop",
+          "line": 54,
+          "sha256": "05869e9230a778054181fef5572652a9516dfcf63c2f042b2e7527d1f92bb103"
+        },
+        {
+          "name": "_exercise",
+          "line": 77,
+          "sha256": "bb5eb951f0e128672d408e6462390ed6f84079e64fb69ac1cee1d63008e37a7d"
+        }
+      ],
+      "full_source_sha256": "3060a5dd66678c9e9030347241ef8440f51c89e8b17eeb721c1a45c6581d653c"
+    },
+    {
+      "old_id": "tests.test_metrics.TestMetricsNoOp.test_broken_production_export_or_method_is_detected",
+      "source_line": 106,
+      "action": "保留负控",
+      "planned_target": "tests.test_metrics.TestMetricsNoOp.test_broken_production_export_or_method_is_detected",
+      "preserved_contract": "缺依赖真实生产fallback、全部导出、inc/observe/set、重复labels、导出删除及方法损坏",
+      "batch": "TS2c",
+      "current_source": "tests/test_metrics.py",
+      "current_line": 106,
+      "method_source": "def test_broken_production_export_or_method_is_detected(self):\n        for injection, reason in (\n            ('del module.JOB_TOTAL', 'AttributeError'),\n            (\"module._NoOp.inc = lambda self: (_ for _ in ()).throw(RuntimeError('broken_metric'))\",\n             'broken_metric'),\n        ):\n            with self.subTest(reason=reason):\n                result = self._run_noop('module.JOB_TOTAL.labels(probe=\"x\").inc()', injection)\n                self.assertNotEqual(result.returncode, 0)\n                self.assertIn(reason, result.stderr)",
+      "method_sha256": "5d5ceaefba08b82951e898e7485a64aaff997ef64b5fb7ffa04a2b0bd3356925",
+      "assertions_and_subtests": [
+        {
+          "line": 112,
+          "source": "self.subTest(reason=reason)"
+        },
+        {
+          "line": 114,
+          "source": "self.assertNotEqual(result.returncode, 0)"
+        },
+        {
+          "line": 115,
+          "source": "self.assertIn(reason, result.stderr)"
+        }
+      ],
+      "class_helper_fixture_refs": [
+        {
+          "name": "_run_noop",
+          "line": 54,
+          "sha256": "05869e9230a778054181fef5572652a9516dfcf63c2f042b2e7527d1f92bb103"
+        },
+        {
+          "name": "_exercise",
+          "line": 77,
+          "sha256": "bb5eb951f0e128672d408e6462390ed6f84079e64fb69ac1cee1d63008e37a7d"
+        }
+      ],
+      "full_source_sha256": "3060a5dd66678c9e9030347241ef8440f51c89e8b17eeb721c1a45c6581d653c"
+    },
+    {
+      "old_id": "tests.test_redesign_sidebar.TestRedesignSidebarHTTPAccess.test_operator_allowed_cron_add",
+      "source_line": 311,
+      "action": "加强断言",
+      "planned_target": "tests.test_redesign_sidebar.TestRedesignSidebarHTTPAccess.test_operator_allowed_cron_add",
+      "preserved_contract": "前者精确200+新建任务页面；后者精确302到该记录详情+最终身份",
+      "batch": "TS1",
+      "current_source": "tests/test_redesign_sidebar.py",
+      "current_line": 311,
+      "method_source": "def test_operator_allowed_cron_add(self):\n        \"\"\"Operator 有 cron:write，访问 /cron_add 应返回 200。\"\"\"\n        client = self._login_client('op2')\n        resp = client.get('/cron_add')\n        self.assertIn(resp.status_code, [200, 302])",
+      "method_sha256": "6c32437533c54620a4d999ebc50f64a09e0e8afcfbccb816e223773982673874",
+      "assertions_and_subtests": [
+        {
+          "line": 315,
+          "source": "self.assertIn(resp.status_code, [200, 302])"
+        }
+      ],
+      "class_helper_fixture_refs": [
+        {
+          "name": "setUpClass",
+          "line": 196,
+          "sha256": "9bcfeba1412533780e981381388a24cf62730552abab0d0e45b05633f0adc2ab"
+        },
+        {
+          "name": "_seed",
+          "line": 240,
+          "sha256": "8ec52f608a0fc73cec6797e3769221f00e365ba6266e0486b9fb5ce92edb0834"
+        },
+        {
+          "name": "tearDownClass",
+          "line": 269,
+          "sha256": "b7ee63825c618005837f8f936678860850982184c6901ffcb04e8e858190f4a8"
+        },
+        {
+          "name": "_login_client",
+          "line": 273,
+          "sha256": "2b307d814fb6d03f205931cf966089e5a54cea695afde4451ce10b7064828d50"
+        }
+      ],
+      "full_source_sha256": "f1b742d0e069f432e699153edc5fb36f57c318df1adeb4dca065645987a15b3f"
+    },
+    {
+      "old_id": "tests.test_timestamp_utils.TestStrToHms.test_empty_string_returns_none",
+      "source_line": 72,
+      "action": "合并",
+      "planned_target": "tests.test_timestamp_utils.TestStrToHms.test_invalid_input_matrix",
+      "preserved_contract": "空串、None、空白、非法日期；预期None",
+      "batch": "TS2b",
+      "current_source": "tests/test_timestamp_utils.py",
+      "current_line": 72,
+      "method_source": "def test_empty_string_returns_none(self):\n        self.assertIsNone(str_to_hms(''))",
+      "method_sha256": "3ee7e939ef95e714930b4be2f2f9f58d5ac8d1dccd07acdc7f719b31a9b20815",
+      "assertions_and_subtests": [
+        {
+          "line": 73,
+          "source": "self.assertIsNone(str_to_hms(''))"
+        }
+      ],
+      "class_helper_fixture_refs": [],
+      "full_source_sha256": "e7a4493a5233a3071c857e352df2c50ffbd272b047870de131c87a875652be81"
+    },
+    {
+      "old_id": "tests.test_timestamp_utils.TestStrToHms.test_none_returns_none",
+      "source_line": 75,
+      "action": "合并",
+      "planned_target": "tests.test_timestamp_utils.TestStrToHms.test_invalid_input_matrix",
+      "preserved_contract": "空串、None、空白、非法日期；预期None",
+      "batch": "TS2b",
+      "current_source": "tests/test_timestamp_utils.py",
+      "current_line": 75,
+      "method_source": "def test_none_returns_none(self):\n        self.assertIsNone(str_to_hms(None))",
+      "method_sha256": "92cb3e22d0d931bcb483ad0b8ab139e8126865c88088ebf80cd6a7cd00c01bb7",
+      "assertions_and_subtests": [
+        {
+          "line": 76,
+          "source": "self.assertIsNone(str_to_hms(None))"
+        }
+      ],
+      "class_helper_fixture_refs": [],
+      "full_source_sha256": "e7a4493a5233a3071c857e352df2c50ffbd272b047870de131c87a875652be81"
+    },
+    {
+      "old_id": "tests.test_timestamp_utils.TestStrToHms.test_whitespace_returns_none",
+      "source_line": 78,
+      "action": "合并",
+      "planned_target": "tests.test_timestamp_utils.TestStrToHms.test_invalid_input_matrix",
+      "preserved_contract": "空串、None、空白、非法日期；预期None",
+      "batch": "TS2b",
+      "current_source": "tests/test_timestamp_utils.py",
+      "current_line": 78,
+      "method_source": "def test_whitespace_returns_none(self):\n        self.assertIsNone(str_to_hms('   '))",
+      "method_sha256": "bbf9f7f2f503a45dfd794279c79236ab5832888ad6579e8c678cb78d68d4e21d",
+      "assertions_and_subtests": [
+        {
+          "line": 79,
+          "source": "self.assertIsNone(str_to_hms('   '))"
+        }
+      ],
+      "class_helper_fixture_refs": [],
+      "full_source_sha256": "e7a4493a5233a3071c857e352df2c50ffbd272b047870de131c87a875652be81"
+    },
+    {
+      "old_id": "tests.test_timestamp_utils.TestStrToHms.test_invalid_format_returns_none",
+      "source_line": 81,
+      "action": "合并",
+      "planned_target": "tests.test_timestamp_utils.TestStrToHms.test_invalid_input_matrix",
+      "preserved_contract": "空串、None、空白、非法日期；预期None",
+      "batch": "TS2b",
+      "current_source": "tests/test_timestamp_utils.py",
+      "current_line": 81,
+      "method_source": "def test_invalid_format_returns_none(self):\n        self.assertIsNone(str_to_hms('not-a-date'))",
+      "method_sha256": "ab4f6225bbf7374476ae6d66c4266e643b4790b8249befff4af93ee7f2f581b6",
+      "assertions_and_subtests": [
+        {
+          "line": 82,
+          "source": "self.assertIsNone(str_to_hms('not-a-date'))"
+        }
+      ],
+      "class_helper_fixture_refs": [],
+      "full_source_sha256": "e7a4493a5233a3071c857e352df2c50ffbd272b047870de131c87a875652be81"
+    },
+    {
+      "old_id": "tests.test_timestamp_utils.TestHmsToDisplay.test_zero_returns_empty",
+      "source_line": 105,
+      "action": "合并",
+      "planned_target": "tests.test_timestamp_utils.TestHmsToDisplay.test_empty_display_matrix",
+      "preserved_contract": "整数0、字符串0、None、整数负数、字符串负数；预期空显示",
+      "batch": "TS2b",
+      "current_source": "tests/test_timestamp_utils.py",
+      "current_line": 105,
+      "method_source": "def test_zero_returns_empty(self):\n        self.assertEqual(hms_to_display(0), '')",
+      "method_sha256": "d873cb6842b6149cb1f33ef9b34877280955015be9e307abad1121a36e82a9b7",
+      "assertions_and_subtests": [
+        {
+          "line": 106,
+          "source": "self.assertEqual(hms_to_display(0), '')"
+        }
+      ],
+      "class_helper_fixture_refs": [],
+      "full_source_sha256": "e7a4493a5233a3071c857e352df2c50ffbd272b047870de131c87a875652be81"
+    },
+    {
+      "old_id": "tests.test_timestamp_utils.TestHmsToDisplay.test_string_zero_returns_empty",
+      "source_line": 108,
+      "action": "合并",
+      "planned_target": "tests.test_timestamp_utils.TestHmsToDisplay.test_empty_display_matrix",
+      "preserved_contract": "整数0、字符串0、None、整数负数、字符串负数；预期空显示",
+      "batch": "TS2b",
+      "current_source": "tests/test_timestamp_utils.py",
+      "current_line": 108,
+      "method_source": "def test_string_zero_returns_empty(self):\n        self.assertEqual(hms_to_display('0'), '')",
+      "method_sha256": "5955dbc2038a97da1e63dcd6033bddc8b288f4d1297f82db3e86af952a63cc2d",
+      "assertions_and_subtests": [
+        {
+          "line": 109,
+          "source": "self.assertEqual(hms_to_display('0'), '')"
+        }
+      ],
+      "class_helper_fixture_refs": [],
+      "full_source_sha256": "e7a4493a5233a3071c857e352df2c50ffbd272b047870de131c87a875652be81"
+    },
+    {
+      "old_id": "tests.test_timestamp_utils.TestHmsToDisplay.test_none_returns_empty",
+      "source_line": 111,
+      "action": "合并",
+      "planned_target": "tests.test_timestamp_utils.TestHmsToDisplay.test_empty_display_matrix",
+      "preserved_contract": "整数0、字符串0、None、整数负数、字符串负数；预期空显示",
+      "batch": "TS2b",
+      "current_source": "tests/test_timestamp_utils.py",
+      "current_line": 111,
+      "method_source": "def test_none_returns_empty(self):\n        self.assertEqual(hms_to_display(None), '')",
+      "method_sha256": "fde0d33f58c6b7e9e0ba9e207390639d365f187ac215472077c427cc84b0f286",
+      "assertions_and_subtests": [
+        {
+          "line": 112,
+          "source": "self.assertEqual(hms_to_display(None), '')"
+        }
+      ],
+      "class_helper_fixture_refs": [],
+      "full_source_sha256": "e7a4493a5233a3071c857e352df2c50ffbd272b047870de131c87a875652be81"
+    },
+    {
+      "old_id": "tests.test_timestamp_utils.TestHmsToDisplay.test_negative_returns_empty",
+      "source_line": 114,
+      "action": "合并",
+      "planned_target": "tests.test_timestamp_utils.TestHmsToDisplay.test_empty_display_matrix",
+      "preserved_contract": "整数0、字符串0、None、整数负数、字符串负数；预期空显示",
+      "batch": "TS2b",
+      "current_source": "tests/test_timestamp_utils.py",
+      "current_line": 114,
+      "method_source": "def test_negative_returns_empty(self):\n        self.assertEqual(hms_to_display(-1), '')",
+      "method_sha256": "188437f5b186b0a46eb6821c4e51a8e18300e52b8d80c5166547c93df1a2375c",
+      "assertions_and_subtests": [
+        {
+          "line": 115,
+          "source": "self.assertEqual(hms_to_display(-1), '')"
+        }
+      ],
+      "class_helper_fixture_refs": [],
+      "full_source_sha256": "e7a4493a5233a3071c857e352df2c50ffbd272b047870de131c87a875652be81"
+    },
+    {
+      "old_id": "tests.test_timestamp_utils.TestHmsToDisplay.test_string_negative_returns_empty",
+      "source_line": 117,
+      "action": "合并",
+      "planned_target": "tests.test_timestamp_utils.TestHmsToDisplay.test_empty_display_matrix",
+      "preserved_contract": "整数0、字符串0、None、整数负数、字符串负数；预期空显示",
+      "batch": "TS2b",
+      "current_source": "tests/test_timestamp_utils.py",
+      "current_line": 117,
+      "method_source": "def test_string_negative_returns_empty(self):\n        self.assertEqual(hms_to_display('-1'), '')",
+      "method_sha256": "8c375b59354ef8adc6bc7fe19b45fe6f95b110aa9bc6c43f6ce5a225811fe5ef",
+      "assertions_and_subtests": [
+        {
+          "line": 118,
+          "source": "self.assertEqual(hms_to_display('-1'), '')"
+        }
+      ],
+      "class_helper_fixture_refs": [],
+      "full_source_sha256": "e7a4493a5233a3071c857e352df2c50ffbd272b047870de131c87a875652be81"
+    },
+    {
+      "old_id": "tests.test_timestamp_utils.TestHmsToDatetime.test_none_returns_none",
+      "source_line": 133,
+      "action": "合并",
+      "planned_target": "tests.test_timestamp_utils.TestHmsToDatetime.test_empty_datetime_matrix",
+      "preserved_contract": "None与整数0；预期None",
+      "batch": "TS2b",
+      "current_source": "tests/test_timestamp_utils.py",
+      "current_line": 133,
+      "method_source": "def test_none_returns_none(self):\n        self.assertIsNone(hms_to_datetime(None))",
+      "method_sha256": "72cfad4c9cc51b4c3c34685438a3fc674b35e3bdeb41a484f442e3580b4f5ca6",
+      "assertions_and_subtests": [
+        {
+          "line": 134,
+          "source": "self.assertIsNone(hms_to_datetime(None))"
+        }
+      ],
+      "class_helper_fixture_refs": [],
+      "full_source_sha256": "e7a4493a5233a3071c857e352df2c50ffbd272b047870de131c87a875652be81"
+    },
+    {
+      "old_id": "tests.test_timestamp_utils.TestHmsToDatetime.test_zero_returns_none",
+      "source_line": 136,
+      "action": "合并",
+      "planned_target": "tests.test_timestamp_utils.TestHmsToDatetime.test_empty_datetime_matrix",
+      "preserved_contract": "None与整数0；预期None",
+      "batch": "TS2b",
+      "current_source": "tests/test_timestamp_utils.py",
+      "current_line": 136,
+      "method_source": "def test_zero_returns_none(self):\n        self.assertIsNone(hms_to_datetime(0))",
+      "method_sha256": "7fc335d0d755da727d0305c104f92ce1a8aa3d7303c7948bd6ba3a2f21d4e63b",
+      "assertions_and_subtests": [
+        {
+          "line": 137,
+          "source": "self.assertIsNone(hms_to_datetime(0))"
+        }
+      ],
+      "class_helper_fixture_refs": [],
+      "full_source_sha256": "e7a4493a5233a3071c857e352df2c50ffbd272b047870de131c87a875652be81"
+    },
+    {
+      "old_id": "tests.test_timestamp_utils.TestDateStrToHmsRange.test_none_returns_none_pair",
+      "source_line": 230,
+      "action": "合并",
+      "planned_target": "tests.test_timestamp_utils.TestDateStrToHmsRange.test_invalid_date_range_matrix",
+      "preserved_contract": "None、空串、非法日期；两个端点均None",
+      "batch": "TS2b",
+      "current_source": "tests/test_timestamp_utils.py",
+      "current_line": 230,
+      "method_source": "def test_none_returns_none_pair(self):\n        start, end = date_str_to_hms_range(None)\n        self.assertIsNone(start)\n        self.assertIsNone(end)",
+      "method_sha256": "3f0d4f32a000c48f5cb929965d612988fb415b1a0f8dbe64a0c64153e864a309",
+      "assertions_and_subtests": [
+        {
+          "line": 232,
+          "source": "self.assertIsNone(start)"
+        },
+        {
+          "line": 233,
+          "source": "self.assertIsNone(end)"
+        }
+      ],
+      "class_helper_fixture_refs": [],
+      "full_source_sha256": "e7a4493a5233a3071c857e352df2c50ffbd272b047870de131c87a875652be81"
+    },
+    {
+      "old_id": "tests.test_timestamp_utils.TestDateStrToHmsRange.test_empty_returns_none_pair",
+      "source_line": 235,
+      "action": "合并",
+      "planned_target": "tests.test_timestamp_utils.TestDateStrToHmsRange.test_invalid_date_range_matrix",
+      "preserved_contract": "None、空串、非法日期；两个端点均None",
+      "batch": "TS2b",
+      "current_source": "tests/test_timestamp_utils.py",
+      "current_line": 235,
+      "method_source": "def test_empty_returns_none_pair(self):\n        start, end = date_str_to_hms_range('')\n        self.assertIsNone(start)\n        self.assertIsNone(end)",
+      "method_sha256": "a6ae111788d61afe7020534aa033659e234188b7de667c9a2a3f114d29b35ff1",
+      "assertions_and_subtests": [
+        {
+          "line": 237,
+          "source": "self.assertIsNone(start)"
+        },
+        {
+          "line": 238,
+          "source": "self.assertIsNone(end)"
+        }
+      ],
+      "class_helper_fixture_refs": [],
+      "full_source_sha256": "e7a4493a5233a3071c857e352df2c50ffbd272b047870de131c87a875652be81"
+    },
+    {
+      "old_id": "tests.test_timestamp_utils.TestDateStrToHmsRange.test_invalid_returns_none_pair",
+      "source_line": 240,
+      "action": "合并",
+      "planned_target": "tests.test_timestamp_utils.TestDateStrToHmsRange.test_invalid_date_range_matrix",
+      "preserved_contract": "None、空串、非法日期；两个端点均None",
+      "batch": "TS2b",
+      "current_source": "tests/test_timestamp_utils.py",
+      "current_line": 240,
+      "method_source": "def test_invalid_returns_none_pair(self):\n        start, end = date_str_to_hms_range('bad')\n        self.assertIsNone(start)\n        self.assertIsNone(end)",
+      "method_sha256": "f43374621398d3e6ca29dc95df2fa630de22fb04738399a5ef3fb433baab51e1",
+      "assertions_and_subtests": [
+        {
+          "line": 242,
+          "source": "self.assertIsNone(start)"
+        },
+        {
+          "line": 243,
+          "source": "self.assertIsNone(end)"
+        }
+      ],
+      "class_helper_fixture_refs": [],
+      "full_source_sha256": "e7a4493a5233a3071c857e352df2c50ffbd272b047870de131c87a875652be81"
+    },
+    {
+      "old_id": "tests.test_ui_mode.TestUiModeContextProcessor.test_default_values_no_cookies",
+      "source_line": 65,
+      "action": "拆分保留",
+      "planned_target": "tests.test_ui_mode.TestUiModeContextProcessor.test_theme_matrix",
+      "preserved_contract": "旧混合用例中的theme默认light/dark/非法/空值投影保留；mode部分退出",
+      "batch": "TS3b",
+      "current_source": "tests/test_ui_mode.py",
+      "current_line": 65,
+      "method_source": "def test_default_values_no_cookies(self):\n        \"\"\"Without cookies, defaults to classic/light.\"\"\"\n        resp = self.client.get('/test-ui-mode')\n        self.assertEqual(resp.status_code, 200)\n        self.assertEqual(resp.data.decode(), 'classic|light')",
+      "method_sha256": "085534abb7ab4edba0fb18eef86d2b57668dfc2adabaa515b182c18fe2c9becf",
+      "assertions_and_subtests": [
+        {
+          "line": 68,
+          "source": "self.assertEqual(resp.status_code, 200)"
+        },
+        {
+          "line": 69,
+          "source": "self.assertEqual(resp.data.decode(), 'classic|light')"
+        }
+      ],
+      "class_helper_fixture_refs": [
+        {
+          "name": "setUp",
+          "line": 61,
+          "sha256": "f5f4a03c7f1d14a59629f7df5f6eef83c4a5382f6dc64613d7fb70a00cf49c3c"
+        }
+      ],
+      "full_source_sha256": "108787bcaca02de8d99c039f3e1a9c572c8836cad0c6f810d6dd72dff52b8030"
+    },
+    {
+      "old_id": "tests.test_ui_mode.TestUiModeContextProcessor.test_classic_mode_cookie",
+      "source_line": 71,
+      "action": "条件下线",
+      "planned_target": "RETIRE: obsolete_ui_mode_context_key",
+      "preserved_contract": "退出旧mode输入/返回语义；原隐含theme=light断言投影保留到test_theme_matrix的缺省行，不将整个混合断言判废",
+      "batch": "TS3b",
+      "retained_projection": "tests.test_ui_mode.TestUiModeContextProcessor.test_theme_matrix: default_theme",
+      "current_source": "tests/test_ui_mode.py",
+      "current_line": 71,
+      "method_source": "def test_classic_mode_cookie(self):\n        \"\"\"cp_ui_mode=classic is respected.\"\"\"\n        self.client.set_cookie('cp_ui_mode', 'classic', domain='localhost')\n        resp = self.client.get('/test-ui-mode')\n        self.assertEqual(resp.data.decode(), 'classic|light')",
+      "method_sha256": "d7f854ca660baa817c9bb3de74365bc0029e8a0810567f3a24b03aa617bc9c19",
+      "assertions_and_subtests": [
+        {
+          "line": 75,
+          "source": "self.assertEqual(resp.data.decode(), 'classic|light')"
+        }
+      ],
+      "class_helper_fixture_refs": [
+        {
+          "name": "setUp",
+          "line": 61,
+          "sha256": "f5f4a03c7f1d14a59629f7df5f6eef83c4a5382f6dc64613d7fb70a00cf49c3c"
+        }
+      ],
+      "full_source_sha256": "108787bcaca02de8d99c039f3e1a9c572c8836cad0c6f810d6dd72dff52b8030"
+    },
+    {
+      "old_id": "tests.test_ui_mode.TestUiModeContextProcessor.test_console_mode_cookie",
+      "source_line": 77,
+      "action": "条件下线",
+      "planned_target": "RETIRE: obsolete_ui_mode_context_key",
+      "preserved_contract": "退出旧mode输入/返回语义；原隐含theme=light断言投影保留到test_theme_matrix的缺省行，不将整个混合断言判废",
+      "batch": "TS3b",
+      "retained_projection": "tests.test_ui_mode.TestUiModeContextProcessor.test_theme_matrix: default_theme",
+      "current_source": "tests/test_ui_mode.py",
+      "current_line": 77,
+      "method_source": "def test_console_mode_cookie(self):\n        \"\"\"cp_ui_mode=console is respected.\"\"\"\n        self.client.set_cookie('cp_ui_mode', 'console', domain='localhost')\n        resp = self.client.get('/test-ui-mode')\n        self.assertEqual(resp.data.decode(), 'console|light')",
+      "method_sha256": "64d9ade9b7af0b0d4f3c919ca0519eb40f289dca46747d7510fd980833fd77a5",
+      "assertions_and_subtests": [
+        {
+          "line": 81,
+          "source": "self.assertEqual(resp.data.decode(), 'console|light')"
+        }
+      ],
+      "class_helper_fixture_refs": [
+        {
+          "name": "setUp",
+          "line": 61,
+          "sha256": "f5f4a03c7f1d14a59629f7df5f6eef83c4a5382f6dc64613d7fb70a00cf49c3c"
+        }
+      ],
+      "full_source_sha256": "108787bcaca02de8d99c039f3e1a9c572c8836cad0c6f810d6dd72dff52b8030"
+    },
+    {
+      "old_id": "tests.test_ui_mode.TestUiModeContextProcessor.test_dark_theme_cookie",
+      "source_line": 83,
+      "action": "拆分保留",
+      "planned_target": "tests.test_ui_mode.TestUiModeContextProcessor.test_theme_matrix",
+      "preserved_contract": "旧混合用例中的theme默认light/dark/非法/空值投影保留；mode部分退出",
+      "batch": "TS3b",
+      "current_source": "tests/test_ui_mode.py",
+      "current_line": 83,
+      "method_source": "def test_dark_theme_cookie(self):\n        \"\"\"cp_theme=dark is respected.\"\"\"\n        self.client.set_cookie('cp_theme', 'dark', domain='localhost')\n        resp = self.client.get('/test-ui-mode')\n        self.assertEqual(resp.data.decode(), 'classic|dark')",
+      "method_sha256": "53f5ba4901e1cacdd8ffa4d7856f31742b0e2440015a711f08f03f18269280e2",
+      "assertions_and_subtests": [
+        {
+          "line": 87,
+          "source": "self.assertEqual(resp.data.decode(), 'classic|dark')"
+        }
+      ],
+      "class_helper_fixture_refs": [
+        {
+          "name": "setUp",
+          "line": 61,
+          "sha256": "f5f4a03c7f1d14a59629f7df5f6eef83c4a5382f6dc64613d7fb70a00cf49c3c"
+        }
+      ],
+      "full_source_sha256": "108787bcaca02de8d99c039f3e1a9c572c8836cad0c6f810d6dd72dff52b8030"
+    },
+    {
+      "old_id": "tests.test_ui_mode.TestUiModeContextProcessor.test_console_dark_combo",
+      "source_line": 89,
+      "action": "拆分保留",
+      "planned_target": "tests.test_ui_mode.TestUiModeContextProcessor.test_theme_matrix",
+      "preserved_contract": "旧混合用例中的theme默认light/dark/非法/空值投影保留；mode部分退出",
+      "batch": "TS3b",
+      "current_source": "tests/test_ui_mode.py",
+      "current_line": 89,
+      "method_source": "def test_console_dark_combo(self):\n        \"\"\"Both cookies: console + dark.\"\"\"\n        self.client.set_cookie('cp_ui_mode', 'console', domain='localhost')\n        self.client.set_cookie('cp_theme', 'dark', domain='localhost')\n        resp = self.client.get('/test-ui-mode')\n        self.assertEqual(resp.data.decode(), 'console|dark')",
+      "method_sha256": "7d5dd076fb867e85f53998a188f365cf0d160c399fccced49f0a5cd3087c1353",
+      "assertions_and_subtests": [
+        {
+          "line": 94,
+          "source": "self.assertEqual(resp.data.decode(), 'console|dark')"
+        }
+      ],
+      "class_helper_fixture_refs": [
+        {
+          "name": "setUp",
+          "line": 61,
+          "sha256": "f5f4a03c7f1d14a59629f7df5f6eef83c4a5382f6dc64613d7fb70a00cf49c3c"
+        }
+      ],
+      "full_source_sha256": "108787bcaca02de8d99c039f3e1a9c572c8836cad0c6f810d6dd72dff52b8030"
+    },
+    {
+      "old_id": "tests.test_ui_mode.TestUiModeContextProcessor.test_invalid_ui_mode_falls_back",
+      "source_line": 96,
+      "action": "条件下线",
+      "planned_target": "RETIRE: obsolete_ui_mode_context_key",
+      "preserved_contract": "退出旧mode输入/返回语义；原隐含theme=light断言投影保留到test_theme_matrix的缺省行，不将整个混合断言判废",
+      "batch": "TS3b",
+      "retained_projection": "tests.test_ui_mode.TestUiModeContextProcessor.test_theme_matrix: default_theme",
+      "current_source": "tests/test_ui_mode.py",
+      "current_line": 96,
+      "method_source": "def test_invalid_ui_mode_falls_back(self):\n        \"\"\"Invalid cp_ui_mode falls back to classic.\"\"\"\n        self.client.set_cookie('cp_ui_mode', 'invalid_mode', domain='localhost')\n        resp = self.client.get('/test-ui-mode')\n        self.assertEqual(resp.data.decode(), 'classic|light')",
+      "method_sha256": "75e69688359f0af2d88ba68b98062f0c5006ade39fa735a34dfbe630f74a98ba",
+      "assertions_and_subtests": [
+        {
+          "line": 100,
+          "source": "self.assertEqual(resp.data.decode(), 'classic|light')"
+        }
+      ],
+      "class_helper_fixture_refs": [
+        {
+          "name": "setUp",
+          "line": 61,
+          "sha256": "f5f4a03c7f1d14a59629f7df5f6eef83c4a5382f6dc64613d7fb70a00cf49c3c"
+        }
+      ],
+      "full_source_sha256": "108787bcaca02de8d99c039f3e1a9c572c8836cad0c6f810d6dd72dff52b8030"
+    },
+    {
+      "old_id": "tests.test_ui_mode.TestUiModeContextProcessor.test_invalid_theme_falls_back",
+      "source_line": 102,
+      "action": "拆分保留",
+      "planned_target": "tests.test_ui_mode.TestUiModeContextProcessor.test_theme_matrix",
+      "preserved_contract": "旧混合用例中的theme默认light/dark/非法/空值投影保留；mode部分退出",
+      "batch": "TS3b",
+      "current_source": "tests/test_ui_mode.py",
+      "current_line": 102,
+      "method_source": "def test_invalid_theme_falls_back(self):\n        \"\"\"Invalid cp_theme falls back to light.\"\"\"\n        self.client.set_cookie('cp_theme', 'neon', domain='localhost')\n        resp = self.client.get('/test-ui-mode')\n        self.assertEqual(resp.data.decode(), 'classic|light')",
+      "method_sha256": "a9ab1d36df7580866e4e000d6e82e075b399f1140a7baa6b3682cf13522d0942",
+      "assertions_and_subtests": [
+        {
+          "line": 106,
+          "source": "self.assertEqual(resp.data.decode(), 'classic|light')"
+        }
+      ],
+      "class_helper_fixture_refs": [
+        {
+          "name": "setUp",
+          "line": 61,
+          "sha256": "f5f4a03c7f1d14a59629f7df5f6eef83c4a5382f6dc64613d7fb70a00cf49c3c"
+        }
+      ],
+      "full_source_sha256": "108787bcaca02de8d99c039f3e1a9c572c8836cad0c6f810d6dd72dff52b8030"
+    },
+    {
+      "old_id": "tests.test_ui_mode.TestUiModeContextProcessor.test_empty_string_cookie_falls_back",
+      "source_line": 108,
+      "action": "拆分保留",
+      "planned_target": "tests.test_ui_mode.TestUiModeContextProcessor.test_theme_matrix",
+      "preserved_contract": "旧混合用例中的theme默认light/dark/非法/空值投影保留；mode部分退出",
+      "batch": "TS3b",
+      "current_source": "tests/test_ui_mode.py",
+      "current_line": 108,
+      "method_source": "def test_empty_string_cookie_falls_back(self):\n        \"\"\"Empty string cookies fall back to defaults.\"\"\"\n        self.client.set_cookie('cp_ui_mode', '', domain='localhost')\n        self.client.set_cookie('cp_theme', '', domain='localhost')\n        resp = self.client.get('/test-ui-mode')\n        self.assertEqual(resp.data.decode(), 'classic|light')",
+      "method_sha256": "ea70549832886a8e5f6d5f27ccc10d9c94544917b5f0d33aa8cd2604c6eab79f",
+      "assertions_and_subtests": [
+        {
+          "line": 113,
+          "source": "self.assertEqual(resp.data.decode(), 'classic|light')"
+        }
+      ],
+      "class_helper_fixture_refs": [
+        {
+          "name": "setUp",
+          "line": 61,
+          "sha256": "f5f4a03c7f1d14a59629f7df5f6eef83c4a5382f6dc64613d7fb70a00cf49c3c"
+        }
+      ],
+      "full_source_sha256": "108787bcaca02de8d99c039f3e1a9c572c8836cad0c6f810d6dd72dff52b8030"
+    },
+    {
+      "old_id": "tests.test_ui_mode.TestUiModeContextProcessor.test_sidebar_collapsed_default",
+      "source_line": 115,
+      "action": "合并保留",
+      "planned_target": "tests.test_ui_mode.TestUiModeContextProcessor.test_sidebar_matrix",
+      "preserved_contract": "无Cookie、0、1和非法值/空值；精确布尔值",
+      "batch": "TS3b",
+      "current_source": "tests/test_ui_mode.py",
+      "current_line": 115,
+      "method_source": "def test_sidebar_collapsed_default(self):\n        \"\"\"Without cp_sidebar_collapsed cookie, defaults to False.\"\"\"\n        resp = self.client.get('/test-ui-mode-full')\n        self.assertIn('collapsed:False', resp.data.decode())",
+      "method_sha256": "aa6904ede8f34eb6ca12a76f95560bfb6d3283b933d57a0d30850b6547282f5f",
+      "assertions_and_subtests": [
+        {
+          "line": 118,
+          "source": "self.assertIn('collapsed:False', resp.data.decode())"
+        }
+      ],
+      "class_helper_fixture_refs": [
+        {
+          "name": "setUp",
+          "line": 61,
+          "sha256": "f5f4a03c7f1d14a59629f7df5f6eef83c4a5382f6dc64613d7fb70a00cf49c3c"
+        }
+      ],
+      "full_source_sha256": "108787bcaca02de8d99c039f3e1a9c572c8836cad0c6f810d6dd72dff52b8030"
+    },
+    {
+      "old_id": "tests.test_ui_mode.TestUiModeContextProcessor.test_sidebar_collapsed_true",
+      "source_line": 120,
+      "action": "合并保留",
+      "planned_target": "tests.test_ui_mode.TestUiModeContextProcessor.test_sidebar_matrix",
+      "preserved_contract": "无Cookie、0、1和非法值/空值；精确布尔值",
+      "batch": "TS3b",
+      "current_source": "tests/test_ui_mode.py",
+      "current_line": 120,
+      "method_source": "def test_sidebar_collapsed_true(self):\n        \"\"\"cp_sidebar_collapsed=1 sets sidebar_collapsed to True.\"\"\"\n        self.client.set_cookie('cp_sidebar_collapsed', '1', domain='localhost')\n        resp = self.client.get('/test-ui-mode-full')\n        self.assertIn('collapsed:True', resp.data.decode())",
+      "method_sha256": "78a4eccf27711dc76a631a802e2e79101013f26caeba8abc3716af7b1784e1de",
+      "assertions_and_subtests": [
+        {
+          "line": 124,
+          "source": "self.assertIn('collapsed:True', resp.data.decode())"
+        }
+      ],
+      "class_helper_fixture_refs": [
+        {
+          "name": "setUp",
+          "line": 61,
+          "sha256": "f5f4a03c7f1d14a59629f7df5f6eef83c4a5382f6dc64613d7fb70a00cf49c3c"
+        }
+      ],
+      "full_source_sha256": "108787bcaca02de8d99c039f3e1a9c572c8836cad0c6f810d6dd72dff52b8030"
+    },
+    {
+      "old_id": "tests.test_ui_mode.TestUiModeContextProcessor.test_sidebar_collapsed_zero",
+      "source_line": 126,
+      "action": "合并保留",
+      "planned_target": "tests.test_ui_mode.TestUiModeContextProcessor.test_sidebar_matrix",
+      "preserved_contract": "无Cookie、0、1和非法值/空值；精确布尔值",
+      "batch": "TS3b",
+      "current_source": "tests/test_ui_mode.py",
+      "current_line": 126,
+      "method_source": "def test_sidebar_collapsed_zero(self):\n        \"\"\"cp_sidebar_collapsed=0 sets sidebar_collapsed to False.\"\"\"\n        self.client.set_cookie('cp_sidebar_collapsed', '0', domain='localhost')\n        resp = self.client.get('/test-ui-mode-full')\n        self.assertIn('collapsed:False', resp.data.decode())",
+      "method_sha256": "842330268aefa302e52ec05e6c9c3750d343152c5dd7aa05d638a775f4c430de",
+      "assertions_and_subtests": [
+        {
+          "line": 130,
+          "source": "self.assertIn('collapsed:False', resp.data.decode())"
+        }
+      ],
+      "class_helper_fixture_refs": [
+        {
+          "name": "setUp",
+          "line": 61,
+          "sha256": "f5f4a03c7f1d14a59629f7df5f6eef83c4a5382f6dc64613d7fb70a00cf49c3c"
+        }
+      ],
+      "full_source_sha256": "108787bcaca02de8d99c039f3e1a9c572c8836cad0c6f810d6dd72dff52b8030"
+    },
+    {
+      "old_id": "tests.test_ui_test_contract.TestUiResidueGuard.test_mode_cookie_exception_is_bound_to_module_class_and_existing_method",
+      "source_line": 148,
+      "action": "替换并收紧",
+      "planned_target": "tests.test_ui_test_contract.TestUiResidueGuard.test_obsolete_mode_cookie_has_no_module_exception",
+      "preserved_contract": "取消特定模块/类/方法旧mode豁免；所有模块负控均拒绝；协议/theme/sidebar允许及语法错误负控继续保留",
+      "batch": "TS3b",
+      "current_source": "tests/test_ui_test_contract.py",
+      "current_line": 148,
+      "method_source": "def test_mode_cookie_exception_is_bound_to_module_class_and_existing_method(self):\n        source = \"\"\"class TestUiModeContextProcessor:\n    def test_classic_mode_cookie(self):\n        c.set_cookie('cp_ui_mode', 'classic')\n\"\"\"\n        self.assertEqual(find_ui_residue(source, 'tests/test_ui_mode.py'), [])\n        self.assertTrue(find_ui_residue(source, 'tests/probe.py'))\n        self.assertTrue(find_ui_residue(source.replace('test_classic_mode_cookie', 'new_case'),\n                                        'tests/test_ui_mode.py'))\n        self.assertTrue(find_ui_residue(source.replace('TestUiModeContextProcessor', 'OtherClass'),\n                                        'tests/test_ui_mode.py'))\n        self.assertTrue(find_ui_residue(source.replace('cp_ui_mode', 'cp_ui_version'),\n                                        'tests/test_ui_mode.py'))",
+      "method_sha256": "d7dba8694c89a5af587ae8f99d4d61d251b235b0aef07e949deb42a665807f4b",
+      "assertions_and_subtests": [
+        {
+          "line": 153,
+          "source": "self.assertEqual(find_ui_residue(source, 'tests/test_ui_mode.py'), [])"
+        },
+        {
+          "line": 154,
+          "source": "self.assertTrue(find_ui_residue(source, 'tests/probe.py'))"
+        },
+        {
+          "line": 155,
+          "source": "self.assertTrue(find_ui_residue(source.replace('test_classic_mode_cookie', 'new_case'),\n                                        'tests/test_ui_mode.py'))"
+        },
+        {
+          "line": 157,
+          "source": "self.assertTrue(find_ui_residue(source.replace('TestUiModeContextProcessor', 'OtherClass'),\n                                        'tests/test_ui_mode.py'))"
+        },
+        {
+          "line": 159,
+          "source": "self.assertTrue(find_ui_residue(source.replace('cp_ui_mode', 'cp_ui_version'),\n                                        'tests/test_ui_mode.py'))"
+        }
+      ],
+      "class_helper_fixture_refs": [],
+      "full_source_sha256": "04c4d1fdb92d52c955acb596e470beca52ee555503f17cb916b9cbbc1940bfe1"
+    }
+  ],
+  "strict_behavior_selectors": [
+    "tests.test_run_test_gates.TestVisualGateComparison",
+    "tests.test_test_governance_validators.TestVisualImageContract",
+    "tests.test_run_test_gates.TestRequiredGateResults.test_real_production_js_mutation_makes_command_fail",
+    "tests.test_form_name_guard.TestVueSelectorsMatchGuardList.test_vue_selectors_covered",
+    "tests.test_release_publish_workflow.ReleasePublishExecutionTest"
+  ],
+  "strict_behavior_methods": [
+    "tests.test_form_name_guard.TestVueSelectorsMatchGuardList.test_vue_selectors_covered",
+    "tests.test_release_publish_workflow.ReleasePublishExecutionTest.test_new_release_draft_then_publish",
+    "tests.test_release_publish_workflow.ReleasePublishExecutionTest.test_published_requires_dispatch_and_explicit_repair",
+    "tests.test_release_publish_workflow.ReleasePublishExecutionTest.test_repair_only_missing_and_repeat_is_noop",
+    "tests.test_release_publish_workflow.ReleasePublishExecutionTest.test_one_matching_asset_is_preserved",
+    "tests.test_release_publish_workflow.ReleasePublishExecutionTest.test_conflict_rejects_before_any_upload",
+    "tests.test_release_publish_workflow.ReleasePublishExecutionTest.test_fail_closed_preflight",
+    "tests.test_release_publish_workflow.ReleasePublishExecutionTest.test_missing_repository_context_fails_before_writes",
+    "tests.test_release_publish_workflow.ReleasePublishExecutionTest.test_immutable_rejects",
+    "tests.test_release_publish_workflow.ReleasePublishExecutionTest.test_wrong_report_rejects",
+    "tests.test_release_publish_workflow.ReleasePublishExecutionTest.test_annotated_tag_is_resolved_to_commit",
+    "tests.test_release_publish_workflow.ReleasePublishExecutionTest.test_remote_corruption_does_not_publish",
+    "tests.test_release_publish_workflow.ReleasePublishExecutionTest.test_tag_drift_at_write_boundary_rejects",
+    "tests.test_release_publish_workflow.ReleasePublishExecutionTest.test_existing_draft_refreshes_and_publishes",
+    "tests.test_run_test_gates.TestRequiredGateResults.test_real_production_js_mutation_makes_command_fail",
+    "tests.test_run_test_gates.TestVisualGateComparison.test_positive_then_pixel_regression_fails_without_mutating_baseline",
+    "tests.test_test_governance_validators.TestVisualImageContract.test_added_bottom_area_must_not_be_cropped_away",
+    "tests.test_test_governance_validators.TestVisualImageContract.test_equal_and_different_pixels_remain_observable"
+  ],
+  "strict_doc_selector": "tests.test_doc_debt_reconciliation",
+  "side_effect_boundaries": {
+    "TS1": "role fixture and rendered route chain; memory SQLite only; weak allowed status assertions frozen, not yet strengthened",
+    "TS2a": "alert true/false and badge status/text/tone/unknown input union; SQL/exception classes retained",
+    "TS2b": "14 source methods preserve literals and their int/string/None types; all other time methods unchanged",
+    "TS2c": "production fallback via absent dependency; complete _run_noop/_exercise and literal programs frozen; two independent child mutations retained",
+    "TS3a": "conditional retirement requires consumers proof at batch entry; no retirement claim in TS0",
+    "TS3b": "theme/sidebar projections and exact context keys frozen including embedded default light assertions; no legacy exemption removed yet",
+    "TS4": "observe existing 18 behavior methods and doc20 with native unittest; no --tests implementation, schema or default skip changes",
+    "TS5": "existing scanner/test outputs only; no shared-rule implementation or CI step removal"
+  }
+}

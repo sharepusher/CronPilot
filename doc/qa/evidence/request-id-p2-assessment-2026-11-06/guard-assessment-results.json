@@ -1,0 +1,95 @@
+{
+  "scope": "Assessment only; no app, original verifier, baseline, plan or tests changed. No DB, scheduler or network.",
+  "current_normal": {
+    "exit_code": 1,
+    "stdout": [],
+    "failure_tail": [
+      "    assert not subprocess.check_output(['git','diff','--','app/'],cwd=ROOT), 'B0 must not implement application changes'",
+      "AssertionError: B0 must not implement application changes"
+    ]
+  },
+  "current_optimized": {
+    "exit_code": 0,
+    "stdout": [
+      "PASS: immutable app/config source baseline; 72 route owners; 176 classified candidates / 26 dispatches; 94 isolated HTTP observations / 4 roles; no scheduler/outbound/non-memory test DB"
+    ],
+    "failure_tail": []
+  },
+  "frozen_head_source_count": 133,
+  "frozen_source_all_hashes_match": true,
+  "frozen_positive": {
+    "exit_code": 0,
+    "stdout": [
+      "PASS: immutable app/config source baseline; 72 route owners; 176 classified candidates / 26 dispatches; 94 isolated HTTP observations / 4 roles; no scheduler/outbound/non-memory test DB"
+    ],
+    "failure_tail": []
+  },
+  "frozen_negative": {
+    "exit_code": 0,
+    "stdout": [
+      "PASS: rejected missing caller record",
+      "PASS: rejected missing batch owner",
+      "PASS: rejected changed source hash",
+      "PASS: 3 negative guard cases; no file mutation"
+    ],
+    "failure_tail": []
+  },
+  "frozen_noop_control": {
+    "exit_code": 1,
+    "stdout": [
+      "PASS: rejected missing caller record",
+      "PASS: rejected missing batch owner",
+      "PASS: rejected changed source hash",
+      "PASS: 3 negative guard cases; no file mutation"
+    ],
+    "failure_tail": [
+      "    raise AssertionError('guard accepted '+name)",
+      "AssertionError: guard accepted NO-OP CONTROL"
+    ]
+  },
+  "drifted_positive": {
+    "exit_code": 1,
+    "stdout": [],
+    "failure_tail": [
+      "    assert not subprocess.check_output(['git','diff','--','app/'],cwd=ROOT), 'B0 must not implement application changes'",
+      "AssertionError: B0 must not implement application changes"
+    ]
+  },
+  "drifted_noop_control": {
+    "exit_code": 0,
+    "stdout": [
+      "PASS: rejected missing caller record",
+      "PASS: rejected missing batch owner",
+      "PASS: rejected changed source hash",
+      "PASS: 3 negative guard cases; no file mutation",
+      "PASS: rejected NO-OP CONTROL"
+    ],
+    "failure_tail": []
+  },
+  "protected_inputs_unchanged": true,
+  "protected_sha256": {
+    "doc/qa/evidence/request-id-b0-2026-11-05/inspect_environment.py": "d7d3c878add6a2c896a5dc8a00ab19e6ce01ea834431460de0a904ad33ea50b8",
+    "doc/qa/evidence/request-id-b0-2026-11-05/route-batch-map.json": "bec7d953e7621550cdef91dd1d687b0132ccd28be15e9f620170738341c08d60",
+    "doc/qa/evidence/request-id-b0-2026-11-05/live-public-headers.json": "748f9175c7cda18834d61fefcc9c71ef62d5438c643d129791b10936cd322f6e",
+    "doc/qa/evidence/request-id-b0-2026-11-05/browser-candidates.json": "cdd4ce1681a6f47cea1d5b75893025221aa67428013ce615e8c3b1319f76a574",
+    "doc/qa/evidence/request-id-b0-2026-11-05/http-baseline.json": "7a12b78fb014c92f2bbdc90ad9879d83a3d30556584af4e14848a38e0c3cc595",
+    "doc/qa/evidence/request-id-b0-2026-11-05/server-boundaries.json": "62637c9755448caf2969b0d96758a204903272460336ad322cd72733a2a868e2",
+    "doc/qa/evidence/request-id-b0-2026-11-05/tracked-working-tree.patch": "adab06d690a848b10caf91c9f9aed43dd9c96a8d6b86c1f7316a12407d8e4a7e",
+    "doc/qa/evidence/request-id-b0-2026-11-05/build_caller_contracts.py": "0106148ca32f2d09c234c724cc65603d59ae5d0d4e86ddbf8fbf0b117d78c565",
+    "doc/qa/evidence/request-id-b0-2026-11-05/probe_http_baseline.py": "3b2b89dcd2cb26ce01076278a27f6ba59343d0e44f8c5892f111172951b461dc",
+    "doc/qa/evidence/request-id-b0-2026-11-05/environment-targets.json": "7e9a2f763e25fc1c4743c9d6090b165419afcaf367ce22d94f1c88ae51b18b0b",
+    "doc/qa/evidence/request-id-b0-2026-11-05/collect_inventory.py": "1f91fb19beeff4c8989854ef96fe9d775e9457b3072a6950ee9a87d7e666c7ce",
+    "doc/qa/evidence/request-id-b0-2026-11-05/verify_negative_cases.py": "b0fb6892673a5356ba0f7128fd89714cd07eed34f0b62e3978b6e650a28798ae",
+    "doc/qa/evidence/request-id-b0-2026-11-05/worktree-baseline.json": "4c0a4816ca1073e438f6d31468e58b1c02a467ef17f36c26d77e557f5b7d0614",
+    "doc/qa/evidence/request-id-b0-2026-11-05/runtime-routes.json": "024a1eea51c8ba7b7ca62c3e759f9edc52278e4fbd5a1510b57ea4a51363acbd",
+    "doc/qa/evidence/request-id-b0-2026-11-05/caller-contracts.json": "f5820348128868a10820bc3b68ce3e87124943f90240eff6485c34f6424d9f60",
+    "doc/qa/evidence/request-id-b0-2026-11-05/verify_baseline.py": "bec615a3ded9a08acdcf722e446bff65e55ca22f11e8bd7d67d47dec9aee4cb9",
+    "doc/qa/evidence/request-id-b0-2026-11-05/logging-inventory.json": "80d569b73077ec2392d9978bb47e07e8af101d6363d748e378cc83dc4a56f31b",
+    "app/request_tracking.py": "7c8235bfa624c371478a394cb89c7ab3aa0609079e6562ae0aadcbbfed20f865",
+    "app/logging_config.py": "9ffe240a4c1345ee6bf32a9ae8c1409950edc0c828739e707ef11d1680522845",
+    "app/__init__.py": "3a019b3593ce1aa18148b9354f56863432435e5252888c0be04fefd6a5803a29",
+    "tests/test_request_tracking.py": "f3ec6a3ed5b56fb44c34b38af2c374cd8060ff9070bc60fd0bc2f4e0c9d4f97a",
+    "tests/test_request_tracking_integration.py": "2674b63e7c992b4e12c987d6442df554fb6b2b479614bbb01663156e83294953",
+    "tests/test_request_tracking_final_response.py": "a09d5faa78f9548a1c7a7ba1dcaf19aa11eec8db9ebe38c599e2af8b72a94a76"
+  }
+}

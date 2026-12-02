@@ -174,10 +174,12 @@ function cpRunNow(taskId) {
     confirmText: '执行',
   }).then(function(ok) {
     if (!ok) return;
+    var ctx = window.CpTrace ? CpTrace.begin() : null;
     var btns = document.querySelectorAll('.td-header button');
     btns.forEach(function(b) { b.disabled = true; });
     var xhr = new XMLHttpRequest();
     xhr.open('POST', '/cron_run_now?id=' + taskId);
+    if (ctx) xhr.setRequestHeader('X-Request-Id', ctx.id);
     xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
     xhr.setRequestHeader('X-CSRFToken', document.querySelector('meta[name=csrf-token]') ?
       document.querySelector('meta[name=csrf-token]').content : '');
@@ -187,7 +189,7 @@ function cpRunNow(taskId) {
         if (r.errcode === 0) {
           CpToast.success(r.errmsg || '执行完成');
           if (r.url) {
-            setTimeout(function() { location.href = r.url; }, 1000);
+            setTimeout(function() { location.href = ctx ? CpTrace.url(r.url, ctx) : r.url; }, 1000);
           }
         } else {
           CpToast.error(r.errmsg || '执行失败');

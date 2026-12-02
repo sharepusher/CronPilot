@@ -1,0 +1,2010 @@
+{
+  "scope": "Regex candidates in all repository HTML/first-party JS; jquery.js vendor excluded. Declarations and dispatch sites overlap, so counts are NOT independent operations. JS computed URLs are manually mapped in caller-contracts.json. Not runtime/browser coverage.",
+  "file_count_scanned": 47,
+  "count": 176,
+  "by_kind": {
+    "jquery_request": 12,
+    "navigation": 17,
+    "native_submit": 7,
+    "anchor_declaration": 112,
+    "form_declaration": 21,
+    "fetch": 6,
+    "xhr_create": 1
+  },
+  "rows": [
+    {
+      "id": "app/static/js/common-redesign.js:62:jquery_request",
+      "source": "app/static/js/common-redesign.js",
+      "line": 62,
+      "kind": "jquery_request",
+      "source_excerpt": "$.ajax({",
+      "template_endpoints": [],
+      "batch": "B3",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/static/js/common-redesign.js:130:navigation",
+      "source": "app/static/js/common-redesign.js",
+      "line": 130,
+      "kind": "navigation",
+      "source_excerpt": "window.location.href = data.url;",
+      "template_endpoints": [],
+      "batch": "B3",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/static/js/common-redesign.js:132:navigation",
+      "source": "app/static/js/common-redesign.js",
+      "line": 132,
+      "kind": "navigation",
+      "source_excerpt": "setTimeout(function() { window.location.href = data.url; }, 800);",
+      "template_endpoints": [],
+      "batch": "B3",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/static/js/common-redesign.js:135:navigation",
+      "source": "app/static/js/common-redesign.js",
+      "line": 135,
+      "kind": "navigation",
+      "source_excerpt": "loc.href = loc.pathname + loc.search;",
+      "template_endpoints": [],
+      "batch": "B3",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/static/js/cron-edit-noop.js:52:navigation",
+      "source": "app/static/js/cron-edit-noop.js",
+      "line": 52,
+      "kind": "navigation",
+      "source_excerpt": "onConfirm: function() { window.location.assign($form.attr('action')); }});",
+      "template_endpoints": [],
+      "batch": "B4a",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/static/js/cron-status.js:20:jquery_request",
+      "source": "app/static/js/cron-status.js",
+      "line": 20,
+      "kind": "jquery_request",
+      "source_excerpt": "$.get('/cron_status_check', {id: id}).done(function (r) {",
+      "template_endpoints": [],
+      "batch": "B5b",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/static/js/cron-status.js:38:jquery_request",
+      "source": "app/static/js/cron-status.js",
+      "line": 38,
+      "kind": "jquery_request",
+      "source_excerpt": "$.post(token ? '/cron_status_apply' : '/update_status', data).done(function (r) {",
+      "template_endpoints": [],
+      "batch": "B5b",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/static/js/cron-status.js:51:jquery_request",
+      "source": "app/static/js/cron-status.js",
+      "line": 51,
+      "kind": "jquery_request",
+      "source_excerpt": "$.get('/cron_status_check', {id: id}).done(function (r) {",
+      "template_endpoints": [],
+      "batch": "B5b",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/static/js/cron-status.js:39:navigation",
+      "source": "app/static/js/cron-status.js",
+      "line": 39,
+      "kind": "navigation",
+      "source_excerpt": "if (r.errcode === 0) { done(); CpToast.success(r.errmsg); setTimeout(function () { location.reload(); }, 600); }",
+      "template_endpoints": [],
+      "batch": "B5b",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/static/js/redesign-shell.js:211:native_submit",
+      "source": "app/static/js/redesign-shell.js",
+      "line": 211,
+      "kind": "native_submit",
+      "source_excerpt": "if (form) form.submit();",
+      "template_endpoints": [],
+      "batch": "B4b",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/static/js/redesign-shell.js:183:navigation",
+      "source": "app/static/js/redesign-shell.js",
+      "line": 183,
+      "kind": "navigation",
+      "source_excerpt": "window.location.href = items[activeIdx].getAttribute('href');",
+      "template_endpoints": [],
+      "batch": "B4b",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/static/js/redesign-shell.js:102:anchor_declaration",
+      "source": "app/static/js/redesign-shell.js",
+      "line": 102,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"cp-cmd-item' + (i === 0 ? ' active' : '') + '\" href=\"' + items[i].href + '\">",
+      "template_endpoints": [],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/_audit_logs_pagination.html:5:anchor_declaration",
+      "source": "app/templates/redesign/_audit_logs_pagination.html",
+      "line": 5,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"c-pg-btn\" href=\"{{ url_for('rbac.audit_logs', page=page_data.page - 1, username=search.username or '', chip=chip or '') }}\">",
+      "template_endpoints": [
+        "rbac.audit_logs"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/_audit_logs_pagination.html:11:anchor_declaration",
+      "source": "app/templates/redesign/_audit_logs_pagination.html",
+      "line": 11,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"c-pg-btn{{ ' active' if p == page_data.page }}\" href=\"{{ url_for('rbac.audit_logs', page=p, username=search.username or '', chip=chip or '') }}\">",
+      "template_endpoints": [
+        "rbac.audit_logs"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/_audit_logs_pagination.html:17:anchor_declaration",
+      "source": "app/templates/redesign/_audit_logs_pagination.html",
+      "line": 17,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"c-pg-btn\" href=\"{{ url_for('rbac.audit_logs', page=page_data.page + 1, username=search.username or '', chip=chip or '') }}\">",
+      "template_endpoints": [
+        "rbac.audit_logs"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/_dashboard_pagination.html:6:anchor_declaration",
+      "source": "app/templates/redesign/_dashboard_pagination.html",
+      "line": 6,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"hf-pg-btn\" href=\"{{ url_for('main.cron_list', page=page_data.prev_num, **keyword) }}\">",
+      "template_endpoints": [
+        "main.cron_list"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/_dashboard_pagination.html:12:anchor_declaration",
+      "source": "app/templates/redesign/_dashboard_pagination.html",
+      "line": 12,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"hf-pg-btn{{ ' active' if p == page_data.page }}\" href=\"{{ url_for('main.cron_list', page=p, **keyword) }}\">",
+      "template_endpoints": [
+        "main.cron_list"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/_dashboard_pagination.html:18:anchor_declaration",
+      "source": "app/templates/redesign/_dashboard_pagination.html",
+      "line": 18,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"hf-pg-btn\" href=\"{{ url_for('main.cron_list', page=page_data.next_num, **keyword) }}\">",
+      "template_endpoints": [
+        "main.cron_list"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/_dashboard_rows.html:8:anchor_declaration",
+      "source": "app/templates/redesign/_dashboard_rows.html",
+      "line": 8,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('main.task_detail_v2', id=item.id) }}\" class=\"tc-name{% if h and h.health_status == 'failing' %} failing{% endif %}\" data-tooltip=\"{{ item.task_name }}\">",
+      "template_endpoints": [
+        "main.task_detail_v2"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/_dashboard_rows.html:84:anchor_declaration",
+      "source": "app/templates/redesign/_dashboard_rows.html",
+      "line": 84,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"act-btn\" href=\"{{ url_for('main.job_log_list', id=item.id) }}\" data-tooltip=\"执行记录\" aria-label=\"执行记录\">",
+      "template_endpoints": [
+        "main.job_log_list"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/_dashboard_rows.html:108:anchor_declaration",
+      "source": "app/templates/redesign/_dashboard_rows.html",
+      "line": 108,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a onclick=\"cpToggleStatus({{ item.id }}, 0, this)\">",
+      "template_endpoints": [],
+      "batch": "EXEMPT-local",
+      "classification": "local_or_placeholder_no_HTTP"
+    },
+    {
+      "id": "app/templates/redesign/_dashboard_rows.html:110:anchor_declaration",
+      "source": "app/templates/redesign/_dashboard_rows.html",
+      "line": 110,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a onclick=\"cpToggleStatus({{ item.id }}, 1, this)\">",
+      "template_endpoints": [],
+      "batch": "EXEMPT-local",
+      "classification": "local_or_placeholder_no_HTTP"
+    },
+    {
+      "id": "app/templates/redesign/_dashboard_rows.html:112:anchor_declaration",
+      "source": "app/templates/redesign/_dashboard_rows.html",
+      "line": 112,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('main.cron_edit', id=item.id) }}\">",
+      "template_endpoints": [
+        "main.cron_edit"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/_dashboard_rows.html:114:anchor_declaration",
+      "source": "app/templates/redesign/_dashboard_rows.html",
+      "line": 114,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"c-danger\" onclick=\"cpRetire({{ item.id }}, this)\">",
+      "template_endpoints": [],
+      "batch": "EXEMPT-local",
+      "classification": "local_or_placeholder_no_HTTP"
+    },
+    {
+      "id": "app/templates/redesign/_exec_logs_pagination.html:12:anchor_declaration",
+      "source": "app/templates/redesign/_exec_logs_pagination.html",
+      "line": 12,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"el-pg-btn\" href=\"?page={{ page_data.prev_num }}&outcome={{ outcome }}{% if keywords.get('task_name') %}&task_name={{ keywords.task_name }}{% endif %}{% if keywords.get('content') %}&content={{ keywords.content }}{% endif %}{% if keywords.get('start_time') %}&start_time={{ keywords.start_time }}{% endif %}{% if keywords.get('end_time') %}&end_time={{ keywords.end_time }}{% endif %}{% if keywords.get('group_id') %}&group_id={{ keywords.group_id }}{% endif %}{% if keywords.get('id') %}&id={{ keywords.id }}{% endif %}\">",
+      "template_endpoints": [],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/_exec_logs_pagination.html:18:anchor_declaration",
+      "source": "app/templates/redesign/_exec_logs_pagination.html",
+      "line": 18,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"el-pg-btn{{ ' active' if p == page_data.page }}\" href=\"?page={{ p }}&outcome={{ outcome }}{% if keywords.get('task_name') %}&task_name={{ keywords.task_name }}{% endif %}{% if keywords.get('content') %}&content={{ keywords.content }}{% endif %}{% if keywords.get('start_time') %}&start_time={{ keywords.start_time }}{% endif %}{% if keywords.get('end_time') %}&end_time={{ keywords.end_time }}{% endif %}{% if keywords.get('group_id') %}&group_id={{ keywords.group_id }}{% endif %}{% if keywords.get('id') %}&id={{ keywords.id }}{% endif %}\">",
+      "template_endpoints": [],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/_exec_logs_pagination.html:24:anchor_declaration",
+      "source": "app/templates/redesign/_exec_logs_pagination.html",
+      "line": 24,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"el-pg-btn\" href=\"?page={{ page_data.next_num }}&outcome={{ outcome }}{% if keywords.get('task_name') %}&task_name={{ keywords.task_name }}{% endif %}{% if keywords.get('content') %}&content={{ keywords.content }}{% endif %}{% if keywords.get('start_time') %}&start_time={{ keywords.start_time }}{% endif %}{% if keywords.get('end_time') %}&end_time={{ keywords.end_time }}{% endif %}{% if keywords.get('group_id') %}&group_id={{ keywords.group_id }}{% endif %}{% if keywords.get('id') %}&id={{ keywords.id }}{% endif %}\">",
+      "template_endpoints": [],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/_exec_logs_rows.html:17:anchor_declaration",
+      "source": "app/templates/redesign/_exec_logs_rows.html",
+      "line": 17,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"el-task-name\" href=\"{{ url_for('main.task_detail_v2', id=task.id) if task else '#' }}\">",
+      "template_endpoints": [
+        "main.task_detail_v2"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/_exec_logs_rows.html:53:anchor_declaration",
+      "source": "app/templates/redesign/_exec_logs_rows.html",
+      "line": 53,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"el-btn el-btn-line el-btn-xs\" href=\"{{ url_for('main.job_log_detail', id=log.id) }}\">",
+      "template_endpoints": [
+        "main.job_log_detail"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/_oplog_pagination.html:5:anchor_declaration",
+      "source": "app/templates/redesign/_oplog_pagination.html",
+      "line": 5,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"c-pg-btn\" href=\"{{ url_for('main.operation_log_list', page=page_data.page - 1, keyword=search_keyword or '', action=keywords.get('action') or '') }}\">",
+      "template_endpoints": [
+        "main.operation_log_list"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/_oplog_pagination.html:11:anchor_declaration",
+      "source": "app/templates/redesign/_oplog_pagination.html",
+      "line": 11,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"c-pg-btn{{ ' active' if p == page_data.page }}\" href=\"{{ url_for('main.operation_log_list', page=p, keyword=search_keyword or '', action=keywords.get('action') or '') }}\">",
+      "template_endpoints": [
+        "main.operation_log_list"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/_oplog_pagination.html:17:anchor_declaration",
+      "source": "app/templates/redesign/_oplog_pagination.html",
+      "line": 17,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"c-pg-btn\" href=\"{{ url_for('main.operation_log_list', page=page_data.page + 1, keyword=search_keyword or '', action=keywords.get('action') or '') }}\">",
+      "template_endpoints": [
+        "main.operation_log_list"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/_sidebar.html:11:anchor_declaration",
+      "source": "app/templates/redesign/_sidebar.html",
+      "line": 11,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('main.cron_list') }}\" class=\"cp-sidebar-brand\">",
+      "template_endpoints": [
+        "main.cron_list"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/_sidebar.html:23:anchor_declaration",
+      "source": "app/templates/redesign/_sidebar.html",
+      "line": 23,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('main.cron_list') }}\" class=\"cp-nav-item{% if active_nav == 'dashboard' %} active{% endif %}\" title=\"任务中心\">",
+      "template_endpoints": [
+        "main.cron_list"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/_sidebar.html:29:anchor_declaration",
+      "source": "app/templates/redesign/_sidebar.html",
+      "line": 29,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('main.job_log_all_list') }}\" class=\"cp-nav-item{% if active_nav == 'logs' %} active{% endif %}\" title=\"执行记录\">",
+      "template_endpoints": [
+        "main.job_log_all_list"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/_sidebar.html:40:anchor_declaration",
+      "source": "app/templates/redesign/_sidebar.html",
+      "line": 40,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('rbac.groups_list') }}\" class=\"cp-nav-item{% if active_nav == 'groups' %} active{% endif %}\" title=\"业务组\">",
+      "template_endpoints": [
+        "rbac.groups_list"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/_sidebar.html:44:anchor_declaration",
+      "source": "app/templates/redesign/_sidebar.html",
+      "line": 44,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('rbac.tag_manage') }}\" class=\"cp-nav-item{% if active_nav == 'tags' %} active{% endif %}\" title=\"标签\">",
+      "template_endpoints": [
+        "rbac.tag_manage"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/_sidebar.html:56:anchor_declaration",
+      "source": "app/templates/redesign/_sidebar.html",
+      "line": 56,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('rbac.users_list') }}\" class=\"cp-nav-item{% if active_nav == 'users' %} active{% endif %}\" title=\"用户管理\">",
+      "template_endpoints": [
+        "rbac.users_list"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/_sidebar.html:60:anchor_declaration",
+      "source": "app/templates/redesign/_sidebar.html",
+      "line": 60,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('rbac.registration_review') }}\" class=\"cp-nav-item{% if active_nav == 'reg-review' %} active{% endif %}\" title=\"注册审批\">",
+      "template_endpoints": [
+        "rbac.registration_review"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/_sidebar.html:67:anchor_declaration",
+      "source": "app/templates/redesign/_sidebar.html",
+      "line": 67,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('rbac.audit_logs') }}\" class=\"cp-nav-item{% if active_nav == 'audit' %} active{% endif %}\" title=\"访问审计\">",
+      "template_endpoints": [
+        "rbac.audit_logs"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/_sidebar.html:73:anchor_declaration",
+      "source": "app/templates/redesign/_sidebar.html",
+      "line": 73,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('main.operation_log_list') }}\" class=\"cp-nav-item{% if active_nav == 'optlog' %} active{% endif %}\" title=\"变更记录\">",
+      "template_endpoints": [
+        "main.operation_log_list"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/_sidebar.html:84:anchor_declaration",
+      "source": "app/templates/redesign/_sidebar.html",
+      "line": 84,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('rbac.edit_profile') }}\" class=\"cp-nav-item{% if active_nav == 'profile' %} active{% endif %}\" title=\"个人资料\">",
+      "template_endpoints": [
+        "rbac.edit_profile"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/_sidebar.html:88:anchor_declaration",
+      "source": "app/templates/redesign/_sidebar.html",
+      "line": 88,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('rbac.change_password') }}\" class=\"cp-nav-item{% if active_nav == 'password' %} active{% endif %}\" title=\"修改密码\">",
+      "template_endpoints": [
+        "rbac.change_password"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/_sidebar.html:92:anchor_declaration",
+      "source": "app/templates/redesign/_sidebar.html",
+      "line": 92,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('rbac.api_token_page') }}\" class=\"cp-nav-item{% if active_nav == 'api-token' %} active{% endif %}\" title=\"API Token\">",
+      "template_endpoints": [
+        "rbac.api_token_page"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/_sidebar.html:102:anchor_declaration",
+      "source": "app/templates/redesign/_sidebar.html",
+      "line": 102,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('main.api_doc') }}\" class=\"cp-nav-item{% if active_nav == 'apidoc' %} active{% endif %}\" title=\"API 文档\">",
+      "template_endpoints": [
+        "main.api_doc"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/_topbar.html:65:form_declaration",
+      "source": "app/templates/redesign/_topbar.html",
+      "line": 65,
+      "kind": "form_declaration",
+      "source_excerpt": "<form id=\"cp-logout-form\" action=\"{{ url_for('rbac.logout') }}\" method=\"POST\" style=\"display:none\">",
+      "template_endpoints": [
+        "rbac.logout"
+      ],
+      "batch": "B4b",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/_topbar.html:52:anchor_declaration",
+      "source": "app/templates/redesign/_topbar.html",
+      "line": 52,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('rbac.change_password') }}\" class=\"cp-user-dropdown-item\">",
+      "template_endpoints": [
+        "rbac.change_password"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/_topbar.html:56:anchor_declaration",
+      "source": "app/templates/redesign/_topbar.html",
+      "line": 56,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('rbac.api_token_page') }}\" class=\"cp-user-dropdown-item\">",
+      "template_endpoints": [
+        "rbac.api_token_page"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/_topbar.html:61:anchor_declaration",
+      "source": "app/templates/redesign/_topbar.html",
+      "line": 61,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"#\" class=\"cp-user-dropdown-item danger\" id=\"cp-logout-btn\">",
+      "template_endpoints": [],
+      "batch": "EXEMPT-local",
+      "classification": "asset_or_local_link"
+    },
+    {
+      "id": "app/templates/redesign/_users_pagination.html:5:anchor_declaration",
+      "source": "app/templates/redesign/_users_pagination.html",
+      "line": 5,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"c-pg-btn\" href=\"{{ url_for('rbac.users_list', page=page_data.page - 1, username=search_username or '', chip=chip or '') }}\">",
+      "template_endpoints": [
+        "rbac.users_list"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/_users_pagination.html:11:anchor_declaration",
+      "source": "app/templates/redesign/_users_pagination.html",
+      "line": 11,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"c-pg-btn{{ ' active' if p == page_data.page }}\" href=\"{{ url_for('rbac.users_list', page=p, username=search_username or '', chip=chip or '') }}\">",
+      "template_endpoints": [
+        "rbac.users_list"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/_users_pagination.html:17:anchor_declaration",
+      "source": "app/templates/redesign/_users_pagination.html",
+      "line": 17,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"c-pg-btn\" href=\"{{ url_for('rbac.users_list', page=page_data.page + 1, username=search_username or '', chip=chip or '') }}\">",
+      "template_endpoints": [
+        "rbac.users_list"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/_users_rows.html:46:anchor_declaration",
+      "source": "app/templates/redesign/_users_rows.html",
+      "line": 46,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"um-icon-btn\" href=\"{{ url_for('rbac.change_password') }}\" data-tooltip=\"修改密码\">",
+      "template_endpoints": [
+        "rbac.change_password"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/_users_rows.html:53:anchor_declaration",
+      "source": "app/templates/redesign/_users_rows.html",
+      "line": 53,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"um-icon-btn\" href=\"{{ url_for('rbac.users_view') }}?id={{ item.id }}\" data-tooltip=\"查看详情\">",
+      "template_endpoints": [
+        "rbac.users_view"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/_users_rows.html:56:anchor_declaration",
+      "source": "app/templates/redesign/_users_rows.html",
+      "line": 56,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"um-icon-btn um-confirm-action\"\n         href=\"{{ url_for('rbac.users_reset_password') }}?id={{ item.id }}\"\n         data-tooltip=\"重置密码\"\n         data-confirm-title=\"重置密码\"\n         data-confirm-body=\"确定触发重置用户「{{ item.username }}」的密码？密码将恢复为 changeme，且须改密后才能继续使用。\"\n         data-csrf=\"{{ csrf_token }}\">",
+      "template_endpoints": [
+        "rbac.users_reset_password"
+      ],
+      "batch": "B6a",
+      "classification": "intercepted_link_to_dynamic_POST"
+    },
+    {
+      "id": "app/templates/redesign/_users_rows.html:64:anchor_declaration",
+      "source": "app/templates/redesign/_users_rows.html",
+      "line": 64,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"um-icon-btn um-confirm-action\"\n         href=\"{{ url_for('rbac.users_reset_token') }}?id={{ item.id }}\"\n         data-tooltip=\"重置 API Token\"\n         data-confirm-title=\"重置 API Token\"\n         data-confirm-body=\"确定重置用户「{{ item.username }}」的 API Token？当前 Token 将立即失效，调用方需重新获取。\"\n         data-csrf=\"{{ csrf_token }}\">",
+      "template_endpoints": [
+        "rbac.users_reset_token"
+      ],
+      "batch": "B6a",
+      "classification": "intercepted_link_to_dynamic_POST"
+    },
+    {
+      "id": "app/templates/redesign/_users_rows.html:84:anchor_declaration",
+      "source": "app/templates/redesign/_users_rows.html",
+      "line": 84,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('rbac.users_view') }}?id={{ item.id }}\" class=\"um-icon-btn\" data-tooltip=\"查看信息\" title=\"\">",
+      "template_endpoints": [
+        "rbac.users_view"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/api_token.html:92:native_submit",
+      "source": "app/templates/redesign/api_token.html",
+      "line": 92,
+      "kind": "native_submit",
+      "source_excerpt": "$form.submit();",
+      "template_endpoints": [],
+      "batch": "B6a",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/api_token.html:88:form_declaration",
+      "source": "app/templates/redesign/api_token.html",
+      "line": 88,
+      "kind": "form_declaration",
+      "source_excerpt": "<form method=\"post\" style=\"display:none\">",
+      "template_endpoints": [],
+      "batch": "B6a",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/api_token.html:41:anchor_declaration",
+      "source": "app/templates/redesign/api_token.html",
+      "line": 41,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('rbac.users_list') }}\">",
+      "template_endpoints": [
+        "rbac.users_list"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/audit_logs.html:76:fetch",
+      "source": "app/templates/redesign/audit_logs.html",
+      "line": 76,
+      "kind": "fetch",
+      "source_excerpt": "fetch(buildUrl(true), { credentials: 'same-origin' })",
+      "template_endpoints": [],
+      "batch": "B6c",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/audit_logs.html:9:form_declaration",
+      "source": "app/templates/redesign/audit_logs.html",
+      "line": 9,
+      "kind": "form_declaration",
+      "source_excerpt": "<form method=\"GET\" action=\"{{ url_for('rbac.audit_logs') }}\" class=\"pg-search-row\">",
+      "template_endpoints": [
+        "rbac.audit_logs"
+      ],
+      "batch": "B6c",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/audit_logs.html:14:anchor_declaration",
+      "source": "app/templates/redesign/audit_logs.html",
+      "line": 14,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('rbac.audit_logs', chip=chip if chip else None) }}\" class=\"btn-c btn-line btn-xs pg-clear\">",
+      "template_endpoints": [
+        "rbac.audit_logs"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/audit_logs.html:18:anchor_declaration",
+      "source": "app/templates/redesign/audit_logs.html",
+      "line": 18,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"pg-chip{% if not chip %} pg-chip-active{% endif %}\" data-chip=\"\" href=\"{{ url_for('rbac.audit_logs', username=search.username) }}\">",
+      "template_endpoints": [
+        "rbac.audit_logs"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/audit_logs.html:19:anchor_declaration",
+      "source": "app/templates/redesign/audit_logs.html",
+      "line": 19,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"pg-chip{% if chip == 'login_ok' %} pg-chip-active{% endif %}\" data-chip=\"login_ok\" href=\"{{ url_for('rbac.audit_logs', chip='login_ok', username=search.username) }}\">",
+      "template_endpoints": [
+        "rbac.audit_logs"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/audit_logs.html:20:anchor_declaration",
+      "source": "app/templates/redesign/audit_logs.html",
+      "line": 20,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"pg-chip{% if chip == 'login_fail' %} pg-chip-active{% endif %}\" data-chip=\"login_fail\" href=\"{{ url_for('rbac.audit_logs', chip='login_fail', username=search.username) }}\">",
+      "template_endpoints": [
+        "rbac.audit_logs"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/audit_logs.html:21:anchor_declaration",
+      "source": "app/templates/redesign/audit_logs.html",
+      "line": 21,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"pg-chip{% if chip == 'perm_deny' %} pg-chip-active{% endif %}\" data-chip=\"perm_deny\" href=\"{{ url_for('rbac.audit_logs', chip='perm_deny', username=search.username) }}\">",
+      "template_endpoints": [
+        "rbac.audit_logs"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/audit_logs.html:22:anchor_declaration",
+      "source": "app/templates/redesign/audit_logs.html",
+      "line": 22,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"pg-chip{% if chip == 'user_manage' %} pg-chip-active{% endif %}\" data-chip=\"user_manage\" href=\"{{ url_for('rbac.audit_logs', chip='user_manage', username=search.username) }}\">",
+      "template_endpoints": [
+        "rbac.audit_logs"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/change_password.html:101:native_submit",
+      "source": "app/templates/redesign/change_password.html",
+      "line": 101,
+      "kind": "native_submit",
+      "source_excerpt": "f.submit();",
+      "template_endpoints": [],
+      "batch": "B4b",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/change_password.html:19:form_declaration",
+      "source": "app/templates/redesign/change_password.html",
+      "line": 19,
+      "kind": "form_declaration",
+      "source_excerpt": "<form method=\"post\" class=\"js-ajax-form\" novalidate action=\"{{ url_for('rbac.change_password') }}\">",
+      "template_endpoints": [
+        "rbac.change_password"
+      ],
+      "batch": "B4b",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/change_password.html:64:anchor_declaration",
+      "source": "app/templates/redesign/change_password.html",
+      "line": 64,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"btn-c btn-line\" href=\"{{ url_for('main.cron_list') }}\">",
+      "template_endpoints": [
+        "main.cron_list"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/complete_profile.html:25:form_declaration",
+      "source": "app/templates/redesign/complete_profile.html",
+      "line": 25,
+      "kind": "form_declaration",
+      "source_excerpt": "<form method=\"post\" action=\"{{ url_for('rbac.complete_profile') }}\" id=\"profile-form\" novalidate>",
+      "template_endpoints": [
+        "rbac.complete_profile"
+      ],
+      "batch": "B4b",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/complete_profile.html:85:form_declaration",
+      "source": "app/templates/redesign/complete_profile.html",
+      "line": 85,
+      "kind": "form_declaration",
+      "source_excerpt": "<form method=\"post\" action=\"{{ url_for('rbac.logout') }}\" class=\"auth-logout-form\">",
+      "template_endpoints": [
+        "rbac.logout"
+      ],
+      "batch": "B4b",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/cron_retire.html:25:form_declaration",
+      "source": "app/templates/redesign/cron_retire.html",
+      "line": 25,
+      "kind": "form_declaration",
+      "source_excerpt": "<form method=\"post\" class=\"js-ajax-form\" novalidate action=\"{{ url_for('main.cron_retire') }}\">",
+      "template_endpoints": [
+        "main.cron_retire"
+      ],
+      "batch": "B4a",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/cron_retire.html:18:anchor_declaration",
+      "source": "app/templates/redesign/cron_retire.html",
+      "line": 18,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('main.cron_list') }}\" class=\"btn-c btn-line\">",
+      "template_endpoints": [
+        "main.cron_list"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/cron_retire.html:42:anchor_declaration",
+      "source": "app/templates/redesign/cron_retire.html",
+      "line": 42,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"btn-c btn-line\" href=\"{{ url_for('main.cron_list') }}\">",
+      "template_endpoints": [
+        "main.cron_list"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/dashboard.html:314:fetch",
+      "source": "app/templates/redesign/dashboard.html",
+      "line": 314,
+      "kind": "fetch",
+      "source_excerpt": "fetch(url, { credentials: 'same-origin' })",
+      "template_endpoints": [],
+      "batch": "B5/B6c",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/dashboard.html:188:jquery_request",
+      "source": "app/templates/redesign/dashboard.html",
+      "line": 188,
+      "kind": "jquery_request",
+      "source_excerpt": "$.post('/cron_run_now', {id: cronId, csrf_token: _cpCsrf}, function(r) {",
+      "template_endpoints": [],
+      "batch": "B5/B6c",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/dashboard.html:243:jquery_request",
+      "source": "app/templates/redesign/dashboard.html",
+      "line": 243,
+      "kind": "jquery_request",
+      "source_excerpt": "$.post('/cron_retire', {id: cronId, reason: reason, csrf_token: _cpCsrf}, function(r) {",
+      "template_endpoints": [],
+      "batch": "B5/B6c",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/dashboard.html:270:jquery_request",
+      "source": "app/templates/redesign/dashboard.html",
+      "line": 270,
+      "kind": "jquery_request",
+      "source_excerpt": "$.post('/cron_reschedule', {id: cronId, csrf_token: _cpCsrf}, function(r) {",
+      "template_endpoints": [],
+      "batch": "B5/B6c",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/dashboard.html:247:navigation",
+      "source": "app/templates/redesign/dashboard.html",
+      "line": 247,
+      "kind": "navigation",
+      "source_excerpt": "setTimeout(function() { location.reload(); }, 600);",
+      "template_endpoints": [],
+      "batch": "B5/B6c",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/dashboard.html:274:navigation",
+      "source": "app/templates/redesign/dashboard.html",
+      "line": 274,
+      "kind": "navigation",
+      "source_excerpt": "setTimeout(function() { location.reload(); }, 600);",
+      "template_endpoints": [],
+      "batch": "B5/B6c",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/dashboard.html:126:form_declaration",
+      "source": "app/templates/redesign/dashboard.html",
+      "line": 126,
+      "kind": "form_declaration",
+      "source_excerpt": "<form method=\"get\" action=\"{{ url_for('main.cron_list') }}\" style=\"display:contents\" id=\"cp-filter-search-form\">",
+      "template_endpoints": [
+        "main.cron_list"
+      ],
+      "batch": "B5/B6c",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/dashboard.html:63:anchor_declaration",
+      "source": "app/templates/redesign/dashboard.html",
+      "line": 63,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"hf-orphan-bar-link\" href=\"javascript:void(0)\" onclick=\"cpFilterOrphan()\">",
+      "template_endpoints": [],
+      "batch": "EXEMPT-local",
+      "classification": "asset_or_local_link"
+    },
+    {
+      "id": "app/templates/redesign/dashboard.html:83:anchor_declaration",
+      "source": "app/templates/redesign/dashboard.html",
+      "line": 83,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"hf-ex-action\" href=\"{{ url_for('main.job_log_list', id=cron.id) }}\">",
+      "template_endpoints": [
+        "main.job_log_list"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/dashboard.html:94:anchor_declaration",
+      "source": "app/templates/redesign/dashboard.html",
+      "line": 94,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"f-btn{{ ' active' if keyword.get('health') == 'failing' }}\" href=\"{{ url_for('main.cron_list', health='failing', scope_view=scope_view, group_id=scope_group_id or '') }}\" data-filter-key=\"health\" data-filter-val=\"failing\" aria-pressed=\"{{ 'true' if keyword.get('health') == 'failing' else 'false' }}\">",
+      "template_endpoints": [
+        "main.cron_list"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/dashboard.html:95:anchor_declaration",
+      "source": "app/templates/redesign/dashboard.html",
+      "line": 95,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"f-btn{{ ' active' if keyword.get('health') == 'today_fail' }}\" href=\"{{ url_for('main.cron_list', health='today_fail', scope_view=scope_view, group_id=scope_group_id or '') }}\" data-filter-key=\"health\" data-filter-val=\"today_fail\" aria-pressed=\"{{ 'true' if keyword.get('health') == 'today_fail' else 'false' }}\">",
+      "template_endpoints": [
+        "main.cron_list"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/dashboard.html:96:anchor_declaration",
+      "source": "app/templates/redesign/dashboard.html",
+      "line": 96,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"f-btn{{ ' active' if keyword.get('health') == 'overdue' }}\" href=\"{{ url_for('main.cron_list', health='overdue', scope_view=scope_view, group_id=scope_group_id or '') }}\" data-filter-key=\"health\" data-filter-val=\"overdue\" aria-pressed=\"{{ 'true' if keyword.get('health') == 'overdue' else 'false' }}\">",
+      "template_endpoints": [
+        "main.cron_list"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/dashboard.html:98:anchor_declaration",
+      "source": "app/templates/redesign/dashboard.html",
+      "line": 98,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"f-btn orphan{{ ' active' if keyword.get('health') == 'orphan' }}\" href=\"{{ url_for('main.cron_list', health='orphan', scope_view=scope_view, group_id=scope_group_id or '') }}\" data-filter-key=\"health\" data-filter-val=\"orphan\" aria-pressed=\"{{ 'true' if keyword.get('health') == 'orphan' else 'false' }}\">",
+      "template_endpoints": [
+        "main.cron_list"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/dashboard.html:104:anchor_declaration",
+      "source": "app/templates/redesign/dashboard.html",
+      "line": 104,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"f-btn{{ ' active' if keyword.get('status') == '1' }}\" href=\"{{ url_for('main.cron_list', status='1', scope_view=scope_view, group_id=scope_group_id or '') }}\" data-filter-key=\"status\" data-filter-val=\"1\" aria-pressed=\"{{ 'true' if keyword.get('status') == '1' else 'false' }}\">",
+      "template_endpoints": [
+        "main.cron_list"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/dashboard.html:105:anchor_declaration",
+      "source": "app/templates/redesign/dashboard.html",
+      "line": 105,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"f-btn{{ ' active' if keyword.get('status') == '0' }}\" href=\"{{ url_for('main.cron_list', status='0', scope_view=scope_view, group_id=scope_group_id or '') }}\" data-filter-key=\"status\" data-filter-val=\"0\" aria-pressed=\"{{ 'true' if keyword.get('status') == '0' else 'false' }}\">",
+      "template_endpoints": [
+        "main.cron_list"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/dashboard.html:106:anchor_declaration",
+      "source": "app/templates/redesign/dashboard.html",
+      "line": 106,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"f-btn{{ ' active' if keyword.get('status') == '-1' }}\" href=\"{{ url_for('main.cron_list', status='-1', scope_view=scope_view, group_id=scope_group_id or '') }}\" data-filter-key=\"status\" data-filter-val=\"-1\" aria-pressed=\"{{ 'true' if keyword.get('status') == '-1' else 'false' }}\">",
+      "template_endpoints": [
+        "main.cron_list"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/dashboard.html:107:anchor_declaration",
+      "source": "app/templates/redesign/dashboard.html",
+      "line": 107,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"f-btn{{ ' active' if not keyword.get('status') and not keyword.get('health') }}\" href=\"{{ url_for('main.cron_list', scope_view=scope_view, group_id=scope_group_id or '') }}\" data-filter-key=\"status\" data-filter-val=\"\" aria-pressed=\"{{ 'true' if not keyword.get('status') and not keyword.get('health') else 'false' }}\">",
+      "template_endpoints": [
+        "main.cron_list"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/dashboard.html:133:anchor_declaration",
+      "source": "app/templates/redesign/dashboard.html",
+      "line": 133,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('main.cron_add') }}\" class=\"btn-c btn-accent\">",
+      "template_endpoints": [
+        "main.cron_add"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/dashboard.html:170:anchor_declaration",
+      "source": "app/templates/redesign/dashboard.html",
+      "line": 170,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('main.cron_add') }}\" class=\"btn-c btn-accent cp-mt-8\">",
+      "template_endpoints": [
+        "main.cron_add"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/error.html:27:anchor_declaration",
+      "source": "app/templates/redesign/error.html",
+      "line": 27,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"javascript:history.back()\" class=\"cp-error-link\">",
+      "template_endpoints": [],
+      "batch": "EXEMPT-local",
+      "classification": "asset_or_local_link"
+    },
+    {
+      "id": "app/templates/redesign/error.html:32:anchor_declaration",
+      "source": "app/templates/redesign/error.html",
+      "line": 32,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ home_url }}\" class=\"cp-error-link\">",
+      "template_endpoints": [],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/execution_logs.html:144:fetch",
+      "source": "app/templates/redesign/execution_logs.html",
+      "line": 144,
+      "kind": "fetch",
+      "source_excerpt": "fetch(url, { credentials: 'same-origin' })",
+      "template_endpoints": [],
+      "batch": "B6c",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/execution_logs.html:157:navigation",
+      "source": "app/templates/redesign/execution_logs.html",
+      "line": 157,
+      "kind": "navigation",
+      "source_excerpt": "location.reload();",
+      "template_endpoints": [],
+      "batch": "B6c",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/execution_logs.html:44:form_declaration",
+      "source": "app/templates/redesign/execution_logs.html",
+      "line": 44,
+      "kind": "form_declaration",
+      "source_excerpt": "<form class=\"el-filters\" method=\"get\" action=\"{{ base_url }}\">",
+      "template_endpoints": [],
+      "batch": "B6c",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/execution_logs.html:35:anchor_declaration",
+      "source": "app/templates/redesign/execution_logs.html",
+      "line": 35,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('main.cron_edit', id=cron_info.id) }}\" class=\"el-btn el-btn-line el-btn-xs\">",
+      "template_endpoints": [
+        "main.cron_edit"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/execution_logs.html:37:anchor_declaration",
+      "source": "app/templates/redesign/execution_logs.html",
+      "line": 37,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('main.job_log_all_list') }}\" class=\"el-btn el-btn-line el-btn-xs\">",
+      "template_endpoints": [
+        "main.job_log_all_list"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/execution_logs.html:65:anchor_declaration",
+      "source": "app/templates/redesign/execution_logs.html",
+      "line": 65,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ base_url }}\" class=\"el-btn el-btn-line el-btn-xs\">",
+      "template_endpoints": [],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/forgot_password.html:28:anchor_declaration",
+      "source": "app/templates/redesign/forgot_password.html",
+      "line": 28,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"auth-back\" href=\"{{ url_for('rbac.login') }}\">",
+      "template_endpoints": [
+        "rbac.login"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/group_form.html:13:form_declaration",
+      "source": "app/templates/redesign/group_form.html",
+      "line": 13,
+      "kind": "form_declaration",
+      "source_excerpt": "<form method=\"post\" class=\"js-ajax-form\" novalidate action=\"{{ url_for('rbac.groups_edit') if group else url_for('rbac.groups_add') }}\">",
+      "template_endpoints": [
+        "rbac.groups_add",
+        "rbac.groups_edit"
+      ],
+      "batch": "B4a",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/group_form.html:30:anchor_declaration",
+      "source": "app/templates/redesign/group_form.html",
+      "line": 30,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"btn-c btn-line\" href=\"{{ url_for('rbac.groups_list') }}\">",
+      "template_endpoints": [
+        "rbac.groups_list"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/groups.html:17:anchor_declaration",
+      "source": "app/templates/redesign/groups.html",
+      "line": 17,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('rbac.groups_add') }}\" class=\"btn-c btn-accent btn-xs\">",
+      "template_endpoints": [
+        "rbac.groups_add"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/groups.html:34:anchor_declaration",
+      "source": "app/templates/redesign/groups.html",
+      "line": 34,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('rbac.groups_edit', id=g.id) }}\" class=\"grp-name\">",
+      "template_endpoints": [
+        "rbac.groups_edit"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/login.html:17:form_declaration",
+      "source": "app/templates/redesign/login.html",
+      "line": 17,
+      "kind": "form_declaration",
+      "source_excerpt": "<form action=\"{{ url_for('rbac.login') }}\" method=\"post\" id=\"login-form\" novalidate>",
+      "template_endpoints": [
+        "rbac.login"
+      ],
+      "batch": "B4b",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/login.html:30:anchor_declaration",
+      "source": "app/templates/redesign/login.html",
+      "line": 30,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('rbac.forgot_password') }}\">",
+      "template_endpoints": [
+        "rbac.forgot_password"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/login.html:56:anchor_declaration",
+      "source": "app/templates/redesign/login.html",
+      "line": 56,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('rbac.register') }}\" class=\"auth-link-inline\">",
+      "template_endpoints": [
+        "rbac.register"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/login.html:62:anchor_declaration",
+      "source": "app/templates/redesign/login.html",
+      "line": 62,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('rbac.register') }}\">",
+      "template_endpoints": [
+        "rbac.register"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/operation_log.html:76:fetch",
+      "source": "app/templates/redesign/operation_log.html",
+      "line": 76,
+      "kind": "fetch",
+      "source_excerpt": "fetch(buildUrl(true), { credentials: 'same-origin' })",
+      "template_endpoints": [],
+      "batch": "B6c",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/operation_log.html:10:form_declaration",
+      "source": "app/templates/redesign/operation_log.html",
+      "line": 10,
+      "kind": "form_declaration",
+      "source_excerpt": "<form method=\"GET\" action=\"{{ url_for('main.operation_log_list') }}\" class=\"pg-toolbar pg-search\">",
+      "template_endpoints": [
+        "main.operation_log_list"
+      ],
+      "batch": "B6c",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/operation_log.html:8:anchor_declaration",
+      "source": "app/templates/redesign/operation_log.html",
+      "line": 8,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('rbac.audit_logs') }}\">",
+      "template_endpoints": [
+        "rbac.audit_logs"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/operation_log.html:21:anchor_declaration",
+      "source": "app/templates/redesign/operation_log.html",
+      "line": 21,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('main.operation_log_list') }}\" class=\"btn-c btn-line btn-xs pg-clear\">",
+      "template_endpoints": [
+        "main.operation_log_list"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/register.html:337:native_submit",
+      "source": "app/templates/redesign/register.html",
+      "line": 337,
+      "kind": "native_submit",
+      "source_excerpt": "form.submit();",
+      "template_endpoints": [],
+      "batch": "B4b",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/register.html:21:form_declaration",
+      "source": "app/templates/redesign/register.html",
+      "line": 21,
+      "kind": "form_declaration",
+      "source_excerpt": "<form action=\"{{ url_for('rbac.register') }}\" method=\"post\" id=\"register-form\" novalidate>",
+      "template_endpoints": [
+        "rbac.register"
+      ],
+      "batch": "B4b",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/register.html:126:anchor_declaration",
+      "source": "app/templates/redesign/register.html",
+      "line": 126,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('rbac.login') }}\">",
+      "template_endpoints": [
+        "rbac.login"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/registration_review.html:269:jquery_request",
+      "source": "app/templates/redesign/registration_review.html",
+      "line": 269,
+      "kind": "jquery_request",
+      "source_excerpt": "$.ajax({ url: url, type: 'POST', data: fields, dataType: 'json' })",
+      "template_endpoints": [],
+      "batch": "B6b",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/registration_review.html:189:native_submit",
+      "source": "app/templates/redesign/registration_review.html",
+      "line": 189,
+      "kind": "native_submit",
+      "source_excerpt": "form.submit();",
+      "template_endpoints": [],
+      "batch": "B6b",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/registration_review.html:251:navigation",
+      "source": "app/templates/redesign/registration_review.html",
+      "line": 251,
+      "kind": "navigation",
+      "source_excerpt": "window.location.href = response.url;",
+      "template_endpoints": [],
+      "batch": "B6b",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/registration_review.html:358:navigation",
+      "source": "app/templates/redesign/registration_review.html",
+      "line": 358,
+      "kind": "navigation",
+      "source_excerpt": "$('#rr-batch-result-refresh').on('click', function() { window.location.reload(); });",
+      "template_endpoints": [],
+      "batch": "B6b",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/registration_review.html:9:form_declaration",
+      "source": "app/templates/redesign/registration_review.html",
+      "line": 9,
+      "kind": "form_declaration",
+      "source_excerpt": "<form class=\"rr-search-form\" method=\"get\" action=\"{{ url_for('rbac.registration_review') }}\">",
+      "template_endpoints": [
+        "rbac.registration_review"
+      ],
+      "batch": "B6b",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/registration_review.html:14:anchor_declaration",
+      "source": "app/templates/redesign/registration_review.html",
+      "line": 14,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('rbac.registration_review', status=status_filter or '') }}\" class=\"rr-search-clear\">",
+      "template_endpoints": [
+        "rbac.registration_review"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/registration_review.html:18:anchor_declaration",
+      "source": "app/templates/redesign/registration_review.html",
+      "line": 18,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('rbac.registration_review', username=search_username or '') }}\" class=\"btn-c btn-xs{% if not status_filter %} btn-accent{% else %} btn-line{% endif %}\">",
+      "template_endpoints": [
+        "rbac.registration_review"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/registration_review.html:19:anchor_declaration",
+      "source": "app/templates/redesign/registration_review.html",
+      "line": 19,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('rbac.registration_review', status='pending', username=search_username or '') }}\" class=\"btn-c btn-xs{% if status_filter == 'pending' %} btn-accent{% else %} btn-line{% endif %}\">",
+      "template_endpoints": [
+        "rbac.registration_review"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/registration_review.html:20:anchor_declaration",
+      "source": "app/templates/redesign/registration_review.html",
+      "line": 20,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('rbac.registration_review', status='approved', username=search_username or '') }}\" class=\"btn-c btn-xs{% if status_filter == 'approved' %} btn-accent{% else %} btn-line{% endif %}\">",
+      "template_endpoints": [
+        "rbac.registration_review"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/registration_review.html:21:anchor_declaration",
+      "source": "app/templates/redesign/registration_review.html",
+      "line": 21,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('rbac.registration_review', status='rejected', username=search_username or '') }}\" class=\"btn-c btn-xs{% if status_filter == 'rejected' %} btn-accent{% else %} btn-line{% endif %}\">",
+      "template_endpoints": [
+        "rbac.registration_review"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/registration_review.html:22:anchor_declaration",
+      "source": "app/templates/redesign/registration_review.html",
+      "line": 22,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('rbac.registration_review', status='expired', username=search_username or '') }}\" class=\"btn-c btn-xs{% if status_filter == 'expired' %} btn-accent{% else %} btn-line{% endif %}\">",
+      "template_endpoints": [
+        "rbac.registration_review"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/registration_review.html:138:anchor_declaration",
+      "source": "app/templates/redesign/registration_review.html",
+      "line": 138,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('rbac.registration_review', page=page_data.page - 1, status=status_filter or '', username=search_username or '') }}\">",
+      "template_endpoints": [
+        "rbac.registration_review"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/registration_review.html:142:anchor_declaration",
+      "source": "app/templates/redesign/registration_review.html",
+      "line": 142,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a{% if p == page_data.page %} class=\"active\"{% endif %}\n           href=\"{{ url_for('rbac.registration_review', page=p, status=status_filter or '', username=search_username or '') }}\">",
+      "template_endpoints": [
+        "rbac.registration_review"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/registration_review.html:145:anchor_declaration",
+      "source": "app/templates/redesign/registration_review.html",
+      "line": 145,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a>",
+      "template_endpoints": [],
+      "batch": "EXEMPT-local",
+      "classification": "local_or_placeholder_no_HTTP"
+    },
+    {
+      "id": "app/templates/redesign/registration_review.html:149:anchor_declaration",
+      "source": "app/templates/redesign/registration_review.html",
+      "line": 149,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('rbac.registration_review', page=page_data.page + 1, status=status_filter or '', username=search_username or '') }}\">",
+      "template_endpoints": [
+        "rbac.registration_review"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/run_inspector.html:189:navigation",
+      "source": "app/templates/redesign/run_inspector.html",
+      "line": 189,
+      "kind": "navigation",
+      "source_excerpt": "location.href = '{{ url_for(\"main.task_detail_v2\", id=run.task.id) }}';",
+      "template_endpoints": [
+        "main.task_detail_v2"
+      ],
+      "batch": "B6c",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/run_inspector.html:8:anchor_declaration",
+      "source": "app/templates/redesign/run_inspector.html",
+      "line": 8,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('main.cron_list') }}\">",
+      "template_endpoints": [
+        "main.cron_list"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/run_inspector.html:11:anchor_declaration",
+      "source": "app/templates/redesign/run_inspector.html",
+      "line": 11,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('main.task_detail_v2', id=run.task.id) }}\">",
+      "template_endpoints": [
+        "main.task_detail_v2"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/tags.html:129:jquery_request",
+      "source": "app/templates/redesign/tags.html",
+      "line": 129,
+      "kind": "jquery_request",
+      "source_excerpt": "$.ajax({",
+      "template_endpoints": [],
+      "batch": "B6c",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/tags.html:160:jquery_request",
+      "source": "app/templates/redesign/tags.html",
+      "line": 160,
+      "kind": "jquery_request",
+      "source_excerpt": "$.ajax({",
+      "template_endpoints": [],
+      "batch": "B6c",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/tags.html:225:jquery_request",
+      "source": "app/templates/redesign/tags.html",
+      "line": 225,
+      "kind": "jquery_request",
+      "source_excerpt": "$.ajax({",
+      "template_endpoints": [],
+      "batch": "B6c",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/tags.html:257:jquery_request",
+      "source": "app/templates/redesign/tags.html",
+      "line": 257,
+      "kind": "jquery_request",
+      "source_excerpt": "$.ajax({",
+      "template_endpoints": [],
+      "batch": "B6c",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/tags.html:136:navigation",
+      "source": "app/templates/redesign/tags.html",
+      "line": 136,
+      "kind": "navigation",
+      "source_excerpt": "location.reload();",
+      "template_endpoints": [],
+      "batch": "B6c",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/tags.html:232:navigation",
+      "source": "app/templates/redesign/tags.html",
+      "line": 232,
+      "kind": "navigation",
+      "source_excerpt": "location.reload();",
+      "template_endpoints": [],
+      "batch": "B6c",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/tags.html:288:navigation",
+      "source": "app/templates/redesign/tags.html",
+      "line": 288,
+      "kind": "navigation",
+      "source_excerpt": "location.reload();",
+      "template_endpoints": [],
+      "batch": "B6c",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/tags.html:50:anchor_declaration",
+      "source": "app/templates/redesign/tags.html",
+      "line": 50,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"javascript:;\" class=\"btn-tag-tasks pg-link\" data-id=\"{{ t.id }}\">",
+      "template_endpoints": [],
+      "batch": "EXEMPT-local",
+      "classification": "asset_or_local_link"
+    },
+    {
+      "id": "app/templates/redesign/tags.html:61:anchor_declaration",
+      "source": "app/templates/redesign/tags.html",
+      "line": 61,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"javascript:;\" class=\"btn-c btn-line btn-xs btn-tag-edit\"\n             data-id=\"{{ t.id }}\"\n             data-name=\"{{ t.name }}\"\n             data-description=\"{{ t.description or '' }}\"\n             data-group-id=\"{{ t.group_id or '' }}\"\n             data-group-name=\"{% if t.group_id %}{{ group_name_map.get(t.group_id, '—') }}{% else %}全局{% endif %}\">",
+      "template_endpoints": [],
+      "batch": "EXEMPT-local",
+      "classification": "asset_or_local_link"
+    },
+    {
+      "id": "app/templates/redesign/tags.html:67:anchor_declaration",
+      "source": "app/templates/redesign/tags.html",
+      "line": 67,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"javascript:;\" class=\"btn-c btn-danger-c btn-xs btn-tag-delete\"\n             data-id=\"{{ t.id }}\" data-name=\"{{ t.name }}\">",
+      "template_endpoints": [],
+      "batch": "EXEMPT-local",
+      "classification": "asset_or_local_link"
+    },
+    {
+      "id": "app/templates/redesign/task_detail.html:179:xhr_create",
+      "source": "app/templates/redesign/task_detail.html",
+      "line": 179,
+      "kind": "xhr_create",
+      "source_excerpt": "var xhr = new XMLHttpRequest();",
+      "template_endpoints": [],
+      "batch": "B5a",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/task_detail.html:190:navigation",
+      "source": "app/templates/redesign/task_detail.html",
+      "line": 190,
+      "kind": "navigation",
+      "source_excerpt": "setTimeout(function() { location.href = r.url; }, 1000);",
+      "template_endpoints": [],
+      "batch": "B5a",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/task_detail.html:240:navigation",
+      "source": "app/templates/redesign/task_detail.html",
+      "line": 240,
+      "kind": "navigation",
+      "source_excerpt": "location.href = '{{ url_for(\"main.cron_list\") }}';",
+      "template_endpoints": [
+        "main.cron_list"
+      ],
+      "batch": "B5a",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/task_detail.html:14:anchor_declaration",
+      "source": "app/templates/redesign/task_detail.html",
+      "line": 14,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('main.cron_list') }}\">",
+      "template_endpoints": [
+        "main.cron_list"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/task_detail.html:64:anchor_declaration",
+      "source": "app/templates/redesign/task_detail.html",
+      "line": 64,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"btn\" href=\"{{ url_for('main.cron_edit', id=cif.id) }}\">",
+      "template_endpoints": [
+        "main.cron_edit"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/task_detail.html:127:anchor_declaration",
+      "source": "app/templates/redesign/task_detail.html",
+      "line": 127,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('main.job_log_detail', id=run.id) }}\" class=\"td-rr-link\">",
+      "template_endpoints": [
+        "main.job_log_detail"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/task_detail.html:141:anchor_declaration",
+      "source": "app/templates/redesign/task_detail.html",
+      "line": 141,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"td-view-all\" href=\"{{ url_for('main.job_log_list', id=cif.id) }}\">",
+      "template_endpoints": [
+        "main.job_log_list"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/task_form.html:281:fetch",
+      "source": "app/templates/redesign/task_form.html",
+      "line": 281,
+      "kind": "fetch",
+      "source_excerpt": "fetch('/api/tags/suggest' + params)",
+      "template_endpoints": [],
+      "batch": "B3/B4a",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/task_form.html:16:form_declaration",
+      "source": "app/templates/redesign/task_form.html",
+      "line": 16,
+      "kind": "form_declaration",
+      "source_excerpt": "<form method=\"post\" class=\"tf-form js-ajax-form js-cron-form{% if is_edit %} js-cron-edit-noop{% endif %}\" novalidate\n        action=\"{{ url_for('main.cron_edit', id=cif.id) if is_edit else url_for('main.cron_add') }}\">",
+      "template_endpoints": [
+        "main.cron_add",
+        "main.cron_edit"
+      ],
+      "batch": "B3/B4a",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/task_form.html:191:anchor_declaration",
+      "source": "app/templates/redesign/task_form.html",
+      "line": 191,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"btn\" href=\"{{ url_for('main.task_detail_v2', id=cif.id) if is_edit else url_for('main.cron_list') }}\">",
+      "template_endpoints": [
+        "main.cron_list",
+        "main.task_detail_v2"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/user_form.html:68:form_declaration",
+      "source": "app/templates/redesign/user_form.html",
+      "line": 68,
+      "kind": "form_declaration",
+      "source_excerpt": "<form method=\"post\" class=\"js-ajax-form{% if user %} js-user-edit-form{% endif %}\" novalidate action=\"{{ url_for('rbac.users_edit') if user else url_for('rbac.users_add') }}\">",
+      "template_endpoints": [
+        "rbac.users_add",
+        "rbac.users_edit"
+      ],
+      "batch": "B4a",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/user_form.html:18:anchor_declaration",
+      "source": "app/templates/redesign/user_form.html",
+      "line": 18,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"btn-c btn-line\" href=\"{{ url_for('rbac.users_edit', id=user.id) }}\">",
+      "template_endpoints": [
+        "rbac.users_edit"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/user_form.html:62:anchor_declaration",
+      "source": "app/templates/redesign/user_form.html",
+      "line": 62,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"btn-c btn-accent\" href=\"{{ url_for('rbac.users_edit', id=user.id) }}\">",
+      "template_endpoints": [
+        "rbac.users_edit"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/user_form.html:64:anchor_declaration",
+      "source": "app/templates/redesign/user_form.html",
+      "line": 64,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"btn-c btn-line\" href=\"{{ url_for('rbac.users_list') }}\">",
+      "template_endpoints": [
+        "rbac.users_list"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/user_form.html:188:anchor_declaration",
+      "source": "app/templates/redesign/user_form.html",
+      "line": 188,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"btn-c btn-line\" href=\"{{ url_for('rbac.users_list') }}\">",
+      "template_endpoints": [
+        "rbac.users_list"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/user_profile.html:72:form_declaration",
+      "source": "app/templates/redesign/user_profile.html",
+      "line": 72,
+      "kind": "form_declaration",
+      "source_excerpt": "<form method=\"post\" class=\"js-ajax-form\" novalidate action=\"{{ url_for('rbac.edit_profile') }}\">",
+      "template_endpoints": [
+        "rbac.edit_profile"
+      ],
+      "batch": "B4b",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/users.html:214:fetch",
+      "source": "app/templates/redesign/users.html",
+      "line": 214,
+      "kind": "fetch",
+      "source_excerpt": "fetch(buildUrl(true), { credentials: 'same-origin' })",
+      "template_endpoints": [],
+      "batch": "B6a",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/users.html:155:native_submit",
+      "source": "app/templates/redesign/users.html",
+      "line": 155,
+      "kind": "native_submit",
+      "source_excerpt": "$form[0].submit();",
+      "template_endpoints": [],
+      "batch": "B6a",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/users.html:188:native_submit",
+      "source": "app/templates/redesign/users.html",
+      "line": 188,
+      "kind": "native_submit",
+      "source_excerpt": "$form.submit();",
+      "template_endpoints": [],
+      "batch": "B6a",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/users.html:15:form_declaration",
+      "source": "app/templates/redesign/users.html",
+      "line": 15,
+      "kind": "form_declaration",
+      "source_excerpt": "<form method=\"GET\" action=\"{{ url_for('rbac.users_list') }}\" class=\"um-search\">",
+      "template_endpoints": [
+        "rbac.users_list"
+      ],
+      "batch": "B6a",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/users.html:148:form_declaration",
+      "source": "app/templates/redesign/users.html",
+      "line": 148,
+      "kind": "form_declaration",
+      "source_excerpt": "<form method=\"post\" style=\"display:none\">",
+      "template_endpoints": [],
+      "batch": "B6a",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/users.html:176:form_declaration",
+      "source": "app/templates/redesign/users.html",
+      "line": 176,
+      "kind": "form_declaration",
+      "source_excerpt": "<form method=\"post\" style=\"display:none\">",
+      "template_endpoints": [],
+      "batch": "B6a",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/users.html:14:anchor_declaration",
+      "source": "app/templates/redesign/users.html",
+      "line": 14,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('rbac.users_add') }}\" class=\"btn-c btn-accent btn-xs um-add-user\">",
+      "template_endpoints": [
+        "rbac.users_add"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/users.html:19:anchor_declaration",
+      "source": "app/templates/redesign/users.html",
+      "line": 19,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a href=\"{{ url_for('rbac.users_list', chip=chip if chip else None) }}\" class=\"btn-c btn-line btn-xs um-clear\">",
+      "template_endpoints": [
+        "rbac.users_list"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/users.html:23:anchor_declaration",
+      "source": "app/templates/redesign/users.html",
+      "line": 23,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"um-chip{% if not chip %} um-chip-active{% endif %}\" data-chip=\"\" href=\"{{ url_for('rbac.users_list', username=search_username or None) }}\">",
+      "template_endpoints": [
+        "rbac.users_list"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/users.html:24:anchor_declaration",
+      "source": "app/templates/redesign/users.html",
+      "line": 24,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"um-chip{% if chip == 'active' %} um-chip-active{% endif %}\" data-chip=\"active\" href=\"{{ url_for('rbac.users_list', chip='active', username=search_username or None) }}\">",
+      "template_endpoints": [
+        "rbac.users_list"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/users.html:25:anchor_declaration",
+      "source": "app/templates/redesign/users.html",
+      "line": 25,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"um-chip{% if chip == 'inactive' %} um-chip-active{% endif %}\" data-chip=\"inactive\" href=\"{{ url_for('rbac.users_list', chip='inactive', username=search_username or None) }}\">",
+      "template_endpoints": [
+        "rbac.users_list"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    },
+    {
+      "id": "app/templates/redesign/users_set_active.html:13:form_declaration",
+      "source": "app/templates/redesign/users_set_active.html",
+      "line": 13,
+      "kind": "form_declaration",
+      "source_excerpt": "<form method=\"post\" class=\"js-ajax-form\" novalidate action=\"{{ url_for('rbac.users_set_active') }}\">",
+      "template_endpoints": [
+        "rbac.users_set_active"
+      ],
+      "batch": "B6a",
+      "classification": "reviewed_sender_or_transport_declaration"
+    },
+    {
+      "id": "app/templates/redesign/users_set_active.html:44:anchor_declaration",
+      "source": "app/templates/redesign/users_set_active.html",
+      "line": 44,
+      "kind": "anchor_declaration",
+      "source_excerpt": "<a class=\"btn-c btn-line\" href=\"{{ url_for('rbac.users_list') }}\">",
+      "template_endpoints": [
+        "rbac.users_list"
+      ],
+      "batch": "B8: root navigation audit; caller-specific hooks where declared",
+      "classification": "independent_navigation_or_link_dispatch"
+    }
+  ]
+}

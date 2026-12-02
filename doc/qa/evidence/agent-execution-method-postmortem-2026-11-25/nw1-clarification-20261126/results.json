@@ -1,0 +1,78 @@
+{
+  "status": "PASS_WITH_EXTERNAL_GIT_STATE_CHANGE",
+  "scope": "NW1 one-phrase clarification only",
+  "rule": {
+    "path": ".cursor/rules/cronpilot-project.mdc",
+    "line": 271,
+    "old": "不扩大搜索或为单文件逐次启动外部工具。",
+    "new": "不无依据扩大搜索；对可批量处理的清单，不逐文件启动外部工具。",
+    "inverse_byte_equality": true
+  },
+  "semantic_cases": {
+    "necessary_cross_file_investigation": "ALLOWED",
+    "necessary_single_file_operations": "ALLOWED",
+    "unjustified_search_expansion": "AVOID",
+    "per_file_process_for_batchable_list": "AVOID"
+  },
+  "preservation": {
+    "unchanged_files": [
+      ".cursor/rules/cronpilot-testing.mdc",
+      "AGENTS.md",
+      "tests/README.md",
+      "doc/index.html",
+      "doc/index.md"
+    ],
+    "historical_evidence_files": 2217,
+    "history_hashes_unchanged": true,
+    "cached_binary_diff_sha256": "f7b93b2593d2426674e6093d6107e0bdcf0af718677850a64fcc00ed4feffce4",
+    "cached_diff_unchanged": false,
+    "HEAD_before": "ab0ee9c112e69edcca479c0714027ca91a0faf5b",
+    "HEAD_after": "32cc631310d342d570da844e916341a8942effb2",
+    "HEAD_unchanged": false,
+    "external_commit_observed": true,
+    "retired_deletions_preserved_in_current_HEAD": [
+      "scripts/verify_agent_rule_repair.py",
+      "tests/test_agent_rule_repair.py"
+    ],
+    "rule_bytes_match_current_HEAD": true,
+    "final_doc_note_and_results_written_after_external_commit": true,
+    "note": "This task executed no commit/stage/unstage. Concurrent commit incorporated worktree and cleared index. No rollback or amendment performed."
+  },
+  "checks": {
+    "sync": {
+      "exit_code": 0,
+      "log": "sync.log"
+    },
+    "completeness": {
+      "exit_code": 0,
+      "log": "completeness.log"
+    },
+    "links": {
+      "exit_code": 0,
+      "log": "links.log"
+    },
+    "terminology": {
+      "exit_code": 0,
+      "log": "terminology.log"
+    },
+    "pending": {
+      "exit_code": 0,
+      "log": "pending.log"
+    },
+    "diff": {
+      "exit_code": 0,
+      "log": "diff.log"
+    }
+  },
+  "http": {
+    "html": 200,
+    "md": 200,
+    "served_bytes_match_disk": true
+  },
+  "browser": "Known browser.user unavailable; no new visual UI claim. Text-only clarification verified via exact served bytes.",
+  "runtime_tests": "Not rerun: no production or executable test change; mandatory runtime acceptance remains unchanged.",
+  "framework_expansion": false,
+  "old_pin_restored": false,
+  "commit": false,
+  "push": false
+}

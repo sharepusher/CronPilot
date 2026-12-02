@@ -1,0 +1,93 @@
+[
+  {
+    "command": [
+      ".venv-py311/bin/python",
+      "scripts/check_doc_completeness.py",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "OK: 470 HTML files all registered in index.html, 0 broken refs\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      ".venv-py311/bin/python",
+      "scripts/check_doc_links.py",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "✓ 文档链接检查通过（扫描 3752 个引用，0 broken）。\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      ".venv-py311/bin/python",
+      "scripts/html_docs_to_markdown.py",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "OK: all generated doc/*.md match HTML sources\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      ".venv-py311/bin/python",
+      "scripts/check_postmortem_completeness.py",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "All postmortem documentation checks passed ✓\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      ".venv-py311/bin/python",
+      "scripts/check_terminology.py",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "OK: no deprecated trigger terminology found in first-party files.\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      ".venv-py311/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_check_doc_completeness",
+      "-q"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "----------------------------------------------------------------------\nRan 4 tests in 0.001s\n\nOK\n"
+  },
+  {
+    "command": [
+      "bash",
+      "scripts/check_pending_sync.sh"
+    ],
+    "exit_code": 0,
+    "stdout": "OK: pending_sync guards\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "sqlite3",
+      "datas/job_log.sqlite",
+      ".tables"
+    ],
+    "exit_code": 0,
+    "stdout": "alembic_version                   rbac_audit_logs                 \napscheduler_jobs                  rbac_registration_request_groups\ncp_schema_flags                   rbac_registration_requests      \ncron_infos                        rbac_users                      \njob_health                        resource_groups                 \njob_log                           tags                            \njob_log_events                    task_groups                     \njob_log_items                     task_tags                       \noperation_log                     user_groups                     \n",
+    "stderr": ""
+  }
+]

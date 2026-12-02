@@ -14,7 +14,8 @@
   {% endif %}
 
   <form method="post" class="tf-form js-ajax-form js-cron-form{% if is_edit %} js-cron-edit-noop{% endif %}" novalidate
-        action="{{ url_for('main.cron_edit', id=cif.id) if is_edit else url_for('main.cron_add') }}">
+        {% if cp_trace_form %}data-cp-trace-id="{{ cp_trace_form.id }}"{% endif %}
+        action="{{ cp_trace_action(url_for('main.cron_edit', id=cif.id) if is_edit else url_for('main.cron_add')) if cp_trace_form else (url_for('main.cron_edit', id=cif.id) if is_edit else url_for('main.cron_add')) }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     {% if is_edit %}<input type="hidden" name="edit_snapshot" value="{{ edit_snapshot_token }}">{% endif %}
     {# ─── Basic Info ─── #}
@@ -278,7 +279,9 @@ function fetchSuggestions(query) {
     var params = '?q=' + encodeURIComponent(query);
     var gidSelect = document.querySelector('select[name="group_id"]');
     if (gidSelect && gidSelect.value) params += '&group_id=' + gidSelect.value;
-    fetch('/api/tags/suggest' + params)
+    var trace = window.CpTrace && window.CpTrace.capture(document.querySelector('.tf-form'));
+    var target = '/api/tags/suggest' + params;
+    fetch(target, trace ? {headers: window.CpTrace.headers(target, trace.ctx)} : {})
       .then(function(r) { return r.json(); })
       .then(function(data) {
         tagSuggest.innerHTML = '';
@@ -302,7 +305,8 @@ function fetchSuggestions(query) {
         });
         tagSuggest.style.display = '';
       })
-      .catch(function() { tagSuggest.style.display = 'none'; });
+      .catch(function() { tagSuggest.style.display = 'none'; })
+      .finally(function() { if (trace) trace.finish(); });
   }, 200);
 }
 

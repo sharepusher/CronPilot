@@ -1,0 +1,47 @@
+{
+  "status": "FINDING_REPRODUCED",
+  "boundary": "owned temporary directory; fake Docker; subprocess.run globally forbidden",
+  "source_sha256": {
+    "scripts/backend_test_resources.py": "db3871f3641fe15aa2e0e48a3d1923d39b5e8261e767ace02bfed5766d6a2c15",
+    "tests/test_backend_test_resources.py": "490a40a8722341d7eea1aa9b6666324289d02e0b9b490da3a0bf14cd6b240c1d"
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "error": {
+        "type": "TimeoutExpired",
+        "reason": "Command 'docker ps' timed out after 30 seconds"
+      },
+      "container_exists": false,
+      "creation_state": "created",
+      "closed": false,
+      "private_directory_retained": true
+    },
+    {
+      "attempt": 2,
+      "error": {
+        "type": "ResourceError",
+        "reason": "docker_command_failed"
+      },
+      "container_exists": false,
+      "creation_state": "created",
+      "closed": false,
+      "private_directory_retained": true
+    },
+    {
+      "attempt": 3,
+      "error": {
+        "type": "ResourceError",
+        "reason": "docker_command_failed"
+      },
+      "container_exists": false,
+      "creation_state": "created",
+      "closed": false,
+      "private_directory_retained": true
+    }
+  ],
+  "rm_calls": 1,
+  "probe_private_directory_removed": true,
+  "real_subprocess_calls": 0,
+  "probe_output_temporary_directory_removed": true
+}

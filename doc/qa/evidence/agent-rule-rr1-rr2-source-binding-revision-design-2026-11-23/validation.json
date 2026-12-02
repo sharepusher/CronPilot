@@ -1,0 +1,95 @@
+{
+  "status": "DESIGN_ONLY_PENDING_USER_REVIEW",
+  "implementation_started": false,
+  "RR1": "NOT_RUN planned repair acceptance",
+  "RR2": "NOT_RUN planned repair acceptance",
+  "document_checks": {
+    "status": "PASS",
+    "commands": [
+      {
+        "name": "markdown",
+        "command": ".venv-py311/bin/python scripts/html_docs_to_markdown.py --check",
+        "exit_code": 0,
+        "log": "docs-markdown.log"
+      },
+      {
+        "name": "completeness",
+        "command": ".venv-py311/bin/python scripts/check_doc_completeness.py --check",
+        "exit_code": 0,
+        "log": "docs-completeness.log"
+      },
+      {
+        "name": "links",
+        "command": ".venv-py311/bin/python scripts/check_doc_links.py --check",
+        "exit_code": 0,
+        "log": "docs-links.log"
+      },
+      {
+        "name": "terminology",
+        "command": ".venv-py311/bin/python scripts/check_terminology.py --check",
+        "exit_code": 0,
+        "log": "docs-terminology.log"
+      },
+      {
+        "name": "pending",
+        "command": "bash scripts/check_pending_sync.sh",
+        "exit_code": 0,
+        "log": "docs-pending.log"
+      },
+      {
+        "name": "index-tests",
+        "command": ".venv-py311/bin/python -m unittest tests.test_check_doc_completeness -v",
+        "exit_code": 0,
+        "log": "docs-index-tests.log"
+      },
+      {
+        "name": "diff",
+        "command": "git diff --check -- doc/index.html doc/index.md",
+        "exit_code": 0,
+        "log": "docs-diff.log"
+      }
+    ],
+    "scope": "design delivery only; final two prose clarifications changed neither paths/terminology/index structure nor pending files; final HTML to MD check and HTTP byte comparison repeated"
+  },
+  "no_commit": true,
+  "source_preservation": {
+    "status": "PASS",
+    "historical_files": 371,
+    "historical_tree_memberships": 6,
+    "design_source_files": 18,
+    "existing_workspace_files_compared": 2718,
+    "changed_existing": [
+      "doc/index.html",
+      "doc/index.md"
+    ],
+    "index_changes": "one own new line each; all old bytes retained",
+    "outside_new_files": [],
+    "product_tests_rules_entries_and_old_evidence_changed": false
+  },
+  "http_delivery": {
+    "html": {
+      "url": "http://127.0.0.1:5002/design/agent-rule-rr1-rr2-source-binding-revision-design-2026-11-23.html",
+      "status": 200,
+      "sha256": "c994af3cf02d7d1e9b518103fcf68a18f091d2d039ef07dbd849aa124901b24d",
+      "exact_local_bytes": true
+    },
+    "md": {
+      "url": "http://127.0.0.1:5002/design/agent-rule-rr1-rr2-source-binding-revision-design-2026-11-23.md",
+      "status": 200,
+      "sha256": "9cca2adacd59a10491da13e2ee94a681e383294a4e55c7fec146dc779b5f8872",
+      "exact_local_bytes": true
+    }
+  },
+  "browser": {
+    "status": "PASS",
+    "tab": "10",
+    "pendingReview": true,
+    "overlayBinding": true,
+    "metadataConsistency": true,
+    "batches": "D0–D4",
+    "implementationNotStarted": true,
+    "deliverable": true
+  },
+  "development_table_names": "UNCHANGED; readonly .tables only",
+  "no_stage_commit_push": true
+}

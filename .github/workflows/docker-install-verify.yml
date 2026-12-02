@@ -1,4 +1,4 @@
-# 在 Docker 中验证 Ubuntu / CentOS 7·8 完整安装流程（venv + SQLite + gunicorn）
+# 在 Docker 中验证 受支持 Ubuntu 与旧解释器拒绝 完整安装流程（venv + SQLite + gunicorn）
 name: Docker install verify
 
 on:
@@ -33,15 +33,18 @@ jobs:
         include:
           - target: ubuntu
             label: Ubuntu 22.04
-          - target: centos8
-            label: Rocky Linux 8
-          - target: centos7
-            label: CentOS 7
+          - target: legacy-rejection
+            label: Reject unsupported Python (3.8/3.9/3.12)
 
     name: ${{ matrix.label }}
 
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        if: matrix.target == 'legacy-rejection'
+        with:
+          python-version: '3.11'
 
       - name: Build and verify (${{ matrix.target }})
         run: bash scripts/docker/verify_all.sh ${{ matrix.target }}

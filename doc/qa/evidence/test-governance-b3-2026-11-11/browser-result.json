@@ -1,0 +1,150 @@
+{
+  "status": "PASS",
+  "skipped": 0,
+  "expected_scenes": [
+    "dashboard",
+    "execution_logs",
+    "task_form",
+    "tags",
+    "groups",
+    "users",
+    "registration_review",
+    "audit_logs",
+    "operation_log",
+    "api_token",
+    "change_password",
+    "groups_form",
+    "viewer_users_403",
+    "viewer_task_form_403"
+  ],
+  "completed_scenes": [
+    "dashboard",
+    "execution_logs",
+    "task_form",
+    "tags",
+    "groups",
+    "users",
+    "registration_review",
+    "audit_logs",
+    "operation_log",
+    "api_token",
+    "change_password",
+    "groups_form",
+    "viewer_users_403",
+    "viewer_task_form_403"
+  ],
+  "observations": [
+    {
+      "scene": "dashboard",
+      "status": "PASS",
+      "http_status": 200,
+      "url": "http://127.0.0.1:49454/",
+      "sha256": "2f208338139272b9623aece230228996d74594250980c08a2ac0ff0761a6bd8b"
+    },
+    {
+      "scene": "execution_logs",
+      "status": "PASS",
+      "http_status": 200,
+      "url": "http://127.0.0.1:49454/job_log_all_list",
+      "sha256": "8ccea0907641f83b0c24eba709a7172be275f5cbf319ad630e191288370e5a6c"
+    },
+    {
+      "scene": "task_form",
+      "status": "PASS",
+      "http_status": 200,
+      "url": "http://127.0.0.1:49454/cron_add",
+      "sha256": "ee85796c343d0ace120280d485c75c5a70ebcc24fe18209076a22d03b973181b"
+    },
+    {
+      "scene": "tags",
+      "status": "PASS",
+      "http_status": 200,
+      "url": "http://127.0.0.1:49454/rbac/tags",
+      "sha256": "87bef6639054b58f341304153e4391ea6588b341cd5823c9900d395e54e9a386"
+    },
+    {
+      "scene": "groups",
+      "status": "PASS",
+      "http_status": 200,
+      "url": "http://127.0.0.1:49454/rbac/groups",
+      "sha256": "c794291ddeb9e368a7d2fd112bde077cba9e06762e6384f2424892265ce41483"
+    },
+    {
+      "scene": "users",
+      "status": "PASS",
+      "http_status": 200,
+      "url": "http://127.0.0.1:49454/rbac/users",
+      "sha256": "b067c9a3a75f225a39d1ab980153db11ddc7fb37fe35bd1e2a02f6379075a151"
+    },
+    {
+      "scene": "registration_review",
+      "status": "PASS",
+      "http_status": 200,
+      "url": "http://127.0.0.1:49454/rbac/registration_review",
+      "sha256": "a0f6d581179a3fd9e24b6ec379a643429fd97cd1fbba7e33afbfea9d0bef55ba"
+    },
+    {
+      "scene": "audit_logs",
+      "status": "PASS",
+      "http_status": 200,
+      "url": "http://127.0.0.1:49454/rbac/audit-logs",
+      "sha256": "5d7101b0afc85ace86967187164ac29767c2bc329ba04ccfb77d3fc923dc690b"
+    },
+    {
+      "scene": "operation_log",
+      "status": "PASS",
+      "http_status": 200,
+      "url": "http://127.0.0.1:49454/operation_log_list",
+      "sha256": "69d56c601883069f97e1b1fa39ea552b63050657f9eaea189ae471e2fd2a9d49"
+    },
+    {
+      "scene": "api_token",
+      "status": "PASS",
+      "http_status": 200,
+      "url": "http://127.0.0.1:49454/rbac/api_token",
+      "sha256": "18d60d9170b956c9ecac83b760232ccfe5394335691e74b62a8ee89607c639d8"
+    },
+    {
+      "scene": "change_password",
+      "status": "PASS",
+      "http_status": 200,
+      "url": "http://127.0.0.1:49454/rbac/password",
+      "sha256": "9ded95492769bcad3e8040a84f9f1df160d68f7c5f9a72d01f9933e311aa5942"
+    },
+    {
+      "scene": "groups_form",
+      "status": "PASS",
+      "http_status": 200,
+      "url": "http://127.0.0.1:49454/rbac/groups/add",
+      "sha256": "1d84e9f6d7772ae826a067b3dfb590b6f8b73185bfdb4f12fe2cb87c4921f0b5"
+    },
+    {
+      "scene": "viewer_users_403",
+      "status": "PASS",
+      "http_status": 403,
+      "url": "http://127.0.0.1:49454/rbac/users"
+    },
+    {
+      "scene": "viewer_task_form_403",
+      "status": "PASS",
+      "http_status": 403,
+      "url": "http://127.0.0.1:49454/cron_add"
+    }
+  ],
+  "platform": "darwin",
+  "browser_version": "157.0.8103.50",
+  "playwright_version": "1.62.0",
+  "viewport": [
+    1280,
+    900
+  ],
+  "fixture": {
+    "base_url": "http://127.0.0.1:49454",
+    "pid": 85221,
+    "database": "sqlite:///:memory:",
+    "outbound": "forbidden",
+    "scheduler": "substitute",
+    "execution": "substitute_with_real_job_log_write"
+  },
+  "boundary": "real Chromium/HTTP/auth/page; memory DB; scheduler/trigger substitutes"
+}

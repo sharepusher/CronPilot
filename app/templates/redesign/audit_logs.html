@@ -73,7 +73,9 @@
   }
 
   function doFetch() {
-    fetch(buildUrl(true), { credentials: 'same-origin' })
+    var ctx = window.CpTrace ? CpTrace.begin() : null;
+    fetch(buildUrl(true), { credentials: 'same-origin',
+      headers: ctx ? CpTrace.headers(buildUrl(true), ctx) : {} })
       .then(function(r) { return r.json(); })
       .then(function(data) {
         var tbody = document.getElementById('cp-audit-tbody');

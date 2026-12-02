@@ -1,0 +1,266 @@
+{
+  "observed_at": "2026-11-17T02:22:35.294094+00:00",
+  "scope": "B4.4 local closeout only; lifecycle/unit executed 2026-11-16, not rerun today",
+  "lifecycle": {
+    "status": "PASS",
+    "scenarios": 44,
+    "unit_tests": 136,
+    "cleanup": "PASS"
+  },
+  "checks": [
+    {
+      "name": "check_doc_completeness",
+      "argv": [
+        ".venv-py311/bin/python",
+        "scripts/check_doc_completeness.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "check_doc_completeness.log"
+    },
+    {
+      "name": "check_doc_links",
+      "argv": [
+        ".venv-py311/bin/python",
+        "scripts/check_doc_links.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "check_doc_links.log"
+    },
+    {
+      "name": "check_doc_image_assets",
+      "argv": [
+        ".venv-py311/bin/python",
+        "scripts/check_doc_image_assets.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "check_doc_image_assets.log"
+    },
+    {
+      "name": "check_doc_debt_reconciliation",
+      "argv": [
+        ".venv-py311/bin/python",
+        "scripts/check_doc_debt_reconciliation.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "check_doc_debt_reconciliation.log"
+    },
+    {
+      "name": "check_postmortem_completeness",
+      "argv": [
+        ".venv-py311/bin/python",
+        "scripts/check_postmortem_completeness.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "check_postmortem_completeness.log"
+    },
+    {
+      "name": "check_opt_consistency",
+      "argv": [
+        ".venv-py311/bin/python",
+        "scripts/check_opt_consistency.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "check_opt_consistency.log"
+    },
+    {
+      "name": "check_terminology",
+      "argv": [
+        ".venv-py311/bin/python",
+        "scripts/check_terminology.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "check_terminology.log"
+    },
+    {
+      "name": "check_version_consistency",
+      "argv": [
+        ".venv-py311/bin/python",
+        "scripts/check_version_consistency.py",
+        "--check"
+      ],
+      "exit_code": 1,
+      "status": "FAIL",
+      "log": "check_version_consistency.log"
+    },
+    {
+      "name": "html_docs_to_markdown",
+      "argv": [
+        ".venv-py311/bin/python",
+        "scripts/html_docs_to_markdown.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "html_docs_to_markdown.log"
+    },
+    {
+      "name": "pending-sync",
+      "argv": [
+        "bash",
+        "scripts/check_pending_sync.sh"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "pending-sync.log"
+    },
+    {
+      "name": "diff-check",
+      "argv": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "diff-check.log"
+    },
+    {
+      "name": "documentation-unit",
+      "argv": [
+        ".venv-py311/bin/python",
+        "-m",
+        "unittest",
+        "tests.test_testing_documentation",
+        "tests.test_check_doc_completeness",
+        "-v"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "documentation-unit.log"
+    },
+    {
+      "name": "ruff",
+      "argv": [
+        ".venv-py311/bin/ruff",
+        "check",
+        "app/",
+        "scripts/acceptance_resources.py",
+        "scripts/verify_acceptance.py",
+        "scripts/verify_backend_contracts.py",
+        "scripts/verify_lifecycle_contracts.py",
+        "scripts/verify_lifecycle_container_contracts.py",
+        "tests/test_b44_lifecycle_contracts.py",
+        "tests/test_acceptance_resources.py",
+        "tests/test_acceptance_lifecycle.py"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "ruff.log"
+    }
+  ],
+  "archive": {
+    "status": "PASS",
+    "archive_sha256": "ac72f6a4e99be53653fc374d1f08d4a6931f07b497ed802114da806cd00a5274",
+    "archive_members": 1023,
+    "protected_files": 1395,
+    "changed_protected_files": [],
+    "executed_sources_match": [
+      "scripts/acceptance_resources.py",
+      "scripts/verify_acceptance.py",
+      "scripts/verify_backend_contracts.py",
+      "scripts/verify_lifecycle_contracts.py",
+      "scripts/verify_lifecycle_container_contracts.py",
+      "tests/test_b44_lifecycle_contracts.py",
+      "tests/test_acceptance_resources.py",
+      "tests/test_acceptance_lifecycle.py",
+      "scripts/verify_all.sh",
+      "scripts/verify_golden_path.sh",
+      "scripts/verify_docker_compose.sh"
+    ],
+    "original_archive_rewritten": false
+  },
+  "not_run": [
+    "offline new-venv installation/wheelhouse",
+    "current root Dockerfile build",
+    "production dependency/pins matrix",
+    "independent S2 and complete S1-S4 acceptance",
+    "GitHub/remote Actions",
+    "SIGKILL recovery and real cross-daemon migration"
+  ],
+  "compose_full_entry": {
+    "status": "NOT_RUN",
+    "exit_code": 2,
+    "required_scene": "compose.root_dockerfile_installation"
+  },
+  "service_restarted": false,
+  "product_changed": false,
+  "github_connected": false,
+  "environment": {
+    "initial_status": "5001/5860 not running; browser connection refused",
+    "local_started": true,
+    "scheduler_enabled": false,
+    "mode": "foreground persistent exec session",
+    "session": 77521,
+    "service_restarted": false,
+    "kept_running": true,
+    "initial_daemon_attempts": "reported startup but no persistent listener observed; not counted as final success",
+    "http_script_attempts": [
+      "sandbox Operation not permitted",
+      "connection refused before persistent startup",
+      "temporary checker used incorrect archive path; corrected to parent; original archive unchanged"
+    ],
+    "browser": {
+      "status": "PASS",
+      "title": "测试治理B4分批实施与验证",
+      "revision": "rev.8",
+      "section": "7.5 本地收尾复核（2026-11-17）"
+    }
+  },
+  "local_verification": "local-verification.json",
+  "final_docs_checks": [
+    {
+      "argv": [
+        ".venv-py311/bin/python",
+        "scripts/html_docs_to_markdown.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "final-html-sync.log"
+    },
+    {
+      "argv": [
+        ".venv-py311/bin/python",
+        "scripts/check_doc_links.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "final-doc-links.log"
+    },
+    {
+      "argv": [
+        ".venv-py311/bin/python",
+        "scripts/check_doc_completeness.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "final-doc-completeness.log"
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "final-diff.log"
+    }
+  ]
+}

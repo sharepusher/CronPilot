@@ -1,0 +1,41 @@
+FAIL: test_current_repository_has_no_business_terminology_violations (test_check_terminology.TestPreciseEvidenceExceptions.test_current_repository_has_no_business_terminology_violations)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_check_terminology.py", line 117, in test_current_repository_has_no_business_terminology_violations
+    self.assertEqual(gate.find_violations(), [])
+AssertionError: Lists differ: [('doc/design/P0-A-lite-Request-ID协议设计-202[17649 chars]):')] != []
+
+First list contains 56 additional elements.
+First extra element 0:
+('doc/design/P0-A-lite-Request-ID协议设计-2026-10.html', 20, '<p>导航传输的_cp_trace只是一种承载方式，仍是同一个ID；当前源码无该保留参数。必须限定合法随机UUID，受控同源导航才追加；不拼用户/Token等数据。不用localStorage/Session全局“当前ID”；多标签、多动作、并行请求各有上下文。结果页bootstrap读入上下文后，清理地址栏的保留参数并阻止无关分页/新动作继承；原生无JS时业务链接/表单重新构造或Q1过滤，不从当前query盲目拼接。已经发生的入站日志仍保留原链路。回调通过闭包/参数持有ctx，不能在首个Ajax完成时清掉整个动作的上下文；并行子请求/结果导航结束后释放。多表单页面的独立动作分别建ctx，无JS的独立form可由服务器为该form准备独立根种子，不能把页面ID统一塞给所有form。</p>')
+
+Diff is 18716 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_duplicate_task_name_returns_field (test_operation_log.TestOperationLogListAndWrite.test_duplicate_task_name_returns_field)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_operation_log.py", line 283, in test_duplicate_task_name_returns_field
+    self.assertEqual(resp1.get_json().get('errcode'), 0)
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_web_create_writes_operation_log (test_operation_log.TestOperationLogListAndWrite.test_web_create_writes_operation_log)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_operation_log.py", line 254, in test_web_create_writes_operation_log
+    self.assertEqual(payload.get('errcode'), 0, payload)
+AssertionError: 1 != 0 : {'errcode': 1, 'errmsg': '服务器内部错误（AttributeError），请稍后重试', 'result': None, 'url': None}
+
+======================================================================
+FAIL: test_unauthenticated_redirects_to_rbac_login_with_next (test_rbac_phase.TestR3Permissions.test_unauthenticated_redirects_to_rbac_login_with_next)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/summer/projects/opensource/CronPilot/tests/test_rbac_phase.py", line 237, in test_unauthenticated_redirects_to_rbac_login_with_next
+    self.assertIn('/cron_list', loc)
+AssertionError: '/cron_list' not found in '/rbac/login?next=%2Fcron_list'
+
+----------------------------------------------------------------------
+Ran 1274 tests in 465.779s
+
+FAILED (failures=4, skipped=25)

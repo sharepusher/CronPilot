@@ -1,0 +1,92 @@
+{
+  "unit": {
+    "run": 57,
+    "pass": 57,
+    "fail": 0,
+    "skip": 0,
+    "scope": "targeted only"
+  },
+  "backends": [
+    {
+      "backend": "sqlite",
+      "status": "PASS",
+      "reason": "complete_required_matrix",
+      "exit_code": 0
+    },
+    {
+      "backend": "mysql",
+      "status": "NOT_RUN",
+      "reason": "mysql_full_matrix_not_implemented",
+      "exit_code": 2
+    },
+    {
+      "backend": "redis",
+      "status": "NOT_RUN",
+      "reason": "batch_not_implemented",
+      "exit_code": 2
+    },
+    {
+      "backend": "lifecycle",
+      "status": "NOT_RUN",
+      "reason": "batch_not_implemented",
+      "exit_code": 2
+    }
+  ],
+  "github_contacted": false,
+  "all_b4_completed": false,
+  "mysql_attempts": [
+    {
+      "attempt": "b4.2-mysql-first",
+      "status": "ERROR",
+      "reason": "backend_readiness_timeout",
+      "ownership": {
+        "backend": "mysql",
+        "run_id": "72c65509be8248978519a49f2a5b75ac",
+        "container_id": "4040ce3a676cc44b6d2fb3753d5a6cfadd8c6986ffa8ccf59441e8b654f24b28",
+        "events": [
+          "cleanup_registered",
+          "container_created",
+          "container_removed"
+        ],
+        "closed": true,
+        "cleanup": "PASS"
+      }
+    },
+    {
+      "attempt": "b4.2-auth-diagnostic",
+      "status": "ERROR",
+      "reason": "docker_command_failed",
+      "ownership": {
+        "backend": "mysql",
+        "run_id": "84b75e034b7d4d24ab199b3837f1db82",
+        "container_id": null,
+        "events": [
+          "cleanup_registered"
+        ],
+        "closed": true,
+        "cleanup": "PASS"
+      }
+    }
+  ],
+  "preservation": {
+    "watched_files": 1177,
+    "original_evidence_baseline_workflow_status": "PASS",
+    "changed_original_evidence_baselines_workflows": [],
+    "product_source_drift": [
+      {
+        "path": "app/logging_config.py",
+        "before_sha256": "9ffe240a4c1345ee6bf32a9ae8c1409950edc0c828739e707ef11d1680522845",
+        "current_sha256": "a705457ff5e3811d7d5a8bfe641ddc2b0c96bf51b94ac018a829fbbc5fc8afae"
+      },
+      {
+        "path": "app/gunicorn_logger.py",
+        "before_sha256": "90843080325492b1d316cb0532f6c442c766eec635a715f48c96b9520e284bc2",
+        "current_sha256": "17a4c63e8e6282239d325307047bac81af4f4dfb158121a5b2f1f325ab268acd"
+      }
+    ],
+    "all_watched_bytes_unchanged": false
+  },
+  "source_drift_since_sqlite_run": [
+    "AGENTS.md"
+  ]
+}

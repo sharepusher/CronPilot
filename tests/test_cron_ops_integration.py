@@ -29,6 +29,7 @@ import os
 import re
 import time
 import unittest
+from urllib.parse import parse_qs, urlsplit
 
 BASE_URL = os.environ.get('CRONPILOT_BASE_URL', '').rstrip('/')
 LOGIN_USER = os.environ.get('CRONPILOT_USER', 'admin')
@@ -74,8 +75,12 @@ def _login_session(user=None, password=None):
     import requests
     s = requests.Session()
     r = s.get(BASE_URL + '/rbac/login', timeout=5)
+    if r.status_code != 200:
+        raise AssertionError('integration_login_page_failed')
     login_csrf = _extract_csrf_meta(r.text)
-    s.post(
+    if not login_csrf:
+        raise AssertionError('integration_login_csrf_missing')
+    response = s.post(
         BASE_URL + '/rbac/login',
         data={
             'username': user or LOGIN_USER,
@@ -85,6 +90,13 @@ def _login_session(user=None, password=None):
         allow_redirects=False,
         timeout=5,
     )
+    if response.status_code != 302 or '/rbac/login' in response.headers.get('Location', ''):
+        raise AssertionError('integration_login_rejected')
+    dashboard = s.get(BASE_URL + '/cron_list', timeout=5)
+    identity = re.search(r'class="cp-topbar-username"[^>]*>([^<]+)<', dashboard.text)
+    if (dashboard.status_code != 200 or not identity
+            or html.unescape(identity.group(1)).strip() != (user or LOGIN_USER)):
+        raise AssertionError('integration_login_identity_mismatch')
     return s
 
 
@@ -92,10 +104,34 @@ def _csrf_post(session, path, data, extra_headers=None):
     """模拟 Dashboard $.post：从 cron_list 页面取 CSRF token 后携带 id POST。"""
     r = session.get(BASE_URL + '/cron_list', timeout=5)
     token = _extract_csrf_meta(r.text)
-    headers = {'X-CSRFToken': token, 'Accept': 'application/json'}
+    if r.status_code != 200 or not token:
+        raise AssertionError('integration_authenticated_csrf_missing')
+    headers = {'X-CSRFToken': token, 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest'}
     if extra_headers:
         headers.update(extra_headers)
     return session.post(BASE_URL + path, data=data, headers=headers, timeout=5)
+
+
+def _assert_success(case, response):
+    case.assertEqual(response.status_code, 200)
+    data = response.json()
+    case.assertIs(type(data.get('errcode')), int)
+    case.assertEqual(data['errcode'], 0, data)
+    return data
+
+
+def _assert_csrf_rejection(case, response):
+    case.assertEqual(response.status_code, 200)
+    data = response.json()
+    case.assertEqual(data.get('errcode'), 1)
+    case.assertIn('csrf', (data.get('errmsg') or '').lower())
+
+
+def _read_target(session, task_id):
+    response = session.get(BASE_URL + '/cron_status_check', params={'id': task_id}, timeout=5)
+    if response.status_code != 200 or response.json().get('errcode') != 0:
+        raise AssertionError('integration_status_read_failed')
+    return response.json()['data']['target']
 
 
 def _group_id_from_form(html_text):
@@ -179,27 +215,22 @@ class TestRunNowIntegration(unittest.TestCase):
         )
 
     def test_run_now_without_csrf_is_rejected(self):
-        """不带 X-CSRFToken header 的 POST 应被 CSRF 拦截（403 或 errcode!=0 且 errmsg 含 csrf）。"""
-        resp = self.session.post(
-            BASE_URL + self.run_path, data={'id': self.task_id}, timeout=5
-        )
-        self.assertIn(resp.status_code, (200, 400, 403))
-        if resp.status_code == 200:
-            data = resp.json()
-            self.assertNotEqual(data.get('errcode'), 0,
-                                'POST without CSRF should fail: %s' % data)
-            self.assertIn('csrf', (data.get('errmsg') or '').lower(),
-                          'errmsg should mention csrf: %s' % data)
+        """缺/错令牌必须命中CSRF拒绝，不接受其他拒绝原因冒充。"""
+        for headers in ({}, {'X-CSRFToken': 'invalid-token'}):
+            with self.subTest(headers=headers):
+                resp = self.session.post(
+                    BASE_URL + self.run_path, data={'id': self.task_id}, headers=headers, timeout=5
+                )
+                _assert_csrf_rejection(self, resp)
 
     def test_run_now_with_csrf_header_passes_csrf_check(self):
-        """带 X-CSRFToken header 的 POST 通过 CSRF 校验（errcode 由业务层决定，非 csrf 错误）。"""
+        """有效令牌与合法任务必须执行成功并返回执行记录入口。"""
         resp = _csrf_post(self.session, self.run_path, {'id': self.task_id})
-        self.assertIn(resp.status_code, (200, 400, 403))
-        if resp.status_code == 200:
-            data = resp.json()
-            # 无论业务是否成功，errmsg 不应包含 csrf（CSRF 已通过）
-            self.assertNotIn('csrf', (data.get('errmsg') or '').lower(),
-                             'Should not be CSRF error when token provided: %s' % data)
+        data = _assert_success(self, resp)
+        result_url = urlsplit(data.get('url') or '')
+        self.assertEqual(result_url.path, '/job_log_detail')
+        self.assertRegex(parse_qs(result_url.query).get('id', [''])[0], r'^\d+$')
+
 
 
 @unittest.skipIf(_SKIP_REASON, _SKIP_REASON)
@@ -222,23 +253,22 @@ class TestUpdateStatusIntegration(unittest.TestCase):
         )
 
     def test_update_status_without_csrf_is_rejected(self):
-        """不带 X-CSRFToken 的 POST 应被拒。"""
-        resp = self.session.post(
-            BASE_URL + self.update_path, data={'id': self.task_id}, timeout=5
-        )
-        self.assertIn(resp.status_code, (200, 400, 403))
-        if resp.status_code == 200:
-            data = resp.json()
-            self.assertNotEqual(data.get('errcode'), 0)
+        """缺/错令牌命中CSRF且任务状态保持不变。"""
+        for headers in ({}, {'X-CSRFToken': 'invalid-token'}):
+            with self.subTest(headers=headers):
+                before = _read_target(self.session, self.task_id)
+                resp = self.session.post(
+                    BASE_URL + self.update_path, data={'id': self.task_id, 'status': str(1-before)},
+                    headers=headers, timeout=5,
+                )
+                _assert_csrf_rejection(self, resp)
+                self.assertEqual(_read_target(self.session, self.task_id), before)
 
     def test_update_status_with_csrf_header_passes_csrf_check(self):
-        """带 X-CSRFToken header 通过 CSRF 校验。"""
-        resp = _csrf_post(self.session, self.update_path, {'id': self.task_id})
-        self.assertIn(resp.status_code, (200, 400, 403))
-        if resp.status_code == 200:
-            data = resp.json()
-            self.assertNotIn('csrf', (data.get('errmsg') or '').lower(),
-                             'Should not be CSRF error when token provided: %s' % data)
+        """有效令牌保存明确暂停目标，并通过独立HTTP读取核实。"""
+        resp = _csrf_post(self.session, self.update_path, {'id': self.task_id, 'status': '0'})
+        _assert_success(self, resp)
+        self.assertEqual(_read_target(self.session, self.task_id), 0)
 
     def test_viewer_cannot_toggle(self):
         """viewer 角色无 cron:write，update_status 应返回 403。"""
@@ -250,9 +280,12 @@ class TestUpdateStatusIntegration(unittest.TestCase):
             'viewer 不应看到该任务的启停操作',
         )
         # 即使直接 POST 也应 403
-        resp = _csrf_post(viewer_session, self.update_path, {'id': self.task_id})
+        before = _read_target(self.session, self.task_id)
+        resp = _csrf_post(viewer_session, self.update_path, {'id': self.task_id, 'status': str(1-before)})
         self.assertEqual(resp.status_code, 403,
                          'viewer POST update_status 应 403: %s' % resp.status_code)
+        self.assertIn('权限不足', resp.json().get('errmsg') or '')
+        self.assertEqual(_read_target(self.session, self.task_id), before)
 
 
 if __name__ == '__main__':

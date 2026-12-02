@@ -6,16 +6,16 @@ alwaysApply: false
 
 # 发布与部署流程
 
-## 非 Docker 部署（标准路径）
+## L01 · 非 Docker 部署（标准路径）
 
-**Linux（Ubuntu / CentOS 7·8）：** `sudo bash scripts/install_linux.sh --production` → 配置 MySQL → `bash scripts/run_production.sh`。试用加 `--sqlite`。详见 `INSTALL.md`。
+**Linux（Ubuntu 22.04+；RHEL须预置Python3.10/3.11）：** `sudo bash scripts/install_linux.sh --production` → 配置 MySQL → `bash scripts/run_production.sh`。试用加 `--sqlite`。详见 `INSTALL.md`。
 
 1. `cp conf.ini.example conf.ini` → 配置 DB、`login_pwd`（推荐 `scripts/hash_login_password.py`）、Redis、`block_private_ip`。
-2. `bash scripts/cronpilot.sh install` 或 `bash scripts/install_core_deps.sh`（自动 `.venv-py*`） 或 `PY=python3.9 bash scripts/install_core_deps.sh`；生产再 `pip install -r requirements.txt`
+2. `bash scripts/cronpilot.sh install` 或 `bash scripts/install_core_deps.sh`（自动 `.venv-py*`） 或 `PY=python3.11 bash scripts/install_core_deps.sh`；生产再 `pip install -r requirements.txt`
 3. 生产：`bash scripts/run_production.sh`（内含 `ensure_business_tables.sh`：MySQL/SQLite 建表补列）或 `export FLASK_CONFIG=production` → `gunicorn -c gun.py manage:app`（`0.0.0.0:5860`）。
 4. 本地冒烟：`bash scripts/start_local.sh`（默认 `127.0.0.1:5001`）；远程调试改 `host='0.0.0.0'`。
 
-## 访问入口
+## L02 · 访问入口
 
 | 入口 | URL | 认证 |
 |------|-----|------|
@@ -23,9 +23,9 @@ alwaysApply: false
 | API | `/api/...` | `api_access_token` 等 |
 | 技术文档 | `/docs/` | **无登录**（公网需 Nginx 鉴权或内网） |
 
-## 发布检查清单
+## L03 · 发布检查清单
 
-按 **设计（分批+验收）→ 用户确认 → 实现 → 验证 → 文档 → commit → 打 tag / Release** 顺序（详 `.cursor/rules/cronpilot-project.mdc`）：
+完整协作流程遵守project P15；以下为发布阶段额外必需清单，不能由其它层证据代签。
 
 - [ ] 设计已确认（优化与功能开发均须；含分批与可执行验收；**确认前无实现 diff**）
 - [ ] **验证通过**：`cronpilot.sh test` + `verify_golden_path.sh`；**Docker 须** `verify_cronpilot_docker_mac.sh`（full）**且** `verify_docker_compose.sh`
@@ -48,17 +48,29 @@ alwaysApply: false
 - [ ] 未提交 `conf.ini`、数据库文件、虚拟环境
 - [ ] 对接方已知 `cronpilot_trace_id` / `cronpilot_sign` / `add_log` 协议
 
-## GitHub
+## L04 · GitHub
 
+- 远端查询、候选推送、PR、CI、发布标签和 Release 操作统一按 project P15-GIT 交接给用户。每一步提供操作理由、准确命令及预期输出，后续发布判断以用户反馈的结果为依据。
 - 远程：`sharepusher/CronPilot`（`main`）
-- CI：**Unit tests**、**Docker install verify**（Ubuntu/Rocky8/CentOS7）（矩阵 3.8–3.11 + core 依赖）、**install-full**（矩阵 3.9/3.10/3.11 全量）、**Docs sync**
+- CI：**Unit tests**、**Docker install verify**（Ubuntu 22.04+ / 旧解释器拒绝）（矩阵 3.10–3.11 + core 依赖）、**install-full**（矩阵 3.10/3.11 全量）、**Docs sync**
 - Release 文案从 `RELEASE_NOTES.md` **对外章节**摘录（勿贴交付状态/RFC 进度表）；Full Changelog 用 compare 链接
 
-## 生产安全
+## L05 · 生产安全
 
 - `/docs/` 不对公网裸奔；管理端强密码；`block_private_ip=1`。
-## 本地 / Docker 预览与进程
 
-- 本地 `start_local_full.sh`：**不**开 Flask reloader；改 `app/` / 模板后须 `bash scripts/cronpilot.sh restart --daemon`，禁止只刷新浏览器（详项目总则「本地进程与热更新」）。
-- Docker：改代码或重建镜像后须 `docker compose restart`（或 `--build`），与本地 `:5001` 进程无关。
-- 勿对 `0.0.0.0` 开 Flask `debug=True`。
+## L06 · 本地 / Docker 预览与进程
+
+进程、端口与重启/预览判定统一按project P18；Docker只操作拥有资源。
+- 勿对0.0.0.0开Flask debug=True。
+
+## L08 · 版本一致性与专业发布文案
+
+- 面向 GitHub 的发布说明（Release title / Release notes）统一使用**专业英文**，保持客观、简洁、可执行（包含影响范围、升级/回滚要点、验证摘要）。
+- 禁止口语化或中英混杂标题（例如“已修好/快看”）；禁止仅贴原始日志而不做结构化说明。
+- 发布文案至少覆盖：`What changed`、`Why`、`Validation`、`Compatibility/Risk` 四段。
+- 若本轮涉及发布流程调整，需同步更新 `RELEASE_NOTES.md` 与 `doc/RELEASE_NOTES.html`，避免“代码已改但发布文案规范未落库”。
+
+- CI 门禁：`python scripts/check_version_consistency.py --check` 校验所有 `vX.Y.Z` git tag 在 README 版本表、`doc/交付状态与路线图.html` 已发布版本表、`RELEASE_NOTES.md` 中均有对应条目。
+- **发版必须同步更新**：① README 版本表行 ② README 概述行版本号 ③ 路线图版本行 ④ RELEASE_NOTES 章节 ⑤ 路线图中已交付 OPT/RFC 状态。
+- **编号分配前**须 `grep 'OPT-P[0-2]-' doc/交付状态与路线图.html` 确认编号未被占用。

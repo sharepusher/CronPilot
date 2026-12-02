@@ -1,0 +1,197 @@
+{
+  "recorded_at": "2026-11-20T17:41:05.210174+08:00",
+  "authorized_design": "rev.1 G1-G4; implementation record rev.1.1",
+  "status": "PASS within authorized rule/prompt/document scope; no commit",
+  "checks": [
+    {
+      "name": "sync",
+      "command": ".venv-py311/bin/python scripts/html_docs_to_markdown.py --check",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "sync-final.log"
+    },
+    {
+      "name": "completeness",
+      "command": ".venv-py311/bin/python scripts/check_doc_completeness.py --check",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "completeness-final.log"
+    },
+    {
+      "name": "links",
+      "command": ".venv-py311/bin/python scripts/check_doc_links.py --check",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "links-final.log"
+    },
+    {
+      "name": "terminology",
+      "command": ".venv-py311/bin/python scripts/check_terminology.py --check",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "terminology-final.log"
+    },
+    {
+      "name": "pending",
+      "command": "bash scripts/check_pending_sync.sh",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "pending-final.log"
+    },
+    {
+      "name": "doc-tests",
+      "command": ".venv-py311/bin/python -m unittest tests.test_check_doc_completeness tests.test_testing_documentation -v",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "doc-tests-first.log",
+      "reused_because": "test modules/current testing docs and app Python inputs unchanged after first run"
+    },
+    {
+      "name": "ruff",
+      "command": ".venv-py311/bin/ruff check app/",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "ruff-first.log",
+      "reused_because": "test modules/current testing docs and app Python inputs unchanged after first run"
+    }
+  ],
+  "structural_audit": {
+    "mapping_entries": 183,
+    "source_files": 9,
+    "unmapped_nonblank_lines": [],
+    "frontmatter_unchanged": true,
+    "hook_metadata_unchanged": true,
+    "hook_shell_behavior_unchanged": true,
+    "hook_runtime_json": true,
+    "hook_host_event": "NOT_RUN; direct shell protocol check only; no claim of host event firing",
+    "references_invalid": [],
+    "normative_changes_for_semantic_review": 57
+  },
+  "semantic_review": {
+    "dimensions": 40,
+    "all_reviewed": true,
+    "artifact": "semantic-review.json",
+    "boundary": "manual semantic review with textual markers; not product test"
+  },
+  "scenario_review": {
+    "cases": 23,
+    "artifact": "scenario-review.json",
+    "boundary": "manual walkthrough, not prompt-model/host execution"
+  },
+  "scope": {
+    "baseline_files": 2568,
+    "existing_outside_allowlist_observed_changed": [
+      "doc/qa/four-findings-repair-delivery-2026-11-20.html",
+      "doc/qa/four-findings-repair-delivery-2026-11-20.md"
+    ],
+    "concurrent_changes_excluded_from_owned_diffs": true,
+    "verification_scope_note": "global check logs describe the workspace at command execution; later external QA report changes are observed only and not signed off by this task",
+    "owned_changed_files": [
+      "AGENTS.md",
+      ".cursor/rules/cronpilot-backend.mdc",
+      ".cursor/rules/cronpilot-documentation.mdc",
+      ".cursor/rules/cronpilot-format-guard.mdc",
+      ".cursor/rules/cronpilot-project.mdc",
+      ".cursor/rules/cronpilot-release-deploy.mdc",
+      ".cursor/rules/cronpilot-testing.mdc",
+      ".cursor/rules/rbac.mdc",
+      ".cursor/hooks.json",
+      ".cursor/hooks/postmortem-reminder.sh",
+      "doc/design/agent-rule-consolidation-and-execution-efficiency-design-2026-11-20.html",
+      "doc/design/agent-rule-consolidation-and-execution-efficiency-design-2026-11-20.md",
+      "doc/index.html",
+      "doc/index.md"
+    ],
+    "index": {
+      "html": {
+        "own_entry_only": true,
+        "other_observed_change": true,
+        "owned_diff": "own-index-html.diff.log",
+        "foreign_observation": "observed-index-other-html.diff.log"
+      },
+      "md": {
+        "own_entry_only": true,
+        "other_observed_change": true,
+        "owned_diff": "own-index-md.diff.log",
+        "foreign_observation": "observed-index-other-md.diff.log"
+      }
+    },
+    "other_new_files_observed_and_excluded": [
+      "doc/qa/api-documentation-and-retirement-gates.html",
+      "doc/qa/api-documentation-and-retirement-gates.md",
+      "doc/qa/evidence/four-findings-repair-review-2026-11-20/cleanup-retry.json",
+      "doc/qa/evidence/four-findings-repair-review-2026-11-20/document-checks.json",
+      "doc/qa/evidence/four-findings-repair-review-2026-11-20/evidence-audit.json",
+      "doc/qa/evidence/four-findings-repair-review-2026-11-20/probe_cleanup_retry.py",
+      "doc/qa/evidence/four-findings-repair-review-2026-11-20/probe_sigterm.py",
+      "doc/qa/evidence/four-findings-repair-review-2026-11-20/probe_smoke_logging.py",
+      "doc/qa/evidence/four-findings-repair-review-2026-11-20/sigterm.json",
+      "doc/qa/evidence/four-findings-repair-review-2026-11-20/smoke-logging.json",
+      "doc/qa/evidence/four-findings-repair-review-2026-11-20/source-audit.json",
+      "doc/qa/four-findings-repair-review-2026-11-20.html",
+      "doc/qa/four-findings-repair-review-2026-11-20.md"
+    ],
+    "immutable_product_test_ci_script_files_checked": 445,
+    "edit_contract_unchanged": true,
+    "final_sha256": {
+      "AGENTS.md": "d7a199b5e3265a6c6673fb685bcca8ca25f78ac470d351021dd42b54873490d8",
+      ".cursor/rules/cronpilot-backend.mdc": "40dcd0e240ea51c00667ba9cb210be1e0681a0bc12aee4fc158e3e7d0d4e0ac0",
+      ".cursor/rules/cronpilot-documentation.mdc": "19bc080cdea45e4895026d04df79fc34a5e7dc61231c4b96a00b72c1945262c8",
+      ".cursor/rules/cronpilot-format-guard.mdc": "e60d564303d80a3b0b79280af80372ecb860dc0a15aeb01cb942a8581caf565b",
+      ".cursor/rules/cronpilot-project.mdc": "fe4a76137698d17d123408700ff1e264e47d6ebe73206dbd982c8b925671fed3",
+      ".cursor/rules/cronpilot-release-deploy.mdc": "eaa16db7b060056f88a34862287e6efd4fd70837a22cdecc73cd315d6e3b5d33",
+      ".cursor/rules/cronpilot-testing.mdc": "59da8fafe0e7f2194c49c95d57b0ba912773c89469a2bbd8cb43b62cda413cb5",
+      ".cursor/rules/rbac.mdc": "3778a275c0258f7009ddf64d3ed6f04eb0e2b667c319a946b3c49ab43b5b4bb7",
+      ".cursor/hooks.json": "270fb44176a004a7e4794094bb0a6409ff5d879fa811a699df5250c70ee9bfce",
+      ".cursor/hooks/postmortem-reminder.sh": "1694866c5c347bd8abbc8464a88040fddef6d74e1b8d494aa9e1427aa10798bc",
+      "doc/design/agent-rule-consolidation-and-execution-efficiency-design-2026-11-20.html": "ca6e860a7510424c92058b769ffa6f611f6a4f98b63dc4a7dd73a0f9a0966a10",
+      "doc/design/agent-rule-consolidation-and-execution-efficiency-design-2026-11-20.md": "cc78ae12af183427f068f749dfaa8d591ba6ff45bc33eb66047732c03db2dcc8",
+      "doc/index.html": "c4992685b4ad158973be1aa2bcdf383eedca5ad511a42743df628f6edc4500f2",
+      "doc/index.md": "a1b082b7b0d1864efc6fd98a2067090637439bf94a21fd6f401630018f1acabb"
+    }
+  },
+  "urls": {
+    "html": {
+      "status": 200,
+      "response_equals_local_bytes": true,
+      "sha256": "ca6e860a7510424c92058b769ffa6f611f6a4f98b63dc4a7dd73a0f9a0966a10",
+      "url": "http://127.0.0.1:5001/docs/design/agent-rule-consolidation-and-execution-efficiency-design-2026-11-20.html"
+    },
+    "md": {
+      "status": 200,
+      "response_equals_local_bytes": true,
+      "sha256": "cc78ae12af183427f068f749dfaa8d591ba6ff45bc33eb66047732c03db2dcc8",
+      "url": "http://127.0.0.1:5001/docs/design/agent-rule-consolidation-and-execution-efficiency-design-2026-11-20.md"
+    }
+  },
+  "browser_final_review": {
+    "status": "NOT_RUN",
+    "reason": "browser connection layer returned browser.user is unavailable for documented existing-tab bindings and same-browser API; no final screenshot or browser verification claimed",
+    "fallback": "both HTTP 200 responses compared byte-for-byte with final local files; environment limitation recorded as required"
+  },
+  "hook_host_event": {
+    "status": "NOT_RUN",
+    "reason": "no host event trigger observed; direct shell JSON protocol/syntax/executable and unchanged transport verified only"
+  },
+  "service": {
+    "restarted": false,
+    "observed_pid": 15669,
+    "listener_log": "listener-after.log",
+    "why": "product/config/startup bytes unchanged"
+  },
+  "development_database": {
+    "table_listing_unchanged": true,
+    "boundary": "table-name set only; no full DB byte/data integrity claim"
+  },
+  "git": {
+    "commit": false,
+    "push": false,
+    "staging": false,
+    "diff_check_exit": 0
+  },
+  "performance_effect": {
+    "status": "NOT_MEASURED",
+    "artifact": "operation-observations.json",
+    "reason": "rules and exercises do not establish elapsed-time improvement in a future product task"
+  }
+}

@@ -33,6 +33,7 @@ from datas.model.rbac_user import RbacUser
 from datas.model.resource_group import ResourceGroup
 from datas.model.user_group import UserGroup
 from datas.utils.times import utc_now_hms
+from scripts.backend_test_resources import ResourceError, require_owned_mysql
 
 
 class VerificationError(ValueError):
@@ -578,8 +579,12 @@ def _verify_lock_release_matrix(app):
     return {'status': 'passed', 'cases': results}
 
 
-def verify(database_url):
+def verify(database_url, resource=None):
     database = assert_isolated_database(database_url)
+    try:
+        database_url = require_owned_mysql(database_url, resource)
+    except ResourceError as exc:
+        raise VerificationError(str(exc)) from None
     engine = None
     try:
         app = _make_app(database_url)

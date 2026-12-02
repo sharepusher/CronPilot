@@ -1,0 +1,493 @@
+{
+  "revision": "rev.2",
+  "boundary": "静态条件方法，不是实际skip计数；仅设计数据，不是活动运行时策略",
+  "families": {
+    "HTTP": 11,
+    "DOC": 16,
+    "VUE": 1,
+    "JQ": 13,
+    "NODE": 1,
+    "PIL": 3
+  },
+  "rows": [
+    {
+      "id": "tests.test_cron_ops_integration.TestRunNowIntegration.test_dashboard_run_action_has_one_task_id",
+      "line": 209,
+      "condition": [
+        "unittest.skipIf(_SKIP_REASON, _SKIP_REASON)"
+      ],
+      "family": "HTTP",
+      "planned_owner": "unit-tests/behavior: http",
+      "policy": "core发现层允许SKIP_INTEGRATION；本批若请求HTTP须在拥有服务上非skip"
+    },
+    {
+      "id": "tests.test_cron_ops_integration.TestRunNowIntegration.test_run_now_without_csrf_is_rejected",
+      "line": 217,
+      "condition": [
+        "unittest.skipIf(_SKIP_REASON, _SKIP_REASON)"
+      ],
+      "family": "HTTP",
+      "planned_owner": "unit-tests/behavior: http",
+      "policy": "core发现层允许SKIP_INTEGRATION；本批若请求HTTP须在拥有服务上非skip"
+    },
+    {
+      "id": "tests.test_cron_ops_integration.TestRunNowIntegration.test_run_now_with_csrf_header_passes_csrf_check",
+      "line": 226,
+      "condition": [
+        "unittest.skipIf(_SKIP_REASON, _SKIP_REASON)"
+      ],
+      "family": "HTTP",
+      "planned_owner": "unit-tests/behavior: http",
+      "policy": "core发现层允许SKIP_INTEGRATION；本批若请求HTTP须在拥有服务上非skip"
+    },
+    {
+      "id": "tests.test_cron_ops_integration.TestUpdateStatusIntegration.test_dashboard_toggle_action_has_one_task_id",
+      "line": 247,
+      "condition": [
+        "unittest.skipIf(_SKIP_REASON, _SKIP_REASON)"
+      ],
+      "family": "HTTP",
+      "planned_owner": "unit-tests/behavior: http",
+      "policy": "core发现层允许SKIP_INTEGRATION；本批若请求HTTP须在拥有服务上非skip"
+    },
+    {
+      "id": "tests.test_cron_ops_integration.TestUpdateStatusIntegration.test_update_status_without_csrf_is_rejected",
+      "line": 255,
+      "condition": [
+        "unittest.skipIf(_SKIP_REASON, _SKIP_REASON)"
+      ],
+      "family": "HTTP",
+      "planned_owner": "unit-tests/behavior: http",
+      "policy": "core发现层允许SKIP_INTEGRATION；本批若请求HTTP须在拥有服务上非skip"
+    },
+    {
+      "id": "tests.test_cron_ops_integration.TestUpdateStatusIntegration.test_update_status_with_csrf_header_passes_csrf_check",
+      "line": 267,
+      "condition": [
+        "unittest.skipIf(_SKIP_REASON, _SKIP_REASON)"
+      ],
+      "family": "HTTP",
+      "planned_owner": "unit-tests/behavior: http",
+      "policy": "core发现层允许SKIP_INTEGRATION；本批若请求HTTP须在拥有服务上非skip"
+    },
+    {
+      "id": "tests.test_cron_ops_integration.TestUpdateStatusIntegration.test_viewer_cannot_toggle",
+      "line": 273,
+      "condition": [
+        "unittest.skipIf(_SKIP_REASON, _SKIP_REASON)"
+      ],
+      "family": "HTTP",
+      "planned_owner": "unit-tests/behavior: http",
+      "policy": "core发现层允许SKIP_INTEGRATION；本批若请求HTTP须在拥有服务上非skip"
+    },
+    {
+      "id": "tests.test_csrf_integration.TestCsrfGroupsAdd.test_post_without_csrf_token_is_rejected",
+      "line": 105,
+      "condition": [
+        "unittest.skipIf(_SKIP_REASON, _SKIP_REASON)"
+      ],
+      "family": "HTTP",
+      "planned_owner": "unit-tests/behavior: http",
+      "policy": "core发现层允许SKIP_INTEGRATION；本批若请求HTTP须在拥有服务上非skip"
+    },
+    {
+      "id": "tests.test_csrf_integration.TestCsrfGroupsAdd.test_post_with_csrf_token_passes_csrf_check",
+      "line": 116,
+      "condition": [
+        "unittest.skipIf(_SKIP_REASON, _SKIP_REASON)"
+      ],
+      "family": "HTTP",
+      "planned_owner": "unit-tests/behavior: http",
+      "policy": "core发现层允许SKIP_INTEGRATION；本批若请求HTTP须在拥有服务上非skip"
+    },
+    {
+      "id": "tests.test_csrf_integration.TestCsrfUsersAdd.test_post_without_csrf_token_is_rejected",
+      "line": 147,
+      "condition": [
+        "unittest.skipIf(_SKIP_REASON, _SKIP_REASON)"
+      ],
+      "family": "HTTP",
+      "planned_owner": "unit-tests/behavior: http",
+      "policy": "core发现层允许SKIP_INTEGRATION；本批若请求HTTP须在拥有服务上非skip"
+    },
+    {
+      "id": "tests.test_csrf_integration.TestCsrfUsersAdd.test_post_with_csrf_token_passes_csrf_check",
+      "line": 156,
+      "condition": [
+        "unittest.skipIf(_SKIP_REASON, _SKIP_REASON)"
+      ],
+      "family": "HTTP",
+      "planned_owner": "unit-tests/behavior: http",
+      "policy": "core发现层允许SKIP_INTEGRATION；本批若请求HTTP须在拥有服务上非skip"
+    },
+    {
+      "id": "tests.test_doc_debt_reconciliation.PreservationTests.test_dry_run_does_not_touch_live_files",
+      "line": 66,
+      "condition": [
+        "unittest.skipUnless(Image is not None and importlib.util.find_spec('markdownify'), 'Pillow and markdownify required; documentation CI installs dedicated requirements')"
+      ],
+      "family": "DOC",
+      "planned_owner": "doc-completeness/doc-check: strict selected",
+      "policy": "core允许缺Pillow/markdownify；文档工具范围必需时严格执行"
+    },
+    {
+      "id": "tests.test_doc_debt_reconciliation.PreservationTests.test_preserves_every_occurrence_and_exact_pixels",
+      "line": 75,
+      "condition": [
+        "unittest.skipUnless(Image is not None and importlib.util.find_spec('markdownify'), 'Pillow and markdownify required; documentation CI installs dedicated requirements')"
+      ],
+      "family": "DOC",
+      "planned_owner": "doc-completeness/doc-check: strict selected",
+      "policy": "core允许缺Pillow/markdownify；文档工具范围必需时严格执行"
+    },
+    {
+      "id": "tests.test_doc_debt_reconciliation.PreservationTests.test_existing_identical_png_reused_without_rewriting_review_metadata",
+      "line": 84,
+      "condition": [
+        "unittest.skipUnless(Image is not None and importlib.util.find_spec('markdownify'), 'Pillow and markdownify required; documentation CI installs dedicated requirements')"
+      ],
+      "family": "DOC",
+      "planned_owner": "doc-completeness/doc-check: strict selected",
+      "policy": "core允许缺Pillow/markdownify；文档工具范围必需时严格执行"
+    },
+    {
+      "id": "tests.test_doc_debt_reconciliation.PreservationTests.test_all_seven_interruption_boundaries_resume_without_evidence_loss",
+      "line": 106,
+      "condition": [
+        "unittest.skipUnless(Image is not None and importlib.util.find_spec('markdownify'), 'Pillow and markdownify required; documentation CI installs dedicated requirements')"
+      ],
+      "family": "DOC",
+      "planned_owner": "doc-completeness/doc-check: strict selected",
+      "policy": "core允许缺Pillow/markdownify；文档工具范围必需时严格执行"
+    },
+    {
+      "id": "tests.test_doc_debt_reconciliation.PreservationTests.test_concurrent_document_edit_rejects_before_first_live_write",
+      "line": 120,
+      "condition": [
+        "unittest.skipUnless(Image is not None and importlib.util.find_spec('markdownify'), 'Pillow and markdownify required; documentation CI installs dedicated requirements')"
+      ],
+      "family": "DOC",
+      "planned_owner": "doc-completeness/doc-check: strict selected",
+      "policy": "core允许缺Pillow/markdownify；文档工具范围必需时严格执行"
+    },
+    {
+      "id": "tests.test_doc_debt_reconciliation.PreservationTests.test_changed_original_rejects_before_first_live_write",
+      "line": 128,
+      "condition": [
+        "unittest.skipUnless(Image is not None and importlib.util.find_spec('markdownify'), 'Pillow and markdownify required; documentation CI installs dedicated requirements')"
+      ],
+      "family": "DOC",
+      "planned_owner": "doc-completeness/doc-check: strict selected",
+      "policy": "core允许缺Pillow/markdownify；文档工具范围必需时严格执行"
+    },
+    {
+      "id": "tests.test_doc_debt_reconciliation.PreservationTests.test_corrupt_stage_and_wrong_root_rejected",
+      "line": 135,
+      "condition": [
+        "unittest.skipUnless(Image is not None and importlib.util.find_spec('markdownify'), 'Pillow and markdownify required; documentation CI installs dedicated requirements')"
+      ],
+      "family": "DOC",
+      "planned_owner": "doc-completeness/doc-check: strict selected",
+      "policy": "core允许缺Pillow/markdownify；文档工具范围必需时严格执行"
+    },
+    {
+      "id": "tests.test_doc_debt_reconciliation.PreservationTests.test_archive_missing_extra_duplicate_unsafe_and_symlink_rejected",
+      "line": 144,
+      "condition": [
+        "unittest.skipUnless(Image is not None and importlib.util.find_spec('markdownify'), 'Pillow and markdownify required; documentation CI installs dedicated requirements')"
+      ],
+      "family": "DOC",
+      "planned_owner": "doc-completeness/doc-check: strict selected",
+      "policy": "core允许缺Pillow/markdownify；文档工具范围必需时严格执行"
+    },
+    {
+      "id": "tests.test_doc_debt_reconciliation.PreservationTests.test_size_mime_and_pixel_changes_are_not_hidden_by_new_hash",
+      "line": 173,
+      "condition": [
+        "unittest.skipUnless(Image is not None and importlib.util.find_spec('markdownify'), 'Pillow and markdownify required; documentation CI installs dedicated requirements')"
+      ],
+      "family": "DOC",
+      "planned_owner": "doc-completeness/doc-check: strict selected",
+      "policy": "core允许缺Pillow/markdownify；文档工具范围必需时严格执行"
+    },
+    {
+      "id": "tests.test_doc_debt_reconciliation.PreservationTests.test_mapping_missing_duplicate_and_original_hash_as_derived_fail",
+      "line": 200,
+      "condition": [
+        "unittest.skipUnless(Image is not None and importlib.util.find_spec('markdownify'), 'Pillow and markdownify required; documentation CI installs dedicated requirements')"
+      ],
+      "family": "DOC",
+      "planned_owner": "doc-completeness/doc-check: strict selected",
+      "policy": "core允许缺Pillow/markdownify；文档工具范围必需时严格执行"
+    },
+    {
+      "id": "tests.test_doc_debt_reconciliation.PreservationTests.test_missing_manifest_derivation_and_old_active_link_fail",
+      "line": 209,
+      "condition": [
+        "unittest.skipUnless(Image is not None and importlib.util.find_spec('markdownify'), 'Pillow and markdownify required; documentation CI installs dedicated requirements')"
+      ],
+      "family": "DOC",
+      "planned_owner": "doc-completeness/doc-check: strict selected",
+      "policy": "core允许缺Pillow/markdownify；文档工具范围必需时严格执行"
+    },
+    {
+      "id": "tests.test_doc_debt_reconciliation.PreservationTests.test_no_silent_skip_for_missing_pillow",
+      "line": 222,
+      "condition": [
+        "unittest.skipUnless(Image is not None and importlib.util.find_spec('markdownify'), 'Pillow and markdownify required; documentation CI installs dedicated requirements')"
+      ],
+      "family": "DOC",
+      "planned_owner": "doc-completeness/doc-check: strict selected",
+      "policy": "core允许缺Pillow/markdownify；文档工具范围必需时严格执行"
+    },
+    {
+      "id": "tests.test_doc_debt_reconciliation.PreservationTests.test_unreviewed_original_refused_without_live_changes",
+      "line": 227,
+      "condition": [
+        "unittest.skipUnless(Image is not None and importlib.util.find_spec('markdownify'), 'Pillow and markdownify required; documentation CI installs dedicated requirements')"
+      ],
+      "family": "DOC",
+      "planned_owner": "doc-completeness/doc-check: strict selected",
+      "policy": "core允许缺Pillow/markdownify；文档工具范围必需时严格执行"
+    },
+    {
+      "id": "tests.test_doc_debt_reconciliation.PreservationTests.test_capacity_failure_leaves_live_repository_unchanged",
+      "line": 236,
+      "condition": [
+        "unittest.skipUnless(Image is not None and importlib.util.find_spec('markdownify'), 'Pillow and markdownify required; documentation CI installs dedicated requirements')"
+      ],
+      "family": "DOC",
+      "planned_owner": "doc-completeness/doc-check: strict selected",
+      "policy": "core允许缺Pillow/markdownify；文档工具范围必需时严格执行"
+    },
+    {
+      "id": "tests.test_doc_debt_reconciliation.PreservationTests.test_existing_png_gate_keeps_legacy_and_hash_rejections",
+      "line": 247,
+      "condition": [
+        "unittest.skipUnless(Image is not None and importlib.util.find_spec('markdownify'), 'Pillow and markdownify required; documentation CI installs dedicated requirements')"
+      ],
+      "family": "DOC",
+      "planned_owner": "doc-completeness/doc-check: strict selected",
+      "policy": "core允许缺Pillow/markdownify；文档工具范围必需时严格执行"
+    },
+    {
+      "id": "tests.test_doc_debt_reconciliation.PreservationTests.test_symlink_and_parent_escape_refused",
+      "line": 257,
+      "condition": [
+        "unittest.skipUnless(Image is not None and importlib.util.find_spec('markdownify'), 'Pillow and markdownify required; documentation CI installs dedicated requirements')"
+      ],
+      "family": "DOC",
+      "planned_owner": "doc-completeness/doc-check: strict selected",
+      "policy": "core允许缺Pillow/markdownify；文档工具范围必需时严格执行"
+    },
+    {
+      "id": "tests.test_form_name_guard.TestVueSelectorsMatchGuardList.test_vue_selectors_covered",
+      "line": 83,
+      "condition": [
+        "unittest.skipIf(not os.path.isfile(VUE_SRC), 'CronFormValidator.vue not found')"
+      ],
+      "family": "VUE",
+      "planned_owner": "unit-tests/behavior: strict selected",
+      "policy": "现行源文件应存在，严格范围内缺文件视为未满足，不豁免"
+    },
+    {
+      "id": "tests.test_release_publish_workflow.ReleasePublishExecutionTest.test_new_release_draft_then_publish",
+      "line": 115,
+      "condition": [
+        "unittest.skipUnless(shutil.which('jq'), 'Publish shell requires jq, as provided by ubuntu-latest')"
+      ],
+      "family": "JQ",
+      "planned_owner": "unit-tests/behavior: strict selected",
+      "policy": "core跳过须披露；3.11严格校准范围不允许skip"
+    },
+    {
+      "id": "tests.test_release_publish_workflow.ReleasePublishExecutionTest.test_published_requires_dispatch_and_explicit_repair",
+      "line": 121,
+      "condition": [
+        "unittest.skipUnless(shutil.which('jq'), 'Publish shell requires jq, as provided by ubuntu-latest')"
+      ],
+      "family": "JQ",
+      "planned_owner": "unit-tests/behavior: strict selected",
+      "policy": "core跳过须披露；3.11严格校准范围不允许skip"
+    },
+    {
+      "id": "tests.test_release_publish_workflow.ReleasePublishExecutionTest.test_repair_only_missing_and_repeat_is_noop",
+      "line": 126,
+      "condition": [
+        "unittest.skipUnless(shutil.which('jq'), 'Publish shell requires jq, as provided by ubuntu-latest')"
+      ],
+      "family": "JQ",
+      "planned_owner": "unit-tests/behavior: strict selected",
+      "policy": "core跳过须披露；3.11严格校准范围不允许skip"
+    },
+    {
+      "id": "tests.test_release_publish_workflow.ReleasePublishExecutionTest.test_one_matching_asset_is_preserved",
+      "line": 135,
+      "condition": [
+        "unittest.skipUnless(shutil.which('jq'), 'Publish shell requires jq, as provided by ubuntu-latest')"
+      ],
+      "family": "JQ",
+      "planned_owner": "unit-tests/behavior: strict selected",
+      "policy": "core跳过须披露；3.11严格校准范围不允许skip"
+    },
+    {
+      "id": "tests.test_release_publish_workflow.ReleasePublishExecutionTest.test_conflict_rejects_before_any_upload",
+      "line": 141,
+      "condition": [
+        "unittest.skipUnless(shutil.which('jq'), 'Publish shell requires jq, as provided by ubuntu-latest')"
+      ],
+      "family": "JQ",
+      "planned_owner": "unit-tests/behavior: strict selected",
+      "policy": "core跳过须披露；3.11严格校准范围不允许skip"
+    },
+    {
+      "id": "tests.test_release_publish_workflow.ReleasePublishExecutionTest.test_fail_closed_preflight",
+      "line": 146,
+      "condition": [
+        "unittest.skipUnless(shutil.which('jq'), 'Publish shell requires jq, as provided by ubuntu-latest')"
+      ],
+      "family": "JQ",
+      "planned_owner": "unit-tests/behavior: strict selected",
+      "policy": "core跳过须披露；3.11严格校准范围不允许skip"
+    },
+    {
+      "id": "tests.test_release_publish_workflow.ReleasePublishExecutionTest.test_missing_repository_context_fails_before_writes",
+      "line": 156,
+      "condition": [
+        "unittest.skipUnless(shutil.which('jq'), 'Publish shell requires jq, as provided by ubuntu-latest')"
+      ],
+      "family": "JQ",
+      "planned_owner": "unit-tests/behavior: strict selected",
+      "policy": "core跳过须披露；3.11严格校准范围不允许skip"
+    },
+    {
+      "id": "tests.test_release_publish_workflow.ReleasePublishExecutionTest.test_immutable_rejects",
+      "line": 159,
+      "condition": [
+        "unittest.skipUnless(shutil.which('jq'), 'Publish shell requires jq, as provided by ubuntu-latest')"
+      ],
+      "family": "JQ",
+      "planned_owner": "unit-tests/behavior: strict selected",
+      "policy": "core跳过须披露；3.11严格校准范围不允许skip"
+    },
+    {
+      "id": "tests.test_release_publish_workflow.ReleasePublishExecutionTest.test_wrong_report_rejects",
+      "line": 164,
+      "condition": [
+        "unittest.skipUnless(shutil.which('jq'), 'Publish shell requires jq, as provided by ubuntu-latest')"
+      ],
+      "family": "JQ",
+      "planned_owner": "unit-tests/behavior: strict selected",
+      "policy": "core跳过须披露；3.11严格校准范围不允许skip"
+    },
+    {
+      "id": "tests.test_release_publish_workflow.ReleasePublishExecutionTest.test_annotated_tag_is_resolved_to_commit",
+      "line": 171,
+      "condition": [
+        "unittest.skipUnless(shutil.which('jq'), 'Publish shell requires jq, as provided by ubuntu-latest')"
+      ],
+      "family": "JQ",
+      "planned_owner": "unit-tests/behavior: strict selected",
+      "policy": "core跳过须披露；3.11严格校准范围不允许skip"
+    },
+    {
+      "id": "tests.test_release_publish_workflow.ReleasePublishExecutionTest.test_remote_corruption_does_not_publish",
+      "line": 175,
+      "condition": [
+        "unittest.skipUnless(shutil.which('jq'), 'Publish shell requires jq, as provided by ubuntu-latest')"
+      ],
+      "family": "JQ",
+      "planned_owner": "unit-tests/behavior: strict selected",
+      "policy": "core跳过须披露；3.11严格校准范围不允许skip"
+    },
+    {
+      "id": "tests.test_release_publish_workflow.ReleasePublishExecutionTest.test_tag_drift_at_write_boundary_rejects",
+      "line": 180,
+      "condition": [
+        "unittest.skipUnless(shutil.which('jq'), 'Publish shell requires jq, as provided by ubuntu-latest')"
+      ],
+      "family": "JQ",
+      "planned_owner": "unit-tests/behavior: strict selected",
+      "policy": "core跳过须披露；3.11严格校准范围不允许skip"
+    },
+    {
+      "id": "tests.test_release_publish_workflow.ReleasePublishExecutionTest.test_existing_draft_refreshes_and_publishes",
+      "line": 185,
+      "condition": [
+        "unittest.skipUnless(shutil.which('jq'), 'Publish shell requires jq, as provided by ubuntu-latest')"
+      ],
+      "family": "JQ",
+      "planned_owner": "unit-tests/behavior: strict selected",
+      "policy": "core跳过须披露；3.11严格校准范围不允许skip"
+    },
+    {
+      "id": "tests.test_run_test_gates.TestRequiredGateResults.test_real_production_js_mutation_makes_command_fail",
+      "line": 52,
+      "condition": [
+        "unittest.skipUnless(shutil.which('node'), 'Node required for real production-JS mutation control')"
+      ],
+      "family": "NODE",
+      "planned_owner": "unit-tests/behavior: strict selected",
+      "policy": "core缺Node须披露；严格校准范围不允许skip"
+    },
+    {
+      "id": "tests.test_run_test_gates.TestVisualGateComparison.test_positive_then_pixel_regression_fails_without_mutating_baseline",
+      "line": 224,
+      "condition": [
+        "unittest.skipUnless(importlib.util.find_spec('PIL'), 'Pillow required for real image-difference controls')"
+      ],
+      "family": "PIL",
+      "planned_owner": "unit-tests/behavior: strict selected",
+      "policy": "core允许缺Pillow；严格校准范围不允许skip"
+    },
+    {
+      "id": "tests.test_test_governance_validators.TestVisualImageContract.test_added_bottom_area_must_not_be_cropped_away",
+      "line": 180,
+      "condition": [
+        "unittest.skipUnless(importlib.util.find_spec('PIL'), 'Pillow required for real image-diff calibration')"
+      ],
+      "family": "PIL",
+      "planned_owner": "unit-tests/behavior: strict selected",
+      "policy": "core允许缺Pillow；严格校准范围不允许skip"
+    },
+    {
+      "id": "tests.test_test_governance_validators.TestVisualImageContract.test_equal_and_different_pixels_remain_observable",
+      "line": 191,
+      "condition": [
+        "unittest.skipUnless(importlib.util.find_spec('PIL'), 'Pillow required for real image-diff calibration')"
+      ],
+      "family": "PIL",
+      "planned_owner": "unit-tests/behavior: strict selected",
+      "policy": "core允许缺Pillow；严格校准范围不允许skip"
+    }
+  ],
+  "strict_behavior_selectors": [
+    "tests.test_run_test_gates.TestVisualGateComparison",
+    "tests.test_test_governance_validators.TestVisualImageContract",
+    "tests.test_run_test_gates.TestRequiredGateResults.test_real_production_js_mutation_makes_command_fail",
+    "tests.test_form_name_guard.TestVueSelectorsMatchGuardList.test_vue_selectors_covered",
+    "tests.test_release_publish_workflow.ReleasePublishExecutionTest"
+  ],
+  "strict_behavior_methods": [
+    "tests.test_form_name_guard.TestVueSelectorsMatchGuardList.test_vue_selectors_covered",
+    "tests.test_release_publish_workflow.ReleasePublishExecutionTest.test_new_release_draft_then_publish",
+    "tests.test_release_publish_workflow.ReleasePublishExecutionTest.test_published_requires_dispatch_and_explicit_repair",
+    "tests.test_release_publish_workflow.ReleasePublishExecutionTest.test_repair_only_missing_and_repeat_is_noop",
+    "tests.test_release_publish_workflow.ReleasePublishExecutionTest.test_one_matching_asset_is_preserved",
+    "tests.test_release_publish_workflow.ReleasePublishExecutionTest.test_conflict_rejects_before_any_upload",
+    "tests.test_release_publish_workflow.ReleasePublishExecutionTest.test_fail_closed_preflight",
+    "tests.test_release_publish_workflow.ReleasePublishExecutionTest.test_missing_repository_context_fails_before_writes",
+    "tests.test_release_publish_workflow.ReleasePublishExecutionTest.test_immutable_rejects",
+    "tests.test_release_publish_workflow.ReleasePublishExecutionTest.test_wrong_report_rejects",
+    "tests.test_release_publish_workflow.ReleasePublishExecutionTest.test_annotated_tag_is_resolved_to_commit",
+    "tests.test_release_publish_workflow.ReleasePublishExecutionTest.test_remote_corruption_does_not_publish",
+    "tests.test_release_publish_workflow.ReleasePublishExecutionTest.test_tag_drift_at_write_boundary_rejects",
+    "tests.test_release_publish_workflow.ReleasePublishExecutionTest.test_existing_draft_refreshes_and_publishes",
+    "tests.test_run_test_gates.TestRequiredGateResults.test_real_production_js_mutation_makes_command_fail",
+    "tests.test_run_test_gates.TestVisualGateComparison.test_positive_then_pixel_regression_fails_without_mutating_baseline",
+    "tests.test_test_governance_validators.TestVisualImageContract.test_added_bottom_area_must_not_be_cropped_away",
+    "tests.test_test_governance_validators.TestVisualImageContract.test_equal_and_different_pixels_remain_observable"
+  ],
+  "strict_doc_selector": "tests.test_doc_debt_reconciliation",
+  "strict_doc_expected_current_methods": 20
+}

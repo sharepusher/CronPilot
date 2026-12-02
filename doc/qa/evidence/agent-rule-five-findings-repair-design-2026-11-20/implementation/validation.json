@@ -1,0 +1,168 @@
+{
+  "status": "OWNED_DELTA_PASS_LIVE_DRIFT_BLOCKED",
+  "scope": "scope-review.json",
+  "full_suite": {
+    "status": "PASS",
+    "tests": 16,
+    "skips": 0,
+    "log": "full-isolated-final.log",
+    "source_root": "/private/tmp/cronpilot-rule-repair-candidate-v3-20261123"
+  },
+  "cli": {
+    "status": "PASS",
+    "run_id": "9dd6928a-fe4e-4ced-b6b1-ba353fef6d57",
+    "archive": "b4-isolated-final.tar.gz",
+    "input_bytes_stable": true
+  },
+  "R1": {
+    "status": "PASS",
+    "evidence": [
+      "semantic-review.log",
+      "full-isolated-final.log",
+      "b4-isolated-final.tar.gz"
+    ],
+    "scope": "owned candidate; live parallel rule not included"
+  },
+  "R2": {
+    "status": "PASS",
+    "ledger_entries": 183,
+    "overlay_entries": 9,
+    "source_lines": 49,
+    "review_units_including_context": 59,
+    "inherited": 174,
+    "evidence": [
+      "migration-overlay.json",
+      "semantic-review.log",
+      "full-isolated-final.log"
+    ],
+    "scope": "owned candidate; live parallel rule not included"
+  },
+  "R3": {
+    "status": "PASS",
+    "layer": "actual legacy-class guard samples; no product UI claim",
+    "evidence": [
+      "full-isolated-final.log"
+    ],
+    "scope": "owned candidate; live parallel rule not included"
+  },
+  "R4": {
+    "status": "PASS",
+    "evidence": [
+      "b1-safety.log",
+      "full-isolated-final.log",
+      "b4-isolated-final.tar.gz"
+    ],
+    "scope": "owned candidate; live parallel rule not included"
+  },
+  "R5": {
+    "status": "PASS",
+    "evidence": [
+      "semantic-review.log",
+      "full-isolated-final.log",
+      "migration-overlay.json"
+    ],
+    "scope": "owned candidate; live parallel rule not included"
+  },
+  "immutable_files": 132,
+  "immutable_drift": [],
+  "tables_unchanged": true,
+  "manual_semantics": "implementing-agent source review recorded separately; CLI is mechanical; not an independent external review",
+  "historic_results_not_resigned": true,
+  "business_service_not_started_or_restarted": true,
+  "no_commit_stage_push": true,
+  "ruff": {
+    "status": "PASS",
+    "log": "ruff-final2.log"
+  },
+  "failure_history": [
+    "b3-first.tar.gz",
+    "full-first.log",
+    "full-second.log",
+    "iteration-observations.log",
+    "docs-first-diff-check.log",
+    "b4-live-drift.tar.gz",
+    "full-final2-live-drift.log"
+  ],
+  "acceptance_scope": "148-file isolated B0 + owned R1-R5 delta; concurrent T-EDIT/README additions retained in live tree and excluded from candidate",
+  "live_direct_cli": {
+    "status": "FAIL",
+    "reason": "unapproved_section_changed:T-EDIT",
+    "archive": "b4-live-drift.tar.gz",
+    "full_suite_log": "full-final2-live-drift.log",
+    "not_signed_as_pass": true
+  },
+  "candidate": {
+    "archive": "owned-candidate.tar.gz",
+    "inputs": "candidate-inputs.json"
+  },
+  "document_checks": [
+    {
+      "name": "markdown",
+      "command": ".venv-py311/bin/python scripts/html_docs_to_markdown.py --check",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs-final-markdown.log"
+    },
+    {
+      "name": "links",
+      "command": ".venv-py311/bin/python scripts/check_doc_links.py --check",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs-final-links.log"
+    },
+    {
+      "name": "completeness",
+      "command": ".venv-py311/bin/python scripts/check_doc_completeness.py --check",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs-final-completeness.log"
+    },
+    {
+      "name": "terminology",
+      "command": ".venv-py311/bin/python scripts/check_terminology.py --check",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs-final-terminology.log"
+    },
+    {
+      "name": "diff-check",
+      "command": "git diff --check -- .cursor/rules/cronpilot-project.mdc .cursor/rules/cronpilot-format-guard.mdc .cursor/rules/cronpilot-backend.mdc .cursor/rules/cronpilot-testing.mdc AGENTS.md tests/README.md doc/index.html doc/index.md",
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "docs-final-diff-check.log"
+    },
+    {
+      "name": "pending",
+      "status": "PASS",
+      "log": "docs-first-pending.log"
+    },
+    {
+      "name": "index-tests",
+      "status": "PASS",
+      "tests": 4,
+      "log": "docs-first-index-tests.log"
+    }
+  ],
+  "http": {
+    "html": {
+      "status": 200,
+      "bytes_equal": true
+    },
+    "md": {
+      "status": 200,
+      "bytes_equal": true
+    }
+  },
+  "browser": {
+    "status": "PASS",
+    "url": "http://127.0.0.1:5002/design/agent-rule-five-findings-repair-design-2026-11-20.html#state",
+    "observed": "actual browser AX includes scoped candidate PASS, live direct FAIL, R1-R5 results and all seven postmortem elements",
+    "product_browser": "NOT_TRIGGERED; no owned product changes"
+  },
+  "scope_review": "scope-review.json",
+  "notes": [
+    "R1-R5 acceptance is owned candidate only; full mixed live tree is FAIL on independent T-EDIT addition.",
+    "Frozen old ledgers, old scripts, prior designs/review, and both original evidence trees retain bytes.",
+    "External requirements/tests/scripts/docs are observed and preserved, not delivered as this change."
+  ]
+}

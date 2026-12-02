@@ -65,7 +65,7 @@
   </div>
   {% else %}
   {% set fv = form_values if form_values is defined and form_values else none %}
-  <form method="post" class="js-ajax-form{% if user %} js-user-edit-form{% endif %}" novalidate action="{{ url_for('rbac.users_edit') if user else url_for('rbac.users_add') }}">
+  <form method="post" class="js-ajax-form{% if user %} js-user-edit-form{% endif %}" novalidate {% if cp_trace_form %}data-cp-trace-id="{{ cp_trace_form.id }}"{% endif %} action="{{ cp_trace_action(url_for('rbac.users_edit') if user else url_for('rbac.users_add')) if cp_trace_form else (url_for('rbac.users_edit') if user else url_for('rbac.users_add')) }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     {% if user %}<input type="hidden" name="id" value="{{ user.id }}">{% endif %}
     {% if user %}<input type="hidden" name="edit_snapshot_token" value="{{ edit_snapshot_token }}">{% endif %}
@@ -245,6 +245,7 @@
     function escHtml(s) { return window.escHtml ? window.escHtml(String(s || '')) : String(s || ''); }
     $(document).on('cp:form-confirm-reactivation', function(_e, data, $form) {
         if (!$form || !$form.length || !$form.hasClass('js-ajax-form')) return;
+        var traceOwner = window.CpTrace && window.CpTrace.context($form[0]);
         var payload = (data && data.data) || {};
         if (!payload.confirm_reactivation) return;
         var userId = payload.user_id || '';
@@ -263,6 +264,7 @@
         }
         CpModal({
             title: '确认同名覆盖启用',
+            onCancel: function() { if (traceOwner) window.CpTrace.complete($form[0], traceOwner); },
             bodyHtml: warn,
             confirmText: '确认覆盖并启用',
             cancelText: '取消',
@@ -353,12 +355,14 @@
     }
 
     function openClearEmailModal() {
+        var traceOwner = window.CpTrace && window.CpTrace.context($form[0]);
         if (typeof CpModal !== 'function') {
             if (window.CpToast) CpToast.error('清空邮箱确认对话框不可用，请刷新后重试');
             return;
         }
         CpModal({
             title: '确认清空邮箱',
+            onCancel: function() { if (traceOwner) window.CpTrace.complete($form[0], traceOwner); },
             bodyHtml: '<div class="uf-clear-email-modal"><p class="uf-clear-email-warning">清空后该用户将没有登记邮箱。此操作较少见，请填写变更理由。</p>' +
                 '<label class="uf-label" for="uf-clear-email-modal-reason">清空理由 <span class="uf-req">*</span></label>' +
                 '<textarea id="uf-clear-email-modal-reason" class="f-input uf-clear-email-textarea" maxlength="500" rows="3" placeholder="请说明为什么清空邮箱"></textarea>' +
@@ -403,6 +407,7 @@
         if (sameValues(original, requested)) {
             event.preventDefault();
             removeEmailConfirmationFields();
+            if (window.CpTrace) window.CpTrace.complete($form[0]);
             if (window.CpToast) CpToast.success('未检测到变更，无需保存');
             return;
         }

@@ -1,8 +1,8 @@
 """L2 persistent-DB integration tests for cron CRUD lifecycle.
 
 Tests run against a temporary SQLite file (not :memory:) so they
-exercise real ID allocation, cross-table constraints, and orphan
-cleanup — scenarios that in-memory tests cannot reach.
+exercise committed state across independently reopened connections.
+In-memory SQLite can also exercise ID allocation, constraints and ALTER logic.
 """
 import unittest
 from unittest.mock import patch
@@ -148,103 +148,65 @@ class TestUpdateGroupAffiliation(PersistentDBTestCase):
             self.assertEqual(tgs[0].group_id, self.g2_id)
 
 
-class TestIdReuseNoConflict(PersistentDBTestCase):
-    """Scenario 4: delete task then create new one — ID reuse must not
-    conflict with orphaned task_groups.
+class TestRetireAndRecreateIdentity(PersistentDBTestCase):
+    """The supported retire/create lifecycle preserves old identity and relationships.
 
-    This reproduces the 2026-09 IntegrityError: SQLite WITHOUT
-    AUTOINCREMENT reuses deleted row IDs.  If task_groups rows
-    from a deleted task remain, create_cron for the reused ID fails.
+    A raw model deletion is not a product lifecycle operation. The historical
+    direct-delete conflict demonstration remains in the original audit evidence.
     """
 
     @classmethod
     def _seed_data(cls):
         from datas.model.resource_group import ResourceGroup
-        rg = ResourceGroup(name='group-reuse')
-        db.session.add(rg)
+        group = ResourceGroup(name='group-lifecycle')
+        db.session.add(group)
         db.session.commit()
-        cls.group_id = rg.id
+        cls.group_id = group.id
 
     @patch('app.services.cron_service.scheduler')
     @patch('app.services.operation_log_service.resolve_operator_from_request',
            return_value=_MOCK_OPERATOR)
-    def test_id_reuse_after_delete(self, _op, _sched):
+    def test_retire_then_create_keeps_distinct_persistent_identities(self, _op, _sched):
+        from sqlalchemy import create_engine, text
+
+        from app.services.cron_service import create_cron, retire_cron_by_id
         from datas.model.cron_infos import CronInfos
         from datas.model.task_group import TaskGroup
-        from datas.utils.times import utc_now_hms
 
         with self.app.app_context():
-            now = utc_now_hms()
-            cif = CronInfos(
-                task_name='will_delete',
-                task_keyword='kw',
-                minute='*/5', second='0',
-                req_url='http://example.com',
-                req_method='GET',
-                status=1,
-                created_at=now, updated_at=now,
-                scope_type='GROUP',
-                last_operator_name='test',
-                last_operated_at=now,
-            )
-            db.session.add(cif)
-            db.session.flush()
-            old_id = cif.id
-            db.session.add(TaskGroup(task_id=old_id, group_id=self.group_id))
-            db.session.commit()
+            original = create_cron(_base_normalized(
+                task_name='lifecycle-old', scope_type='GROUP', group_id=str(self.group_id),
+            ))
+            old_id = original.id
+            error, retired = retire_cron_by_id(old_id, 'lifecycle verification')
+            self.assertIsNone(error)
+            self.assertEqual(retired.id, old_id)
+            self.assertEqual(retired.status, -1)
+            created = create_cron(_base_normalized(
+                task_name='lifecycle-new', scope_type='GROUP', group_id=str(self.group_id),
+            ))
+            new_id = created.id
+            self.assertNotEqual(new_id, old_id)
+            self.assertEqual(db.session.get(CronInfos, old_id).status, -1)
+            relationships = list(db.session.execute(
+                select(TaskGroup.task_id, TaskGroup.group_id).order_by(TaskGroup.task_id),
+            ))
+            self.assertEqual(relationships, [(old_id, self.group_id), (new_id, self.group_id)])
+            url = db.engine.url
+            db.session.remove()
 
-            tg_before = db.session.scalar(
-                select(db.func.count()).select_from(TaskGroup)
-                .where(TaskGroup.task_id == old_id)
-            )
-            self.assertEqual(tg_before, 1)
-
-            db.session.delete(cif)
-            db.session.commit()
-
-            orphan_tg = db.session.scalar(
-                select(db.func.count()).select_from(TaskGroup)
-                .where(TaskGroup.task_id == old_id)
-            )
-            self.assertEqual(orphan_tg, 1,
-                             'task_groups row is orphaned after cron_infos deletion '
-                             '(no FK CASCADE)')
-
-            new_cif = CronInfos(
-                task_name='reuse_id_task',
-                task_keyword='kw',
-                minute='*/5', second='0',
-                req_url='http://example.com',
-                req_method='GET',
-                status=1,
-                created_at=now, updated_at=now,
-                scope_type='GROUP',
-                last_operator_name='test',
-                last_operated_at=now,
-            )
-            db.session.add(new_cif)
-            db.session.flush()
-
-            if new_cif.id == old_id:
-                with self.assertRaises(Exception):
-                    db.session.add(
-                        TaskGroup(task_id=new_cif.id, group_id=self.group_id)
-                    )
-                    db.session.flush()
-                db.session.rollback()
-                self.skipTest(
-                    'ID was reused and IntegrityError confirmed — '
-                    'demonstrates the orphan-conflict vulnerability'
-                )
-            else:
-                db.session.add(
-                    TaskGroup(task_id=new_cif.id, group_id=self.group_id)
-                )
-                db.session.commit()
-                tgs = db.session.scalars(
-                    select(TaskGroup).where(TaskGroup.task_id == new_cif.id)
-                ).all()
-                self.assertEqual(len(tgs), 1)
+        # A separately opened engine proves the file/reopen contract this layer claims.
+        engine = create_engine(url)
+        try:
+            with engine.connect() as connection:
+                self.assertEqual(connection.execute(text(
+                    'SELECT id, status FROM cron_infos ORDER BY id'
+                )).all(), [(old_id, -1), (new_id, 1)])
+                self.assertEqual(connection.execute(text(
+                    'SELECT task_id, group_id FROM task_groups ORDER BY task_id'
+                )).all(), relationships)
+        finally:
+            engine.dispose()
 
 
 class TestRetirePersistence(PersistentDBTestCase):

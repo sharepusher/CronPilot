@@ -1,0 +1,804 @@
+{
+  "scope": "Actual testing app URL map, business DB in-memory; scheduler init/start mocked; Engine.connect forbidden; app logging setup mocked",
+  "rules": [
+    {
+      "endpoint": "api.api_auth_token",
+      "url": "/api/auth/token",
+      "methods": [
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/api/views.py",
+      "source_line": 58
+    },
+    {
+      "endpoint": "api.cron_add_log",
+      "url": "/api/cron/add_log",
+      "methods": [
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/api/views.py",
+      "source_line": 435
+    },
+    {
+      "endpoint": "api.cron_detail",
+      "url": "/api/cron/detail",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS"
+      ],
+      "source": "app/api/views.py",
+      "source_line": 326
+    },
+    {
+      "endpoint": "api.cron_log_detail",
+      "url": "/api/cron/log/detail",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS"
+      ],
+      "source": "app/api/views.py",
+      "source_line": 379
+    },
+    {
+      "endpoint": "api.cron_logs",
+      "url": "/api/cron/logs",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS"
+      ],
+      "source": "app/api/views.py",
+      "source_line": 242
+    },
+    {
+      "endpoint": "api.cron_query",
+      "url": "/api/cron/query",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS"
+      ],
+      "source": "app/api/views.py",
+      "source_line": 135
+    },
+    {
+      "endpoint": "api.cron_retire_api",
+      "url": "/api/cron/retire",
+      "methods": [
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/api/views.py",
+      "source_line": 484
+    },
+    {
+      "endpoint": "api.cron_status",
+      "url": "/api/cron/status",
+      "methods": [
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/api/views.py",
+      "source_line": 524
+    },
+    {
+      "endpoint": "api.crons",
+      "url": "/api/cron",
+      "methods": [
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/api/views.py",
+      "source_line": 662
+    },
+    {
+      "endpoint": "api.crons_legacy",
+      "url": "/api/cron/add",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/api/views.py",
+      "source_line": 707
+    },
+    {
+      "endpoint": "api.test",
+      "url": "/api/test",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS"
+      ],
+      "source": "app/api/views.py",
+      "source_line": 125
+    },
+    {
+      "endpoint": "docs.index",
+      "url": "/docs/",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS"
+      ],
+      "source": "app/docs/views.py",
+      "source_line": 12
+    },
+    {
+      "endpoint": "docs.index",
+      "url": "/docs/index.html",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS"
+      ],
+      "source": "app/docs/views.py",
+      "source_line": 12
+    },
+    {
+      "endpoint": "docs.serve",
+      "url": "/docs/<path:filename>",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS"
+      ],
+      "source": "app/docs/views.py",
+      "source_line": 18
+    },
+    {
+      "endpoint": "main.api_doc",
+      "url": "/api_doc",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/main/views.py",
+      "source_line": 413
+    },
+    {
+      "endpoint": "main.cron_add",
+      "url": "/cron_add",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/main/views.py",
+      "source_line": 807
+    },
+    {
+      "endpoint": "main.cron_batch_del",
+      "url": "/cron_batch_del",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/main/views.py",
+      "source_line": 1204
+    },
+    {
+      "endpoint": "main.cron_del",
+      "url": "/cron_del",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/main/views.py",
+      "source_line": 1198
+    },
+    {
+      "endpoint": "main.cron_edit",
+      "url": "/cron_edit",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/main/views.py",
+      "source_line": 854
+    },
+    {
+      "endpoint": "main.cron_list",
+      "url": "/",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/main/views.py",
+      "source_line": 198
+    },
+    {
+      "endpoint": "main.cron_list",
+      "url": "/cron_list",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/main/views.py",
+      "source_line": 198
+    },
+    {
+      "endpoint": "main.cron_reschedule",
+      "url": "/cron_reschedule",
+      "methods": [
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/main/views.py",
+      "source_line": 1048
+    },
+    {
+      "endpoint": "main.cron_retire",
+      "url": "/cron_retire",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/main/views.py",
+      "source_line": 1022
+    },
+    {
+      "endpoint": "main.cron_run_now",
+      "url": "/cron_run_now",
+      "methods": [
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/main/views.py",
+      "source_line": 993
+    },
+    {
+      "endpoint": "main.job_batch_delete",
+      "url": "/job_batch_delete",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/main/views.py",
+      "source_line": 801
+    },
+    {
+      "endpoint": "main.job_log_all_list",
+      "url": "/job_log_all_list",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/main/views.py",
+      "source_line": 724
+    },
+    {
+      "endpoint": "main.job_log_delete",
+      "url": "/job_log_delete",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/main/views.py",
+      "source_line": 795
+    },
+    {
+      "endpoint": "main.job_log_detail",
+      "url": "/job_log_detail",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS"
+      ],
+      "source": "app/main/views.py",
+      "source_line": 671
+    },
+    {
+      "endpoint": "main.job_log_item_list",
+      "url": "/job_log_item_list",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/main/views.py",
+      "source_line": 655
+    },
+    {
+      "endpoint": "main.job_log_list",
+      "url": "/job_log_list",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/main/views.py",
+      "source_line": 579
+    },
+    {
+      "endpoint": "main.operation_log_list",
+      "url": "/operation_log_list",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/main/views.py",
+      "source_line": 1072
+    },
+    {
+      "endpoint": "main.tag_suggest",
+      "url": "/api/tags/suggest",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS"
+      ],
+      "source": "app/main/views.py",
+      "source_line": 1180
+    },
+    {
+      "endpoint": "main.task_detail_v2",
+      "url": "/task_detail",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS"
+      ],
+      "source": "app/main/views.py",
+      "source_line": 430
+    },
+    {
+      "endpoint": "main.update_status",
+      "url": "/cron_status_apply",
+      "methods": [
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/main/views.py",
+      "source_line": 940
+    },
+    {
+      "endpoint": "main.update_status",
+      "url": "/cron_status_check",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS"
+      ],
+      "source": "app/main/views.py",
+      "source_line": 940
+    },
+    {
+      "endpoint": "main.update_status",
+      "url": "/update_status",
+      "methods": [
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/main/views.py",
+      "source_line": 940
+    },
+    {
+      "endpoint": "metrics",
+      "url": "/metrics",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS"
+      ],
+      "source": "app/__init__.py",
+      "source_line": 147
+    },
+    {
+      "endpoint": "openapi.docs",
+      "url": "/api/swagger",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS"
+      ],
+      "source": ".venv-py311/lib/python3.11/site-packages/apiflask/app.py",
+      "source_line": 558
+    },
+    {
+      "endpoint": "openapi.spec",
+      "url": "/api/openapi.json",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS"
+      ],
+      "source": ".venv-py311/lib/python3.11/site-packages/apiflask/app.py",
+      "source_line": 537
+    },
+    {
+      "endpoint": "openapi.swagger_ui_oauth_redirect",
+      "url": "/api/swagger/oauth2-redirect",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS"
+      ],
+      "source": ".venv-py311/lib/python3.11/site-packages/apiflask/app.py",
+      "source_line": 580
+    },
+    {
+      "endpoint": "rbac.api_token_page",
+      "url": "/rbac/api_token",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS"
+      ],
+      "source": "app/rbac/views.py",
+      "source_line": 576
+    },
+    {
+      "endpoint": "rbac.api_token_reset",
+      "url": "/rbac/api_token/reset",
+      "methods": [
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/rbac/views.py",
+      "source_line": 590
+    },
+    {
+      "endpoint": "rbac.audit_logs",
+      "url": "/rbac/audit-logs",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS"
+      ],
+      "source": "app/rbac/views.py",
+      "source_line": 1226
+    },
+    {
+      "endpoint": "rbac.change_password",
+      "url": "/rbac/password",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/rbac/views.py",
+      "source_line": 444
+    },
+    {
+      "endpoint": "rbac.complete_profile",
+      "url": "/rbac/complete_profile",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/rbac/views.py",
+      "source_line": 540
+    },
+    {
+      "endpoint": "rbac.edit_profile",
+      "url": "/rbac/profile",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/rbac/views.py",
+      "source_line": 476
+    },
+    {
+      "endpoint": "rbac.forgot_password",
+      "url": "/rbac/forgot_password",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS"
+      ],
+      "source": "app/rbac/views.py",
+      "source_line": 438
+    },
+    {
+      "endpoint": "rbac.groups_add",
+      "url": "/rbac/groups/add",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/rbac/views.py",
+      "source_line": 1169
+    },
+    {
+      "endpoint": "rbac.groups_edit",
+      "url": "/rbac/groups/edit",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/rbac/views.py",
+      "source_line": 1190
+    },
+    {
+      "endpoint": "rbac.groups_list",
+      "url": "/rbac/groups",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS"
+      ],
+      "source": "app/rbac/views.py",
+      "source_line": 1109
+    },
+    {
+      "endpoint": "rbac.login",
+      "url": "/rbac/login",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/rbac/views.py",
+      "source_line": 318
+    },
+    {
+      "endpoint": "rbac.logout",
+      "url": "/rbac/logout",
+      "methods": [
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/rbac/views.py",
+      "source_line": 390
+    },
+    {
+      "endpoint": "rbac.register",
+      "url": "/rbac/register",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/rbac/views.py",
+      "source_line": 399
+    },
+    {
+      "endpoint": "rbac.registration_approve",
+      "url": "/rbac/registration_review/approve",
+      "methods": [
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/rbac/views.py",
+      "source_line": 1379
+    },
+    {
+      "endpoint": "rbac.registration_batch_approve",
+      "url": "/rbac/registration_review/batch_approve",
+      "methods": [
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/rbac/views.py",
+      "source_line": 1502
+    },
+    {
+      "endpoint": "rbac.registration_batch_reject",
+      "url": "/rbac/registration_review/batch_reject",
+      "methods": [
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/rbac/views.py",
+      "source_line": 1525
+    },
+    {
+      "endpoint": "rbac.registration_reject",
+      "url": "/rbac/registration_review/reject",
+      "methods": [
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/rbac/views.py",
+      "source_line": 1398
+    },
+    {
+      "endpoint": "rbac.registration_review",
+      "url": "/rbac/registration_review",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS"
+      ],
+      "source": "app/rbac/views.py",
+      "source_line": 1289
+    },
+    {
+      "endpoint": "rbac.tag_create",
+      "url": "/rbac/tags/create",
+      "methods": [
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/rbac/views.py",
+      "source_line": 1617
+    },
+    {
+      "endpoint": "rbac.tag_delete",
+      "url": "/rbac/tags/delete",
+      "methods": [
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/rbac/views.py",
+      "source_line": 1695
+    },
+    {
+      "endpoint": "rbac.tag_manage",
+      "url": "/rbac/tags",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS"
+      ],
+      "source": "app/rbac/views.py",
+      "source_line": 1556
+    },
+    {
+      "endpoint": "rbac.tag_rename",
+      "url": "/rbac/tags/rename",
+      "methods": [
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/rbac/views.py",
+      "source_line": 1657
+    },
+    {
+      "endpoint": "rbac.tag_tasks",
+      "url": "/rbac/tags/tasks",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS"
+      ],
+      "source": "app/rbac/views.py",
+      "source_line": 1676
+    },
+    {
+      "endpoint": "rbac.tag_update",
+      "url": "/rbac/tags/update",
+      "methods": [
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/rbac/views.py",
+      "source_line": 1638
+    },
+    {
+      "endpoint": "rbac.users_add",
+      "url": "/rbac/users/add",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/rbac/views.py",
+      "source_line": 670
+    },
+    {
+      "endpoint": "rbac.users_edit",
+      "url": "/rbac/users/edit",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/rbac/views.py",
+      "source_line": 771
+    },
+    {
+      "endpoint": "rbac.users_list",
+      "url": "/rbac/users",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS"
+      ],
+      "source": "app/rbac/views.py",
+      "source_line": 604
+    },
+    {
+      "endpoint": "rbac.users_reset_password",
+      "url": "/rbac/users/reset_password",
+      "methods": [
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/rbac/views.py",
+      "source_line": 1020
+    },
+    {
+      "endpoint": "rbac.users_reset_token",
+      "url": "/rbac/users/reset_token",
+      "methods": [
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/rbac/views.py",
+      "source_line": 1040
+    },
+    {
+      "endpoint": "rbac.users_set_active",
+      "url": "/rbac/users/set_active",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS",
+        "POST"
+      ],
+      "source": "app/rbac/views.py",
+      "source_line": 1063
+    },
+    {
+      "endpoint": "rbac.users_view",
+      "url": "/rbac/users/view",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS"
+      ],
+      "source": "app/rbac/views.py",
+      "source_line": 989
+    },
+    {
+      "endpoint": "static",
+      "url": "/static/<path:filename>",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS"
+      ],
+      "source": ".venv-py311/lib/python3.11/site-packages/flask/app.py",
+      "source_line": 502
+    }
+  ],
+  "url_rule_count": 72,
+  "db_connection_attempts": 0,
+  "scheduler_start_calls": 0
+}

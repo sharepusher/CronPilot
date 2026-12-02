@@ -22,7 +22,7 @@
 <div class="cr-card">
   <div class="cr-warn">下线后不可再启/编辑，同类需求请新建任务</div>
 
-  <form method="post" class="js-ajax-form" novalidate action="{{ url_for('main.cron_retire') }}">
+  <form method="post" class="js-ajax-form" novalidate {% if cp_trace_form %}data-cp-trace-id="{{ cp_trace_form.id }}"{% endif %} action="{{ cp_trace_action(url_for('main.cron_retire')) if cp_trace_form else (url_for('main.cron_retire')) }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <input type="hidden" name="id" value="{{ cif.id }}">
 

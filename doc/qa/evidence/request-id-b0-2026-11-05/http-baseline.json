@@ -1,0 +1,1749 @@
+{
+  "scope": "Current implementation only; isolated testing app, memory fixtures and role sessions; real current auth/CSRF/view/template behavior; no browser execution. Production/real proxy not represented. No successful business writes requested.",
+  "fixture_csrf_enabled": true,
+  "non_memory_connections": 0,
+  "non_memory_attempts": 0,
+  "memory_connection_count": 111,
+  "scheduler_start_calls": 0,
+  "outbound_calls": 0,
+  "api_operations": [
+    {
+      "path": "/api/auth/token",
+      "method": "POST",
+      "parameters": [],
+      "request_body_required": false,
+      "security": []
+    },
+    {
+      "path": "/api/cron",
+      "method": "POST",
+      "parameters": [],
+      "request_body_required": false,
+      "security": []
+    },
+    {
+      "path": "/api/cron/add",
+      "method": "GET",
+      "parameters": [],
+      "request_body_required": false,
+      "security": []
+    },
+    {
+      "path": "/api/cron/add",
+      "method": "POST",
+      "parameters": [],
+      "request_body_required": false,
+      "security": []
+    },
+    {
+      "path": "/api/cron/add_log",
+      "method": "POST",
+      "parameters": [],
+      "request_body_required": false,
+      "security": []
+    },
+    {
+      "path": "/api/cron/detail",
+      "method": "GET",
+      "parameters": [],
+      "request_body_required": false,
+      "security": []
+    },
+    {
+      "path": "/api/cron/log/detail",
+      "method": "GET",
+      "parameters": [],
+      "request_body_required": false,
+      "security": []
+    },
+    {
+      "path": "/api/cron/logs",
+      "method": "GET",
+      "parameters": [],
+      "request_body_required": false,
+      "security": []
+    },
+    {
+      "path": "/api/cron/query",
+      "method": "GET",
+      "parameters": [],
+      "request_body_required": false,
+      "security": []
+    },
+    {
+      "path": "/api/cron/retire",
+      "method": "POST",
+      "parameters": [],
+      "request_body_required": false,
+      "security": []
+    },
+    {
+      "path": "/api/cron/status",
+      "method": "POST",
+      "parameters": [],
+      "request_body_required": false,
+      "security": []
+    },
+    {
+      "path": "/api/test",
+      "method": "GET",
+      "parameters": [],
+      "request_body_required": false,
+      "security": []
+    },
+    {
+      "path": "/metrics",
+      "method": "GET",
+      "parameters": [],
+      "request_body_required": false,
+      "security": []
+    }
+  ],
+  "rows": [
+    {
+      "case": "anonymous",
+      "method": "GET",
+      "path": "/rbac/login",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "anonymous",
+      "method": "GET",
+      "path": "/rbac/register",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "anonymous",
+      "method": "GET",
+      "path": "/rbac/forgot_password",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "anonymous",
+      "method": "GET",
+      "path": "/api/openapi.json",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": null,
+        "Content-Type": "application/json",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": [
+        "components",
+        "info",
+        "openapi",
+        "paths",
+        "servers",
+        "tags"
+      ],
+      "errcode": null,
+      "errmsg": null,
+      "json_url": null
+    },
+    {
+      "case": "anonymous",
+      "method": "GET",
+      "path": "/static/js/common-redesign.js",
+      "status": 200,
+      "headers": {
+        "Cache-Control": "no-cache",
+        "Vary": null,
+        "Content-Type": "application/javascript; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "anonymous",
+      "method": "GET",
+      "path": "/cron_list",
+      "status": 302,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": null,
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": "/rbac/login?next=/cron_list",
+      "json_keys": null
+    },
+    {
+      "case": "anonymous",
+      "method": "GET",
+      "path": "/not-a-b0-route",
+      "status": 404,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "head-entry",
+      "method": "HEAD",
+      "path": "/rbac/login",
+      "status": 302,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": null,
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": "/rbac/login?msg=%E5%AF%86%E7%A0%81%E4%B8%8D%E8%83%BD%E4%B8%BA%E7%A9%BA&next=/cron_list",
+      "json_keys": null
+    },
+    {
+      "case": "options-entry",
+      "method": "OPTIONS",
+      "path": "/cron_run_now",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": null,
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "method-not-allowed",
+      "method": "GET",
+      "path": "/cron_run_now",
+      "status": 405,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": null,
+        "Content-Type": "application/json",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": [
+        "data",
+        "errcode",
+        "errmsg"
+      ],
+      "errcode": 1,
+      "errmsg": "Method Not Allowed",
+      "json_url": null
+    },
+    {
+      "case": "api-current-local-config-query",
+      "method": "GET",
+      "path": "/api/cron/query",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": null,
+        "Content-Type": "application/json",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": [
+        "data",
+        "errcode",
+        "errmsg",
+        "result"
+      ],
+      "errcode": 0,
+      "errmsg": "ok",
+      "data_keys": [
+        "count",
+        "has_more",
+        "items",
+        "limit",
+        "offset",
+        "total"
+      ],
+      "result_keys": [
+        "count",
+        "has_more",
+        "items",
+        "limit",
+        "offset",
+        "total"
+      ],
+      "json_url": null
+    },
+    {
+      "case": "api-current-local-config-detail",
+      "method": "GET",
+      "path": "/api/cron/detail?id=1",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": null,
+        "Content-Type": "application/json",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": [
+        "data",
+        "errcode",
+        "errmsg",
+        "result"
+      ],
+      "errcode": 0,
+      "errmsg": "ok",
+      "data_keys": [
+        "created_at",
+        "day",
+        "day_of_week",
+        "group_id",
+        "hour",
+        "id",
+        "minute",
+        "req_body",
+        "req_method",
+        "req_url",
+        "retire_reason",
+        "retired_at",
+        "run_date",
+        "scope_type",
+        "second",
+        "status",
+        "task_keyword",
+        "task_name",
+        "timeout_sec",
+        "updated_at"
+      ],
+      "result_keys": [
+        "created_at",
+        "day",
+        "day_of_week",
+        "group_id",
+        "hour",
+        "id",
+        "minute",
+        "req_body",
+        "req_method",
+        "req_url",
+        "retire_reason",
+        "retired_at",
+        "run_date",
+        "scope_type",
+        "second",
+        "status",
+        "task_keyword",
+        "task_name",
+        "timeout_sec",
+        "updated_at"
+      ],
+      "json_url": null
+    },
+    {
+      "case": "api-schema-rejection",
+      "method": "POST",
+      "path": "/api/cron/status",
+      "status": 422,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": null,
+        "Content-Type": "application/json",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": [
+        "data",
+        "errcode",
+        "errmsg"
+      ],
+      "errcode": 1,
+      "errmsg": "参数校验失败",
+      "data_keys": [
+        "fields"
+      ],
+      "json_url": null
+    },
+    {
+      "case": "existing-next-encoding",
+      "method": "GET",
+      "path": "/rbac/users?username=alice&page=2",
+      "status": 302,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": null,
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": "/rbac/login?next=/rbac/users?username=alice&page=2",
+      "json_keys": null
+    },
+    {
+      "case": "b0-admin",
+      "method": "GET",
+      "path": "/cron_list",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "b0-admin",
+      "method": "GET",
+      "path": "/cron_list?partial=1",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "application/json",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": [
+        "pagination",
+        "rows",
+        "stats",
+        "total"
+      ],
+      "errcode": null,
+      "errmsg": null,
+      "json_url": null
+    },
+    {
+      "case": "b0-admin",
+      "method": "GET",
+      "path": "/cron_add",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "b0-admin",
+      "method": "GET",
+      "path": "/cron_edit?id=1",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "b0-admin",
+      "method": "GET",
+      "path": "/cron_retire?id=1",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "b0-admin",
+      "method": "GET",
+      "path": "/task_detail?id=1",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "b0-admin",
+      "method": "GET",
+      "path": "/job_log_detail?id=1",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "b0-admin",
+      "method": "GET",
+      "path": "/job_log_all_list?partial=1",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "application/json",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": [
+        "pagination",
+        "rows",
+        "total"
+      ],
+      "errcode": null,
+      "errmsg": null,
+      "json_url": null
+    },
+    {
+      "case": "b0-admin",
+      "method": "GET",
+      "path": "/operation_log_list?partial=1",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "application/json",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": [
+        "pagination",
+        "rows",
+        "total"
+      ],
+      "errcode": null,
+      "errmsg": null,
+      "json_url": null
+    },
+    {
+      "case": "b0-admin",
+      "method": "GET",
+      "path": "/rbac/users",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "b0-admin",
+      "method": "GET",
+      "path": "/rbac/users?partial=1",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "application/json",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": [
+        "counts",
+        "pagination",
+        "rows",
+        "total"
+      ],
+      "errcode": null,
+      "errmsg": null,
+      "json_url": null
+    },
+    {
+      "case": "b0-admin",
+      "method": "GET",
+      "path": "/rbac/groups",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "b0-admin",
+      "method": "GET",
+      "path": "/rbac/registration_review",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "b0-admin",
+      "method": "GET",
+      "path": "/rbac/tags",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "b0-admin",
+      "method": "GET",
+      "path": "/rbac/tags/tasks?tag_id=1",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "application/json",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": [
+        "data",
+        "errcode",
+        "errmsg",
+        "result",
+        "url"
+      ],
+      "errcode": 0,
+      "errmsg": "ok",
+      "data_keys": [
+        "tag_name",
+        "tasks"
+      ],
+      "result_keys": [
+        "tag_name",
+        "tasks"
+      ],
+      "json_url": null
+    },
+    {
+      "case": "b0-admin",
+      "method": "GET",
+      "path": "/rbac/audit-logs?partial=1",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "application/json",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": [
+        "pagination",
+        "rows",
+        "total"
+      ],
+      "errcode": null,
+      "errmsg": null,
+      "json_url": null
+    },
+    {
+      "case": "b0-admin",
+      "method": "GET",
+      "path": "/rbac/api_token",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "csrf-denial-b0-admin",
+      "method": "POST",
+      "path": "/cron_run_now",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "application/json",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": [
+        "errcode",
+        "errmsg",
+        "result",
+        "url"
+      ],
+      "errcode": 1,
+      "errmsg": "CSRF 校验失败，请刷新页面重试",
+      "json_url": null
+    },
+    {
+      "case": "missing-task-b0-admin",
+      "method": "POST",
+      "path": "/cron_run_now",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "application/json",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": [
+        "errcode",
+        "errmsg",
+        "result",
+        "url"
+      ],
+      "errcode": 1,
+      "errmsg": "任务不存在",
+      "json_url": "/cron_list"
+    },
+    {
+      "case": "retired-route-b0-admin",
+      "method": "POST",
+      "path": "/cron_del",
+      "status": 410,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "application/json",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": [
+        "errcode",
+        "errmsg",
+        "result",
+        "url"
+      ],
+      "errcode": 1,
+      "errmsg": "已禁止删除任务，请使用下线",
+      "json_url": null
+    },
+    {
+      "case": "b0-operator",
+      "method": "GET",
+      "path": "/cron_list",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "b0-operator",
+      "method": "GET",
+      "path": "/cron_list?partial=1",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "application/json",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": [
+        "pagination",
+        "rows",
+        "stats",
+        "total"
+      ],
+      "errcode": null,
+      "errmsg": null,
+      "json_url": null
+    },
+    {
+      "case": "b0-operator",
+      "method": "GET",
+      "path": "/cron_add",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "b0-operator",
+      "method": "GET",
+      "path": "/cron_edit?id=1",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "b0-operator",
+      "method": "GET",
+      "path": "/cron_retire?id=1",
+      "status": 403,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "b0-operator",
+      "method": "GET",
+      "path": "/task_detail?id=1",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "b0-operator",
+      "method": "GET",
+      "path": "/job_log_detail?id=1",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "b0-operator",
+      "method": "GET",
+      "path": "/job_log_all_list?partial=1",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "application/json",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": [
+        "pagination",
+        "rows",
+        "total"
+      ],
+      "errcode": null,
+      "errmsg": null,
+      "json_url": null
+    },
+    {
+      "case": "b0-operator",
+      "method": "GET",
+      "path": "/operation_log_list?partial=1",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "application/json",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": [
+        "pagination",
+        "rows",
+        "total"
+      ],
+      "errcode": null,
+      "errmsg": null,
+      "json_url": null
+    },
+    {
+      "case": "b0-operator",
+      "method": "GET",
+      "path": "/rbac/users",
+      "status": 403,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "b0-operator",
+      "method": "GET",
+      "path": "/rbac/users?partial=1",
+      "status": 403,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "b0-operator",
+      "method": "GET",
+      "path": "/rbac/groups",
+      "status": 403,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "b0-operator",
+      "method": "GET",
+      "path": "/rbac/registration_review",
+      "status": 403,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "b0-operator",
+      "method": "GET",
+      "path": "/rbac/tags",
+      "status": 403,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "b0-operator",
+      "method": "GET",
+      "path": "/rbac/tags/tasks?tag_id=1",
+      "status": 403,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "b0-operator",
+      "method": "GET",
+      "path": "/rbac/audit-logs?partial=1",
+      "status": 403,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "b0-operator",
+      "method": "GET",
+      "path": "/rbac/api_token",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "csrf-denial-b0-operator",
+      "method": "POST",
+      "path": "/cron_run_now",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "application/json",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": [
+        "errcode",
+        "errmsg",
+        "result",
+        "url"
+      ],
+      "errcode": 1,
+      "errmsg": "CSRF 校验失败，请刷新页面重试",
+      "json_url": null
+    },
+    {
+      "case": "missing-task-b0-operator",
+      "method": "POST",
+      "path": "/cron_run_now",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "application/json",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": [
+        "errcode",
+        "errmsg",
+        "result",
+        "url"
+      ],
+      "errcode": 1,
+      "errmsg": "任务不存在",
+      "json_url": "/cron_list"
+    },
+    {
+      "case": "retired-route-b0-operator",
+      "method": "POST",
+      "path": "/cron_del",
+      "status": 410,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "application/json",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": [
+        "errcode",
+        "errmsg",
+        "result",
+        "url"
+      ],
+      "errcode": 1,
+      "errmsg": "已禁止删除任务，请使用下线",
+      "json_url": null
+    },
+    {
+      "case": "b0-viewer",
+      "method": "GET",
+      "path": "/cron_list",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "b0-viewer",
+      "method": "GET",
+      "path": "/cron_list?partial=1",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "application/json",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": [
+        "pagination",
+        "rows",
+        "stats",
+        "total"
+      ],
+      "errcode": null,
+      "errmsg": null,
+      "json_url": null
+    },
+    {
+      "case": "b0-viewer",
+      "method": "GET",
+      "path": "/cron_add",
+      "status": 403,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "b0-viewer",
+      "method": "GET",
+      "path": "/cron_edit?id=1",
+      "status": 403,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "b0-viewer",
+      "method": "GET",
+      "path": "/cron_retire?id=1",
+      "status": 403,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "b0-viewer",
+      "method": "GET",
+      "path": "/task_detail?id=1",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "b0-viewer",
+      "method": "GET",
+      "path": "/job_log_detail?id=1",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "b0-viewer",
+      "method": "GET",
+      "path": "/job_log_all_list?partial=1",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "application/json",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": [
+        "pagination",
+        "rows",
+        "total"
+      ],
+      "errcode": null,
+      "errmsg": null,
+      "json_url": null
+    },
+    {
+      "case": "b0-viewer",
+      "method": "GET",
+      "path": "/operation_log_list?partial=1",
+      "status": 403,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "b0-viewer",
+      "method": "GET",
+      "path": "/rbac/users",
+      "status": 403,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "b0-viewer",
+      "method": "GET",
+      "path": "/rbac/users?partial=1",
+      "status": 403,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "b0-viewer",
+      "method": "GET",
+      "path": "/rbac/groups",
+      "status": 403,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "b0-viewer",
+      "method": "GET",
+      "path": "/rbac/registration_review",
+      "status": 403,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "b0-viewer",
+      "method": "GET",
+      "path": "/rbac/tags",
+      "status": 403,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "b0-viewer",
+      "method": "GET",
+      "path": "/rbac/tags/tasks?tag_id=1",
+      "status": 403,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "b0-viewer",
+      "method": "GET",
+      "path": "/rbac/audit-logs?partial=1",
+      "status": 403,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "b0-viewer",
+      "method": "GET",
+      "path": "/rbac/api_token",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "csrf-denial-b0-viewer",
+      "method": "POST",
+      "path": "/cron_run_now",
+      "status": 403,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "missing-task-b0-viewer",
+      "method": "POST",
+      "path": "/cron_run_now",
+      "status": 403,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "retired-route-b0-viewer",
+      "method": "POST",
+      "path": "/cron_del",
+      "status": 410,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "application/json",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": [
+        "errcode",
+        "errmsg",
+        "result",
+        "url"
+      ],
+      "errcode": 1,
+      "errmsg": "已禁止删除任务，请使用下线",
+      "json_url": null
+    },
+    {
+      "case": "admin",
+      "method": "GET",
+      "path": "/cron_list",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "admin",
+      "method": "GET",
+      "path": "/cron_list?partial=1",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "application/json",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": [
+        "pagination",
+        "rows",
+        "stats",
+        "total"
+      ],
+      "errcode": null,
+      "errmsg": null,
+      "json_url": null
+    },
+    {
+      "case": "admin",
+      "method": "GET",
+      "path": "/cron_add",
+      "status": 403,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "admin",
+      "method": "GET",
+      "path": "/cron_edit?id=1",
+      "status": 403,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "admin",
+      "method": "GET",
+      "path": "/cron_retire?id=1",
+      "status": 403,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "admin",
+      "method": "GET",
+      "path": "/task_detail?id=1",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "admin",
+      "method": "GET",
+      "path": "/job_log_detail?id=1",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "admin",
+      "method": "GET",
+      "path": "/job_log_all_list?partial=1",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "application/json",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": [
+        "pagination",
+        "rows",
+        "total"
+      ],
+      "errcode": null,
+      "errmsg": null,
+      "json_url": null
+    },
+    {
+      "case": "admin",
+      "method": "GET",
+      "path": "/operation_log_list?partial=1",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "application/json",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": [
+        "pagination",
+        "rows",
+        "total"
+      ],
+      "errcode": null,
+      "errmsg": null,
+      "json_url": null
+    },
+    {
+      "case": "admin",
+      "method": "GET",
+      "path": "/rbac/users",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "admin",
+      "method": "GET",
+      "path": "/rbac/users?partial=1",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "application/json",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": [
+        "counts",
+        "pagination",
+        "rows",
+        "total"
+      ],
+      "errcode": null,
+      "errmsg": null,
+      "json_url": null
+    },
+    {
+      "case": "admin",
+      "method": "GET",
+      "path": "/rbac/groups",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "admin",
+      "method": "GET",
+      "path": "/rbac/registration_review",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "admin",
+      "method": "GET",
+      "path": "/rbac/tags",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "admin",
+      "method": "GET",
+      "path": "/rbac/tags/tasks?tag_id=1",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "application/json",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": [
+        "data",
+        "errcode",
+        "errmsg",
+        "result",
+        "url"
+      ],
+      "errcode": 0,
+      "errmsg": "ok",
+      "data_keys": [
+        "tag_name",
+        "tasks"
+      ],
+      "result_keys": [
+        "tag_name",
+        "tasks"
+      ],
+      "json_url": null
+    },
+    {
+      "case": "admin",
+      "method": "GET",
+      "path": "/rbac/audit-logs?partial=1",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "application/json",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": [
+        "pagination",
+        "rows",
+        "total"
+      ],
+      "errcode": null,
+      "errmsg": null,
+      "json_url": null
+    },
+    {
+      "case": "admin",
+      "method": "GET",
+      "path": "/rbac/api_token",
+      "status": 200,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "csrf-denial-admin",
+      "method": "POST",
+      "path": "/cron_run_now",
+      "status": 403,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "missing-task-admin",
+      "method": "POST",
+      "path": "/cron_run_now",
+      "status": 403,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": null
+    },
+    {
+      "case": "retired-route-admin",
+      "method": "POST",
+      "path": "/cron_del",
+      "status": 410,
+      "headers": {
+        "Cache-Control": null,
+        "Vary": "Cookie",
+        "Content-Type": "application/json",
+        "X-Request-Id": null
+      },
+      "location": null,
+      "json_keys": [
+        "errcode",
+        "errmsg",
+        "result",
+        "url"
+      ],
+      "errcode": 1,
+      "errmsg": "已禁止删除任务，请使用下线",
+      "json_url": null
+    }
+  ],
+  "current_trace_hook_observations": [
+    {
+      "input": null,
+      "g_trace_id": "4108264f-6703-4564-9d59-e6c89c2707d4",
+      "context_trace_id": "4108264f-6703-4564-9d59-e6c89c2707d4"
+    },
+    {
+      "input": "4ba91ec2-46e3-4622-b727-d016bdc9c38c",
+      "g_trace_id": "4ba91ec2-46e3-4622-b727-d016bdc9c38c",
+      "context_trace_id": "4ba91ec2-46e3-4622-b727-d016bdc9c38c"
+    },
+    {
+      "input": "not-a-uuid",
+      "g_trace_id": "not-a-uuid",
+      "context_trace_id": "not-a-uuid"
+    }
+  ]
+}

@@ -1,0 +1,653 @@
+{
+  "scope": "rev.10 planned roles and caller-specific contracts; source-verified cases are document evidence, not protocol runtime verification",
+  "rows": [
+    {
+      "registry_id": "RID-001",
+      "endpoint": "api.api_auth_token",
+      "url": "/api/auth/token",
+      "pattern": "P-I",
+      "contract": "采用上游Header；独立入口可兜底；无浏览器URL改写",
+      "interface_role": "E：独立API；D：已有外部链下游",
+      "generation_responsibility": "已有Header必须承接；独立无上游调用才由服务器生成，不按路径固定重建"
+    },
+    {
+      "registry_id": "RID-002",
+      "endpoint": "api.cron_add_log",
+      "url": "/api/cron/add_log",
+      "pattern": "P-I",
+      "contract": "执行链后续回传必须转发T；缺失兼容仅得到断链诊断片段；E仅执行归属",
+      "interface_role": "D：已有执行链的进度回传",
+      "generation_responsibility": "合作方从触发Header/异步元数据承接T；本接口不得把缺失当作原执行的新入口"
+    },
+    {
+      "registry_id": "RID-003",
+      "endpoint": "api.cron_detail",
+      "url": "/api/cron/detail",
+      "pattern": "P-I",
+      "contract": "采用上游Header；独立入口可兜底；无浏览器URL改写",
+      "interface_role": "E：独立API；D：已有外部链下游",
+      "generation_responsibility": "已有Header必须承接；独立无上游调用才由服务器生成，不按路径固定重建"
+    },
+    {
+      "registry_id": "RID-004",
+      "endpoint": "api.cron_log_detail",
+      "url": "/api/cron/log/detail",
+      "pattern": "P-I",
+      "contract": "采用上游Header；独立入口可兜底；无浏览器URL改写",
+      "interface_role": "E：独立API；D：已有外部链下游",
+      "generation_responsibility": "已有Header必须承接；独立无上游调用才由服务器生成，不按路径固定重建"
+    },
+    {
+      "registry_id": "RID-005",
+      "endpoint": "api.cron_logs",
+      "url": "/api/cron/logs",
+      "pattern": "P-I",
+      "contract": "采用上游Header；独立入口可兜底；无浏览器URL改写",
+      "interface_role": "E：独立API；D：已有外部链下游",
+      "generation_responsibility": "已有Header必须承接；独立无上游调用才由服务器生成，不按路径固定重建"
+    },
+    {
+      "registry_id": "RID-006",
+      "endpoint": "api.cron_query",
+      "url": "/api/cron/query",
+      "pattern": "P-I",
+      "contract": "采用上游Header；独立入口可兜底；无浏览器URL改写",
+      "interface_role": "E：独立API；D：已有外部链下游",
+      "generation_responsibility": "已有Header必须承接；独立无上游调用才由服务器生成，不按路径固定重建"
+    },
+    {
+      "registry_id": "RID-007",
+      "endpoint": "api.cron_retire_api",
+      "url": "/api/cron/retire",
+      "pattern": "P-I",
+      "contract": "采用上游Header；独立入口可兜底；无浏览器URL改写",
+      "interface_role": "E：独立API；D：已有外部链下游",
+      "generation_responsibility": "已有Header必须承接；独立无上游调用才由服务器生成，不按路径固定重建"
+    },
+    {
+      "registry_id": "RID-008",
+      "endpoint": "api.cron_status",
+      "url": "/api/cron/status",
+      "pattern": "P-I",
+      "contract": "采用上游Header；独立入口可兜底；无浏览器URL改写",
+      "interface_role": "E：独立API；D：已有外部链下游",
+      "generation_responsibility": "已有Header必须承接；独立无上游调用才由服务器生成，不按路径固定重建"
+    },
+    {
+      "registry_id": "RID-009",
+      "endpoint": "api.crons",
+      "url": "/api/cron",
+      "pattern": "P-I",
+      "contract": "采用上游Header；独立入口可兜底；无浏览器URL改写",
+      "interface_role": "E：独立API；D：已有外部链下游",
+      "generation_responsibility": "已有Header必须承接；独立无上游调用才由服务器生成，不按路径固定重建"
+    },
+    {
+      "registry_id": "RID-010",
+      "endpoint": "api.crons_legacy",
+      "url": "/api/cron/add",
+      "pattern": "P-I",
+      "contract": "采用上游Header；独立入口可兜底；无浏览器URL改写",
+      "interface_role": "E：独立API；D：已有外部链下游",
+      "generation_responsibility": "已有Header必须承接；独立无上游调用才由服务器生成，不按路径固定重建"
+    },
+    {
+      "registry_id": "RID-011",
+      "endpoint": "api.test",
+      "url": "/api/test",
+      "pattern": "P-X",
+      "contract": "原资源/探针响应；不建业务根、不改导航",
+      "interface_role": "X",
+      "generation_responsibility": "不生成业务ID、不从页面传播"
+    },
+    {
+      "registry_id": "RID-012",
+      "endpoint": "docs.index",
+      "url": "/docs/",
+      "pattern": "P-X",
+      "contract": "原资源/探针响应；不建业务根、不改导航",
+      "interface_role": "X",
+      "generation_responsibility": "不生成业务ID、不从页面传播"
+    },
+    {
+      "registry_id": "RID-013",
+      "endpoint": "docs.index",
+      "url": "/docs/index.html",
+      "pattern": "P-X",
+      "contract": "原资源/探针响应；不建业务根、不改导航",
+      "interface_role": "X",
+      "generation_responsibility": "不生成业务ID、不从页面传播"
+    },
+    {
+      "registry_id": "RID-014",
+      "endpoint": "docs.serve",
+      "url": "/docs/<path:filename>",
+      "pattern": "P-X",
+      "contract": "原资源/探针响应；不建业务根、不改导航",
+      "interface_role": "X",
+      "generation_responsibility": "不生成业务ID、不从页面传播"
+    },
+    {
+      "registry_id": "RID-015",
+      "endpoint": "main.api_doc",
+      "url": "/api_doc",
+      "pattern": "P-R",
+      "contract": "独立载入新根；若为已声明结果导航则采用T；必要数据加载同T，下一独立查询新根",
+      "interface_role": "R：独立载入E / 结果或数据加载D",
+      "generation_responsibility": "独立无T页面入口服务器生成；来自提交/认证/局部加载时必须承接上游T"
+    },
+    {
+      "registry_id": "RID-016",
+      "endpoint": "main.cron_add",
+      "url": "/cron_add",
+      "pattern": "P-F",
+      "contract": "GET采用/创建表单T → 联动/POST采用T → 本次结果导航T；内联打开则采用动作T",
+      "interface_role": "GET E/R；POST D（采用该表单T）",
+      "generation_responsibility": "独立GET无T服务器生成；已有动作/认证链GET及表单POST只承接T；直接旧POST仅兼容入口"
+    },
+    {
+      "registry_id": "RID-017",
+      "endpoint": "main.cron_batch_del",
+      "url": "/cron_batch_del",
+      "pattern": "P-A",
+      "contract": "由按钮/筛选动作持有T → 当前端点/必要分支 → 声明的结果刷新/导航T；不继承列表加载T",
+      "interface_role": "B：浏览器动作首HTTP；有前置时D",
+      "generation_responsibility": "浏览器动作先生成T，接口接收；预检后的提交/导航承接同T；旧独立客户端才允许服务端兜底新根"
+    },
+    {
+      "registry_id": "RID-018",
+      "endpoint": "main.cron_del",
+      "url": "/cron_del",
+      "pattern": "P-A",
+      "contract": "由按钮/筛选动作持有T → 当前端点/必要分支 → 声明的结果刷新/导航T；不继承列表加载T",
+      "interface_role": "B：浏览器动作首HTTP；有前置时D",
+      "generation_responsibility": "浏览器动作先生成T，接口接收；预检后的提交/导航承接同T；旧独立客户端才允许服务端兜底新根"
+    },
+    {
+      "registry_id": "RID-019",
+      "endpoint": "main.cron_edit",
+      "url": "/cron_edit",
+      "pattern": "P-F",
+      "contract": "GET采用/创建表单T → 联动/POST采用T → 本次结果导航T；内联打开则采用动作T",
+      "interface_role": "GET E/R；POST D（采用该表单T）",
+      "generation_responsibility": "独立GET无T服务器生成；已有动作/认证链GET及表单POST只承接T；直接旧POST仅兼容入口"
+    },
+    {
+      "registry_id": "RID-020",
+      "endpoint": "main.cron_list",
+      "url": "/",
+      "pattern": "P-R",
+      "contract": "独立载入新根；若为已声明结果导航则采用T；必要数据加载同T，下一独立查询新根",
+      "interface_role": "R：独立载入E / 结果或数据加载D",
+      "generation_responsibility": "独立无T页面入口服务器生成；来自提交/认证/局部加载时必须承接上游T"
+    },
+    {
+      "registry_id": "RID-021",
+      "endpoint": "main.cron_list",
+      "url": "/cron_list",
+      "pattern": "P-R",
+      "contract": "独立载入新根；若为已声明结果导航则采用T；必要数据加载同T，下一独立查询新根",
+      "interface_role": "R：独立载入E / 结果或数据加载D",
+      "generation_responsibility": "独立无T页面入口服务器生成；来自提交/认证/局部加载时必须承接上游T"
+    },
+    {
+      "registry_id": "RID-022",
+      "endpoint": "main.cron_reschedule",
+      "url": "/cron_reschedule",
+      "pattern": "P-A",
+      "contract": "由按钮/筛选动作持有T → 当前端点/必要分支 → 声明的结果刷新/导航T；不继承列表加载T",
+      "interface_role": "B：浏览器动作首HTTP；有前置时D",
+      "generation_responsibility": "浏览器动作先生成T，接口接收；预检后的提交/导航承接同T；旧独立客户端才允许服务端兜底新根"
+    },
+    {
+      "registry_id": "RID-023",
+      "endpoint": "main.cron_retire",
+      "url": "/cron_retire",
+      "pattern": "P-F/P-A（按调用方）",
+      "contract": "独立GET下线表单 → POST采用表单T → 实际结果URL；列表弹窗直接POST采用动作T → 当前页刷新",
+      "interface_role": "GET E/R；表单POST D；列表弹窗POST B",
+      "generation_responsibility": "独立GET无T服务器生成；表单POST采用GET种子；列表弹窗浏览器建T，不能统一按按钮重新begin"
+    },
+    {
+      "registry_id": "RID-024",
+      "endpoint": "main.cron_run_now",
+      "url": "/cron_run_now",
+      "pattern": "P-A",
+      "contract": "列表jQuery执行只Toast结束；详情原生XHR执行成功且有url才导航；执行/出站与实际导航同T",
+      "interface_role": "B：列表jQuery/详情原生XHR两个发送点",
+      "generation_responsibility": "各独立动作浏览器只建一次T；XHR须显式setRequestHeader，现有结果导航采用该T"
+    },
+    {
+      "registry_id": "RID-025",
+      "endpoint": "main.job_batch_delete",
+      "url": "/job_batch_delete",
+      "pattern": "P-A",
+      "contract": "由按钮/筛选动作持有T → 当前端点/必要分支 → 声明的结果刷新/导航T；不继承列表加载T",
+      "interface_role": "B：浏览器动作首HTTP；有前置时D",
+      "generation_responsibility": "浏览器动作先生成T，接口接收；预检后的提交/导航承接同T；旧独立客户端才允许服务端兜底新根"
+    },
+    {
+      "registry_id": "RID-026",
+      "endpoint": "main.job_log_all_list",
+      "url": "/job_log_all_list",
+      "pattern": "P-R",
+      "contract": "独立载入新根；若为已声明结果导航则采用T；必要数据加载同T，下一独立查询新根",
+      "interface_role": "R：独立载入E / 结果或数据加载D",
+      "generation_responsibility": "独立无T页面入口服务器生成；来自提交/认证/局部加载时必须承接上游T"
+    },
+    {
+      "registry_id": "RID-027",
+      "endpoint": "main.job_log_delete",
+      "url": "/job_log_delete",
+      "pattern": "P-A",
+      "contract": "由按钮/筛选动作持有T → 当前端点/必要分支 → 声明的结果刷新/导航T；不继承列表加载T",
+      "interface_role": "B：浏览器动作首HTTP；有前置时D",
+      "generation_responsibility": "浏览器动作先生成T，接口接收；预检后的提交/导航承接同T；旧独立客户端才允许服务端兜底新根"
+    },
+    {
+      "registry_id": "RID-028",
+      "endpoint": "main.job_log_detail",
+      "url": "/job_log_detail",
+      "pattern": "P-R",
+      "contract": "独立载入新根；若为已声明结果导航则采用T；必要数据加载同T，下一独立查询新根",
+      "interface_role": "R：独立载入E / 结果或数据加载D",
+      "generation_responsibility": "独立无T页面入口服务器生成；来自提交/认证/局部加载时必须承接上游T"
+    },
+    {
+      "registry_id": "RID-029",
+      "endpoint": "main.job_log_item_list",
+      "url": "/job_log_item_list",
+      "pattern": "P-R",
+      "contract": "独立载入新根；若为已声明结果导航则采用T；必要数据加载同T，下一独立查询新根",
+      "interface_role": "R：独立载入E / 结果或数据加载D",
+      "generation_responsibility": "独立无T页面入口服务器生成；来自提交/认证/局部加载时必须承接上游T"
+    },
+    {
+      "registry_id": "RID-030",
+      "endpoint": "main.job_log_list",
+      "url": "/job_log_list",
+      "pattern": "P-R",
+      "contract": "独立载入新根；若为已声明结果导航则采用T；必要数据加载同T，下一独立查询新根",
+      "interface_role": "R：独立载入E / 结果或数据加载D",
+      "generation_responsibility": "独立无T页面入口服务器生成；来自提交/认证/局部加载时必须承接上游T"
+    },
+    {
+      "registry_id": "RID-031",
+      "endpoint": "main.operation_log_list",
+      "url": "/operation_log_list",
+      "pattern": "P-R",
+      "contract": "独立载入新根；若为已声明结果导航则采用T；必要数据加载同T，下一独立查询新根",
+      "interface_role": "R：独立载入E / 结果或数据加载D",
+      "generation_responsibility": "独立无T页面入口服务器生成；来自提交/认证/局部加载时必须承接上游T"
+    },
+    {
+      "registry_id": "RID-032",
+      "endpoint": "main.tag_suggest",
+      "url": "/api/tags/suggest",
+      "pattern": "P-A",
+      "contract": "作为表单联动采用表单T；独立搜索动作创建T；仅返回数据，不追加导航",
+      "interface_role": "D：表单联动；独立搜索动作可B",
+      "generation_responsibility": "表单ctx T；独立搜索由浏览器先建T，不在每次联想生成"
+    },
+    {
+      "registry_id": "RID-033",
+      "endpoint": "main.task_detail_v2",
+      "url": "/task_detail",
+      "pattern": "P-R",
+      "contract": "独立载入新根；若为已声明结果导航则采用T；必要数据加载同T，下一独立查询新根",
+      "interface_role": "R：独立载入E / 结果或数据加载D",
+      "generation_responsibility": "独立无T页面入口服务器生成；来自提交/认证/局部加载时必须承接上游T"
+    },
+    {
+      "registry_id": "RID-034",
+      "endpoint": "main.update_status",
+      "url": "/cron_status_apply",
+      "pattern": "P-A",
+      "contract": "同一启停动作T贯穿预检/确认/应用/因果刷新；分支不得另建根",
+      "interface_role": "D：启停核实/应用后续",
+      "generation_responsibility": "承接浏览器当前核实/应用动作T；check与apply不得各生成"
+    },
+    {
+      "registry_id": "RID-035",
+      "endpoint": "main.update_status",
+      "url": "/cron_status_check",
+      "pattern": "P-A",
+      "contract": "同一启停动作T贯穿预检/确认/应用/因果刷新；分支不得另建根",
+      "interface_role": "D：启停核实/应用后续",
+      "generation_responsibility": "承接浏览器当前核实/应用动作T；check与apply不得各生成"
+    },
+    {
+      "registry_id": "RID-036",
+      "endpoint": "main.update_status",
+      "url": "/update_status",
+      "pattern": "P-A",
+      "contract": "同一启停动作T贯穿预检/确认/应用/因果刷新；分支不得另建根",
+      "interface_role": "B：浏览器动作首HTTP；有前置时D",
+      "generation_responsibility": "浏览器动作先生成T，接口接收；预检后的提交/导航承接同T；旧独立客户端才允许服务端兜底新根"
+    },
+    {
+      "registry_id": "RID-037",
+      "endpoint": "metrics",
+      "url": "/metrics",
+      "pattern": "P-X",
+      "contract": "原资源/探针响应；不建业务根、不改导航",
+      "interface_role": "X",
+      "generation_responsibility": "不生成业务ID、不从页面传播"
+    },
+    {
+      "registry_id": "RID-038",
+      "endpoint": "openapi.docs",
+      "url": "/api/swagger",
+      "pattern": "P-X",
+      "contract": "原资源/探针响应；不建业务根、不改导航",
+      "interface_role": "X",
+      "generation_responsibility": "不生成业务ID、不从页面传播"
+    },
+    {
+      "registry_id": "RID-039",
+      "endpoint": "openapi.spec",
+      "url": "/api/openapi.json",
+      "pattern": "P-X",
+      "contract": "原资源/探针响应；不建业务根、不改导航",
+      "interface_role": "X",
+      "generation_responsibility": "不生成业务ID、不从页面传播"
+    },
+    {
+      "registry_id": "RID-040",
+      "endpoint": "openapi.swagger_ui_oauth_redirect",
+      "url": "/api/swagger/oauth2-redirect",
+      "pattern": "P-X",
+      "contract": "原资源/探针响应；不建业务根、不改导航",
+      "interface_role": "X",
+      "generation_responsibility": "不生成业务ID、不从页面传播"
+    },
+    {
+      "registry_id": "RID-041",
+      "endpoint": "rbac.api_token_page",
+      "url": "/rbac/api_token",
+      "pattern": "P-R",
+      "contract": "独立载入新根；若为已声明结果导航则采用T；必要数据加载同T，下一独立查询新根",
+      "interface_role": "R：独立载入E / 结果或数据加载D",
+      "generation_responsibility": "独立无T页面入口服务器生成；来自提交/认证/局部加载时必须承接上游T"
+    },
+    {
+      "registry_id": "RID-042",
+      "endpoint": "rbac.api_token_reset",
+      "url": "/rbac/api_token/reset",
+      "pattern": "P-A",
+      "contract": "由按钮/筛选动作持有T → 当前端点/必要分支 → 声明的结果刷新/导航T；不继承列表加载T",
+      "interface_role": "B：浏览器动作首HTTP；有前置时D",
+      "generation_responsibility": "浏览器动作先生成T，接口接收；预检后的提交/导航承接同T；旧独立客户端才允许服务端兜底新根"
+    },
+    {
+      "registry_id": "RID-043",
+      "endpoint": "rbac.audit_logs",
+      "url": "/rbac/audit-logs",
+      "pattern": "P-R",
+      "contract": "独立载入新根；若为已声明结果导航则采用T；必要数据加载同T，下一独立查询新根",
+      "interface_role": "R：独立载入E / 结果或数据加载D",
+      "generation_responsibility": "独立无T页面入口服务器生成；来自提交/认证/局部加载时必须承接上游T"
+    },
+    {
+      "registry_id": "RID-044",
+      "endpoint": "rbac.change_password",
+      "url": "/rbac/password",
+      "pattern": "P-F",
+      "contract": "GET采用/创建表单T → 联动/POST采用T → 本次结果导航T；内联打开则采用动作T",
+      "interface_role": "GET E/R；POST D（采用该表单T）",
+      "generation_responsibility": "独立GET无T服务器生成；已有动作/认证链GET及表单POST只承接T；直接旧POST仅兼容入口"
+    },
+    {
+      "registry_id": "RID-045",
+      "endpoint": "rbac.complete_profile",
+      "url": "/rbac/complete_profile",
+      "pattern": "P-F",
+      "contract": "GET采用/创建表单T → 联动/POST采用T → 本次结果导航T；内联打开则采用动作T",
+      "interface_role": "GET E/R；POST D（采用该表单T）",
+      "generation_responsibility": "独立GET无T服务器生成；已有动作/认证链GET及表单POST只承接T；直接旧POST仅兼容入口"
+    },
+    {
+      "registry_id": "RID-046",
+      "endpoint": "rbac.edit_profile",
+      "url": "/rbac/profile",
+      "pattern": "P-F",
+      "contract": "GET采用/创建表单T → 联动/POST采用T → 本次结果导航T；内联打开则采用动作T",
+      "interface_role": "GET E/R；POST D（采用该表单T）",
+      "generation_responsibility": "独立GET无T服务器生成；已有动作/认证链GET及表单POST只承接T；直接旧POST仅兼容入口"
+    },
+    {
+      "registry_id": "RID-047",
+      "endpoint": "rbac.forgot_password",
+      "url": "/rbac/forgot_password",
+      "pattern": "P-R",
+      "contract": "独立载入新根；若为已声明结果导航则采用T；必要数据加载同T，下一独立查询新根",
+      "interface_role": "R：独立载入E / 结果或数据加载D",
+      "generation_responsibility": "独立无T页面入口服务器生成；来自提交/认证/局部加载时必须承接上游T"
+    },
+    {
+      "registry_id": "RID-048",
+      "endpoint": "rbac.groups_add",
+      "url": "/rbac/groups/add",
+      "pattern": "P-F",
+      "contract": "GET采用/创建表单T → 联动/POST采用T → 本次结果导航T；内联打开则采用动作T",
+      "interface_role": "GET E/R；POST D（采用该表单T）",
+      "generation_responsibility": "独立GET无T服务器生成；已有动作/认证链GET及表单POST只承接T；直接旧POST仅兼容入口"
+    },
+    {
+      "registry_id": "RID-049",
+      "endpoint": "rbac.groups_edit",
+      "url": "/rbac/groups/edit",
+      "pattern": "P-F",
+      "contract": "GET采用/创建表单T → 联动/POST采用T → 本次结果导航T；内联打开则采用动作T",
+      "interface_role": "GET E/R；POST D（采用该表单T）",
+      "generation_responsibility": "独立GET无T服务器生成；已有动作/认证链GET及表单POST只承接T；直接旧POST仅兼容入口"
+    },
+    {
+      "registry_id": "RID-050",
+      "endpoint": "rbac.groups_list",
+      "url": "/rbac/groups",
+      "pattern": "P-R",
+      "contract": "独立载入新根；若为已声明结果导航则采用T；必要数据加载同T，下一独立查询新根",
+      "interface_role": "R：独立载入E / 结果或数据加载D",
+      "generation_responsibility": "独立无T页面入口服务器生成；来自提交/认证/局部加载时必须承接上游T"
+    },
+    {
+      "registry_id": "RID-051",
+      "endpoint": "rbac.login",
+      "url": "/rbac/login",
+      "pattern": "P-F",
+      "contract": "GET采用/创建表单T → 联动/POST采用T → 本次结果导航T；内联打开则采用动作T",
+      "interface_role": "GET E/R；POST D（采用该表单T）",
+      "generation_responsibility": "独立GET无T服务器生成；已有动作/认证链GET及表单POST只承接T；直接旧POST仅兼容入口"
+    },
+    {
+      "registry_id": "RID-052",
+      "endpoint": "rbac.logout",
+      "url": "/rbac/logout",
+      "pattern": "P-A",
+      "contract": "由按钮/筛选动作持有T → 当前端点/必要分支 → 声明的结果刷新/导航T；不继承列表加载T",
+      "interface_role": "B：浏览器动作首HTTP；有前置时D",
+      "generation_responsibility": "浏览器动作先生成T，接口接收；预检后的提交/导航承接同T；旧独立客户端才允许服务端兜底新根"
+    },
+    {
+      "registry_id": "RID-053",
+      "endpoint": "rbac.register",
+      "url": "/rbac/register",
+      "pattern": "P-F",
+      "contract": "GET采用/创建表单T → 联动/POST采用T → 本次结果导航T；内联打开则采用动作T",
+      "interface_role": "GET E/R；POST D（采用该表单T）",
+      "generation_responsibility": "独立GET无T服务器生成；已有动作/认证链GET及表单POST只承接T；直接旧POST仅兼容入口"
+    },
+    {
+      "registry_id": "RID-054",
+      "endpoint": "rbac.registration_approve",
+      "url": "/rbac/registration_review/approve",
+      "pattern": "P-A",
+      "contract": "审批动作T → 单项/批量内部服务T → 审批列表结果载入T；申请主键不变",
+      "interface_role": "B：浏览器动作首HTTP；有前置时D",
+      "generation_responsibility": "浏览器动作先生成T，接口接收；预检后的提交/导航承接同T；旧独立客户端才允许服务端兜底新根"
+    },
+    {
+      "registry_id": "RID-055",
+      "endpoint": "rbac.registration_batch_approve",
+      "url": "/rbac/registration_review/batch_approve",
+      "pattern": "P-A",
+      "contract": "审批动作T → 单项/批量内部服务T → 审批列表结果载入T；申请主键不变",
+      "interface_role": "B：浏览器动作首HTTP；有前置时D",
+      "generation_responsibility": "浏览器动作先生成T，接口接收；预检后的提交/导航承接同T；旧独立客户端才允许服务端兜底新根"
+    },
+    {
+      "registry_id": "RID-056",
+      "endpoint": "rbac.registration_batch_reject",
+      "url": "/rbac/registration_review/batch_reject",
+      "pattern": "P-A",
+      "contract": "审批动作T → 单项/批量内部服务T → 审批列表结果载入T；申请主键不变",
+      "interface_role": "B：浏览器动作首HTTP；有前置时D",
+      "generation_responsibility": "浏览器动作先生成T，接口接收；预检后的提交/导航承接同T；旧独立客户端才允许服务端兜底新根"
+    },
+    {
+      "registry_id": "RID-057",
+      "endpoint": "rbac.registration_reject",
+      "url": "/rbac/registration_review/reject",
+      "pattern": "P-A",
+      "contract": "审批动作T → 单项/批量内部服务T → 审批列表结果载入T；申请主键不变",
+      "interface_role": "B：浏览器动作首HTTP；有前置时D",
+      "generation_responsibility": "浏览器动作先生成T，接口接收；预检后的提交/导航承接同T；旧独立客户端才允许服务端兜底新根"
+    },
+    {
+      "registry_id": "RID-058",
+      "endpoint": "rbac.registration_review",
+      "url": "/rbac/registration_review",
+      "pattern": "P-R",
+      "contract": "独立载入新根；若为已声明结果导航则采用T；必要数据加载同T，下一独立查询新根",
+      "interface_role": "R：独立载入E / 结果或数据加载D",
+      "generation_responsibility": "独立无T页面入口服务器生成；来自提交/认证/局部加载时必须承接上游T"
+    },
+    {
+      "registry_id": "RID-059",
+      "endpoint": "rbac.tag_create",
+      "url": "/rbac/tags/create",
+      "pattern": "P-A",
+      "contract": "由按钮/筛选动作持有T → 当前端点/必要分支 → 声明的结果刷新/导航T；不继承列表加载T",
+      "interface_role": "B：浏览器动作首HTTP；有前置时D",
+      "generation_responsibility": "浏览器动作先生成T，接口接收；预检后的提交/导航承接同T；旧独立客户端才允许服务端兜底新根"
+    },
+    {
+      "registry_id": "RID-060",
+      "endpoint": "rbac.tag_delete",
+      "url": "/rbac/tags/delete",
+      "pattern": "P-A",
+      "contract": "同次删除POST force=false → 可选need_confirm → POST force=true → 成功当前页刷新，全部同T",
+      "interface_role": "首次POST B；确认后的第二POST D",
+      "generation_responsibility": "confirmDelete创建T；doDeleteTag与确认闭包承接同T；取消结束，不按send次数生成"
+    },
+    {
+      "registry_id": "RID-061",
+      "endpoint": "rbac.tag_manage",
+      "url": "/rbac/tags",
+      "pattern": "P-R",
+      "contract": "独立载入新根；若为已声明结果导航则采用T；必要数据加载同T，下一独立查询新根",
+      "interface_role": "R：独立载入E / 结果或数据加载D",
+      "generation_responsibility": "独立无T页面入口服务器生成；来自提交/认证/局部加载时必须承接上游T"
+    },
+    {
+      "registry_id": "RID-062",
+      "endpoint": "rbac.tag_rename",
+      "url": "/rbac/tags/rename",
+      "pattern": "P-A",
+      "contract": "由按钮/筛选动作持有T → 当前端点/必要分支 → 声明的结果刷新/导航T；不继承列表加载T",
+      "interface_role": "B：浏览器动作首HTTP；有前置时D",
+      "generation_responsibility": "浏览器动作先生成T，接口接收；预检后的提交/导航承接同T；旧独立客户端才允许服务端兜底新根"
+    },
+    {
+      "registry_id": "RID-063",
+      "endpoint": "rbac.tag_tasks",
+      "url": "/rbac/tags/tasks",
+      "pattern": "P-A（独立只读查看）",
+      "contract": "独立查看关联任务动作 → GET /rbac/tags/tasks → 只读弹窗；不作为当前标签编辑前置",
+      "interface_role": "B：查看关联任务动作；已有明确外部链时D",
+      "generation_responsibility": "查看动作在浏览器建T，GET承接；不得与另一次编辑动作共享页面ID"
+    },
+    {
+      "registry_id": "RID-064",
+      "endpoint": "rbac.tag_update",
+      "url": "/rbac/tags/update",
+      "pattern": "P-A",
+      "contract": "本地dataset编辑弹窗 → POST /rbac/tags/update → 成功当前页刷新；没有tag_tasks前置",
+      "interface_role": "B：编辑弹窗提交；弹窗ctx已创建时采用",
+      "generation_responsibility": "编辑动作只建一次T，弹窗提交与实际刷新同T"
+    },
+    {
+      "registry_id": "RID-065",
+      "endpoint": "rbac.users_add",
+      "url": "/rbac/users/add",
+      "pattern": "P-F",
+      "contract": "GET采用/创建表单T → 联动/POST采用T → 本次结果导航T；内联打开则采用动作T",
+      "interface_role": "GET E/R；POST D（采用该表单T）",
+      "generation_responsibility": "独立GET无T服务器生成；已有动作/认证链GET及表单POST只承接T；直接旧POST仅兼容入口"
+    },
+    {
+      "registry_id": "RID-066",
+      "endpoint": "rbac.users_edit",
+      "url": "/rbac/users/edit",
+      "pattern": "P-F",
+      "contract": "GET采用/创建表单T → 联动/POST采用T → 本次结果导航T；内联打开则采用动作T",
+      "interface_role": "GET E/R；POST D（采用该表单T）",
+      "generation_responsibility": "独立GET无T服务器生成；已有动作/认证链GET及表单POST只承接T；直接旧POST仅兼容入口"
+    },
+    {
+      "registry_id": "RID-067",
+      "endpoint": "rbac.users_list",
+      "url": "/rbac/users",
+      "pattern": "P-R",
+      "contract": "独立载入新根；若为已声明结果导航则采用T；必要数据加载同T，下一独立查询新根",
+      "interface_role": "R：独立载入E / 结果或数据加载D",
+      "generation_responsibility": "独立无T页面入口服务器生成；来自提交/认证/局部加载时必须承接上游T"
+    },
+    {
+      "registry_id": "RID-068",
+      "endpoint": "rbac.users_reset_password",
+      "url": "/rbac/users/reset_password",
+      "pattern": "P-A",
+      "contract": "由按钮/筛选动作持有T → 当前端点/必要分支 → 声明的结果刷新/导航T；不继承列表加载T",
+      "interface_role": "B：浏览器动作首HTTP；有前置时D",
+      "generation_responsibility": "浏览器动作先生成T，接口接收；预检后的提交/导航承接同T；旧独立客户端才允许服务端兜底新根"
+    },
+    {
+      "registry_id": "RID-069",
+      "endpoint": "rbac.users_reset_token",
+      "url": "/rbac/users/reset_token",
+      "pattern": "P-A",
+      "contract": "由按钮/筛选动作持有T → 当前端点/必要分支 → 声明的结果刷新/导航T；不继承列表加载T",
+      "interface_role": "B：浏览器动作首HTTP；有前置时D",
+      "generation_responsibility": "浏览器动作先生成T，接口接收；预检后的提交/导航承接同T；旧独立客户端才允许服务端兜底新根"
+    },
+    {
+      "registry_id": "RID-070",
+      "endpoint": "rbac.users_set_active",
+      "url": "/rbac/users/set_active",
+      "pattern": "P-A",
+      "contract": "由按钮/筛选动作持有T → 当前端点/必要分支 → 声明的结果刷新/导航T；不继承列表加载T",
+      "interface_role": "B：浏览器动作首HTTP；有前置时D",
+      "generation_responsibility": "浏览器动作先生成T，接口接收；预检后的提交/导航承接同T；旧独立客户端才允许服务端兜底新根"
+    },
+    {
+      "registry_id": "RID-071",
+      "endpoint": "rbac.users_view",
+      "url": "/rbac/users/view",
+      "pattern": "P-R",
+      "contract": "独立载入新根；若为已声明结果导航则采用T；必要数据加载同T，下一独立查询新根",
+      "interface_role": "R：独立载入E / 结果或数据加载D",
+      "generation_responsibility": "独立无T页面入口服务器生成；来自提交/认证/局部加载时必须承接上游T"
+    },
+    {
+      "registry_id": "RID-072",
+      "endpoint": "static",
+      "url": "/static/<path:filename>",
+      "pattern": "P-X",
+      "contract": "原资源/探针响应；不建业务根、不改导航",
+      "interface_role": "X",
+      "generation_responsibility": "不生成业务ID、不从页面传播"
+    }
+  ]
+}

@@ -2,6 +2,7 @@
 """R2-2E2 隔离性能验收脚本的防护性自测。"""
 import importlib.util
 import os
+import re
 import shutil
 import tempfile
 import unittest
@@ -23,7 +24,7 @@ class TestRegistrationScopeBenchmark(unittest.TestCase):
     def setUp(self):
         self.mod = _load_benchmark()
         self.temp_dir = tempfile.mkdtemp(
-            dir='/private/tmp', prefix='cronpilot_r2e2_test_',
+            dir=self.mod.SQLITE_TEMP_ROOT, prefix='cronpilot_r2e2_test_',
         )
 
     def tearDown(self):
@@ -31,9 +32,13 @@ class TestRegistrationScopeBenchmark(unittest.TestCase):
 
     def test_rejects_non_dedicated_database_urls(self):
         with self.assertRaises(ValueError):
-            self.mod.assert_isolated_database('sqlite:////private/tmp/normal.sqlite')
+            self.mod.assert_isolated_database('sqlite:///' + os.path.join(self.mod.SQLITE_TEMP_ROOT, 'normal.sqlite'))
         with self.assertRaises(ValueError):
             self.mod.assert_isolated_database('mysql+pymysql://u:p@localhost/normal')
+
+    def test_rejects_marked_sqlite_path_outside_temp_root(self):
+        with self.assertRaisesRegex(ValueError, re.escape(self.mod.SQLITE_TEMP_ROOT)):
+            self.mod.assert_isolated_database('sqlite:////tmp/../cronpilot_r2e2_outside.sqlite')
 
     def test_mysql_plan_parser_does_not_confuse_parent_scan_with_relation_scan(self):
         plan = {

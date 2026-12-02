@@ -1,0 +1,82 @@
+{
+  "status": "PREREQUISITE_SCOPE_PLAN_ONLY_PENDING_REVIEW",
+  "core10": "all exact preG1 bytes",
+  "narrow_fixture_probe": "PASS1; not full44",
+  "core10_reference_gate": "FAIL",
+  "core28_reference_gate": "PASS_STATIC_ONLY2",
+  "runtime_and_full_dependency_acceptance": "NOT_RUN",
+  "real_staged_entries": 0,
+  "commit_created": false,
+  "push_performed": false,
+  "document_checks": [
+    {
+      "name": "markdown",
+      "cmd": ".venv-py311/bin/python scripts/html_docs_to_markdown.py --check",
+      "exit_code": 0
+    },
+    {
+      "name": "completeness",
+      "cmd": ".venv-py311/bin/python scripts/check_doc_completeness.py --check",
+      "exit_code": 0
+    },
+    {
+      "name": "links",
+      "cmd": ".venv-py311/bin/python scripts/check_doc_links.py --check",
+      "exit_code": 0
+    },
+    {
+      "name": "terminology",
+      "cmd": ".venv-py311/bin/python scripts/check_terminology.py --check",
+      "exit_code": 0
+    },
+    {
+      "name": "pending",
+      "cmd": "bash scripts/check_pending_sync.sh",
+      "exit_code": 0
+    },
+    {
+      "name": "index-tests",
+      "cmd": ".venv-py311/bin/python -m unittest tests.test_check_doc_completeness -v",
+      "exit_code": 0
+    },
+    {
+      "name": "diff",
+      "cmd": "git diff --check -- doc/index.html doc/index.md",
+      "exit_code": 0
+    }
+  ],
+  "protected_existing_paths": 511,
+  "protected_changed": [],
+  "observed_source_drift": [],
+  "existing_workspace_changed": [
+    "doc/index.html",
+    "doc/index.md",
+    "scripts/check_api_retirement.py"
+  ],
+  "concurrent_outside_scope": [
+    "scripts/check_api_retirement.py"
+  ],
+  "index_own_row_only": true,
+  "new_documents": [
+    "doc/design/agent-rule-minimal-prerequisite-commit-plan-2026-11-24.html",
+    "doc/design/agent-rule-minimal-prerequisite-commit-plan-2026-11-24.md"
+  ],
+  "proposed_core_members_verified": 10,
+  "proposed_core_modes": "100644 all10",
+  "http": {
+    "html": 200,
+    "md": 200,
+    "both_match_local": true,
+    "iab_tab": 14
+  },
+  "head": "764a3ad117eb0cff4335eb4bb843144d949937f7",
+  "preflight": {
+    "run_id": "ca07d8fe-b6c2-4521-8c7f-c8cac5243059",
+    "status": "PASS",
+    "scope": "metadata_only",
+    "tests_executed": 0,
+    "full_candidate_acceptance": false
+  },
+  "readonly_sqlite_table_names_equal_previous": true,
+  "implementation_or_rule_changes_by_this_plan": false
+}

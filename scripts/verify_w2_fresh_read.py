@@ -1,12 +1,19 @@
 """D0：隔离数据库验证独立连接的新鲜读取不提交/刷新调用者事务。"""
+import argparse
 import json
-import tempfile
-import uuid
+import sys
 from pathlib import Path
 
 from sqlalchemy import Integer, create_engine, select, text
-from sqlalchemy.engine import make_url
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts.backend_test_resources import (
+    OwnedDockerService,
+    OwnedSQLiteDirectory,
+    require_owned_mysql,
+    require_owned_sqlite,
+)
 
 
 class Base(DeclarativeBase):
@@ -19,7 +26,8 @@ class Probe(Base):
     revision: Mapped[int] = mapped_column(Integer, nullable=False)
 
 
-def verify(url):
+def verify(url, owner=None):
+    url = require_owned_mysql(url, owner) if isinstance(owner, OwnedDockerService) else require_owned_sqlite(url, owner)
     engine = create_engine(url)
     try:
         Base.metadata.create_all(engine)
@@ -46,23 +54,11 @@ def verify(url):
 
 
 def main():
-    result = {}
-    with tempfile.TemporaryDirectory(prefix='cronpilot-d0-fresh-') as directory:
-        result['sqlite'] = verify('sqlite:///' + str(Path(directory) / 'probe.sqlite'))
-    server_url = make_url('mysql+pymysql://root@127.0.0.1:33089/?charset=utf8mb4')
-    server = create_engine(server_url)
-    name = 'cronpilot_d0_' + uuid.uuid4().hex
-    created = False
-    try:
-        with server.begin() as connection:
-            connection.execute(text('CREATE DATABASE `%s`' % name))
-            created = True
-        result['mysql'] = verify(server_url.set(database=name))
-    finally:
-        if created:
-            with server.begin() as connection:
-                connection.execute(text('DROP DATABASE `%s`' % name))
-        server.dispose()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--backend', choices=['sqlite'], required=True)
+    parser.parse_args()
+    with OwnedSQLiteDirectory() as owner:
+        result = {'sqlite': verify(owner.url('probe.sqlite'), owner)}
     result['isolated_cleanup'] = True
     print(json.dumps(result))
 

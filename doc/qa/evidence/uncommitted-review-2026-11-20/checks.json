@@ -1,0 +1,121 @@
+[
+  {
+    "command": [
+      ".venv-py311/bin/ruff",
+      "check",
+      "app/"
+    ],
+    "exit_code": 0,
+    "log": "/private/tmp/cronpilot-review-20261120-docs/check.log",
+    "tail": "All checks passed!\n"
+  },
+  {
+    "command": [
+      ".venv-py311/bin/python",
+      "scripts/check_doc_completeness.py",
+      "--check"
+    ],
+    "exit_code": 0,
+    "log": "/private/tmp/cronpilot-review-20261120-docs/check_doc_completeness.log",
+    "tail": "OK: 467 HTML files all registered in index.html, 0 broken refs\n"
+  },
+  {
+    "command": [
+      ".venv-py311/bin/python",
+      "scripts/check_doc_links.py",
+      "--check"
+    ],
+    "exit_code": 0,
+    "log": "/private/tmp/cronpilot-review-20261120-docs/check_doc_links.log",
+    "tail": "✓ 文档链接检查通过（扫描 3733 个引用，0 broken）。\n"
+  },
+  {
+    "command": [
+      ".venv-py311/bin/python",
+      "scripts/check_doc_debt_reconciliation.py",
+      "--check"
+    ],
+    "exit_code": 1,
+    "log": "/private/tmp/cronpilot-review-20261120-docs/check_doc_debt_reconciliation.log",
+    "tail": "ERROR: existing_asset_metadata_changed:doc/assets/screenshots/7a4d7aa83135fef5e27247a833f6bbb707400dc161cf8c8cee021d0bbe843f91.png\n"
+  },
+  {
+    "command": [
+      ".venv-py311/bin/python",
+      "scripts/check_doc_image_assets.py",
+      "--check"
+    ],
+    "exit_code": 0,
+    "log": "/private/tmp/cronpilot-review-20261120-docs/check_doc_image_assets.log",
+    "tail": "documentation image asset check passed\n"
+  },
+  {
+    "command": [
+      ".venv-py311/bin/python",
+      "scripts/check_opt_consistency.py",
+      "--check"
+    ],
+    "exit_code": 0,
+    "log": "/private/tmp/cronpilot-review-20261120-docs/check_opt_consistency.log",
+    "tail": "✓ OPT 编号一致性检查通过（编号无歧义引用，设计文档状态与路线图一致）。\n"
+  },
+  {
+    "command": [
+      ".venv-py311/bin/python",
+      "scripts/html_docs_to_markdown.py",
+      "--check"
+    ],
+    "exit_code": 0,
+    "log": "/private/tmp/cronpilot-review-20261120-docs/html_docs_to_markdown.log",
+    "tail": "OK: all generated doc/*.md match HTML sources\n"
+  },
+  {
+    "command": [
+      ".venv-py311/bin/python",
+      "scripts/check_postmortem_completeness.py",
+      "--check"
+    ],
+    "exit_code": 0,
+    "log": "/private/tmp/cronpilot-review-20261120-docs/check_postmortem_completeness.log",
+    "tail": "All postmortem documentation checks passed ✓\n"
+  },
+  {
+    "command": [
+      ".venv-py311/bin/python",
+      "scripts/check_ui_contract.py",
+      "--check"
+    ],
+    "exit_code": 0,
+    "log": "/private/tmp/cronpilot-review-20261120-docs/check_ui_contract.log",
+    "tail": "✓ check_ui_contract: 0 violations in app/templates/redesign/\n"
+  },
+  {
+    "command": [
+      ".venv-py311/bin/python",
+      "scripts/audit_hardcoded_colors.py",
+      "--check"
+    ],
+    "exit_code": 0,
+    "log": "/private/tmp/cronpilot-review-20261120-docs/audit_hardcoded_colors.log",
+    "tail": "未发现硬编码颜色。\n"
+  },
+  {
+    "command": [
+      ".venv-py311/bin/python",
+      "scripts/check_terminology.py",
+      "--check"
+    ],
+    "exit_code": 0,
+    "log": "/private/tmp/cronpilot-review-20261120-docs/check_terminology.log",
+    "tail": "OK: no deprecated trigger terminology found in first-party files.\n"
+  },
+  {
+    "command": [
+      "bash",
+      "scripts/check_pending_sync.sh"
+    ],
+    "exit_code": 0,
+    "log": "/private/tmp/cronpilot-review-20261120-docs/check_pending_sync.log",
+    "tail": "OK: pending_sync guards\n"
+  }
+]

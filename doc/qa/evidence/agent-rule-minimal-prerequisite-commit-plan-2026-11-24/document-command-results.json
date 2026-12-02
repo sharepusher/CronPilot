@@ -1,0 +1,37 @@
+[
+  {
+    "name": "markdown",
+    "cmd": ".venv-py311/bin/python scripts/html_docs_to_markdown.py --check",
+    "exit_code": 0
+  },
+  {
+    "name": "completeness",
+    "cmd": ".venv-py311/bin/python scripts/check_doc_completeness.py --check",
+    "exit_code": 0
+  },
+  {
+    "name": "links",
+    "cmd": ".venv-py311/bin/python scripts/check_doc_links.py --check",
+    "exit_code": 0
+  },
+  {
+    "name": "terminology",
+    "cmd": ".venv-py311/bin/python scripts/check_terminology.py --check",
+    "exit_code": 0
+  },
+  {
+    "name": "pending",
+    "cmd": "bash scripts/check_pending_sync.sh",
+    "exit_code": 0
+  },
+  {
+    "name": "index-tests",
+    "cmd": ".venv-py311/bin/python -m unittest tests.test_check_doc_completeness -v",
+    "exit_code": 0
+  },
+  {
+    "name": "diff",
+    "cmd": "git diff --check -- doc/index.html doc/index.md",
+    "exit_code": 0
+  }
+]

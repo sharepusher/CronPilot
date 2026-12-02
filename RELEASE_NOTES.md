@@ -7,11 +7,43 @@ HTML 版：[doc/RELEASE_NOTES.html](doc/RELEASE_NOTES.html)
 
 ## [Unreleased]
 
-No draft changes.
+No unreleased changes.
 
-## [4.2.0] — Pending release · Editing Integrity and Reliable Status Changes
+## [4.3.0] — Request Correlation and Runtime Compatibility
 
-This version is a release candidate. The latest published version remains 4.1.1; the release date will be recorded after publication.
+### What changed
+
+- Added HTTP, browser action and scheduled-execution request correlation. Validated X-Request-Id values are propagated explicitly through supported form, authentication, status and manual-run paths; execution identifiers and signatures retain their business meaning.
+- File logs use watched-file handlers with external Linux logrotate. Application and access log paths are preserved; deployments must install the supplied rules and hourly runner and stop old internal-rotation workers before switching.
+- Corrected retirement-control visibility and preserved real HTTP response status and headers in the legacy task endpoint. Role definitions, server authorization and business response envelopes remain unchanged.
+- Task configuration now rejects system-owned cronpilot_trace_id and cronpilot_sign keys in URL query parameters and POST JSON top-level objects at all supported save entries, including unchanged submissions and merged edit candidates. The progress endpoint still requires the execution identifier received by the caller.
+- Runtime selection and installation support Python 3.10 and 3.11. Existing production dependency pins are preserved; explicit unsupported interpreter choices fail before application installation or configuration changes.
+- Improved isolated acceptance, test discovery, API validation dependencies, service-thread logging isolation, source-bound evidence and safe release-asset recovery. Historical evidence remains separate from production installation packages.
+
+### Why
+
+- Make request diagnostics consistent, reject ambiguous task configuration before saving, and align the supported interpreter policy with the locked runtime dependencies. Keep verification and installation isolated from deployment data.
+
+### Validation
+
+- Clean Linux installations, dependency checks, production imports and the unit-test gate passed on Python 3.10 and 3.11. Local acceptance passed 183 startup, restart and access checks, 11 Web HTTP checks, 14 Chromium checks and 93 API HTTP scenarios. SQLite, MySQL and Redis checks passed, including the MySQL disconnect lock calibration. The standalone Ubuntu installation check also passed.
+
+### Compatibility & Risk
+
+- Python 3.8 and 3.9 are no longer supported. Create a new Python 3.10 or 3.11 environment in a separate directory; retain the old code, environment and database backups for rollback. Do not reuse or delete the old virtual environment during migration. Ubuntu 22.04+ is the automatic installation path; RHEL-family systems require a preinstalled supported interpreter. Old SCL/python39 automatic installation is discontinued.
+- API Breaking Change: reserved task-configuration keys are rejected even when an existing task is submitted unchanged or only unrelated fields are edited. Remove system-owned query keys and POST top-level keys before saving. Nested business fields are unchanged. Inventory and correct conflicting historical configurations before upgrading each deployment; this release does not automatically clean data or add execution-time conflict handling.
+- API Breaking Change: tracked dynamic responses include a validated X-Request-Id and private/no-store caching. Supported result URLs and redirects may contain reserved _cp_trace and _cp_form_new diagnostic parameters. Clients must accept these metadata changes; authentication, CSRF, Scope and business JSON fields retain their existing contracts.
+- External logrotate requires host-specific permissions, signal delivery, schedule and log-collection verification. Stop all old internal-rotation workers; handle their timestamped archives with a separate retention policy. Controlled Linux results do not certify production scheduling or partner/gateway behavior.
+- Back up business and execution-log databases before deploying to an existing installation. Use the normal startup migration in the new environment. Keep the prior installation and backups available for recovery.
+
+### Release assets
+
+- For production deployment, download cronpilot-4.3.0.tar.gz and verify it against cronpilot-4.3.0.tar.gz.sha256. The companion cronpilot-4.3.0.tar.gz.build.json records the exact source commit and build inputs.
+- GitHub automatic Source code archives are complete audit snapshots and are not recommended for production deployment.
+
+## [4.2.0] — 2026-11-05 · Editing Integrity and Reliable Status Changes
+
+Published on 2026-11-05. The archived publication observation records the initial asset-upload failure; current remote asset availability must be checked separately.
 
 ### What changed
 
@@ -2022,7 +2054,8 @@ HTTP 定时触发调度、Web / API 管理、基础安全与质量能力、技�
 
 | Version | Highlights |
 |---------|------------|
-| **4.2.0** (pending) | Editing integrity, explicit status outcomes, stable post-commit handling, and isolated verification |
+| **4.3.0** | Request correlation, external log rotation, reserved task fields, Python 3.10–3.11 and isolated verification |
+| **4.2.0** | Editing integrity, explicit status outcomes, stable post-commit handling, and isolated verification |
 | **4.1.1** | RBAC Scope boundary hardening, database-current authorization, normalized registration-request group associations, stale-session revocation, and browser-backed verification |
 | **4.1.0** | Task-trigger DNS/3xx hardening, database-generated IDs, execution observability, lifecycle protection, and reproducible packaging |
 | **4.0.0** | V1 UI decommission, 7 P0 security fixes, timestamp BIGINT UTC, AJAX partial refresh (5 pages), overdue detection, orphan reconciliation, ghost job cleanup, inline form errors, Heroicons, Ruff lint |
@@ -2045,3 +2078,132 @@ HTTP 定时触发调度、Web / API 管理、基础安全与质量能力、技�
 | 0.2.0 | Execution observability, dependency & deployment hardening |
 | 0.1.1 | `/docs/` documentation portal, multi-version Python, CI |
 | 0.1.0 | Initial release |
+
+
+## Historical corrective-review references
+
+Documentation-only reconciliation preserves all 32 original JPEG captures in an auditable archive and provides pixel-equivalent PNG views. [Preservation implementation, validation and corrective review](doc/design/doc-evidence-and-postmortem-reconciliation-design-2026-11-11.html#implementation). Product APIs and historical release states are unchanged.
+
+Retrospective links added on 2026-11-11; no new release or fresh execution is asserted.
+Historical plans and pending validation retain their original status.
+
+
+### Security and data integrity
+
+- [DNS failure handling and configuration reachability](doc/postmortem/2026-08-SEC6-SSRF-dns-fail-open.html).
+
+- [MySQL task-reference column width alignment](doc/postmortem/2026-09-MySQL任务ID关联列类型修复.html).
+
+- [Fragment-safe request signing and recorded request URLs](doc/postmortem/2026-09-P2触发URL签名与记录不一致.html).
+
+- [Protocol-specific parameters for pinned HTTP and HTTPS connections](doc/postmortem/2026-09-PinnedIPAdapter-HTTP协议参数错误.html).
+
+- [Role-specific execution summaries without raw event detail](doc/postmortem/2026-09-RunInspector-raw-detail与时间线顺序.html).
+
+- [DNS network-zone validation and pinned execution](doc/postmortem/2026-09-SSRF内外网区域校验修复.html).
+
+- [Legacy sessions without an authentication version and one-time migration](doc/postmortem/2026-09-auth-version-session-failopen.html).
+
+- [Role-aware redaction of execution-detail URLs](doc/postmortem/2026-09-execution-detail-url-redaction.html).
+
+- [Lifecycle-log exception handling, stored signatures, serialization and historical text](doc/postmortem/2026-09-任务链路日志Bug修复复盘.html). The source includes a fourth correction and later design-review notes beyond its original title.
+
+- [Disabled-account reactivation with preserved identity](doc/postmortem/2026-09-停用用户同名恢复.html).
+
+- [Seed-administrator disable protection across write paths](doc/postmortem/2026-09-全局管理员可停用种子账号.html).
+
+- [Database-generated identifiers and legacy-generator retirement](doc/postmortem/2026-09-数据库自增ID生成器下线.html). Database ID transition record: MySQL revalidation was pending in that source.
+
+
+### Observability and lifecycle
+
+- [HTTP status labels consumed by the execution-detail template](doc/postmortem/2026-09-RunInspector-http状态标签未消费修复.html).
+
+- [Seconds in task schedule displays](doc/postmortem/2026-09-task-detail-seconds-display.html).
+
+- [Consistent next-run and overdue calculations](doc/postmortem/2026-09-下次执行相对时间误显示.html).
+
+- [Retired tasks excluded from the attention panel](doc/postmortem/2026-09-任务中心下线异常任务Bug修复复盘.html).
+
+- [Health presentation below the consecutive-failure threshold](doc/postmortem/2026-09-健康度未满阈值误标健康.html).
+
+- [Fallback presentation for known and future transport states](doc/postmortem/2026-09-执行侧观测R1状态兜底修复.html).
+
+- [Conservative network-exception and response classification](doc/postmortem/2026-09-执行侧观测R2异常矩阵修复.html).
+
+- [Distinguishing request initiation from response receipt](doc/postmortem/2026-09-执行侧观测sent状态判定修复.html).
+
+- [Transport-state presentation and its later exception-matrix refinement](doc/postmortem/2026-09-执行侧观测传输状态误导修复.html). Read the later exception-matrix record for subsequent classification refinements.
+
+- [Execution-stage mapping at the outer fatal-error boundary](doc/postmortem/2026-09-执行侧观测外层fatal阶段映射修复.html).
+
+- [Failure stages, transport states and HTTP-response semantics](doc/postmortem/2026-09-执行失败分类与HTTP响应语义.html).
+
+- [Pending and running results with matching in-progress filters](doc/postmortem/2026-09-执行记录pending误标未知.html).
+
+
+### Editing and approval
+
+- [Signed edit-snapshot replay and isolated MySQL verification targets](doc/postmortem/2026-10-RBAC两项P1快照回显与验收库隔离.html).
+
+- [Group selection comparison and complete versioned audit validation](doc/postmortem/2026-10-RBAC两项P2组选择与审计契约回退.html). Group and audit review: later scope correction is recorded separately; conflicting historical status text is preserved.
+
+- [Batch approval identifiers validated before the first write](doc/postmortem/2026-10-RBAC批量审批请求ID规范化缺失.html).
+
+- [User-edit outcomes, native confirmation recovery and audit presentation](doc/postmortem/2026-10-RBAC用户编辑U3前端回退与审计展示.html). The initial audit reader was subsequently tightened by the complete-version validation review.
+
+- [Signed user-edit intent and no-change short-circuiting](doc/postmortem/2026-10-RBAC用户编辑写前意图缺失.html). User-edit intent record: intent handling only; later transactional protection is a separate record.
+
+- [Current-authorization writes, concurrent edits and transactional success auditing](doc/postmortem/2026-10-RBAC用户编辑并发覆盖与审计分裂.html).
+
+- [Editable-scope projection and preservation of out-of-scope memberships](doc/postmortem/2026-10-RBAC用户编辑范围外组误删.html). Scope-projection record: the source described uncommitted work, not a published release.
+
+- [Unchanged task edits without effective write-side effects](doc/postmortem/2026-10-任务编辑无变更保存副作用.html).
+
+- [SQLite atomic protection for the user-edit save boundary](doc/postmortem/2026-11-SQLite用户编辑保存边界原子保护.html). SQLite protection record: user editing only; task subitems and release publication are not certified.
+
+
+### Testing and verification
+
+- [Authentication fixture review and historical repair plan](doc/postmortem/2026-09-B1认证夹具复盘与修复计划.html). Authentication fixture record: historical plan; only the documented partial progress is asserted.
+
+- [URL parser objects and the ORM static-analysis boundary](doc/postmortem/2026-09-ORM-legacy-urlsplit误报修复.html).
+
+- [Authentication and model-registration fixture contracts](doc/postmortem/2026-09-P1测试夹具认证契约漂移.html).
+
+- [Deterministic relative-time tests with an injected clock](doc/postmortem/2026-09-dashboard-relative-time-test-determinism.html).
+
+- [Regression-gate integration and context-independent infrastructure logging](doc/postmortem/2026-09-regression-gate-cleanup.html).
+
+- [Trigger terminology, technical identifiers and historical compatibility](doc/postmortem/2026-09-trigger-terminology-cleanup.html).
+
+- [Seven-outcome browser evidence and lock-cost descriptions](doc/postmortem/2026-10-RBAC七状态浏览器验收与锁成本校准.html).
+
+- [Lock-release observation before request-context cleanup](doc/postmortem/2026-10-RBAC锁释放验收观察边界.html). Lock-observation record: verification-tool changes only; its uncommitted source status is historical.
+
+- [Release automation permissions, source binding and uploaded-asset verification](doc/postmortem/2026-10-发布工作流安全加固复盘.html). Release-automation record: local checks do not certify a remote workflow execution.
+
+- [Task-edit baseline tools aligned with the current editing contract](doc/postmortem/2026-11-任务编辑基线工具语义漂移.html).
+
+- [Terminology checks with exact historical-evidence boundaries](doc/postmortem/2026-11-术语门禁分类与历史证据边界.html).
+
+
+### Design and documentation
+
+- [Parent-demo alignment in a child design](doc/postmortem/2026-09-R3-C设计偏离原方案DemoUI.html).
+
+- [Keeping a design and its page comparison together](doc/postmortem/2026-09-UX设计方案与页面对比拆分.html).
+
+- [Documentation-index structure and registration integrity](doc/postmortem/2026-09-文档索引结构损坏与登记丢失.html).
+
+- [Compatibility and transaction semantics in an error-handling design](doc/postmortem/2026-09-统一错误处理P0设计契约修订.html). Error-handling contract record: design revision only; planned implementation is not certified.
+
+- [Design-delivery structure, terminology and review access](doc/postmortem/2026-09-统一错误处理方案文档交付失误深度复盘.html).
+
+- [Preserving referenced design demos in the repository](doc/postmortem/2026-09-设计Demo未入库丢失.html).
+
+- [Assessment delivery and historically incorrect completion labels](doc/postmortem/2026-09-评估交付格式与测试状态漂移.html).
+
+- [Identifying the intended section of a parent demo](doc/postmortem/2026-09-误把Demo-C当成-B.html). Demo-section correction record: design alignment only; no implementation claim.
+
+- [Historical release blockers distinguished from current release state](doc/postmortem/2026-10-发布治理评估时态误判.html). This record concerns assessment wording; it is not a new product release blocker.

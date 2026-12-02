@@ -27,7 +27,7 @@
     .note{background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:.75rem 1rem;font-size:.9rem;margin:1rem 0}
   </style>
 </head>
-<body>
+<body><p>v4.3.0兼容性政策：仅Python 3.10–3.11；旧环境保留回退，迁移须新建venv。RHEL/CentOS不再自动安装SCL3.8/python39；须预置合格解释器。发布准备及未完成验收见<a href="../design/v4.3.0-release-blocker-closure-design-2026-12-01.html#state">唯一实施状态</a>。</p>
 <header class="hero">
   <a class="nav-back" href="../index.html">← 文档索引</a>
   <span class="tag">运维</span>
@@ -142,7 +142,7 @@ docker run -d --name cronpilot \
       <tr><th>项目</th><th>说明</th></tr>
       <tr><td>基础镜像</td><td><code>ubuntu:22.04</code></td></tr>
       <tr><td>Python</td><td>3.10（deadsnakes PPA，容器内安装）</td></tr>
-      <tr><td>虚拟环境</td><td><code>.venv-py39</code>（构建期创建）</td></tr>
+      <tr><td>虚拟环境</td><td><code>.venv-py310</code>（构建期创建）</td></tr>
       <tr><td>启动命令</td><td><code>bash scripts/run_production.sh</code></td></tr>
       <tr><td>暴露端口</td><td><strong>5860</strong>（与裸机 <code>gun.py</code> 一致）</td></tr>
     </table>
@@ -172,7 +172,7 @@ docker run -d --name cronpilot \
     </table>
     <p>路径 B 才是 <code>docker compose up</code> 真实用法；路径 A 通过<strong>不能</strong>代替 B。</p>
     <h3>裸机安装脚本验收（非运行镜像）</h3>
-    <p>在 Ubuntu / Rocky8 / CentOS7 容器内验证 <code>install_linux.sh</code> 链路：</p>
+    <p>在 受支持 Ubuntu 22.04+ 容器及旧解释器拒绝用例内验证 <code>install_linux.sh</code> 链路：</p>
     <pre>bash scripts/docker/verify_all.sh all</pre>
     <p>GitHub Actions：<code>.github/workflows/docker-install-verify.yml</code>。</p>
     <h3>Mac / 本地：compose 黄金路径（必跑）</h3>

@@ -2,10 +2,12 @@ from functools import wraps
 
 from flask import redirect, render_template, request, session
 
+from app.request_trace_forms import auth_result_url
 from datas.utils.json import json_response
 
 from .authorize import AuthorizationError, authorize
 from .policy import has_permission
+from .safe_redirect import login_redirect_url
 from .services import write_audit_log
 
 
@@ -14,8 +16,8 @@ def require_permission(permission):
         @wraps(func)
         def wrapper(*args, **kwargs):
             if 'is_login' not in session:
-                next_url = request.full_path.rstrip('?')
-                return redirect(f'/rbac/login?next={next_url}')
+                next_url = request.full_path if request.query_string else request.path
+                return redirect(login_redirect_url(next_url))
             role = session.get('role') or ''
             username = session.get('username') or ''
             if not has_permission(role, permission, username=username):
@@ -31,8 +33,8 @@ def require_login(func):
     @wraps(func)
     def wrapper(*args, **kwargs):
         if 'is_login' not in session:
-            next_url = request.full_path.rstrip('?')
-            return redirect(f'/rbac/login?next={next_url}')
+            next_url = request.full_path if request.query_string else request.path
+            return redirect(login_redirect_url(next_url))
         return func(*args, **kwargs)
     return wrapper
 
@@ -42,8 +44,8 @@ def require_user_management_actor(func):
     @wraps(func)
     def wrapper(*args, **kwargs):
         if 'is_login' not in session:
-            next_url = request.full_path.rstrip('?')
-            return redirect(f'/rbac/login?next={next_url}')
+            next_url = request.full_path if request.query_string else request.path
+            return redirect(login_redirect_url(next_url))
         from .user_management_scope import current_user_management_actor_scope
 
         actor_scope = current_user_management_actor_scope()
@@ -51,7 +53,7 @@ def require_user_management_actor(func):
             return func(*args, **kwargs)
         if actor_scope['reason'] == 'actor_missing_or_inactive':
             session.clear()
-            login_url = '/rbac/login?msg=登录状态已失效，请重新登录'
+            login_url = auth_result_url('/rbac/login?msg=登录状态已失效，请重新登录')
             if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
                 return json_response(errcode=1, errmsg='登录状态已失效，请重新登录', url=login_url)
             return redirect(login_url)

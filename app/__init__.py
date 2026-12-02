@@ -1,11 +1,11 @@
-import uuid as _uuid
-
 from apiflask import APIFlask
 from flask_apscheduler import APScheduler
 from flask_sqlalchemy import SQLAlchemy
 
 from app.CuBackgroundScheduler import CuBackgroundScheduler
-from app.logging_config import _ctx_trace_id, setup_logging
+from app.logging_config import setup_logging
+from app.request_trace_forms import register_request_trace_forms
+from app.request_tracking import register_request_tracking
 from config import config
 
 scheduler = APScheduler(scheduler=CuBackgroundScheduler())
@@ -37,14 +37,8 @@ def create_app(config_name):
 
     setup_logging(app, config[config_name].BASEDIR)
 
-    @app.before_request
-    def _inject_trace_id():
-        from flask import g
-        from flask import request as _req
-        tid = _req.headers.get('X-Request-Id') or str(_uuid.uuid4())
-        g.trace_id = tid
-        _ctx_trace_id.set(tid)
-
+    register_request_tracking(app)
+    register_request_trace_forms(app)
 
     db.init_app(app)
     from app.services.cron_schedule_display import format_cron_expression, format_duration, humanize_schedule

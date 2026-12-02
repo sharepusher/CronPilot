@@ -97,7 +97,17 @@ jobs:
           tar -xzf "dist/cronpilot-$VERSION.tar.gz" -C "$RUNNER_TEMP/cronpilot-release-check"
           cd "$RUNNER_TEMP/cronpilot-release-check/cronpilot-$VERSION"
           bash scripts/bootstrap_venv.sh
-          bash scripts/verify_golden_path.sh
+          # Run the tag's test harness against the installed package, after extraction.
+          cp "$GITHUB_WORKSPACE"/scripts/{verify_acceptance,acceptance_resources,acceptance_http}.py scripts/
+          .venv-py311/bin/python -B scripts/verify_acceptance.py --entry golden --output-dir "$RUNNER_TEMP/cronpilot-release-golden"
+
+      - name: Upload extracted acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808
+        with:
+          name: release-golden-evidence
+          path: ${{ runner.temp }}/cronpilot-release-golden/
+          if-no-files-found: warn
 
       - name: Upload validated build artifacts
         uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808
@@ -178,6 +188,10 @@ jobs:
             published="$(jq -r '.[0].draft == false' <<<"$release")"
           fi
           if [ "$published" = true ]; then
+            public_body="$(gh release view "$RELEASE_TAG" --json body --jq .body)"
+            for marker in "cronpilot-$VERSION.tar.gz" "cronpilot-$VERSION.tar.gz.sha256" "Source code" "not recommended for production deployment"; do
+              grep -Fq "$marker" <<<"$public_body"
+            done
             if [ "$EVENT_NAME" != workflow_dispatch ] || [ "$REPAIR_PUBLISHED" != true ]; then
               echo "Published releases require explicit manual repair authorization" >&2
               exit 1
@@ -236,3 +250,9 @@ jobs:
             cmp dist/release-notes.md <(printf '%s\n' "$release_body")
             gh release edit "$RELEASE_TAG" --draft=false --latest
           fi
+          public_names="$(gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name')"
+          for asset in "${assets[@]}"; do grep -Fqx "${asset#dist/}" <<<"$public_names"; done
+          public_body="$(gh release view "$RELEASE_TAG" --json body --jq .body)"
+          for marker in "cronpilot-$VERSION.tar.gz" "cronpilot-$VERSION.tar.gz.sha256" "Source code" "not recommended for production deployment"; do
+            grep -Fq "$marker" <<<"$public_body"
+          done

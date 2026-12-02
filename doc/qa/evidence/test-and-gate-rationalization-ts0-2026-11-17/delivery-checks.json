@@ -1,0 +1,91 @@
+{
+  "status": "PASS",
+  "scope": "TS0 baseline freeze and documentation delivery only",
+  "date": "2026-11-17",
+  "design": "rev.4 explicitly confirmed",
+  "later_batches": "NOT_STARTED",
+  "checks": [
+    {
+      "command": ".venv-py311/bin/python scripts/check_doc_completeness.py --check",
+      "exit_code": 0,
+      "output": "OK: 465 HTML files all registered in index.html, 0 broken refs\n"
+    },
+    {
+      "command": ".venv-py311/bin/python scripts/html_docs_to_markdown.py --check",
+      "exit_code": 0,
+      "output": "OK: all generated doc/*.md match HTML sources\n"
+    },
+    {
+      "command": ".venv-py311/bin/python scripts/check_doc_links.py --check",
+      "exit_code": 0,
+      "output": "✓ 文档链接检查通过（扫描 3721 个引用，0 broken）。\n"
+    },
+    {
+      "command": ".venv-py311/bin/python scripts/check_terminology.py --check",
+      "exit_code": 0,
+      "output": "OK: no deprecated trigger terminology found in first-party files.\n"
+    },
+    {
+      "command": ".venv-py311/bin/python -m unittest tests.test_check_doc_completeness -v",
+      "exit_code": 0,
+      "output": "test_accepts_well_formed_list (tests.test_check_doc_completeness.TestIndexStructureGate.test_accepts_well_formed_list) ... ok\ntest_detects_cut_paste_corruption (tests.test_check_doc_completeness.TestIndexStructureGate.test_detects_cut_paste_corruption) ... ok\ntest_detects_unclosed_block_tag (tests.test_check_doc_completeness.TestIndexStructureGate.test_detects_unclosed_block_tag) ... ok\ntest_ignores_attribute_text_inside_code_samples (tests.test_check_doc_completeness.TestIndexStructureGate.test_ignores_attribute_text_inside_code_samples) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.002s\n\nOK\n"
+    },
+    {
+      "command": "bash scripts/check_pending_sync.sh",
+      "exit_code": 0,
+      "output": "OK: pending_sync guards\n"
+    },
+    {
+      "command": "git diff --check -- doc/index.html doc/index.md",
+      "exit_code": 0,
+      "output": ""
+    },
+    {
+      "command": ".venv-py311/bin/python scripts/html_docs_to_markdown.py --check",
+      "exit_code": 0,
+      "output": "OK: all generated doc/*.md match HTML sources\n"
+    },
+    {
+      "command": ".venv-py311/bin/python scripts/check_doc_links.py --check",
+      "exit_code": 0,
+      "output": "✓ 文档链接检查通过（扫描 3721 个引用，0 broken）。\n"
+    },
+    {
+      "command": ".venv-py311/bin/python scripts/check_doc_completeness.py --check",
+      "exit_code": 0,
+      "output": "OK: 465 HTML files all registered in index.html, 0 broken refs\n"
+    }
+  ],
+  "baseline": {
+    "frozen_inputs": 451,
+    "original_mapping_ids": 59,
+    "original_ids_ordinary_success": 59,
+    "authoritative_unique_methods": 244,
+    "ordinary_success": 231,
+    "jq_skips": 13,
+    "failures": 0,
+    "errors": 0,
+    "metrics_subprocesses": 7,
+    "note": "Default resource audit produced two recorded ERROR diagnostics; prepared final sample passes. Native baseline does not certify planned strict mode."
+  },
+  "resource_limit": {
+    "default_smoke_persistent_startup": "existing defect, not permanently repaired",
+    "initial_unprotected_run": "may have contributed to development jobstore drift; initial preparation missed independent scheduler storage",
+    "prepared_run": "TEST_DATABASE_URL memory and scheduler disabled before import; parent SQLite audit memory only",
+    "development_db_tables": "unchanged",
+    "development_db_bytes": "changed; complete attribution/reconstruction unavailable, no byte-preservation claim",
+    "external_service": "preserved"
+  },
+  "source_scope": {
+    "core_source_files_unchanged": 444,
+    "approved_design_tables_unchanged": true,
+    "documents": "confirmation/status, TS0 report, evidence and index only",
+    "archives_sha_verified": true
+  },
+  "url_checks": {
+    "html": 200,
+    "markdown": 200,
+    "content_verified": true
+  },
+  "prevention": "Resource audit and configuration-before-import measures archived in raw-baseline capture-observe.py and command-executions.json; mandatory recheck at each affected batch entry, no global governance or production hook added."
+}

@@ -2,6 +2,8 @@
 
 > HTML 版：[非Docker部署指南.html](非Docker部署指南.html) · [文档索引](../index.html) · [索引 Markdown](../index.md)
 
+v4.3.0兼容性政策：仅Python 3.10–3.11；旧环境保留回退，迁移须新建venv。RHEL/CentOS不再自动安装SCL3.8/python39；须预置合格解释器。发布准备及未完成验收见[唯一实施状态](../design/v4.3.0-release-blocker-closure-design-2026-12-01.html#state)。
+
 [← 文档索引](../index.html)
 运维
 裸机 / VM
@@ -24,7 +26,7 @@ Gunicorn ──► MySQL（或 SQLite） + Redis（集群时）
 
 | 组件 | 要求 | 说明 |
 | --- | --- | --- |
-| Python | **3.8～3.11** | 勿用 3.12+（gevent 23 栈；Tier 2 其余项见 [依赖升级 RFC](../deps/依赖升级RFC.html)） |
+| Python | **3.10～3.11** | 勿用 3.12+（gevent 23 栈；Tier 2 其余项见 [依赖升级 RFC](../deps/依赖升级RFC.html)） |
 | 数据库 | MySQL 5.7+ / 8 | 生产推荐；试用可用 SQLite |
 | Redis | 可选 | 多实例集群锁；单机设 `is_single=1` |
 | 端口 | **5860** | `gun.py` 默认；本地脚本常用 5001 |
@@ -39,8 +41,8 @@ CronPilot 采用 **Islands Architecture**（岛屿架构）：主体由 Flask + 
 
 | 环境 | Python | Node.js |
 | --- | --- | --- |
-| 生产（裸机 / Docker） | 3.8～3.11 | **不需要** |
-| 开发（修改 Vue 组件时） | 3.8～3.11 | 18+ LTS（推荐 20/22） |
+| 生产（裸机 / Docker） | 3.10～3.11 | **不需要** |
+| 开发（修改 Vue 组件时） | 3.10～3.11 | 18+ LTS（推荐 20/22） |
 | CI | 3.11 | 仅 `frontend-build.yml` 检查时 |
 
 ### 3.2 安装 Node.js（推荐 nvm）
@@ -75,7 +77,7 @@ Node.js 不需要 Python 式的虚拟环境——`node_modules/` 等价于 `.ven
 
 ## 4. 安装步骤
 
-### 4.1 Linux 一键安装（Ubuntu / CentOS 7·8，推荐）
+### 4.1 Linux 一键安装（Ubuntu 22.04+；RHEL须预置Python3.10/3.11）
 
 自动识别发行版、**自动创建虚拟环境**（`.venv-py*`）。生产用 MySQL；试用加 `--sqlite`。
 
@@ -101,7 +103,7 @@ bash scripts/install_production_deps.sh
 cp conf.ini.example conf.ini
 ```
 
-Python 3.8～3.11；`run_production.sh` 自动使用 venv。
+Python 3.10～3.11；`run_production.sh` 自动使用 venv。
 
 ### 4.3 配置 conf.ini
 
@@ -255,13 +257,15 @@ server {
 | --- | --- |
 | 启动报 SECRET\_KEY | 设置环境变量 `SECRET_KEY`，或用 `bash scripts/run_production.sh`（自动生成 `datas/.flask_secret_key`） |
 | 启停/立即执行失败（CSRF） | 硬刷新管理端；确认页面有 `csrf-token` meta；勿用旧 GET 书签 |
-| `pip install gevent` 失败 | 换 3.9/3.10；或本地用 `bash scripts/start_local.sh`（core 依赖）。长期方案：[依赖升级 RFC](../deps/依赖升级RFC.html) Tier 2 |
+| `pip install gevent` 失败 | 换 3.10/3.11；或本地用 `bash scripts/start_local.sh`（core 依赖）。长期方案：[依赖升级 RFC](../deps/依赖升级RFC.html) Tier 2 |
 | 数据库 schema 演进 | **主路径**：`bash scripts/ensure_business_tables.sh`（启动/`run_production` 已调用；SQLite/MySQL 建表补列）。 `flask db migrate/upgrade` 可用（Tier 0 CLI），但仓库**当前无**强制 Alembic revision 树；勿假设已有 `migrations/`。见 [Tier 3b](../deps/Tier3b-迁移重放与残余收束设计.html) / [依赖升级 RFC](../deps/依赖升级RFC.html) |
 | 外网无法访问 | 确认 Gunicorn `0.0.0.0`、防火墙、云安全组放行 5860 |
 | `/docs/` 404 | 确认已部署含 `app/docs/` 的版本并重启进程 |
 | 调度不触发 | 检查 `cron_db_url`、APScheduler 库表、`is_single` / Redis |
 
-## 11. 相关文档
+## 11. 日志轮转与相关文档
+
+应用与访问日志使用追加写入，Linux生产必须安装外部logrotate规则和小时调度。仅启动Gunicorn不代表归档已生效；未配置轮转时文件持续增长。部署步骤、用户/路径替换、唯一调度、旧归档保全及验收见[日志轮转实施方案](../design/multiprocess-log-rotation-assessment-2026-11-13.html#install)。不要保留进程内轮转或使用copytruncate；Docker须另外核实实际挂载与执行端。
 
 - [文档索引](../index.html)
 - [依赖升级 RFC](../deps/依赖升级RFC.html)（Tier 0～4 分层路线、与 RBAC 排期）

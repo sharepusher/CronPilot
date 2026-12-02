@@ -85,8 +85,9 @@ $(function() {
             cancelText: '取消',
             danger: true,
             onConfirm: function() {
+                var ctx = window.CpTrace ? CpTrace.begin() : null;
                 var $form = $('<form method="post" style="display:none"></form>')
-                    .attr('action', href)
+                    .attr('action', ctx ? CpTrace.url(href, ctx) : href)
                     .append($('<input type="hidden" name="csrf_token">').val(csrf));
                 $('body').append($form);
                 $form.submit();

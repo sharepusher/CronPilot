@@ -1,0 +1,68 @@
+[
+  {
+    "command": ".venv-py311/bin/python scripts/html_docs_to_markdown.py --check",
+    "status": "PASS",
+    "exit_code": 0,
+    "log": "markdown.log"
+  },
+  {
+    "command": ".venv-py311/bin/python scripts/check_doc_completeness.py --check",
+    "status": "PASS",
+    "exit_code": 0,
+    "log": "completeness.log"
+  },
+  {
+    "command": ".venv-py311/bin/python scripts/check_doc_links.py --check",
+    "status": "PASS",
+    "exit_code": 0,
+    "log": "links.log"
+  },
+  {
+    "command": ".venv-py311/bin/python scripts/check_terminology.py --check",
+    "status": "PASS",
+    "exit_code": 0,
+    "log": "terminology.log"
+  },
+  {
+    "command": "bash scripts/check_pending_sync.sh",
+    "status": "PASS",
+    "exit_code": 0,
+    "log": "pending.log"
+  },
+  {
+    "command": ".venv-py311/bin/python -m unittest tests.test_check_doc_completeness -v",
+    "status": "PASS",
+    "exit_code": 0,
+    "log": "index-tests.log"
+  },
+  {
+    "command": ".venv-py311/bin/python scripts/html_docs_to_markdown.py --check",
+    "status": "PASS",
+    "exit_code": 0,
+    "log": "markdown-final.log"
+  },
+  {
+    "command": ".venv-py311/bin/python scripts/check_doc_links.py --check",
+    "status": "PASS",
+    "exit_code": 0,
+    "log": "links-final.log"
+  },
+  {
+    "command": "git diff --check -- doc/index.html doc/index.md",
+    "status": "PASS",
+    "exit_code": 0,
+    "log": "diff-check.log"
+  },
+  {
+    "command": "curl -sS -o doc/qa/evidence/agent-rule-five-findings-repair-design-2026-11-20/served-html.log -w '%{http_code}\\n' http://127.0.0.1:5002/design/agent-rule-five-findings-repair-design-2026-11-20.html",
+    "status": "PASS",
+    "exit_code": 0,
+    "log": "http-final.log"
+  },
+  {
+    "command": "curl -sS -o doc/qa/evidence/agent-rule-five-findings-repair-design-2026-11-20/served-md.log -w '%{http_code}\\n' http://127.0.0.1:5002/design/agent-rule-five-findings-repair-design-2026-11-20.md",
+    "status": "PASS",
+    "exit_code": 0,
+    "log": "md-http-final.log"
+  }
+]

@@ -33,6 +33,7 @@ from datas.model.rbac_registration_request_group import RbacRegistrationRequestG
 from datas.model.resource_group import ResourceGroup
 
 MARKER = 'cronpilot_r2e2_'
+SQLITE_TEMP_ROOT = os.path.realpath('/tmp')
 DEFAULT_ROWS = 10_000
 DEFAULT_PENDING_PERCENT = 10
 DEFAULT_ABSOLUTE_P95_MS = 500
@@ -50,8 +51,8 @@ def assert_isolated_database(database_url):
         raise ValueError('数据库名/路径必须包含专用标记 %s' % MARKER)
     if backend == 'sqlite':
         path = os.path.realpath(database)
-        if not path.startswith('/private/tmp/'):
-            raise ValueError('SQLite 验收库必须位于 /private/tmp')
+        if not path.startswith(SQLITE_TEMP_ROOT + os.sep):
+            raise ValueError('SQLite 验收库必须位于 ' + SQLITE_TEMP_ROOT)
     return backend
 
 

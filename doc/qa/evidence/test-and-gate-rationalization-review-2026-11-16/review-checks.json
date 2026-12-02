@@ -1,0 +1,102 @@
+{
+  "status": "PASS",
+  "completed_date": "2026-11-17 Asia/Shanghai",
+  "scope": "评审交付文档验收，不代表原设计技术批准或产品验收",
+  "commands": [
+    {
+      "argv": [
+        ".venv-py311/bin/python",
+        "scripts/check_doc_completeness.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.156,
+      "output": "OK: 460 HTML files all registered in index.html, 0 broken refs\n"
+    },
+    {
+      "argv": [
+        ".venv-py311/bin/python",
+        "scripts/html_docs_to_markdown.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 11.076,
+      "output": "OK: all generated doc/*.md match HTML sources\n"
+    },
+    {
+      "argv": [
+        ".venv-py311/bin/python",
+        "scripts/check_doc_links.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.667,
+      "output": "✓ 文档链接检查通过（扫描 3685 个引用，0 broken）。\n"
+    },
+    {
+      "argv": [
+        ".venv-py311/bin/python",
+        "scripts/check_terminology.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 1.666,
+      "output": "OK: no deprecated trigger terminology found in first-party files.\n"
+    },
+    {
+      "argv": [
+        ".venv-py311/bin/python",
+        "-m",
+        "unittest",
+        "tests.test_check_doc_completeness",
+        "-v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.11,
+      "output": "test_accepts_well_formed_list (tests.test_check_doc_completeness.TestIndexStructureGate.test_accepts_well_formed_list) ... ok\ntest_detects_cut_paste_corruption (tests.test_check_doc_completeness.TestIndexStructureGate.test_detects_cut_paste_corruption) ... ok\ntest_detects_unclosed_block_tag (tests.test_check_doc_completeness.TestIndexStructureGate.test_detects_unclosed_block_tag) ... ok\ntest_ignores_attribute_text_inside_code_samples (tests.test_check_doc_completeness.TestIndexStructureGate.test_ignores_attribute_text_inside_code_samples) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.001s\n\nOK\n"
+    },
+    {
+      "argv": [
+        "bash",
+        "scripts/check_pending_sync.sh"
+      ],
+      "exit_code": 0,
+      "seconds": 0.157,
+      "output": "OK: pending_sync guards\n"
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--check",
+        "--",
+        "doc/index.html",
+        "doc/index.md"
+      ],
+      "exit_code": 0,
+      "seconds": 0.023,
+      "output": ""
+    },
+    {
+      "argv": [
+        "sqlite3",
+        "-readonly",
+        "datas/job_log.sqlite",
+        ".tables"
+      ],
+      "exit_code": 0,
+      "seconds": 0.037,
+      "output": "alembic_version                   rbac_audit_logs                 \napscheduler_jobs                  rbac_registration_request_groups\ncp_schema_flags                   rbac_registration_requests      \ncron_infos                        rbac_users                      \njob_health                        resource_groups                 \njob_log                           tags                            \njob_log_events                    task_groups                     \njob_log_items                     task_tags                       \noperation_log                     user_groups                     \n"
+    }
+  ],
+  "reviewed_source_drift": [],
+  "original_design_html_and_markdown_unchanged": true,
+  "raw_archive_member_hashes_verified": true,
+  "browser": "NOT_RUN: local file URL blocked by existing browser policy; no workaround attempted",
+  "review_doc_sha256": {
+    "doc/qa/test-and-gate-rationalization-review-2026-11-16.html": "28aa6a8b9affacafbc5e0b5b21432269e578a8422b84a087edd35999da7e562d",
+    "doc/qa/test-and-gate-rationalization-review-2026-11-16.md": "635acabd38a9529b700af5d5ac61178ae48f019f0c32b58ae7dc83b131b1d1e0"
+  },
+  "product_tests_executed_this_review": 0,
+  "metadata_collection_tests_executed": 0
+}

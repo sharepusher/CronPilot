@@ -92,8 +92,22 @@
     var csrfMeta = document.querySelector('meta[name="csrf-token"]');
     var csrfToken = csrfMeta ? csrfMeta.content : '';
 
+    function freshAction() {
+        return Object.freeze({ctx: window.CpTrace ? CpTrace.begin() : null, url: location.href});
+    }
+    function actionHeaders(action) {
+        var headers = action.ctx ? CpTrace.headers('/rbac/tags', action.ctx) : {};
+        headers['X-Requested-With'] = 'XMLHttpRequest';
+        return headers;
+    }
+    function reloadAction(action) {
+        if (action.ctx) location.replace(CpTrace.url(action.url, action.ctx));
+        else location.reload();
+    }
+
     /* ── 新建标签 ── */
     document.getElementById('btn-new-tag').addEventListener('click', function() {
+        var action = null;
         var groupOptions = '';
         {% if is_bypass %}groupOptions += '<option value="">全局（无组）</option>';{% endif %}
         {% for g in scope_groups %}groupOptions += '<option value="' + {{ g.id|tojson }} + '">' + escHtml({{ g.name|tojson }}) + '</option>';{% endfor %}
@@ -122,6 +136,7 @@
                     errEl.style.display = 'block';
                     return;
                 }
+                if (!action) action = freshAction();
                 errEl.style.display = 'none';
                 var btn = overlay.querySelector('.cp-modal-confirm-btn');
                 btn.disabled = true;
@@ -130,10 +145,10 @@
                     url: '{{ url_for("rbac.tag_create") }}',
                     type: 'POST',
                     data: {csrf_token: csrfToken, name: name, group_id: groupId, description: desc},
-                    headers: {'X-Requested-With': 'XMLHttpRequest'},
+                    headers: actionHeaders(action),
                     success: function(r) {
                         if (r.errcode === 0) {
-                            location.reload();
+                            reloadAction(action);
                         } else {
                             errEl.textContent = r.errmsg || '创建失败';
                             errEl.style.display = 'block';
@@ -157,11 +172,12 @@
     document.addEventListener('click', function(e) {
         var btn = e.target.closest('.btn-tag-tasks');
         if (!btn) return;
+        var action = freshAction();
         $.ajax({
             url: '{{ url_for("rbac.tag_tasks") }}',
             type: 'GET',
             data: {tag_id: btn.dataset.id},
-            headers: {'X-Requested-With': 'XMLHttpRequest'},
+            headers: actionHeaders(action),
             success: function(r) {
                 if (r.errcode !== 0) { CpToast.error(r.errmsg || '查询失败'); return; }
                 var d = r.data;
@@ -194,6 +210,7 @@
     document.addEventListener('click', function(e) {
         var btn = e.target.closest('.btn-tag-edit');
         if (!btn) return;
+        var action = null;
         var tagId = btn.dataset.id;
         var bodyHtml =
             '<div class="tg-fg"><label>标签名称 <span class="tg-req">*</span></label>' +
@@ -218,6 +235,7 @@
                     errEl.style.display = 'block';
                     return;
                 }
+                if (!action) action = freshAction();
                 errEl.style.display = 'none';
                 var b = overlay.querySelector('.cp-modal-confirm-btn');
                 b.disabled = true;
@@ -226,10 +244,10 @@
                     url: '{{ url_for("rbac.tag_update") }}',
                     type: 'POST',
                     data: {csrf_token: csrfToken, tag_id: tagId, new_name: newName, description: newDesc},
-                    headers: {'X-Requested-With': 'XMLHttpRequest'},
+                    headers: actionHeaders(action),
                     success: function(r) {
                         if (r.errcode === 0) {
-                            location.reload();
+                            reloadAction(action);
                         } else {
                             errEl.textContent = r.errmsg || '保存失败';
                             errEl.style.display = 'block';
@@ -253,12 +271,12 @@
     });
 
     /* ── 删除标签（带二次确认，含关联任务列表）── */
-    function doDeleteTag(tagId, tagName, force) {
+    function doDeleteTag(tagId, tagName, force, action) {
         $.ajax({
             url: '{{ url_for("rbac.tag_delete") }}',
             type: 'POST',
             data: {csrf_token: csrfToken, tag_id: tagId, force: force ? '1' : ''},
-            headers: {'X-Requested-With': 'XMLHttpRequest'},
+            headers: actionHeaders(action),
             success: function(r) {
                 if (r.errcode === 2 && r.data && r.data.need_confirm) {
                     /* 标签有关联任务，需要二次确认 */
@@ -281,11 +299,11 @@
                         danger: true,
                         onConfirm: function(overlay, close) {
                             close();
-                            doDeleteTag(tagId, tagName, true);
+                            doDeleteTag(tagId, tagName, true, action);
                         }
                     });
                 } else if (r.errcode === 0) {
-                    location.reload();
+                    reloadAction(action);
                 } else {
                     CpToast.error(r.errmsg || '操作失败');
                 }
@@ -301,7 +319,7 @@
             confirmText: '确认删除',
             cancelText: '取消',
             danger: true,
-            onConfirm: function() { doDeleteTag(tagId, tagName, false); }
+            onConfirm: function() { doDeleteTag(tagId, tagName, false, freshAction()); }
         });
     }
 

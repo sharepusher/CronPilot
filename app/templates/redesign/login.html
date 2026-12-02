@@ -7,6 +7,8 @@
   {% if csrf_token %}<meta name="csrf-token" content="{{ csrf_token }}">{% endif %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/console-theme.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/redesign-auth.css') }}">
+  {% if request.args.getlist('_cp_trace') or request.args.getlist('_cp_form_new') %}<meta name="cp-trace-navigation" content="1">{% endif %}
+  <script defer src="{{ url_for('static', filename='js/request-trace.js') }}"></script>
 </head>
 <body>
   <div class="auth-card">
@@ -14,7 +16,7 @@
     <div class="auth-title">欢迎回来</div>
     <div class="auth-subtitle">登录你的工作空间</div>
 
-    <form action="{{ url_for('rbac.login') }}" method="post" id="login-form" novalidate>
+    <form {% if cp_trace_form %}data-cp-trace-id="{{ cp_trace_form.id }}" {% endif %}action="{{ cp_trace_action(url_for('rbac.login')) if cp_trace_action is defined else url_for('rbac.login') }}" method="post" id="login-form" novalidate>
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
       <input type="hidden" name="next" value="{{ next_url }}">
 

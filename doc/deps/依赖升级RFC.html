@@ -34,7 +34,7 @@
     .status-draft{color:#fcd34d;font-weight:600}
   </style>
 </head>
-<body>
+<body><p>2026-12-01已确认v4.3.0兼容性政策：Python支持收缩到3.10–3.11，保留当前生产pin；原3.8/3.9及旧SCL/python39自动安装承诺撤销，历史阶段结果不改写。实施/验收及阻塞只归<a href="../design/v4.3.0-release-blocker-closure-design-2026-12-01.html#state">本轮设计唯一状态</a>；下文旧栈/阶段表为历史演进依据，不是当前安装清单。</p><p class="note">2026-11-16：旧验收工具资源隔离与 live 精确判定分批实施；不改变依赖升级签收状态。当前能力、命令和未完成矩阵见<a href="../qa/acceptance-lifecycle-live-delivery-2026-11-16.html">实施验证与复盘</a>。</p>
 <header class="hero">
   <a href="../index.html" style="color:#c7d2fe;font-size:.9rem">← 文档索引</a>
   <span class="tag">RFC</span><span class="tag">依赖</span><span class="tag">运维</span><span class="tag">P2</span>
@@ -354,7 +354,7 @@ RBAC 插入点（推荐）:
     <tr><td>Tier 3/4</td><td>可能改 RBAC 查询</td><td>全站迁移</td><td>RBAC 发布后</td></tr>
   </table>
 
-  <h3>7.5 RBAC 迁移验收（与 RFC 验收对齐）</h3>
+  <p>文档证据保全专项使用独立Python 3.11工具依赖<code>requirements-doc-evidence.txt</code>，不修改生产或core依赖pin/Tier状态。复验：<code>python scripts/check_doc_debt_reconciliation.py --check</code>及<code>python -m unittest tests.test_doc_debt_reconciliation -v</code>；原件与衍生件、真实引用及限制见<a href="../design/doc-evidence-and-postmortem-reconciliation-design-2026-11-11.html">确认设计</a>。</p><h3>7.5 RBAC 迁移验收（与 RFC 验收对齐）</h3>
   <p>在<strong>不升级 Flask 主版本</strong>前提下，RBAC 发布除 <a href="../design/RBAC架构设计方案.html">RBAC 详设 §验收</a> 外，还须满足：</p>
   <ul>
     <li>三角色矩阵单测（<code>tests/test_rbac_phase.py</code>）通过；分权<strong>始终启用</strong>（无旁路）。</li>
@@ -430,7 +430,7 @@ RBAC 插入点（推荐）:
     <li>仓库：<code>requirements.txt</code>、<code>requirements-core.txt</code>、<code>.github/workflows/unit-tests.yml</code>、<code>install-full.yml</code></li>
   </ul>
 
-</main>
+<p>测试治理B3：浏览器专项工具独立锁定于<code>requirements-test-browser.txt</code>，仅Python3.11专项CI安装；运行时及支持Python矩阵未变。统一命令、审批基线契约与环境边界见<code>tests/README.md</code>和<a href="../design/test-governance-process-design-2026-11-11.html#b3-review">B3设计复核</a>。这是工具接线，不表示远端执行或Tier升级已验收。</p><p>测试治理B4.1：复用现有核心依赖验证文件SQLite及暂停JobStore，资源/场景边界见<a href="../qa/test-governance-b4-delivery-2026-11-13.html">分批报告</a>与tests/README.md。未升级任何运行时pin；MySQL/Redis后续阶段不得借缺依赖自动安装或称已通过；不表示Tier阶段升级。</p><p>测试治理B4.2（2026-11-16）：六工具迁移复用现有SQLAlchemy/PyMySQL与实例CA的TLS，无新增依赖、无认证插件降级、运行时pin不变。早期Docker引擎故障证据保留；恢复后真实MySQL完整矩阵与TLS正反控通过，不是Tier升级完成。具体分项和复盘见上述分批报告§4。</p><p>测试治理B4.3（2026-11-16）：复用已有redis-py及本地Redis镜像，真实锁/Lua、过期、装饰器及变异校准通过。无安装/升级/拉取，不改运行时pin，不属于Tier升级；具体来源、首次ERROR和结果见<a href="../qa/test-governance-b4-delivery-2026-11-13.html#b43">Redis分批报告</a>。</p><p>测试治理B4.4（2026-11-16）：当前源码在已有独立运行时中的生命周期44项通过；只读复用已装依赖，未安装/升级/构建/拉取。轮子安装、根Dockerfile新构建、生产命令与pin/扩展依赖矩阵仍NOT_RUN，不能据此宣称Tier升级或完整安装已验收。见<a href="../qa/test-governance-b4-delivery-2026-11-13.html#b44">B4.4分批报告</a>。</p></main>
 
 <footer>
   <a href="依赖升级RFC.md">Markdown 版</a> · <a href="../index.html">文档索引</a> · CronPilot RFC v1.1 Draft

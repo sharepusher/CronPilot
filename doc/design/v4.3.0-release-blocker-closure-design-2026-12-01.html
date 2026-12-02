@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CronPilot v4.3.0 发布阻塞项最小收口设计</title>
+<style>body{font-family:system-ui,sans-serif;max-width:1120px;margin:auto;padding:24px;line-height:1.8;color:CanvasText;background:Canvas}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{border:1px solid GrayText;padding:8px;text-align:left;vertical-align:top}a,code{overflow-wrap:anywhere}pre{white-space:pre-wrap}.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px}.mock{border:1px solid GrayText;padding:16px}.mock input,.mock textarea{box-sizing:border-box;width:100%;color:CanvasText;background:Canvas}.notice{border:2px solid GrayText;padding:16px}@media(max-width:760px){.compare{grid-template-columns:1fr}}</style></head><body>
+<h1>CronPilot v4.3.0 发布阻塞项最小收口设计</h1>
+<p>rev.2 · 2026-12-01（Asia/Shanghai）· <strong>本地功能验收通过，发布仍阻塞。</strong>续作基线 <code>c4ac77fe0e04497517b177388ce971a71becf2af</code>。原 rev.1 起点 <code>0bceaee</code>，承接<a href="../qa/next-release-assessment-2026-12-01.html">下一版本评估</a>。需求归属为本次 v4.3.0 发布准备、OPT-P2-11 兼容性政策及 Request ID N3。</p>
+<p class="notice">已确认并实施 Python <strong>3.10–3.11</strong> 支持政策和 N3 统一入口拒绝，保留现有生产依赖版本。分批结果及具体阻塞见 §9。</p>
+<p><a href="#remaining">rev.2 最小验收结果与剩余发布事项</a> · <a href="#python">Python方案</a> · <a href="#n3">N3处置</a> · <a href="#page-compare">Before/After</a> · <a href="#batches">分批与验收</a> · <a href="#state">唯一执行状态</a> · <a href="#scope-retrospective">范围失焦复盘</a></p>
+<h2>版本记录</h2>
+<p>2026-12-02：用户确认实施 §9.6。PR #2 文档保全和 Linux 验收路径修复已完成本地定向验证。远端复跑待办。</p>
+<p>§9.4.1、§9.5 已获用户明确确认。独立候选以远端 main 764a3ad 为父提交；原件由原 main 和独立本地副本保全。脚本按部署路径逐项列入包，验收驱动从源码在解包安装后单独注入，发布流程核对正式页面资产及正文。</p>
+<p>rev.2 范围更正（2026-12-01）：用户明确 v4.3.0 无需视觉签收，历史打包不作为本版合规证据。当前放行条件及待确认的打包修复见 <a href="#release-asset-recheck">§9.5</a>。</p>
+<p>rev.2 补记（2026-12-01）：从 <code>37bd737</code> 记录远端只读核对和最小执行方案，见 <a href="#remote-checks">§9.4</a>。方案待确认，发布仍阻塞。</p>
+<p>rev.2（2026-12-01，已确认）：按用户最新要求，验收聚焦 Python 3.10–3.11 支持与整体功能。保留旧解释器拒绝回归，从本轮拟定阻塞移出旧环境实测、升级与回滚演练。缺口及可复用证据见 §9.2。</p>
+<p>rev.1（2026-12-01）：建立最小发布收口设计。核实当前pin、安装器、CI与N3各保存入口；Python候选降级调查发现旧Marshmallow安全公告，改荐收缩解释器范围；按此前明确要求简化N3。本文获确认后才是本轮实施依据，旧N3 rev.1仍只作历史来源，不按日期自行覆盖源规则。</p>
+<h2>前置交付契约矩阵</h2>
+<table><tr><th>对象/传输/调用方</th><th>认证与唯一性责任</th><th>缺失/非法行为</th><th>响应/日志/验收/交付</th></tr>
+<tr><td>Python运行时、安装器、CI</td><td>部署维护者提供受支持解释器；本次设计经确认后才改变版本政策。依赖pin保持；不自动修改已有系统Python或虚拟环境。</td><td>3.8/3.9/3.12+拒绝且给迁移提示；缺3.10/3.11为前置不足，不计PASS。</td><td>解释器选择正反、干净core＋API/生产安装、pip check、实际unit、部署验收分别留证；包内外文档支持范围一致。</td></tr>
+<tr><td>Web新增/编辑，POST /api/cron，GET/POST /api/cron/add</td><td>原Session/Token、cron:write、Scope、CSRF及签名编辑基线不变。调用方提供业务请求配置，执行端独占cronpilot_trace_id与cronpilot_sign。</td><td>URL query含两个精确保留键或生效POST JSON顶层含同名键即拒绝；无论空值、同值、新建、更新或no-op，不设历史豁免。</td><td>沿用各入口errcode/errmsg及Web field/outcome，保留原HTTP语义；错误只列位置/键名。成功写入、调度、关系DML和成功审计均为0；可保留访问/拒绝日志。</td></tr>
+<tr><td>POST /api/cron/add_log，合作方进度</td><td>调用方必须回传收到的执行编号和content；继续原认证、权限与任务Scope。X-Request-Id仅诊断关联。</td><td>缺/错执行编号及越权仍按现有契约失败；本稿不把必填执行编号当成禁用字段。</td><td>正常进度关联与拒绝零写回归；不更签名算法、JSON层级或增加幂等承诺。</td></tr>
+<tr><td>制品、日志与生产接入</td><td>最终制品绑定确切提交、依赖和旧包；维护者负责真实目标/轮转部署。GitHub推送、审批配置、发布、生产操作另获授权。</td><td>来源不符、必需FAIL/SKIP/NOT_RUN/ERROR或未消除旧配置冲突，阻断对应放行；不手改摘要为绿。</td><td>tar.gz/.sha256/.build.json，安装/升级/回退，受限角色浏览器及现场T/E/日志证据；本设计HTML/MD、双索引和完整URL。</td></tr></table>
+<h2>1. 问题、根因与完成条件</h2>
+<p>当前main已提交，但发布签收不完整：Python声明与实际依赖元数据冲突；N3系统生成字段可被业务配置污染；旧Response修复、当前制品、可信视觉、远端CI及生产现场仍有明确未验项；Unreleased未归档且4.2.0状态漂移。根因分别是支持政策未与依赖/安装矩阵同步、入参职责未在共享入口落实、局部证据与整版放行混用，以及发行事实未统一归档。</p>
+<p>收口目标为“已批准范围、受支持环境、同一候选、全部必需层级有真实结果”。不新增验收平台、通用runner、协议版本、表或批量清洗服务；使用现有安装器、拥有资源控制器、测试门禁和制品工具。包发布准备与生产上线分开，生产缺证据必须保留，不能让本地结果代签。</p>
+<h2 id="python">2. Python兼容性方案（需明确确认）</h2>
+<h3>2.1 推荐：3.10–3.11，保留当前pin</h3>
+<p>当前requirements-core.txt和requirements.txt固定apispec 6.10.0、flask-marshmallow 1.5.0、marshmallow 4.3.0要求Python≥3.10，webargs 8.7.1要求≥3.9；默认unit及install-full却均列3.8–3.11。以3.10–3.11作为正式受支持集合，与当前主要生产pin及根Dockerfile的3.10一致；不默认引入3.12+、Flask 3或依赖升级。</p>
+<p>这是<strong>从既有3.8–3.11承诺中移除3.8/3.9</strong>，不宣称只是修文字、原兼容性完全不变。按用户要求以v4.3.0准备，发行说明必须前置最低Python变化与迁移步骤；你确认本稿即明确接受这一版本与支持政策组合。如果不接受，停留设计阶段，另选保留旧解释器的依赖方案，不偷偷改号或削弱矩阵。</p>
+<h3>2.2 选择依据与未采用的备选</h3>
+<p>本轮仅查询官方元数据，未安装/试跑候选：<a href="https://pypi.org/pypi/apispec/6.6.1/json">apispec 6.6.1</a>、<a href="https://pypi.org/pypi/flask-marshmallow/1.2.1/json">flask-marshmallow 1.2.1</a>、<a href="https://pypi.org/pypi/webargs/8.4.0/json">webargs 8.4.0</a>及<a href="https://pypi.org/pypi/marshmallow/3.22.0/json">marshmallow 3.22.0</a>均声明≥3.8，但后者处于上游<a href="https://github.com/marshmallow-code/marshmallow/security/advisories/GHSA-428g-f7cq-pgp5">GHSA-428g-f7cq-pgp5</a>受影响范围；修补版<a href="https://pypi.org/pypi/marshmallow/3.26.2/json">3.26.2</a>要求≥3.9。公告涉及many=True的输入处理，不能据此推断CronPilot当前入口已可利用；这里用于排除未经风险处置的降级建议。</p>
+<p>保留3.9–3.11可选patched Marshmallow 3.26.2及兼容apispec/flask-marshmallow，仍需跨3/4版本语义回归且不能保住3.8；保留3.8则须另审上游补丁回移/维护责任或可验证缓解。按解释器分叉两套Schema栈会增加运行差异。相较之下，推荐方案不改依赖和API解析实现，代价是旧部署必须迁移解释器。元数据只是静态候选依据，不代表安全全审计、传递闭包、wheel可得或安装成功。</p>
+<h3>2.3 必须同步的边界</h3>
+<ul>
+<li><strong>运行时选择：</strong>scripts/lib/python.sh的版本判定、自动候选及现有venv选择限3.10/3.11；显式PY/CRONPILOT_PY_OVERRIDE须先校验，不能悄悄复用别的venv掩盖非法指定。旧.venv-py38/.venv-py39原件保留，不删除、不原地改依赖。未指定时允许选择已存在的合格venv，选择结果明确输出。</li>
+<li><strong>安装链：</strong>bootstrap_venv.sh、check_python_all.sh、check_python.sh、install_core_deps.sh、install_python_ubuntu.sh、install_ubuntu.sh、install_centos.sh及实际消费的repair/install辅助路径统一政策。Ubuntu自动安装仅尝试3.11/3.10；RHEL系接受维护者预置的合格解释器，旧SCL3.8/python39不得继续作为成功路径。无合格解释器时在创建venv、安装应用依赖、生成conf/迁移前失败并给升级指引，不顺带建设CentOS7新解释器分发链。</li>
+<li><strong>平台承诺：</strong>v4.3.0自动安装主路径为Ubuntu 22.04+；RHEL/Rocky必须先具备3.10/3.11，缺失时明确不支持当前自动安装，不能把CentOS7/SCL3.8、Rocky8/python39旧正控伪装成新版本通过。旧Dockerfile/说明保留历史来源，现行验证入口不再执行它们作为受支持安装正控；对应位置改为明确的旧环境拒绝用例。若要求继续交付这些旧正控平台，须改选兼容性方案，不能标N/A躲过本决定。</li>
+<li><strong>CI/容器：</strong>unit-tests.yml、install-full.yml在本政策获确认后才调整为3.10/3.11两格；新增3.8/3.9/3.12拒绝测试，保留完整discovery、API依赖、pip check、上传及behavior job。docker-install-verify.yml、scripts/docker/verify_all.sh和Dockerfile.ubuntu改为当前受支持Ubuntu正控；根Dockerfile/运行镜像保持3.10。旧CentOS镜像不删除，注明历史而非继续通过的矩阵项。安装流程/容器各自验收，不以unit替代。</li>
+<li><strong>文档/规则：</strong>README、INSTALL、非Docker/Docker指南、依赖RFC、tests/README、AGENTS入口（如触发说明改变）、project P02、release部署/CI描述同步。只改现行支持和指引；带日期的旧版本、冻结证据和历史通过记录不全仓替换。现有P02仍有效，只有你明确确认本稿后才实施其具体政策变更。</li>
+</ul>
+<p>迁移步骤：保留旧代码、旧环境和数据库备份；在新目录用3.10/3.11建立新环境并安装原pin，先验迁移副本/启动及登录，再另行安排实际切换。v4.2.0→4.3.0无本设计新增DDL；既有启动迁移照原入口。回退使用旧代码＋原旧环境＋已核实可回退数据，不能只对同一venv降级包。生产切换不在本稿确认的本地实施授权内。</p>
+<h2 id="n3">3. N3：统一入口拒绝，保留参数职责</h2>
+<p>本节取代<strong>本批实施选择</strong>中的旧<a href="request-id-n3-reserved-parameters-design-2026-11-17.html">N3 rev.1</a>提案；旧文已记“待简化、未确认”。明确删除其历史编辑豁免、request_changed开关、执行前新fail_reason、详情原因映射和新增hint方案。本轮不改旧文或历史证据；确认后只给原状态入口加本稿定位，N3具体实施状态归本稿，F1/F2状态仍归原设计。</p>
+<h3>3.1 必填/可选/系统生成</h3>
+<table><tr><th>字段</th><th>职责与缺省</th><th>本次约束</th></tr>
+<tr><td>task_name、task_keyword、req_url</td><td>继续原入口必填和长度/Scope规则；不增加泛化必填策略。</td><td>错误保留原字段/业务错误契约。</td></tr>
+<tr><td>req_method</td><td>可选，缺省GET，合法GET/POST。</td><td>GET与POST的URL query均不能配置系统两键。</td></tr>
+<tr><td>req_body</td><td>可选JSON对象字符串；缺失/null沿原normalize变为空，执行POST时由系统注入。已填写非法JSON/非object仍按原规则拒绝，GET也不放松既有格式校验。</td><td>仅POST实际生效对象的顶层禁止系统两键；嵌套同名业务字段允许，GET不生效body中的同名键不增加新限制。</td></tr>
+<tr><td>cronpilot_trace_id、cronpilot_sign</td><td>任务配置中由系统生成执行编号/签名，调用方不提供；X-Request-Id为另一诊断合同。</td><td>在URL query或POST body顶层出现即拒绝，空、null、声称与系统同值也不例外。add_log中的执行编号仍必须由合作方回传，不纳入禁止规则。</td></tr></table>
+<h3>3.2 最小实现落点</h3>
+<p>在app/services/cron_validator.py增加一个无副作用的小检查，复用normalize_cron_form已规范化的URL、方法及解析后的body；放在纯规范化路径中，早于各服务no-op短路、DNS、模型赋值、成功审计、commit和JobStore操作。签名编辑的三方合并候选还须在已有事务内、no_change/already_applied返回或任何写入之前用相同纯检查复核，避免并发保留的当前请求单元绕过。保留先授权、坏基线拒绝与同字段冲突处理；检查不替代原CAS/范围外保留。</p>
+<p>URL只按标准query解析进行一次解码、精确比较键名，包含编码键、重复键及空值；不递归解码、不按子串或前缀拦截，不重排/重写普通参数。JSON按解析后的顶层键匹配，含JSON转义后的键名；不递归清洗。普通重复query、嵌套业务对象、不同大小写及普通trace_id/request_id保持原行为。</p>
+<p>全路径清单已据源码核对：add_cron_web；upsert_cron_by_task_name（两个API路由共用）；edit_cron_web/_edit_cron_web_result；save_task_edit。前三条在normalize阶段命中，不增加各自开关；最后一条同时保护提交值及合并候选。底层create_cron/update_cron消费既有内部规范化值，不向外新增绕过参数；实施前全仓搜索其直接调用者，若存在绕过公开入口的配置写入生产路径，必须接入同一检查或带依据说明内部不变量，不能只保护主页面。</p>
+<p><strong>统一拒绝规则：</strong>已存冲突配置再次提交，即使只改说明或完全同值也报错，用户修正请求配置后重交；新旧数据不分流。合法no-op仍零业务写入/零成功审计，不为校验执行DNS或调度。拒绝不删除原输入、不刷新合法原签名基线、不自动重试；Web既有field=req_url/req_body及outcome=failed回显，API保留各自原errcode/errmsg/HTTP行为。错误只列键名和位置，不反射签名值、完整query或body。</p>
+<h3>3.3 历史配置与发布前置</h3>
+<p>不在cron_do加新状态/运行防护、不变更注入或签名算法、不自动暂停或修复任务。由有权部署维护者在升级目标的只读快照/导出上按同一规则盘点，输出任务ID、位置、键名、解析失败计数，不输出值。冲突/无法解析未处置时，该目标的升级签收阻断；人工修正走已有受权编辑入口并复核为0。Agent不对开发/生产资源运行测试或擅自读取/修正真实配置。</p>
+<p>本方案不能阻止绕过受支持入口直接改库，也不能保护升级前未清理的历史冲突立即执行；这些是明确部署前置，不能写“已全部防护”。未知目标清单不等于0个目标。制品说明必须提示前置盘点与系统字段迁移；不以新旧豁免代替正确输入。</p>
+<p>不改任务表单模板、布局、CSS或JS，只使用已有字段错误回显；不新增执行详情UI。API schema说明与现行接入指南同步“系统拥有、禁止配置”；实施时在Release Notes标注输入允许值收紧的兼容影响及迁移，不新增请求/响应字段。</p>
+<h2 id="page-compare">4. Before/After（同一任务请求区域示意）</h2>
+<p>参考当前app/templates/redesign/task_form.html请求区域和原field错误机制；本稿不承接父Demo新布局。仅新增服务器校验结果，列数、按钮、提示原文、交互方式均不改；无新弹窗或客户端校验器。以下用虚构输入示意，非运行截图。</p>
+<div class="compare"><section class="mock"><h3>BEFORE · POST任务保存</h3><p>触发URL *</p><input readonly value="https://example.invalid/task"><p>请求JSON Body</p><textarea readonly rows="4">{"order":7,"cronpilot_trace_id":"user-value"}</textarea><p>仅 POST 时生效；须为 JSON 对象；系统会注入 cronpilot_trace_id / cronpilot_sign</p><button type="button" disabled>保存</button><p>当前缺少保留键检查：可能保存并在执行时保留旧值。</p></section>
+<section class="mock"><h3>AFTER · 同一表单/同一输入</h3><p>触发URL *</p><input readonly value="https://example.invalid/task"><p>请求JSON Body</p><textarea readonly rows="4">{"order":7,"cronpilot_trace_id":"user-value"}</textarea><p>仅 POST 时生效；须为 JSON 对象；系统会注入 cronpilot_trace_id / cronpilot_sign</p><p role="alert"><strong>请求 JSON Body 不可配置系统保留字段：cronpilot_trace_id</strong></p><button type="button" disabled>保存</button><p>原field错误位置反馈，输入及原编辑基线保留；删除冲突键后再次保存。</p></section></div>
+<p>GET/POST URL query冲突同样在原触发URL字段提示“触发 URL query 不可配置系统保留字段：cronpilot_sign”；不增加列或hint。Ajax仍js-ajax-form/js-ajax-submit＋原JSON结果路径；原生提交保持原回显。浏览器验收必须完整提交→错误→修正→成功，不只检查提示存在。</p>
+<h2>5. 范围与最小差量</h2>
+<p><strong>产品：</strong>cron_validator.py、cron_edit_concurrency.py及必要的内部调用接入；api/schemas.py只改说明；不改crons.py、run_inspector_presenter.py、数据模型、认证或角色政策。<strong>工程：</strong>§2.3明确的运行时/安装/CI及其现有回归；若现有测试无解释器选择回归，在现有tests中增局部模块，禁止新增通用环境平台。<strong>交付：</strong>本设计、原状态交叉引用、依赖RFC、tests/README、现行规则、README/INSTALL/部署指南、release-manifest.json和双格式Release Notes/索引。</p>
+<p>不实施API门禁第三/四批、调度状态机、可选access.log字段、签名算法迁移、数据清洗、全仓重构或删除历史证据。若测试发现新产品缺陷，先定位并判断是否本稿必要最小修复；范围/方案改变先更新设计再确认，不能借发版扩大开发。</p>
+<h2 id="batches">6. 分批、依赖和停止点</h2>
+<p>本节及 §7 保留已确认的 rev.1 基线。本轮按 <a href="#remaining">§9.2</a> 已确认的 rev.2 范围收口，原矩阵保留为 rev.1 的历史依据。</p>
+<table><tr><th>批次</th><th>最小工作与入口</th><th>通过条件/停止点</th></tr>
+<tr><td>批次0 · 本轮设计</td><td>本HTML/MD＋双索引；只读源码/元数据调查和文档校验。</td><td>设计可Review、用户明确确认前，批次1–5全部NOT_RUN。当前不改正式版本、不commit。</td></tr>
+<tr><td>批次1 · Python政策与安装</td><td>先改版本选择/拒绝并定向验收，再对齐Ubuntu安装链、预置解释器路径、容器/CI及说明；保留生产pin。</td><td>3.10/3.11真实干净两文件安装＋pip check＋完整unit；各自生产全量安装/导入；3.8/3.9/3.12拒绝且无安装副作用；Ubuntu受支持安装、RHEL缺前置明确拒绝。缺解释器/镜像则阻断该格，不能只靠静态匹配删除旧承诺。</td></tr>
+<tr><td>批次2 · N3共享入口</td><td>共享纯检查→各入口与合并候选接入→定向HTTP/事务→原表单真实浏览器；每一步稳定后验，不等全部实现后才测。</td><td>下表N3矩阵完整、拒绝零写、正常T/E/sign/进度兼容；MySQL关键编辑并发/无部分保存与浏览器正反通过；旧Response修复的产品最低/重启登录义务一起核销，不只用81场景HTTP代签。</td></tr>
+<tr><td>批次3 · 当前候选全矩阵</td><td>冻结实现与测试输入，计算T04缺口；跑本地完整unit/行为/真实后端/路由及安装Docker矩阵。可信视觉审批和远端证据单列。</td><td>所有required实际PASS且来源匹配；skip逐项处置。已有同源PASS可复用；依赖/源码改变就重跑受影响上层，不能复用F1/F2的3.11结论代签新政策整体。</td></tr>
+<tr><td>批次4 · 文档与三项制品</td><td>英文发行说明归档Unreleased，记录兼容/升级/回退；同步版本、manifest、README/路线图/索引；从获准的确切提交构建。</td><td>版本/文档门禁、双构建确定性、包白名单/运行时原字节/模板、解压安装/升级/旧包配对回退通过。提交需另获明确授权；无提交授权时保留待提交候选，不能用旧HEAD包代签。</td></tr>
+<tr><td>批次5 · 外部放行（另获授权）</td><td>远端CI、独立视觉基线审批/变量及保护配置、发布事实核实；维护者真实目标N3盘点、合作方/网关及日志部署。</td><td>当前仅计划，不连接项目GitHub、不推送、不改权限/变量或部署。发布须另获授权；生产现场未验时仍NOT_RUN，不能声明生产全链就绪。</td></tr></table>
+<p>批次1与批次2的局部工作互不制造人为前置；推荐先1后2以稳定支持环境。最终完整门禁只在稳定候选上启动一次，保留原句柄及日志，运行中不改输入。README/设计等纳入runner指纹时，补记文档不得伪称旧运行覆盖新指纹；据T04及runner实际规则复验，禁止缩指纹。</p>
+<h2>7. 验收义务矩阵与可执行入口</h2>
+<p>以下命令均为确认后的计划。每次输出目录必须新/空；PY_ACCEPT为本次拥有干净环境的绝对解释器路径，先分别用真实python3.10/python3.11创建环境；CP430_WHEELHOUSE为该版本/平台已准备的离线wheel目录；CP430_RELEASE_SHA为明确获准的最终提交；这些不是现成环境或已运行结果。计划实施时先按tests/README核对资源、脚本参数与有效配置，不在当前工作区对开发服务运行安装脚本。</p>
+<table><tr><th>义务/触发</th><th>层级、命令与场景</th><th>来源/失效与判定</th></tr>
+<tr><td>V1 Python</td><td>在3.10/3.11独立干净环境：<code>"$PY_ACCEPT" -m pip install -r requirements-core.txt -r requirements-api-gates.txt</code>；<code>"$PY_ACCEPT" -m pip check</code>；<code>"$PY_ACCEPT" scripts/run_test_gates.py --gates unit --output-dir /private/tmp/cp430-unit-NEW</code>。另各新环境安装requirements.txt，pip check及导入真实factory/gevent/gunicorn/Schema。</td><td>pin不变也需实际传递解析。支持格完整discovery，skip单列；不把原48skip算通过。安装器真实正控＋3.8/3.9/3.12及坏PY、旧venv拒绝负控；拒绝前后conf/venv/DB不变。</td></tr>
+<tr><td>V2 N3专项</td><td>新增tests.test_trigger_reserved_params，复用已有并发、no-op 和 Response 回归；在实际 API 入口补充保留字段场景。<code>"$PY_ACCEPT" -m unittest tests.test_trigger_reserved_params tests.test_cron_edit_concurrency tests.test_cron_edit_noop tests.test_api_deal_return -v</code>。<code>"$PY_ACCEPT" scripts/verify_api_contract_http.py --output-dir /private/tmp/cp430-api-NEW</code>。</td><td>当前用例全集不缩减；新增冲突场景写入既有HTTP清单并同步其固定来源/测试。SQLite和拥有MySQL都观察拒绝零业务DML/关系/成功审计/JobStore；原锁/CAS/范围外保护回归保持。任何生产输入改变使相关证据失效。</td></tr>
+<tr><td>V3 产品/浏览器</td><td><code>bash scripts/cronpilot.sh test</code>；<code>bash scripts/verify_golden_path.sh --output-dir /private/tmp/cp430-golden-NEW</code>；<code>"$PY_ACCEPT" scripts/smoke_routes.py --check</code>；<code>"$PY_ACCEPT" scripts/run_test_gates.py --gates js http browser --output-dir /private/tmp/cp430-behavior-NEW</code>。已有完整unit同源覆盖脚本test的同层义务可映射，不重复计数。</td><td>在拥有资源候选服务执行restart、curl登录200、新PID及真实POST登录；业务admin/Operator正向、Viewer与外组反向、种子保护。N3新增/编辑错误→修正保存、原生/Ajax、基线保留及无关并发需专项浏览器截图；14场景公共门禁不替代专项。</td></tr>
+<tr><td>V4 真实后端/安装</td><td><code>"$PY_ACCEPT" scripts/verify_backend_contracts.py --backend mysql --output-dir /private/tmp/cp430-mysql-NEW</code>；Redis同入口<code>--backend redis</code>；按原批次必需生命周期场景核缺口。<code>"$PY_ACCEPT" scripts/verify_acceptance.py --profile local --wheelhouse "$CP430_WHEELHOUSE" --output-dir /private/tmp/cp430-local-NEW</code>。</td><td>只用已分配的拥有实例和已有镜像；TLS正反、锁、启动/迁移、CLI、空库、双重启保留原完整集合。缺wheelhouse/镜像是NOT_RUN；不得碰开发/生产目标。scripts/verify_install_flow.sh仅在拥有副本中作为补充，不用源码grep替代安装。</td></tr>
+<tr><td>V5 Docker发布最低</td><td><code>bash scripts/verify_cronpilot_docker_mac.sh --rebuild --output-dir /private/tmp/cp430-image-NEW</code> 与 <code>bash scripts/verify_docker_compose.sh --rebuild --keep-running --output-dir /private/tmp/cp430-compose-NEW</code>；必须认证当前根Dockerfile和生产服务。</td><td>不传runtime-image以替代当前build；控制器生产场景及root_dockerfile_installation须真PASS。构建网络/系统依赖按平台权限处理。使用拥有Compose项目，不直接对用户默认项目up/down；已有full＋compose结果可映射多个同层义务。</td></tr>
+<tr><td>V6 Request ID/视觉/远端</td><td>复核当前caller/route合同及pin；<code>"$PY_ACCEPT" scripts/verify_request_id_execution_http.py --output-dir /private/tmp/cp430-execution-NEW</code>，按原B8 CLI聚合当前gates、execution、browser、controlled及reviewed logrotate archive。视觉用现有<code>run_test_gates.py --gates visual --baseline-dir</code>指向独立已批准基线。</td><td>不自动刷新受审pin/历史证明；相关源码改动先重审后成对更新。B8返回PARTIAL_ACCEPTANCE/production=NOT_RUN不能改成生产PASS。已有受控Linux轮转证据按来源复用，实际主机调度另验；远端CI/视觉审批需另授权。</td></tr>
+<tr><td>V7 文档/制品</td><td>html_docs_to_markdown.py --check、check_doc_completeness.py --check、check_doc_links.py --check、check_version_consistency.py --check、check_terminology.py --check、check_pending_sync.sh、Ruff按backend B-LINT及git diff --check；制品命令见下。</td><td>Unreleased实质条目归档到4.3.0，英文What changed/Why/Validation/Compatibility/Risk/Release assets齐全；历史4.2.0发布日期只据真实观察修订，不提前称4.3.0已发布。</td></tr></table>
+<h3>7.1 N3正反与副作用必需集合</h3>
+<ul>
+<li>两个键分别/同时出现、空/null、同值、重复query、百分号编码query键、JSON转义顶层键：Web add/edit、现代API、旧GET/POST及内部编辑路径都准确拒绝；断言field/errmsg与原HTTP契约，不以任意失败冒充。</li>
+<li>无冲突、空body、嵌套同名、GET未生效body、普通重复query、fragment、大小写不同、普通request_id/trace_id：不误拦、不重写；真实执行fixture正控确认系统E/sign唯一且与记录一致，Header T及add_log正常。</li>
+<li>历史冲突再次提交、仅改说明、完全no-op：统一拒绝；合法no-op仍零写。并发当前请求单元变冲突、同字段冲突、无关并发、坏/缺/旧基线与actor降权保持原保护；拒绝不产生部分保存、不重签原基线。</li>
+<li>禁用目标检查的拥有副本负控必须让保留键断言失败；无关鉴权/JSON/DNS错误不能冒充目标拒绝。检查前后独立读取业务表、关系、成功审计及JobStore，精确观察签名/DNS/发送调用为0。</li>
+<li>不得将add_log合法必填执行编号拦掉；认证拒绝/外组拒绝零进度写入。编辑不涉及用户角色/组的字段，也须保留固定用户编辑范围投影回归，不因运行环境政策修改弱化它。</li></ul>
+<h3>7.2 制品及回退（N2归本次发布窗口）</h3>
+<pre>"$PY_ACCEPT" scripts/build_release_asset.py --version 4.3.0 --ref "$CP430_RELEASE_SHA" --output /private/tmp/cp430-assets-NEW/cronpilot-4.3.0.tar.gz
+"$PY_ACCEPT" scripts/check_release_asset.py --archive /private/tmp/cp430-assets-NEW/cronpilot-4.3.0.tar.gz --version 4.3.0</pre>
+<p>不使用allow-missing。两次独立输出构建比对确定性；核验.sha256和.build.json source_commit、全部运行时原字节/模板解析、白名单排除配置/DB/venv/历史证据。此前缺jq的13项发布shell测试须在具备jq的拥有环境实际执行，不能带原skip作为本版发布链PASS。解压包在拥有资源中安装与重启/登录/关键操作；用核实来源的4.2.0旧包完成升级和配对回退，保留各自Python环境与数据备份，确认schema可回退再切回。只回滚发送方或HTTP合同不等于二进制回退。三项资产完成可审阅后，等待单独的推送/tag/发布授权。</p>
+<h2>8. 风险、回退与新预防措施计划</h2>
+<p>最大风险是旧解释器/自动安装用户被明确停止支持，其次为历史冲突提交由可能成功变成拒绝；第三为安装器、CI、规则只改一部分产生新漂移。回退保留旧包与旧venv，不删除历史配置或证据；N3回退会恢复原入参缺口，已人工清理配置不恢复为冲突值。禁止为版本门禁通过删用例/降阈值、未审批刷新视觉基线，或手工删除已知阻塞。</p>
+<p>确认后修复前建立本设计内七要素骨架，真实结果按批补齐。新增预防措施：在安装器回归中固定受支持/拒绝解释器及CI政策一致性正反；在现有N3专项中覆盖共享normalize和合并候选、旧API/no-op以及零副作用负控。各名称/断言/可复现命令归§7，不新增通用平台。实施和验收结果见 §9。</p>
+<h2 id="state">9. 唯一执行状态与确认门禁</h2>
+<p>当前候选状态见<a href="#remaining">§9.2</a>。以下为 rev.1 实施及验收记录。</p>
+<p>2026-12-01 用户明确确认：“明白了，确认按 rev.1 设计实施：Python 支持收缩到 3.10–3.11，N3 统一入口拒绝，按设计分批验收，先不要推送或发布。”适用 project P05“本轮已确认”。候选基于 <code>0bceaee</code> 的本地未提交工作区，release manifest 为 <code>blocked</code>。</p>
+<p>上轮临时原始结果在恢复后已不可用。以下以重跑结果为准，原始文件见 <a href="../qa/evidence/v4.3.0-closure-2026-12-01/evidence.tar.gz">本轮证据归档</a>，运行目录为 <code>/private/tmp/cp430-resume-20261201</code>。Docker 镜像和 Compose 在文档结论补记前冻结输入；其 source manifest 保留运行时所用的原始字节摘要。验收使用拥有环境。</p>
+<ul>
+<li><strong>V1 · Python：</strong>Linux Python 3.10.12 和 3.11.15 的干净 core/API 及生产依赖安装、pip check、实际应用工厂与 gevent/gunicorn/Schema 导入通过。先前缺 SQLite 测试配置导致导入及发现异常，使用 CI 的内存配置后重跑。运行时策略 7 项通过，覆盖版本边界、坏解释器、旧虚拟环境和安装无副作用。真实 3.8/3.9/3.12 容器运行未获批准，RHEL 缺前置仍需真实环境证据。独立 Ubuntu 验证镜像中，Python 政策 7 项通过，旧安装检查随后因三份文档的陈旧路径及内置完整单测失败而使构建退出非零。当前根 Dockerfile/Compose 的通过见 V5。初期 macOS 干净测试依赖遇 gevent 源构建失败，本轮 Linux 结果仅认证 Linux；macOS 离线核心安装通过。最终完整发现结果见下。</li>
+<li><strong>V2 · N3：</strong>Python 策略与 N3/并发/no-op/Response 联合定向 61 项通过；API HTTP 93 项通过，其中 12 个是新增保留键场景。MySQL 专项 4 项通过，在隔离数据库观察拒绝无 DML、提交或调度副作用，以及原基线修正保存。常规 MySQL 任务编辑事务另通过。临时关闭共享保留字段检查时，query 和合并候选两个断言按预期失败。</li>
+<li><strong>V3 · 产品：</strong>路由 43/43，JS 6/6，真 HTTP 11/11，指定本机 Chrome 后通用浏览器 14/14。隔离 SQLite 黄金路径完成两次重启、登录与角色检查，清理通过。N3 浏览器验证了原生表单 URL 拒绝、Ajax POST body 拒绝、拒绝保持原基线和数据、Operator 修正保存及 Viewer 被拒。</li>
+<li><strong>V4 · 后端及离线安装：</strong>Redis 7/7。MySQL TLS 正反和 5/6 业务场景通过；<code>lock_disconnect_mysql</code> 为 ERROR，旧 HEAD 已有的执行器经 spawn 委托时未恢复私有目录在子进程的注册，触发 <code>sqlite_owner_unregistered</code>，父进程仍完成清理。macOS local profile 的离线安装、启动和角色检查通过；当轮内嵌 unit 因候选 manifest 断言失败，profile 整体 ERROR。修正断言后最终完整 unit 另外通过。独立故障生命周期用本轮通过的不可变运行镜像复验，44/44 通过并完成清理。</li>
+<li><strong>V5 · Docker：</strong>根 Dockerfile 重建和 Compose 各 158/158，包括安装、生产命令、两轮启动/重启及实际登录。最终镜像与 Compose 两轮均已清理。首次按设计使用 <code>--keep-running</code> 的 Compose 隔离实例仍保留。</li>
+<li><strong>V6 · Request ID：</strong>新跑 Trigger T/E、签名、进度回传和授权负控通过。B8 当前 caller/route 合同、CUA 14 场景、两个 Viewer 查询的 T 关联、受控缓存/协议和历史轮转负控、已审核 Linux 轮转档案复核已聚合为 PASS_LOCAL_CONTRACTS / PASS_CURRENT_SOURCE。总体 PARTIAL_ACCEPTANCE，生产 NOT_RUN；可信视觉基线、远端 CI、真实合作方/网关和现场轮转仍待签收。</li>
+<li><strong>V7 · 发行：</strong>英文发行说明和版本文档已同步。普通版本一致性检查通过，显式传入 v4.3.0 的打标检查因 manifest 阻塞按预期拒绝。Linux 3.11 中具备 jq 的发行 shell 13/13。最终发布包、双构建、签收及 4.2.0 配对升级/回退等待候选具备放行条件和确切提交的另行授权。本轮无推送、打标、发布或生产切换。</li>
+</ul>
+<p id="unit-results">完整 unit：Linux 3.10、3.11 和 macOS 3.11 各发现并执行 1639 项，失败和错误均为 0。Linux 3.10 通过 1590、跳过 49；Linux 3.11 通过 1603、跳过 36；macOS 通过 1615、跳过 24。跳过的 live、文档/图像、Node 和 jq 项按原样列表，Linux 3.11 的 jq 项已实际运行。Linux 初跑发现取消测试按 <code>str(signal)</code> 传值在 3.10 中不是数值，现显式转成 int；隔离 Linux 环境按旧基准测试契约准备 <code>/private/tmp</code>。release manifest 自测现校验准备中状态会按原规则拒绝打标，实际 tag 入口仍要求 <code>ready</code> 或 <code>published</code> 且阻塞数组为空。</p>
+<p>MySQL 断连锁校准与 Ubuntu 独立验证镜像的修复范围、确认和复验见<a href="v4.3.0-mysql-lock-and-ubuntu-verification-repair-2026-12-01.html">两项验收器最小修复设计</a>。</p>
+<h3>9.1 同批修复复盘</h3>
+<table><tr><th>七要素</th><th>Python政策/安装</th><th>N3保留字段</th></tr>
+<tr><td>定位</td><td>requirements元数据要求≥3.10，lib/python、bootstrap、Ubuntu/RHEL安装及CI仍选择3.8/3.9。</td><td>cron_validator只校验JSON格式，保存路径允许系统拥有键进入配置。</td></tr>
+<tr><td>根因</td><td>支持政策、自动探测、安装平台、依赖消费未按同一集合维护。</td><td>系统生成与业务可选字段职责未在共享规范化边界实现；no-op及并发候选存在绕过风险。</td></tr>
+<tr><td>测试漏洞</td><td>缺少显式PY优先、旧venv拒绝与非法解释器零安装副作用回归。</td><td>正常配置测试未覆盖冲突键/旧入口/no-op/当前合并候选。</td></tr>
+<tr><td>最小修复</td><td>统一运行时选择、Ubuntu/RHEL 安装入口和 CI 解释器政策，保持生产依赖版本。将显式解释器以环境参数带入部署用户的建环境、生产依赖安装和 SQLite 初始化步骤，避免 sudo 切换用户后重新选择其它环境。</td><td>共享纯检查覆盖任务保存和合并候选，沿用现有错误呈现。</td></tr>
+<tr><td>防护验证</td><td>真实 3.10/3.11 安装、兼容策略及生产导入通过；完整门禁及真实旧版本缺口见上。</td><td>保留键、正常保存、MySQL 零副作用与真实 HTTP/原生表单/Ajax 证据见 V2–V3。</td></tr>
+<tr><td>同类排查</td><td>全局枚举现行Python选择、repair、安装与容器/CI；历史来源保留。</td><td>已查create_cron/update_cron生产调用者仅cron_service公开保存路径；签名编辑另在save_task_edit合并。</td></tr>
+<tr><td>新增预防</td><td>运行时回归固定版本集合与显式输入拒绝，不只grep文字。</td><td>同一生产normalize检查的冲突负控与无关合法正控，防no-op绕过；可复现命令归§7。</td></tr></table>
+<h3 id="remaining">9.2 rev.2 最小验收结果与剩余发布事项</h3>
+<p>2026-12-01 用户确认以 <code>c4ac77f</code> 为候选，只补整体功能缺口，直接复用 3.10、3.11 和其他通过证据。本轮保留不支持版本的拒绝回归，旧环境实测、升级和回滚移出范围。<strong>本地验收通过，零未完成场景。</strong></p>
+<ul>
+<li><strong>补验启动和重启。</strong>从候选提交的干净检出运行现有 golden 入口，<strong>183/183 通过</strong>。隔离 SQLite 从空库迁移，初次启动后两次重启，持久化标记保留。种子管理员、业务管理员、操作员和只读角色登录及授权结果符合预期，服务和临时数据库清理通过。结果见 <code>golden/result.json</code>。</li>
+<li><strong>补验 HTTP 和 Chromium。</strong>同一候选上 HTTP <strong>11/11</strong>、Chromium <strong>14/14</strong>。覆盖真实 Web 请求、CSRF、角色限制和关键页面，包括任务表单、执行记录及只读角色 403。首次运行因干净检出缺少本地配置在夹具启动时退出。在隔离检出内复制仓库自带的 <code>conf.ci.ini</code> 后复验通过。两次结果分别见 <code>behavior/</code> 和 <code>behavior-final/</code>。两层使用隔离数据库及执行替身，实际触发由下面的回环执行证据覆盖。</li>
+<li><strong>复用 Python 3.10 和 3.11。</strong>两版的 Linux 干净依赖安装、<code>pip check</code>、生产入口导入通过。两版完整单测各发现 1640 项，均零失败、零错误，分别跳过 49 和 36 项。完整单测记录的源码指纹与候选一致。见<a href="../qa/evidence/v4.3.0-closure-2026-12-01/evidence.tar.gz">兼容性归档</a>及<a href="../qa/evidence/v4.3.0-mysql-ubuntu-repair-2026-12-01/evidence.tar.gz">专项修复归档</a>。</li>
+<li><strong>复用写入、执行及拒绝证据。</strong>API HTTP <strong>93/93</strong> 覆盖任务创建、更新、组范围、Request ID 及进度回传，12 项 N3 拒绝断言记录零写入。真实回环执行另有 4 项触发场景和 3 项授权反向案例，含执行日志和回环 HTTP。归档前逐文件核对 API 源码和合同指纹，执行证据的 477 项源码指纹与当前门禁记录一致。见 <code>reused/api/</code> 和 <code>reused/execution/</code>。MySQL 6/6、SQLite 3/3、Redis 7/7、Ubuntu 独立镜像及 N3 原生表单和 Ajax 结果继续复用两份先前归档。</li>
+</ul>
+<p>新验收和复用原件见<a href="../qa/evidence/v4.3.0-candidate-e2e-2026-12-01/evidence.tar.gz">候选功能验收归档</a>。归档含 55 项文件，已逐项核对校验值。归档 SHA-256 为 <code>e21288a3e9f4f1cfc33926cff48706dd4042afcea7ed6560f3b842297847514b</code>。</p>
+<p>产品验证与归档关联的源码提交为 <code>c4ac77f</code>。发布文档、发布包和当前阻塞见 <a href="#local-release-package">§9.3</a>。</p>
+<h3 id="local-release-package">9.3 版本文档和本地发布包</h3>
+<p>2026-12-01 用户确认从 <code>de46544</code> 继续，定稿版本文档，在本地验包并复用通过证据。发行说明保留未发布状态，<code>Unreleased</code> 仅有占位，README、路线图及双索引已对齐。版本一致性、发行说明版本节提取和双份正文核对通过。</p>
+<ul>
+<li><strong>构建与包内容通过。</strong>从含定稿文档的隔离 Git 快照 <code>1d1804f0d32617e7f8c702735ea4c359c6399aae</code> 构建两次。tar、<code>.sha256</code> 和 <code>.build.json</code> 两次均字节一致。现有检查器通过，361 个文件均通过包内容和解包字节核对。344 个文件与 Git blob 逐字节一致，其余 17 个文件为文档链接改写。包 SHA-256 为 <code>34f2df3fd0e5d30b6291cc5f35f607c36d70eb67fdb71f8c918046718802952e</code>。</li>
+<li><strong>从发布包安装与运行通过。</strong>macOS Python 3.11.4 从解包目录创建空虚拟环境，用现有 wheelhouse 离线安装核心依赖，<code>pip check</code> 通过。首次黄金路径的数据库初始化通过，沙箱拒绝回环监听。获准在隔离目录重试后，启动、两次重启、持久化、四类账号登录及权限 <strong>183/183</strong>，清理通过。两次结果和构建元数据见<a href="../qa/evidence/v4.3.0-local-package-2026-12-01/evidence.tar.gz">本地发布包验收归档</a>。归档 SHA-256 为 <code>cd7439becd65b95d38b27d597e351988d8a6672ea794f31ad95841cc12c45fb6</code>。</li>
+</ul>
+<p><strong>正式候选提交的本地验包通过。</strong>按用户确认，定稿文档与上轮验收归档已本地提交为 <code>b2feb25361cc2f302008ebe1c15fee58933f6153</code>，并从该提交重建安装包。构建元数据与来源指纹、包内 361 个文件及校验和通过。包内相对链接通过现有检查，2464 条改写链接均指向该提交中存在的目标，原片段保留。与已实际安装的隔离快照包相比，所有入包源文件和模式一致，包内内容差异限于文档链接中的提交引用。复用上轮安装与功能证据。新包 SHA-256 为 <code>d2be1943fa7c6f1c081cb511160b616f1ea2d190d057b89f55b6fe5edb677ce2</code>。</p>
+<p><strong>剩余发布阻塞。</strong>发布清单仍为 <code>blocked</code>。远端 CI、独立视觉签收及目标环境的保留字段盘点待办。2026-12-01 按用户确认，以 <code>b2feb25</code> 制品的已通过证据关闭清单中的 <code>exact_committed_artifact</code>，并保留发布阻塞状态。改写链接已在该提交树中核对，远端可达性待经授权上远端后确认。合作方、网关、日志轮转等现场结果按实际生产上线单独签收。本轮远端只读结果和后续安排见 <a href="#remote-checks">§9.4</a>。</p>
+<h3 id="remote-checks">9.4 远端 CI 与独立视觉签收</h3>
+<p><strong>只读核对结果。</strong>GitHub <code>main</code> 仍为 <code>764a3ad</code>，该提交的文档和版本检查通过，单测失败。<code>37bd737</code> 和产品验收基线 <code>c4ac77f</code> 均无 Actions 运行记录，远端与本地的工作流和依赖已有变化。可见的五次视觉运行均失败，未发现 <code>visual-baselines</code> 分支或以它为目标的审批 PR。仓库变量 <code>CP_VISUAL_BASELINE_REF</code> 需认证读取，配置状态未核实。现有 Python 3.10/3.11、本地功能和制品结果继续按相同输入复用。<a href="https://github.com/sharepusher/CronPilot/commit/764a3ad117eb0cff4335eb4bb843144d949937f7">远端 main 记录</a> · <a href="https://github.com/sharepusher/CronPilot/actions/runs/41968353968">末次远端单测</a> · <a href="https://github.com/sharepusher/CronPilot/actions/workflows/visual-regression.yml">远端视觉记录</a></p>
+<p><strong>安装包体积为 0.87 MiB（911395 字节）。</strong>包内 361 个文件，历史验收归档未入包。</p>
+<p><strong>Git 历史归档与推送限制。</strong>从 <code>764a3ad</code> 到本地候选的待推历史含 B4.4 原始验收归档 <code>doc/qa/evidence/test-governance-b4.4-2026-11-16/originals.tar.gz</code>，Git blob 为 200339431 字节（约 191 MiB），始于 <code>ab0ee9c</code>，仍存在于 <code>37bd737</code>。GitHub 普通 Git 拒收超过 100 MiB 的文件，后续仅删工作区文件也无法去掉历史对象。用户明确发布交付无需历史归档和验收图片。大归档的本地保全和候选分离方案见 <a href="#archive-separation">§9.4.1</a>，待确认后实施。<a href="https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github">GitHub 文件限制</a></p>
+<ol>
+<li><strong>先复用已有画面，完成独立审批。</strong>已有 12 张 Linux 截图及人工画面确认，已复核图像哈希。优先将原 PNG、捕获源码 <code>3c436b4</code>、环境与哈希作为独立基线 PR 的材料。保留已归档的 <code>CANDIDATE</code> 原件及捕获 SHA。由独立审阅人审查后在独立 PR 中签署 <code>review.json</code> 并合入 <code>visual-baselines</code>。仓库管理员将 <code>CP_VISUAL_BASELINE_REF</code> 固定到审批后的 40 位提交 SHA，并核对基线和工作流保护。只有独立审阅发现来源或场景不满足，或者比较环境与基线的浏览器或 Playwright 版本不兼容，才补需要的候选素材。<a href="../qa/test-governance-b3-linux-baseline-candidate-2026-11-12.html">候选原件和画面审查</a></li>
+<li><strong>再让候选进入远端，一并取得 CI 和视觉结果。</strong>本地整理和审阅素材时无需推送。远端基线审批需要其数据分支；产品 CI 需要 GitHub 能检出候选。基线固定后，经授权推送整理后的候选分支并开指向 <code>main</code> 的验证 PR。保留候选 SHA 与 Actions 实际检出的 PR 合并结果 SHA，确认必需输入一致。收集现有适用工作流的运行记录，含 3.10/3.11 单测与生产依赖安装、Docker 安装检查及文档和版本检查。视觉须对固定的已审批基线完成现有 12 个场景，逐图符合 0.5% 阈值。已有匹配的远端记录直接引用；缺项或路径过滤跳过的必需检查只补对应工作流。<a href="https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#how-the-merge-branch-affects-your-workflow">GitHub PR 检出说明</a></li>
+</ol>
+<p><strong>用户需要操作的事项。</strong>确认大归档的保全方式及后续推送和开 PR 的范围。你可担任独立审阅人，或指定与基线 PR 提交者不同的审阅人。拥有仓库管理权限的人设定可信 SHA 和相应保护；若你是唯一管理员，这一步由你操作。其余素材整理和远端结果核对可在另获授权后完成。本次只更新设计，发布清单仍为 <code>blocked</code>，目标环境盘点留待后续。</p>
+<h4 id="archive-separation">9.4.1 发布交付与历史证据分开保留</h4>
+<p>用户明确发布无需交付历史归档和验收图片。现有白名单安装包 <code>cronpilot-4.3.0.tar.gz</code> 为 0.87 MiB，已排除历史归档和验收图片。正式交付沿用安装包、校验文件和构建报告。历史验收原件留作内部溯源，撤回将其分卷后纳入候选的提案。</p>
+<p><strong>待确认的最小方案。</strong>保留本地 <code>main</code> 及原提交，将 191 MiB 原件另存到持久的本地证据目录。核对原件 SHA-256 为 <code>ac72f6a4e99be53653fc374d1f08d4a6931f07b497ed802114da806cd00a5274</code>。另从远端基点准备独立候选，使待推提交从最初引入处就不携带该归档。现行报告保留证据台账和原件索引。验收只核对原件可取回、待推历史无超限对象、产品与打包输入一致及文档链接。此方案无需 Git LFS 或分卷。</p>
+<p>GitHub 自动 Source code 按实际 tag 对应的源码树生成，现行约定见<a href="发布资产与源码归档边界规范-2026-10.html">发布资产边界规范 §3.1</a>。191 MiB 文件移出候选源码树后，自动快照也不会包含该文件。若进一步调整自动快照中其他历史附件的范围，另行确认涉及路径及审计替代来源。本轮仅修订设计，保留既有安装包和 <code>blocked</code> 状态。</p>
+<h3 id="release-asset-recheck">9.5 资产验收重置与现行放行条件</h3>
+<p>依据用户明确指示，v4.3.0 放行移除独立视觉签收、基线 PR 和可信视觉变量配置，取代 §9.4 中相应安排。远端 CI 保留，目标环境保留字段盘点仍待处理。此前制品结果保留为历史诊断，不能给最终候选代签。发布清单继续为 <code>blocked</code>，新增 <code>release_asset_contract</code> 阻塞。</p>
+<ol>
+<li><strong>问题和定位。</strong>用 <code>tar -tzf</code> 检查此前验过的 v4.3.0 包，发现 <code>scripts/test_preflight.py</code>，该工具供仓库测试验收使用。GitHub API 查询 v4.2.0 看到三项同名资产，正文缺少规范要求的 <code>not recommended for production deployment</code> 提示。资产名不能证明归档内容或来源合规。</li>
+<li><strong>根因。</strong><code>release/package-manifest.txt</code> 递归纳入 <code>scripts/</code>，把部署与测试验收工具混在一处。<code>scripts/check_release_asset.py</code> 拒绝 <code>tests/</code> 等目录，却无法发现 <code>scripts/</code> 下的测试工具。现有已发布补传分支也未核验 Release 正文，不能把补传成功视为正文合规。</li>
+<li><strong>验证漏洞与同类排查。</strong>早期验收核对包与构建源一致、已知截图未入包和解包运行，但没有核对每个递归目录的实际交付用途。修复时审计全部递归路径，重点核对 <code>scripts/</code>、前端开发文件、QA 附件和测试辅助代码。核对上传后的三项实际下载资产、构建报告、校验值与正文。</li>
+<li><strong>拟修复及范围，待确认。</strong>先清点支持的安装、迁移、启动与运行入口及其依赖，收紧部署白名单到必要文件。保留正式发布所需的制品校验和解包启动。检查器独立核对最终包成员与批准的部署边界。发布前验证草稿，发布后从正式 Release 核对正文与三项资产。历史 Release 合规核对为只读，历史正文和资产的更改另行授权。</li>
+<li><strong>分批与防护验证。</strong>第一批收紧白名单并加入合成的测试工具、QA 附件误入负控，以 <code>python -m unittest tests.test_release_asset -v</code> 验证。第二批从最终候选构建两次，核对成员、SHA-256、报告来源、隔离安装与启动，在 GitHub 核验三项下载字节和正文提示。加入缺资产、错误 SHA、错误来源和缺提示负控。上述修复相关验证均待执行。</li>
+<li><strong>风险与预防。</strong>删减前按部署入口追踪 Shell 和 Python 的调用依赖，解包黄金路径负责捕捉漏打文件。用独立负控防止递归放行再次混入验收工具，避免仅由构建器和同一白名单相互证明。最终候选失败时保留阻塞和诊断，历史标签保持原用途。</li>
+</ol>
+<p>候选 Git 历史的超限归档是独立推送阻塞，仍按 <a href="#archive-separation">§9.4.1</a> 待确认的原件保全方案处理。</p>
+<h3 id="pr2-ci-repair">9.6 PR #2 文档和 Linux 单测修复</h3>
+<p><strong>发布清单已收口。</strong>维护者明确确认本次仅发布新安装包，无现有部署升级目标。按 §3.3，目标配置盘点在本次不适用。已有部署将来升级前仍须核对保留字段。清单当前为 <code>ready</code> 且阻塞项为空，正式标签和 GitHub Release 由后续维护者步骤触发。</p>
+<p>2026-12-02 收口。用户回报 PR #2 除已移出签收范围的视觉任务外，其余检查正常。本地以 <code>1b020f8ec4c3c6169b8f26d7fd435932dc6274c6</code> 双构建，三项资产逐字节一致，独立校验与 SHA-256 校验通过。安装包 209 项、575957 字节，SHA-256 为 <code>41dc4ab46ab1b6f7ff88bdd6e675931f2a83d15ba7e301974ecd0d35fc7f4473</code>。对比已完成解包启动验收的 <code>91d8df5</code>，归档成员和权限一致，内容只在七份文档的源码链接引用上变化，运行文件字节一致。清单移除远端 CI 和本地制品合规两个阻塞，目标环境保留字段盘点仍待确认。正式标签工作流负责重建及核验 GitHub 资产。</p>
+<p>用户明确确认按 §9.6 实施并先本地复验，远端操作由用户执行。发布清单保持 <code>blocked</code>，本批验收针对两个已定位的 CI 故障。</p>
+<ol>
+<li><strong>定位。</strong>候选 <code>b1603e0</code> 的文档保全校验在干净检出缺文件并退出 1。PR #2 Python 3.11 产物中四项实际错误均由 <code>tests/test_registration_scope_benchmark.py</code> 的临时目录初始化引起。</li>
+<li><strong>根因。</strong>28 份冻结日志被 Git 忽略，保全流程原先只读取散文件。注册审批性能验收脚本及其自测将 macOS 的 <code>/private/tmp</code> 写死，Ubuntu 无该目录。</li>
+<li><strong>测试漏洞。</strong>开发工作区已有日志且 macOS 存在该路径，允许两项缺陷在本地通过。以前的源码验收未验证这批冻结日志在干净检出时能否取得。</li>
+<li><strong>修复。</strong>按原清单核对全部 28 项 SHA-256，审阅常见敏感信息匹配后封装<a href="../qa/evidence/request-id-image-preservation-2026-11-11/protected-logs.tar.gz">保护日志归档</a>。保全检查直接校验归档，保留原清单和散文件核对。性能脚本与自测共用 <code>/tmp</code> 解析后的真实路径，保留专用标记和空库检查。</li>
+<li><strong>防护测试。</strong><code>python -m unittest tests.test_registration_scope_benchmark tests.test_doc_debt_reconciliation -q</code> 在候选使用内存 CI 配置通过 31 项。覆盖缺失、篡改、重复和越界的归档成员，以及临时根外带标记的 SQLite 路径。<code>python scripts/check_doc_debt_reconciliation.py --check</code> 通过，本地候选没有恢复散日志。图像检查、历史 QA 迁移、术语检查同时通过。</li>
+<li><strong>同类排查。</strong>检查了基准脚本与对应自测的硬编码路径和冻结清单中所有缺项。证据归档位于 <code>doc/qa/</code>，部署校验器禁止该目录入包。</li>
+<li><strong>预防。</strong>保全测试从合成干净目录验证归档的字节与成员约束。基准回归使用与运行入口相同的临时根并断言路径越界拒绝。更新同一个 PR 后以 Ubuntu 的 3.10 与 3.11 实际结果签收。</li>
+</ol>
+<h2 id="doc-validation">10. 设计审阅时的文档验收记录</h2>
+<p>实施前设计稿的文档检查：html_docs_to_markdown.py --check、check_doc_completeness.py --check（501份HTML）、check_doc_links.py --check（3937引用、0断链）、check_terminology.py --check、check_pending_sync.sh及git diff --check均退出0。最终范围仅本设计HTML/MD与双索引，未暂存/提交；补记结果后重生成MD并复核同步/完整性/链接/diff。上一轮版本门禁的Unreleased失败保持，当前不改发行版本凑绿。源码读取覆盖cron_validator、cron_service、cron_edit_concurrency、API schemas/views及cron_do注入，具体参数签名据当前脚本解析器核对。业务/安装/CI/浏览器修复验收均NOT_RUN；未运行旧reproduce-audit.log、未写开发/生产资源、未安装候选依赖、未构建或发布。</p>
+<p>阅读时可先核对 §9 执行状态，再查看 §2 Python 支持、§3 N3 契约、§4 错误回显和 §6–7 验收矩阵。本地file浏览器在上一轮已被安全策略拒绝，本轮不尝试绕过，文件存在/同步/链接校验不能冒称可视化走查；可由用户直接打开以下对应HTML文件Review。</p>
+<h2 id="scope-retrospective">11. 复盘：v4.3.0 验收范围失焦</h2>
+<p>2026-12-01 · 基线 <code>c4ac77f</code> · 流程复盘与整改建议。此节记录 rev.2 确认前的执行判断及预防办法，发布状态见 §9。</p>
+<p><strong>主要责任在三次范围判断。</strong>我在 rev.1 把逐版本真实拒绝写成放行条件，却没有说明每个环境能发现哪种现有回归漏掉、又足以影响放行的问题。随后执行 MySQL 和 Ubuntu 两项修复时，我把将来发版所需的证据缺口当成了当轮执行范围。用户要求缩到独立风险后，我按入口实现的差异保留了 RHEL 抽验，却仍没核对这条路径是否有本版要签收的目标或已确认的独立验收承诺。三次都把技术上可以再测的事放在了用户当前要完成的决定之前。</p>
+
+<h3>11.1 决策与后果</h3>
+<ol>
+<li><strong>设计时把支持范围和负控范围绑在一起。</strong>3.10–3.11 需要真实安装与运行证据。3.8、3.9 走相同的版本谓词，现有回归执行了实际判断并覆盖拒绝前零写入。出方案时我没有要求每个额外真实样本说明独立故障及放行影响，就让重复负控进入硬门禁。rev.1 获确认后确实形成了约束，修订应由用户决定，这不免除我在起草时选错范围的责任。</li>
+<li><strong>修复时提前启动整版工作。</strong>MySQL 真实六场景、独立 Ubuntu 镜像和两版完整单测足以完成当轮明确约定的专项。父设计的发布门禁可以先做证据盘点。我直接启动额外的根镜像构建、宿主机统一门禁和 B8 夹具，后经收敛才停止。归档中的 <code>image/result.json</code> 记录的是这次中止和清理，不能据此判断根镜像产品失败。额外任务占用磁盘和验收时间，也让已通过专项与未放行整版混在同一进度里。真实的权限、磁盘、Docker 故障和原始验收器失败需要处理，额外启动则是独立的范围错误。原件见<a href="../qa/evidence/v4.3.0-mysql-ubuntu-repair-2026-12-01/evidence.tar.gz">两项修复验收归档</a>。</li>
+<li><strong>收口时仍沿测试清单排序。</strong>我先把真实旧解释器放在第一位。用户要求去掉逐版本检查后，我把它替换成一个 RHEL 样本，却还没有说明失败会阻塞哪一项本次交付。自动探测分支确有差异，但分支存在只证明可以抽验。独立风险还须与已确认的发布承诺或具体目标相连。此时更合适的提案是保留拒绝回归，把无明确签收义务的旧环境实测移出发布阻塞。形成这条复盘时，建议尚未应用到发布判定。rev.2 的确认和验收结果见 §9.2。</li>
+</ol>
+
+<h3>11.2 整改方案</h3>
+<ol>
+<li><strong>先明确当轮完成条件。</strong>用一行写清交付与停止点。修复轮以两项专项证据和文档为止，提交轮以提交号和工作区核对为止，规划轮以设计和待确认清单为止。只有用户推进到发版验收阶段，才启动相应的整版任务。父设计上的未来门禁继续记录在原状态页。</li>
+<li><strong>每个阻塞都要能影响放行决定。</strong>核对时问三个问题。它保护本版哪一项已确认的承诺或具体目标？现有证据还缺什么？如果失败，会阻塞哪一步？旧解释器只保留现有拒绝回归。若确有独立平台签收承诺，或观察到真实环境独有的失败，再提出一次针对那条路径的最小复验。现行已确认门禁的删改走原设计确认，不以沉默、模板名称或我自己的推断改状态。</li>
+<li><strong>先算证据差量，再启动最小入口。</strong>在原 §9 执行状态中简记可复用证据和缺口。按 T04 核对来源、实际覆盖和必需层级。运行器指纹失效时，只重跑本轮确实需要用它签收的门禁。若聚合器需要一次统一运行，就只启动一次，其他组件引用有效结果。缺原始结果时按缺口记录，历史通过和中止结果保持各自状态。</li>
+<li><strong>汇报按用户的交付分开。</strong>先答这轮完成了什么，再列真正影响下一决定的剩余事项。记录任务句柄和既有清理回执，在用户收窄目标时停止本轮已不需要的任务。仅在出现新结果、真实阻塞或需要决定时更新进度。沿用现有设计、验收入口和状态页，避免增加第二份台账。</li>
+</ol>
+
+<h3>11.3 如何验证整改有效</h3>
+<p>本轮已对照对话决定、§9 和原始归档做桌面复盘。以下是下次同类工作可对照的验收标准。当前只交付复盘和提案，后续执行效果尚未验证。</p>
+<ul>
+<li><strong>只问剩余阻塞：</strong>交付一份带优先级与复用依据的清单。实际启动的候选测试、构建、外部操作数为零。</li>
+<li><strong>只修两项验收器：</strong>MySQL 真实专项失败会阻塞 MySQL 签收。Ubuntu 安装或约定的两版完整发现失败会阻塞 Ubuntu 签收。两项均通过后归档即收尾。发版前确有指纹缺口时可记录，但这轮额外启动根镜像、B8 或远端 CI 的数量为零。</li>
+<li><strong>收缩 Python 支持：</strong>保留现有版本拒绝与零写入回归。共同版本分支上的 3.8、3.9、3.12 不产生逐版本真实环境任务。若提出 RHEL 真实抽验，须能指向明确的本版签收承诺或实际反例，并说明失败影响。否则它不进入拟定发布阻塞。</li>
+<li><strong>下一次获准做整版验收：</strong>先为确切候选标明可直接引用的 Linux 单测、真实后端及 API 结果。根 Dockerfile/Compose 的旧证据有不同输入时只补该缺口。证明有效的专项重跑次数为零，必需场景无证据时仍保留阻塞。</li>
+</ul>
+<p>同类问题集中在 §6–7 的逐版本负控、子设计中面向后续阶段的完整候选收口，以及 rev.2 初稿曾按技术分支保留的 RHEL 样本。用户随后进一步明确只签收受支持的两个解释器及整体功能。本地功能验收以 §9.2 为准。发布包结果及现行阻塞见 §9.3。</p>
+<footer><a href="v4.3.0-release-blocker-closure-design-2026-12-01.md">Markdown</a> · <a href="../index.html">文档索引</a></footer></body></html>

@@ -1,0 +1,142 @@
+{
+  "status": "PASS_RR1_RR2_SCOPED_TOOL_ACCEPTANCE",
+  "full_suite": {
+    "methods": 44,
+    "old30_ast_exact": true,
+    "skips": 0,
+    "status": "PASS",
+    "log": "full-first.log"
+  },
+  "RR1": "PASS O1–O4",
+  "RR2": "PASS M1–M7",
+  "inherited_six_cli_vectors": "PASS",
+  "supplemental_boundaries": "PASS2; actual CLI1 + deterministic IO1",
+  "actual_cli": {
+    "status": "PASS",
+    "run_id": "5e8c8cae-42ae-4d95-b362-079fca54e411",
+    "inputs": 267
+  },
+  "same_byte_replay": {
+    "status": "PASS",
+    "run_id": "f868a103-0733-48e9-a1b0-b7a020aa3501"
+  },
+  "ruff": {
+    "status": "PASS",
+    "command": ".venv-py311/bin/ruff check app/ scripts/verify_agent_rule_repair.py tests/test_agent_rule_repair.py",
+    "log": "ruff-final.log"
+  },
+  "document_checks": {
+    "status": "PASS",
+    "commands": [
+      {
+        "name": "markdown",
+        "command": ".venv-py311/bin/python scripts/html_docs_to_markdown.py --check",
+        "exit_code": 0,
+        "log": "docs-markdown.log"
+      },
+      {
+        "name": "completeness",
+        "command": ".venv-py311/bin/python scripts/check_doc_completeness.py --check",
+        "exit_code": 0,
+        "log": "docs-completeness.log"
+      },
+      {
+        "name": "links",
+        "command": ".venv-py311/bin/python scripts/check_doc_links.py --check",
+        "exit_code": 0,
+        "log": "docs-links.log"
+      },
+      {
+        "name": "terminology",
+        "command": ".venv-py311/bin/python scripts/check_terminology.py --check",
+        "exit_code": 0,
+        "log": "docs-terminology.log"
+      },
+      {
+        "name": "pending",
+        "command": "bash scripts/check_pending_sync.sh",
+        "exit_code": 0,
+        "log": "docs-pending.log"
+      },
+      {
+        "name": "index-tests",
+        "command": ".venv-py311/bin/python -m unittest tests.test_check_doc_completeness -v",
+        "exit_code": 0,
+        "log": "docs-index-tests.log"
+      },
+      {
+        "name": "diff",
+        "command": "git diff --check -- doc/index.html doc/index.md",
+        "exit_code": 0,
+        "log": "docs-diff.log"
+      }
+    ],
+    "scoping": "Final prose-only parallel exclusion note did not change links/paths/index/terminology/pending; final MD check and HTTP exact bytes repeated."
+  },
+  "history_preservation": {
+    "status": "PASS",
+    "files": 371,
+    "roots": 6,
+    "old_source_bytes_membership_and_pins_unchanged": true
+  },
+  "parallel_functional_acceptance": false,
+  "no_stage_commit_push": true,
+  "http_delivery": {
+    "html": {
+      "url": "http://127.0.0.1:5002/design/agent-rule-rr1-rr2-source-binding-revision-design-2026-11-23.html",
+      "status": 200,
+      "exact_local_bytes": true,
+      "sha256": "35e3faeefe5f437ee45a5f3ad93dc9920c14c1b3a40a2b1a11aeae0c55fab0f4"
+    },
+    "md": {
+      "url": "http://127.0.0.1:5002/design/agent-rule-rr1-rr2-source-binding-revision-design-2026-11-23.md",
+      "status": 200,
+      "exact_local_bytes": true,
+      "sha256": "a6f6a3f314a683431e2f643e4a6c9eb66a5d6e7e2e8265bb31d0e44cdf188253"
+    }
+  },
+  "browser_delivery": {
+    "status": "PASS",
+    "tab": "11",
+    "section": "state",
+    "marked_deliverable": true,
+    "actual_display": [
+      "D0–D4 complete",
+      "44 methods",
+      "per-obligation evidence",
+      "seven elements",
+      "parallel exclusions"
+    ]
+  },
+  "scope": {
+    "status": "PASS_SCOPED; outside parallel observations excluded",
+    "owned_changed_existing": [
+      "doc/design/agent-rule-rr1-rr2-source-binding-revision-design-2026-11-23.html",
+      "doc/design/agent-rule-rr1-rr2-source-binding-revision-design-2026-11-23.md",
+      "doc/index.html",
+      "doc/index.md",
+      "scripts/verify_agent_rule_repair.py",
+      "tests/test_agent_rule_repair.py"
+    ],
+    "parallel_changed_excluded": [
+      "contracts/api/schemas/retirement.schema.json",
+      "scripts/api_gates/http_resources.py"
+    ],
+    "parallel_new_excluded": [
+      "scripts/api_gates/retirement.py",
+      "scripts/check_api_retirement.py"
+    ],
+    "not_a_full_checkout_identity": true,
+    "current267_inputs": "PASS unchanged after docs"
+  },
+  "development_table_names": {
+    "status": "UNCHANGED",
+    "scope": "readonly names only",
+    "logs": [
+      "tables-before.log",
+      "tables-after.log"
+    ]
+  },
+  "raw_archives": "PASS file and every member SHA",
+  "implementation_source_unchanged_since_full44": true
+}

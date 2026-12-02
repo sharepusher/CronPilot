@@ -91,7 +91,7 @@ cp conf.ini.example conf.ini
 mkdir -p datas/logs
 ```
 
-支持 **Python 3.8～3.11**。`run_production.sh` 自动使用 venv，一般不必 `source activate`。
+支持 **Python 3.10～3.11**。`run_production.sh` 自动使用 venv，一般不必 `source activate`。
 """
 
 OLD_INSTALL_MD = """### 3.1 获取代码与虚拟环境
@@ -102,15 +102,15 @@ cd CronPilot
 
 bash scripts/check_python.sh
 bash scripts/install_core_deps.sh
-# 或指定: PY=python3.9 bash scripts/install_core_deps.sh
-source .venv-py310/bin/activate   # 目录随版本变化，如 .venv-py38
+# 或指定: PY=python3.11 bash scripts/install_core_deps.sh
+source .venv-py310/bin/activate   # 目录随版本变化，如 .venv-py311
 pip install -r requirements.txt   # 生产 Gunicorn 需全量依赖
 
 cp conf.ini.example conf.ini
 mkdir -p datas/logs
 ```
 
-支持 **Python 3.8 / 3.9 / 3.10 / 3.11**；本地冒烟可用 `requirements-core.txt`（`start_local.sh` 已内置）。
+支持 **Python 3.10 / 3.11**；本地冒烟可用 `requirements-core.txt`（`start_local.sh` 已内置）。
 """
 
 LINUX_INSTALL_BLOCK_HTML = """    <h3>3.1 Linux 一键安装（Ubuntu / CentOS 7·8，推荐）</h3>
@@ -129,7 +129,7 @@ bash scripts/run_production.sh</pre>
     <pre>bash scripts/cronpilot.sh install
 bash scripts/install_production_deps.sh
 cp conf.ini.example conf.ini</pre>
-    <p style="color:var(--muted);font-size:.9rem">Python 3.8～3.11；<code>run_production.sh</code> 自动使用 venv。</p>
+    <p style="color:var(--muted);font-size:.9rem">Python 3.10～3.11；<code>run_production.sh</code> 自动使用 venv。</p>
 """
 
 OLD_INSTALL_HTML = """    <h3>3.1 获取代码与虚拟环境</h3>
@@ -138,13 +138,13 @@ cd CronPilot
 
 bash scripts/check_python.sh
 bash scripts/install_core_deps.sh
-# 或指定: PY=python3.9 bash scripts/install_core_deps.sh
-source .venv-py310/bin/activate   # 目录随版本变化，如 .venv-py38
+# 或指定: PY=python3.11 bash scripts/install_core_deps.sh
+source .venv-py310/bin/activate   # 目录随版本变化，如 .venv-py311
 pip install -r requirements.txt   # 生产 Gunicorn 需全量依赖
 
 cp conf.ini.example conf.ini
 mkdir -p datas/logs</pre>
-    <p style="color:var(--muted);font-size:.9rem">支持 <strong>Python 3.8 / 3.9 / 3.10 / 3.11</strong>；本地冒烟可用 <code>requirements-core.txt</code>（<code>start_local.sh</code> 已内置）。</p>
+    <p style="color:var(--muted);font-size:.9rem">支持 <strong>Python 3.10 / 3.11</strong>；本地冒烟可用 <code>requirements-core.txt</code>（<code>start_local.sh</code> 已内置）。</p>
 """
 
 INDEX_MD_EXTRA = """
@@ -193,7 +193,7 @@ git clone https://github.com/sharepusher/CronPilot.git
 cd CronPilot
 
 bash scripts/check_python.sh
-bash scripts/install_core_deps.sh   # 或 PY=python3.8 bash scripts/install_core_deps.sh
+bash scripts/install_core_deps.sh   # 或 PY=python3.11 bash scripts/install_core_deps.sh
 source .venv-py*/bin/activate       # 按实际目录名，如 .venv-py310
 pip install -r requirements.txt     # 生产需 gevent 时用全量依赖
 

@@ -24,6 +24,15 @@ from scripts.check_ui_contract import (
 
 class TestLegacyClassDetection(unittest.TestCase):
 
+    def test_existing_ui_guard_real_positive_and_negatives(self):
+        from scripts.check_ui_contract import check_legacy_classes
+        self.assertEqual(check_legacy_classes(['<div class="cp-page-sample">'], 'sample.html'), [])
+        for token in ('control-group', 'controls', 'form-control'):
+            violations = check_legacy_classes(['<div class="' + token + '">'], 'sample.html')
+            self.assertTrue(violations)
+            self.assertEqual(violations[0]['type'], 'legacy-class')
+
+
     # ── False-positive guard (regression: substring → token matching) ──────
 
     def test_no_false_positive_btn_danger_c(self):

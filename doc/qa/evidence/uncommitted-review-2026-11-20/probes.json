@@ -1,0 +1,37 @@
+{
+  "docker_lost_response": {
+    "external_resource_remaining": [
+      "daemon-created-container"
+    ],
+    "container_id": null,
+    "closed": true,
+    "cleanup": "PASS",
+    "private_configuration_exists": false
+  },
+  "smoke_before_connect": [
+    {
+      "phase": "scheduler",
+      "preimport_testing_uri": "sqlite:////Users/summer/projects/opensource/CronPilot/data-test.sqlite",
+      "scheduler_enabled": true
+    },
+    {
+      "event": "scheduler_start_blocked"
+    },
+    {
+      "phase": "business",
+      "preimport_testing_uri": "sqlite:////Users/summer/projects/opensource/CronPilot/data-test.sqlite",
+      "scheduler_enabled": true
+    },
+    {
+      "event": "connection_blocked",
+      "driver": "sqlite",
+      "database": "/Users/summer/projects/opensource/CronPilot/datas/job_log.sqlite"
+    },
+    {
+      "event": "connection_blocked",
+      "driver": "sqlite",
+      "database": "/Users/summer/projects/opensource/CronPilot/data-test.sqlite"
+    }
+  ],
+  "boundary": "Docker substitute; all Engine.connect and scheduler.start blocked"
+}

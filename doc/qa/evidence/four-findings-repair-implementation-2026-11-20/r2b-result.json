@@ -1,0 +1,63 @@
+{
+  "status": "PASS",
+  "scenes": [
+    {
+      "scene": "mysql-normal",
+      "status": "PASS",
+      "container_id": "d14febf1e34666ff2552921d88d41ea20c7d142d6db2c83d577b9cc2b5fdd514",
+      "image_id": "sha256:c62ad261f3b62ee5f30c1841801f6edbc6104a9f39f1e3457fbcae69462589ab",
+      "volume": "9c62388ddb51d2d901e8f9da909766c99e2bffc7b4bc8b6971073afbf073871c",
+      "sentinel_unchanged": true,
+      "cleanup": "PASS"
+    },
+    {
+      "scene": "mysql-lost-response",
+      "status": "PASS",
+      "container_id": "643443121a276a5f1fb5a43bdd3cf61e8a95e0d53155f9eb2a05fe95f2886a12",
+      "image_id": "sha256:c62ad261f3b62ee5f30c1841801f6edbc6104a9f39f1e3457fbcae69462589ab",
+      "volume": "22933f93923ded2d1bdd1c80edb8974950a483da22b6557747c22bf8e0e93cb9",
+      "sentinel_unchanged": true,
+      "cleanup": "PASS"
+    },
+    {
+      "scene": "mysql-collision",
+      "status": "PASS",
+      "sentinel_unchanged": true,
+      "cleanup": "PASS"
+    },
+    {
+      "scene": "redis-normal",
+      "status": "PASS",
+      "container_id": "ef11f6795e1c125984fcc9d18b9c087eaa1f70445fe1087ae95f3efacefaec2b",
+      "image_id": "sha256:b7f611844a190e9c2588502856f17b049d15b6c3f2c1a7f717fab2944147ea8a",
+      "volume": "56f890d31ead9985ca3987cdd49547f7eeee488ef6f57f5a1630dea0b2ef4de8",
+      "sentinel_unchanged": true,
+      "cleanup": "PASS"
+    },
+    {
+      "scene": "redis-lost-response",
+      "status": "PASS",
+      "container_id": "4e510572c1ad3bb067cebef59bc9f34204c041d1becf994fb2bf70ac7d7a7e1b",
+      "image_id": "sha256:b7f611844a190e9c2588502856f17b049d15b6c3f2c1a7f717fab2944147ea8a",
+      "volume": "3a5c2c43b0d8eddf4e1c45540fa66c7a9d2e8d11ed46da4660dce2fc9aac9489",
+      "sentinel_unchanged": true,
+      "cleanup": "PASS"
+    },
+    {
+      "scene": "redis-collision",
+      "status": "PASS",
+      "sentinel_unchanged": true,
+      "cleanup": "PASS"
+    }
+  ],
+  "cleanup": "PASS",
+  "boundary": "real Docker create/inspect/rm; no container start, DB connection or image pull",
+  "source_sha256": {
+    "scripts/backend_test_resources.py": "db3871f3641fe15aa2e0e48a3d1923d39b5e8261e767ace02bfed5766d6a2c15",
+    "scripts/verify_backend_create_recovery.py": "32158cb85c81b8893d5e13b3c1f0c8c95ff26b7f6a9b8cc5ddf5e2b1899aa39f"
+  },
+  "source_after": {
+    "scripts/backend_test_resources.py": "db3871f3641fe15aa2e0e48a3d1923d39b5e8261e767ace02bfed5766d6a2c15",
+    "scripts/verify_backend_create_recovery.py": "32158cb85c81b8893d5e13b3c1f0c8c95ff26b7f6a9b8cc5ddf5e2b1899aa39f"
+  }
+}

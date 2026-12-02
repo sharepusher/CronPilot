@@ -164,6 +164,8 @@
 </ol>
 <p>候选 Git 历史的超限归档是独立推送阻塞，仍按 <a href="#archive-separation">§9.4.1</a> 待确认的原件保全方案处理。</p>
 <h3 id="pr2-ci-repair">9.6 PR #2 文档和 Linux 单测修复</h3>
+<p><strong>发布清单已收口。</strong>维护者明确确认本次仅发布新安装包，无现有部署升级目标。按 §3.3，目标配置盘点在本次不适用。已有部署将来升级前仍须核对保留字段。清单当前为 <code>ready</code> 且阻塞项为空，正式标签和 GitHub Release 由后续维护者步骤触发。</p>
+<p>2026-12-02 收口。用户回报 PR #2 除已移出签收范围的视觉任务外，其余检查正常。本地以 <code>1b020f8ec4c3c6169b8f26d7fd435932dc6274c6</code> 双构建，三项资产逐字节一致，独立校验与 SHA-256 校验通过。安装包 209 项、575957 字节，SHA-256 为 <code>41dc4ab46ab1b6f7ff88bdd6e675931f2a83d15ba7e301974ecd0d35fc7f4473</code>。对比已完成解包启动验收的 <code>91d8df5</code>，归档成员和权限一致，内容只在七份文档的源码链接引用上变化，运行文件字节一致。清单移除远端 CI 和本地制品合规两个阻塞，目标环境保留字段盘点仍待确认。正式标签工作流负责重建及核验 GitHub 资产。</p>
 <p>用户明确确认按 §9.6 实施并先本地复验，远端操作由用户执行。发布清单保持 <code>blocked</code>，本批验收针对两个已定位的 CI 故障。</p>
 <ol>
 <li><strong>定位。</strong>候选 <code>b1603e0</code> 的文档保全校验在干净检出缺文件并退出 1。PR #2 Python 3.11 产物中四项实际错误均由 <code>tests/test_registration_scope_benchmark.py</code> 的临时目录初始化引起。</li>

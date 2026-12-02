@@ -2,7 +2,7 @@
 
 中心化 **HTTP 定时触发调度台**：到点向业务 `req_url` 发起 GET/POST（POST 支持 JSON Body），支持 Web 管理、REST API 动态改任务、秒级 Cron、集群双锁与执行日志。
 
-准备中的 **v4.3.0**：请求关联、外部日志轮转、保留字段校验及 Python 3.10–3.11 支持；本地功能验收通过，正式发布待签收。最近本地记录已发布 **v4.2.0**；详见 [Release Notes](RELEASE_NOTES.md)。
+本版 **v4.3.0** 提供请求关联、外部日志轮转、保留字段校验及 Python 3.10–3.11 支持。安装和升级说明见 [Release Notes](RELEASE_NOTES.md)。
 
 升级前在新目录准备受支持解释器，并盘点和修正任务配置中的系统保留字段。产品与工程进度见 [交付状态与路线图](doc/交付状态与路线图.html)。
 
@@ -16,7 +16,7 @@ GitHub 自动生成的 “Source code” 压缩包以及 `git clone` 得到的�
 
 | 版本 | 能力 |
 |------|------|
-| **v4.3.0**（准备中） | Request correlation, external log rotation, reserved-field validation and Python 3.10–3.11 |
+| **v4.3.0** | Request correlation, external log rotation, reserved-field validation and Python 3.10–3.11 |
 | **v4.2.0** | 已发布 · 任务/用户编辑并发保护 · 无变更零副作用 · 明确启停结果与签名重试 · 提交后缓存及响应边界 |
 | **v4.1.1** | RBAC Scope 授予边界加固 · 数据库当前授权 · 注册审批关联表精确匹配 · 陈旧 Session 撤销 · 全局管理员 Scope 回显 |
 | **v4.1.0** | 任务触发 DNS 单次解析与 IP pinning · 首跳 3xx 阻断 · 数据库自增 ID 与 MySQL BIGINT 对齐 · 执行链路关联与 Run Inspector · 用户/任务生命周期加固 · 可复现轻量发布包 |
@@ -301,7 +301,7 @@ bash scripts/cronpilot.sh test        # 全量单测（以当次运行结果为�
 
 ## Release Notes
 
-**[RELEASE_NOTES.md](RELEASE_NOTES.md)** · [doc/RELEASE_NOTES.html](doc/RELEASE_NOTES.html) — 待发布候选 **v4.3.0**，最近本地记录已发布 **v4.2.0**；历史见文档内版本节。
+**[RELEASE_NOTES.md](RELEASE_NOTES.md)** · [doc/RELEASE_NOTES.html](doc/RELEASE_NOTES.html) — **v4.3.0** 安装、升级说明与版本记录。
 
 ## 技术文档（HTML + Markdown）
 

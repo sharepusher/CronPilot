@@ -11,8 +11,6 @@ No unreleased changes.
 
 ## [4.3.0] — Request Correlation and Runtime Compatibility
 
-Release candidate. Publication is pending.
-
 ### What changed
 
 - Added HTTP, browser action and scheduled-execution request correlation. Validated X-Request-Id values are propagated explicitly through supported form, authentication, status and manual-run paths; execution identifiers and signatures retain their business meaning.
@@ -40,7 +38,7 @@ Release candidate. Publication is pending.
 
 ### Release assets
 
-- After publication, use cronpilot-4.3.0.tar.gz and verify cronpilot-4.3.0.tar.gz.sha256. The companion cronpilot-4.3.0.tar.gz.build.json identifies the exact source commit and build inputs. These three files are the release assets; the package and checksum are the supported production deployment entry.
+- For production deployment, download cronpilot-4.3.0.tar.gz and verify it against cronpilot-4.3.0.tar.gz.sha256. The companion cronpilot-4.3.0.tar.gz.build.json records the exact source commit and build inputs.
 - GitHub automatic Source code archives are complete audit snapshots and are not recommended for production deployment.
 
 ## [4.2.0] — 2026-11-05 · Editing Integrity and Reliable Status Changes
@@ -2056,7 +2054,7 @@ HTTP 定时触发调度、Web / API 管理、基础安全与质量能力、技�
 
 | Version | Highlights |
 |---------|------------|
-| **4.3.0** (pending) | Request correlation, external log rotation, reserved task fields, Python 3.10–3.11 and isolated verification |
+| **4.3.0** | Request correlation, external log rotation, reserved task fields, Python 3.10–3.11 and isolated verification |
 | **4.2.0** | Editing integrity, explicit status outcomes, stable post-commit handling, and isolated verification |
 | **4.1.1** | RBAC Scope boundary hardening, database-current authorization, normalized registration-request group associations, stale-session revocation, and browser-backed verification |
 | **4.1.0** | Task-trigger DNS/3xx hardening, database-generated IDs, execution observability, lifecycle protection, and reproducible packaging |

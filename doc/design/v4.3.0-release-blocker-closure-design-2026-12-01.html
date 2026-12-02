@@ -7,6 +7,7 @@
 <p class="notice">已确认并实施 Python <strong>3.10–3.11</strong> 支持政策和 N3 统一入口拒绝，保留现有生产依赖版本。分批结果及具体阻塞见 §9。</p>
 <p><a href="#remaining">rev.2 最小验收结果与剩余发布事项</a> · <a href="#python">Python方案</a> · <a href="#n3">N3处置</a> · <a href="#page-compare">Before/After</a> · <a href="#batches">分批与验收</a> · <a href="#state">唯一执行状态</a> · <a href="#scope-retrospective">范围失焦复盘</a></p>
 <h2>版本记录</h2>
+<p>2026-12-02：用户确认实施 §9.6。PR #2 文档保全和 Linux 验收路径修复已完成本地定向验证。远端复跑待办。</p>
 <p>§9.4.1、§9.5 已获用户明确确认。独立候选以远端 main 764a3ad 为父提交；原件由原 main 和独立本地副本保全。脚本按部署路径逐项列入包，验收驱动从源码在解包安装后单独注入，发布流程核对正式页面资产及正文。</p>
 <p>rev.2 范围更正（2026-12-01）：用户明确 v4.3.0 无需视觉签收，历史打包不作为本版合规证据。当前放行条件及待确认的打包修复见 <a href="#release-asset-recheck">§9.5</a>。</p>
 <p>rev.2 补记（2026-12-01）：从 <code>37bd737</code> 记录远端只读核对和最小执行方案，见 <a href="#remote-checks">§9.4</a>。方案待确认，发布仍阻塞。</p>
@@ -162,6 +163,17 @@
 <li><strong>风险与预防。</strong>删减前按部署入口追踪 Shell 和 Python 的调用依赖，解包黄金路径负责捕捉漏打文件。用独立负控防止递归放行再次混入验收工具，避免仅由构建器和同一白名单相互证明。最终候选失败时保留阻塞和诊断，历史标签保持原用途。</li>
 </ol>
 <p>候选 Git 历史的超限归档是独立推送阻塞，仍按 <a href="#archive-separation">§9.4.1</a> 待确认的原件保全方案处理。</p>
+<h3 id="pr2-ci-repair">9.6 PR #2 文档和 Linux 单测修复</h3>
+<p>用户明确确认按 §9.6 实施并先本地复验，远端操作由用户执行。发布清单保持 <code>blocked</code>，本批验收针对两个已定位的 CI 故障。</p>
+<ol>
+<li><strong>定位。</strong>候选 <code>b1603e0</code> 的文档保全校验在干净检出缺文件并退出 1。PR #2 Python 3.11 产物中四项实际错误均由 <code>tests/test_registration_scope_benchmark.py</code> 的临时目录初始化引起。</li>
+<li><strong>根因。</strong>28 份冻结日志被 Git 忽略，保全流程原先只读取散文件。注册审批性能验收脚本及其自测将 macOS 的 <code>/private/tmp</code> 写死，Ubuntu 无该目录。</li>
+<li><strong>测试漏洞。</strong>开发工作区已有日志且 macOS 存在该路径，允许两项缺陷在本地通过。以前的源码验收未验证这批冻结日志在干净检出时能否取得。</li>
+<li><strong>修复。</strong>按原清单核对全部 28 项 SHA-256，审阅常见敏感信息匹配后封装<a href="../qa/evidence/request-id-image-preservation-2026-11-11/protected-logs.tar.gz">保护日志归档</a>。保全检查直接校验归档，保留原清单和散文件核对。性能脚本与自测共用 <code>/tmp</code> 解析后的真实路径，保留专用标记和空库检查。</li>
+<li><strong>防护测试。</strong><code>python -m unittest tests.test_registration_scope_benchmark tests.test_doc_debt_reconciliation -q</code> 在候选使用内存 CI 配置通过 31 项。覆盖缺失、篡改、重复和越界的归档成员，以及临时根外带标记的 SQLite 路径。<code>python scripts/check_doc_debt_reconciliation.py --check</code> 通过，本地候选没有恢复散日志。图像检查、历史 QA 迁移、术语检查同时通过。</li>
+<li><strong>同类排查。</strong>检查了基准脚本与对应自测的硬编码路径和冻结清单中所有缺项。证据归档位于 <code>doc/qa/</code>，部署校验器禁止该目录入包。</li>
+<li><strong>预防。</strong>保全测试从合成干净目录验证归档的字节与成员约束。基准回归使用与运行入口相同的临时根并断言路径越界拒绝。更新同一个 PR 后以 Ubuntu 的 3.10 与 3.11 实际结果签收。</li>
+</ol>
 <h2 id="doc-validation">10. 设计审阅时的文档验收记录</h2>
 <p>实施前设计稿的文档检查：html_docs_to_markdown.py --check、check_doc_completeness.py --check（501份HTML）、check_doc_links.py --check（3937引用、0断链）、check_terminology.py --check、check_pending_sync.sh及git diff --check均退出0。最终范围仅本设计HTML/MD与双索引，未暂存/提交；补记结果后重生成MD并复核同步/完整性/链接/diff。上一轮版本门禁的Unreleased失败保持，当前不改发行版本凑绿。源码读取覆盖cron_validator、cron_service、cron_edit_concurrency、API schemas/views及cron_do注入，具体参数签名据当前脚本解析器核对。业务/安装/CI/浏览器修复验收均NOT_RUN；未运行旧reproduce-audit.log、未写开发/生产资源、未安装候选依赖、未构建或发布。</p>
 <p>阅读时可先核对 §9 执行状态，再查看 §2 Python 支持、§3 N3 契约、§4 错误回显和 §6–7 验收矩阵。本地file浏览器在上一轮已被安全策略拒绝，本轮不尝试绕过，文件存在/同步/链接校验不能冒称可视化走查；可由用户直接打开以下对应HTML文件Review。</p>

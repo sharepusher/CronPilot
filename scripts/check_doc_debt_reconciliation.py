@@ -262,14 +262,36 @@ def check(root):
         errors = ['current_image_contract:' + error for error in check_current_images(root)]
         errors += check_images(root, inventory, mapping)
         errors += check_citations(root, posts, HISTORICAL_LIMITATIONS)
-        for name, sha in read_json(root / DELIVERY / 'protected-evidence.json').items():
-            if digest(safe_path(root, name).read_bytes()) != sha:
+        protected = read_json(root / DELIVERY / 'protected-evidence.json')
+        archived = check_protected_log_archive(root, protected)
+        for name, sha in protected.items():
+            path = safe_path(root, name)
+            if (name not in archived or path.exists()) and digest(path.read_bytes()) != sha:
                 errors.append('protected_evidence_changed:' + name)
         return errors
     except ImportError:
         return ['required_image_dependency_missing']
     except (OSError, ValueError, KeyError, TypeError, tarfile.TarError):
         return ['evidence_structure_or_content_invalid']
+
+
+def check_protected_log_archive(root, protected):
+    """Verify archived logs by their frozen digests without extracting any files."""
+    path = safe_path(root, f'{DELIVERY}/protected-logs.tar.gz')
+    if not path.exists():
+        return set()
+    verified = set()
+    with tarfile.open(path, 'r:gz') as archive:
+        for member in archive:
+            name = member.name
+            safe_path(root, name)
+            if not member.isfile() or name in verified or name not in protected or not name.endswith('.log'):
+                raise ValueError('protected_log_archive_member_invalid')
+            with archive.extractfile(member) as stream:
+                if digest(stream.read()) != protected[name]:
+                    raise ValueError('protected_log_archive_hash_mismatch:' + name)
+            verified.add(name)
+    return verified
 
 
 def main():

@@ -22,6 +22,29 @@ from scripts import reconcile_request_id_images as migration
 @unittest.skipUnless(Image is not None and importlib.util.find_spec('markdownify'),
                      'Pillow and markdownify required; documentation CI installs dedicated requirements')
 class PreservationTests(unittest.TestCase):
+    def test_protected_log_archive_checks_member_set_and_bytes(self):
+        root, _, pins = self.evolution_fixture()
+        name = 'doc/qa/evidence/example.log'
+        data = b'original log\n'
+        manifest = root / guard.DELIVERY / 'protected-evidence.json'
+        manifest.write_text(json.dumps({name: guard.digest(data)}))
+        pins['PROTECTED_EVIDENCE_SHA'] = guard.digest(manifest.read_bytes())
+        path = root / guard.DELIVERY / 'protected-logs.tar.gz'
+        for members, expected in (
+            ([], ['evidence_structure_or_content_invalid']),
+            ([(name, data)], []),
+            ([(name, b'wrong')], ['evidence_structure_or_content_invalid']),
+            ([(name, data), (name, data)], ['evidence_structure_or_content_invalid']),
+            ([('../example.log', data)], ['evidence_structure_or_content_invalid']),
+        ):
+            with self.subTest(members=members):
+                with tarfile.open(path, 'w:gz') as archive:
+                    for member_name, content in members:
+                        info = tarfile.TarInfo(member_name)
+                        info.size = len(content)
+                        archive.addfile(info, io.BytesIO(content))
+                self.assertEqual(self.evolution_check(root, pins), expected)
+
     def evolution_fixture(self):
         """A fully pinned synthetic repository; production algorithms stay intact."""
         root, _, inventory, _ = self.completed()

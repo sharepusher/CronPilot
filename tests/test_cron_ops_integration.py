@@ -161,11 +161,16 @@ def _create_test_task(session, prefix):
     csrf = _extract_csrf_meta(form.text)
     if not csrf:
         raise AssertionError('cron_add 页面缺少 csrf token')
+    from bs4 import BeautifulSoup
+    context = BeautifulSoup(form.text, 'html.parser').select_one('[name="schedule_context"]')
+    if not context or not context.get('value'):
+        raise AssertionError('cron_add 页面缺少时区上下文')
     task_name = '%s-%d' % (prefix, time.time_ns())
     create = session.post(
         BASE_URL + '/cron_add',
         data={
             'task_name': task_name,
+            'schedule_context': context['value'],
             'task_keyword': 'automated integration test task',
             'group_id': _group_id_from_form(form.text),
             'ds_ms': '2',

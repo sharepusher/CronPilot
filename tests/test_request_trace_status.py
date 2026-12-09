@@ -112,12 +112,22 @@ class TestStatusTrace(unittest.TestCase):
             apply.assert_not_called()
 
     def test_retire_real_service_writes_with_opt_in_url_and_reschedule_calls_only_scheduler_seam(self):
-        scheduler = SimpleNamespace(remove_job=Mock(), get_job=Mock(return_value=None), add_job=Mock())
-        with patch('app.services.cron_service.scheduler', scheduler):
+        job = SimpleNamespace(pending=False, kwargs={})
+        scheduler = SimpleNamespace(
+            state=1, get_job=Mock(side_effect=[None, job]), add_job=Mock(),
+            scheduler=SimpleNamespace(resume_job=Mock(return_value=job)),
+        )
+        def add_job(*args, **kwargs):
+            job.kwargs = kwargs['kwargs']
+            return job
+
+        scheduler.add_job.side_effect = add_job
+        with patch('app.services.cron_service.scheduler', scheduler), \
+                patch('app.services.conditional_jobstore.remove_registration') as cleanup:
             response = self.post(self.client('admin'), '/cron_retire', id=self.extra_ids[0], reason='B5b isolated reason')
             self.assertEqual(response.json['errcode'], 0)
             self.assertEqual(parse_qs(urlsplit(response.json['url']).query)['_cp_trace'], [T])
-            scheduler.remove_job.assert_called_once()
+            cleanup.assert_called_once()
             scheduled = self.post(self.client(), '/cron_reschedule', id=self.extra_ids[1])
             self.assertEqual(scheduled.json['errcode'], 0)
             scheduler.add_job.assert_called_once()

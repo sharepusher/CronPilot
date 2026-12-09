@@ -2,7 +2,7 @@ import json
 import logging
 import uuid
 
-from flask import has_request_context, request, session
+from flask import g, has_request_context, request, session
 from itsdangerous import BadData, URLSafeSerializer
 from sqlalchemy import func, or_, select
 
@@ -315,7 +315,10 @@ def web_session_user_is_valid():
         return False
     if 'auth_version' not in session:
         return False
-    return int(session['auth_version']) == int(user.auth_version or 0)
+    valid = int(session['auth_version']) == int(user.auth_version or 0)
+    if valid:
+        g.web_session_user = user
+    return valid
 
 
 def write_audit_log(

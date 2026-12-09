@@ -53,6 +53,9 @@
   <script defer src="{{ url_for('static', filename='js/redesign-theme.js') }}"></script>
   <script defer src="{{ url_for('static', filename='js/redesign-toast.js') }}"></script>
   <script defer src="{{ url_for('static', filename='js/redesign-confirm.js') }}"></script>
+  {% if display_preference %}
+  <script defer src="{{ url_for('static', filename='js/redesign-display-timezone.js') }}"></script>
+  {% endif %}
   {% block js %}{% endblock %}
 </body>
 </html>

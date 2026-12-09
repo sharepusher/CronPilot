@@ -30,6 +30,7 @@ class _FakeCif:
         self.status = status
         self.retire_reason = retire_reason
         self.retired_at = retired_at
+        self.run_date = None
 
 
 # ═══════════════════════════════════════════════════════════════════════
@@ -37,127 +38,69 @@ class _FakeCif:
 # ═══════════════════════════════════════════════════════════════════════
 
 class TestRetireFlowHardened(unittest.TestCase):
-    """Tests for retire_cron_by_id with remove_job-first ordering."""
+    """Retirement is committed before cleanup through both entry services."""
 
     def setUp(self):
+        from app import db
+        from datas.model.cron_infos import CronInfos
+
         self.app = _make_app()
-        self.app_ctx = self.app.app_context()
-        self.app_ctx.push()
+        db.init_app(self.app)
+        with self.app.app_context():
+            CronInfos.__table__.create(db.engine)
 
-    def tearDown(self):
-        self.app_ctx.pop()
+    def assert_retirement(self, by_name, cleanup_error):
+        from app import db
+        from app.services.cron_service import retire_cron_by_id, retire_cron_by_task_name
+        from datas.model.cron_infos import CronInfos
 
-    @patch('app.services.cron_service._record_retire')
-    @patch('app.services.cron_service.apply_retire')
-    @patch('app.services.cron_service.scheduler')
-    @patch('app.services.cron_service.db')
-    def test_retire_normal_success(self, mock_db, mock_sched, mock_apply, mock_record):
-        cif = _FakeCif(id=1, task_name='test_task', status=1)
-        mock_db.session.get.return_value = cif
-        mock_sched.remove_job.return_value = None
+        with self.app.app_context():
+            task = CronInfos(task_name='retire-test', status=1, schedule_generation='a' * 32)
+            db.session.add(task)
+            db.session.commit()
+            ident = task.id
 
-        from app.services.cron_service import retire_cron_by_id
-        err, result = retire_cron_by_id(1, '手动下线')
+            def cleanup(scheduler, job_id, generation):
+                with db.engine.connect() as other:
+                    saved = other.execute(CronInfos.__table__.select().where(CronInfos.id == ident)).one()
+                self.assertEqual(saved.status, -1)
+                self.assertEqual(job_id, f'cron_{ident}')
+                self.assertEqual(generation, 'a' * 32)
+                if cleanup_error:
+                    raise cleanup_error
 
-        self.assertIsNone(err)
-        mock_sched.remove_job.assert_called_once_with('cron_1')
-        mock_apply.assert_called_once()
-        mock_db.session.commit.assert_called_once()
+            from unittest.mock import Mock
+            observed = Mock(side_effect=cleanup)
+            with patch('app.services.conditional_jobstore.remove_registration', observed), \
+                    patch('app.services.cron_service._record_retire') as audit:
+                if by_name:
+                    error, result = retire_cron_by_task_name('retire-test', '手动下线')
+                else:
+                    error, result = retire_cron_by_id(ident, '手动下线')
+            self.assertIsNone(error)
+            self.assertEqual((result.status, result.retire_reason), (-1, '手动下线'))
+            observed.assert_called_once()
+            audit.assert_called_once_with(result)
 
-    @patch('app.services.cron_service._record_retire')
-    @patch('app.services.cron_service.apply_retire')
-    @patch('app.services.cron_service.scheduler')
-    @patch('app.services.cron_service.db')
-    def test_retire_job_already_absent(self, mock_db, mock_sched, mock_apply, mock_record):
-        """JobLookupError should be treated as idempotent — retire succeeds."""
+    def test_retire_normal_success(self):
+        self.assert_retirement(False, None)
+
+    def test_retire_job_already_absent(self):
         from apscheduler.jobstores.base import JobLookupError
-        cif = _FakeCif(id=2, task_name='test_absent', status=1)
-        mock_db.session.get.return_value = cif
-        mock_sched.remove_job.side_effect = JobLookupError('cron_2')
+        self.assert_retirement(False, JobLookupError('cron_1'))
 
-        from app.services.cron_service import retire_cron_by_id
-        err, result = retire_cron_by_id(2, '手动下线')
+    def test_retire_remove_job_fails(self):
+        self.assert_retirement(False, RuntimeError('cleanup failed'))
 
-        self.assertIsNone(err)
-        mock_apply.assert_called_once()
-        mock_db.session.commit.assert_called_once()
+    def test_by_name_normal_success(self):
+        self.assert_retirement(True, None)
 
-    @patch('app.services.cron_service._record_retire')
-    @patch('app.services.cron_service.apply_retire')
-    @patch('app.services.cron_service.scheduler')
-    @patch('app.services.cron_service.db')
-    def test_retire_remove_job_fails(self, mock_db, mock_sched, mock_apply, mock_record):
-        """Other exceptions should abort the retire — status must NOT change."""
-        cif = _FakeCif(id=3, task_name='test_fail', status=1)
-        mock_db.session.get.return_value = cif
-        mock_sched.remove_job.side_effect = RuntimeError('DB lock timeout')
-
-        from app.services.cron_service import retire_cron_by_id
-        err, result = retire_cron_by_id(3, '手动下线')
-
-        self.assertIsNotNone(err)
-        self.assertIn('调度器移除失败', err)
-        mock_apply.assert_not_called()
-        mock_db.session.commit.assert_not_called()
-
-
-class TestRetireByTaskNameHardened(unittest.TestCase):
-    """Tests for retire_cron_by_task_name with remove_job-first ordering."""
-
-    def setUp(self):
-        self.app = _make_app()
-        self.app_ctx = self.app.app_context()
-        self.app_ctx.push()
-
-    def tearDown(self):
-        self.app_ctx.pop()
-
-    @patch('app.services.cron_service._record_retire')
-    @patch('app.services.cron_service.apply_retire')
-    @patch('app.services.cron_service.scheduler')
-    @patch('app.services.cron_service.db')
-    def test_by_name_normal_success(self, mock_db, mock_sched, mock_apply, mock_record):
-        cif = _FakeCif(id=10, task_name='by_name_task', status=1)
-        mock_db.session.scalars.return_value.first.return_value = cif
-
-        from app.services.cron_service import retire_cron_by_task_name
-        err, result = retire_cron_by_task_name('by_name_task', '手动下线')
-
-        self.assertIsNone(err)
-        mock_sched.remove_job.assert_called_once_with('cron_10')
-        mock_apply.assert_called_once()
-
-    @patch('app.services.cron_service._record_retire')
-    @patch('app.services.cron_service.apply_retire')
-    @patch('app.services.cron_service.scheduler')
-    @patch('app.services.cron_service.db')
-    def test_by_name_remove_job_fails(self, mock_db, mock_sched, mock_apply, mock_record):
-        cif = _FakeCif(id=11, task_name='by_name_fail', status=1)
-        mock_db.session.scalars.return_value.first.return_value = cif
-        mock_sched.remove_job.side_effect = RuntimeError('DB lock')
-
-        from app.services.cron_service import retire_cron_by_task_name
-        err, result = retire_cron_by_task_name('by_name_fail', '手动下线')
-
-        self.assertIsNotNone(err)
-        self.assertIn('调度器移除失败', err)
-        mock_apply.assert_not_called()
-
-    @patch('app.services.cron_service._record_retire')
-    @patch('app.services.cron_service.apply_retire')
-    @patch('app.services.cron_service.scheduler')
-    @patch('app.services.cron_service.db')
-    def test_by_name_job_lookup_error(self, mock_db, mock_sched, mock_apply, mock_record):
+    def test_by_name_job_lookup_error(self):
         from apscheduler.jobstores.base import JobLookupError
-        cif = _FakeCif(id=12, task_name='by_name_absent', status=1)
-        mock_db.session.scalars.return_value.first.return_value = cif
-        mock_sched.remove_job.side_effect = JobLookupError('cron_12')
+        self.assert_retirement(True, JobLookupError('cron_1'))
 
-        from app.services.cron_service import retire_cron_by_task_name
-        err, result = retire_cron_by_task_name('by_name_absent', '手动下线')
-
-        self.assertIsNone(err)
-        mock_apply.assert_called_once()
+    def test_by_name_remove_job_fails(self):
+        self.assert_retirement(True, RuntimeError('cleanup failed'))
 
 
 # ═══════════════════════════════════════════════════════════════════════

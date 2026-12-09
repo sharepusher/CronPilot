@@ -35,7 +35,7 @@ class TestContextThreadPoolExecutor(unittest.TestCase):
         executor._logger = SimpleNamespace(name='test.executor')
         executor._run_job_success = lambda job_id, events: None
         executor._run_job_error = lambda job_id, exc, tb: self.fail(str(exc))
-        job = SimpleNamespace(id='cron_9', _jobstore_alias='default')
+        job = SimpleNamespace(id='cron_9', _jobstore_alias='default', trigger=None)
         seen = []
 
         def fake_run_job(*_args):

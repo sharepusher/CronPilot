@@ -129,12 +129,15 @@ class TestEnsureCronInfosColumns(unittest.TestCase):
         with patch.object(mod, 'db', fake_db), patch('sqlalchemy.inspect', return_value=fake_inspector):
             mod._ensure_cron_infos_columns(backend='sqlite')
 
-        self.assertEqual(len(executed_sql), 4)
+        self.assertEqual(len(executed_sql), 7)
         sql_text = '\n'.join(executed_sql)
         self.assertIn('ALTER TABLE cron_infos ADD COLUMN req_method VARCHAR(10) DEFAULT', sql_text)
         self.assertIn('ALTER TABLE cron_infos ADD COLUMN req_body TEXT DEFAULT', sql_text)
         self.assertIn('ALTER TABLE cron_infos ADD COLUMN timeout_sec INTEGER', sql_text)
         self.assertIn('ADD COLUMN edit_revision BIGINT NOT NULL DEFAULT 0', sql_text)
+        self.assertIn('ADD COLUMN schedule_is_utc BOOLEAN', sql_text)
+        self.assertIn('ADD COLUMN schedule_generation VARCHAR(32)', sql_text)
+        self.assertIn('ADD COLUMN one_shot_claim VARCHAR(32)', sql_text)
 
     def test_does_nothing_when_columns_already_exist(self):
         mod = _load_ensure()
@@ -168,6 +171,9 @@ class TestEnsureCronInfosColumns(unittest.TestCase):
                 {'name': 'last_operator_name'},
                 {'name': 'last_operated_at'},
                 {'name': 'timeout_sec'},
+                {'name': 'schedule_is_utc'},
+                {'name': 'schedule_generation'},
+                {'name': 'one_shot_claim'},
                 {'name': 'edit_revision', 'nullable': False, 'type': BigInteger(),
                  'default': '0'},
             ],
@@ -312,6 +318,7 @@ class TestEnsureEmptyDbReplay(unittest.TestCase):
                 'last_operated_at',
                 'created_at',
                 'retire_reason',
+                'schedule_is_utc',
             ):
                 self.assertIn(col, cron_cols)
             jl_cols = {c['name'] for c in insp.get_columns('job_log')}
@@ -323,6 +330,7 @@ class TestEnsureEmptyDbReplay(unittest.TestCase):
             rbac_cols = {c['name'] for c in insp.get_columns('rbac_users')}
             self.assertIn('must_reset_password', rbac_cols)
             self.assertIn('status_reason', rbac_cols)
+            self.assertIn('display_timezone', rbac_cols)
             self.assertIn('api_token', rbac_cols)
             self.assertIn('api_token_expires_at', rbac_cols)
 

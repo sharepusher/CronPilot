@@ -8,10 +8,13 @@ import portalocker
 import six
 from apscheduler.events import EVENT_JOB_MAX_INSTANCES, EVENT_JOB_SUBMITTED, JobSubmissionEvent
 from apscheduler.executors.base import MaxInstancesReachedError
+from apscheduler.jobstores.base import JobLookupError
 from apscheduler.schedulers.background import BackgroundScheduler
 from apscheduler.schedulers.base import STATE_PAUSED
 from apscheduler.util import timedelta_seconds
 from sqlalchemy.orm.exc import StaleDataError
+
+from app.services.conditional_jobstore import generation, replacing
 
 
 class CuBackgroundScheduler(BackgroundScheduler):
@@ -72,6 +75,8 @@ class CuBackgroundScheduler(BackgroundScheduler):
             f.close()
         else:
             if self.state == STATE_PAUSED:
+                portalocker.unlock(f)
+                f.close()
                 self._logger.debug('Scheduler is paused -- not processing jobs')
                 return None
 
@@ -79,6 +84,7 @@ class CuBackgroundScheduler(BackgroundScheduler):
             now = datetime.now(self.timezone)
             next_wakeup_time = None
             events = []
+            unexecuted = []
 
             with self._jobstores_lock:
                 for jobstore_alias, jobstore in six.iteritems(self._jobstores):
@@ -104,16 +110,24 @@ class CuBackgroundScheduler(BackgroundScheduler):
                                 'Executor lookup ("%s") failed for job "%s" -- removing it from the '
                                 'job store', job.executor, job)
                             from app.services.cron_service import RETIRE_REASON_EXECUTOR
-                            self.update_cron_info(job.id, RETIRE_REASON_EXECUTOR)
-                            self.remove_job(job.id, jobstore_alias)
+                            unexecuted.append((job, RETIRE_REASON_EXECUTOR))
+                            try:
+                                with replacing(job.id, generation(job)):
+                                    self.remove_job(job.id, jobstore_alias)
+                            except JobLookupError:
+                                self._logger.info('Schedule registration changed before cleanup: %s', job.id)
+                            except Exception:
+                                self._logger.exception('Schedule cleanup failed: %s', job.id)
                             continue
 
                         run_times = job._get_run_times(now)
                         run_times = run_times[-1:] if run_times and job.coalesce else run_times
                         if run_times:
+                            submission_failed = False
                             try:
                                 executor.submit_job(job, run_times)
                             except MaxInstancesReachedError:
+                                submission_failed = True
                                 from app.metrics import EXECUTION_SUPPRESSED
                                 EXECUTION_SUPPRESSED.labels(reason='max_instances').inc()
                                 self._logger.warning(
@@ -123,6 +137,7 @@ class CuBackgroundScheduler(BackgroundScheduler):
                                                            jobstore_alias, run_times)
                                 events.append(event)
                             except BaseException:
+                                submission_failed = True
                                 self._logger.exception('Error submitting job "%s" to executor "%s"',
                                                        job, job.executor)
                             else:
@@ -133,16 +148,21 @@ class CuBackgroundScheduler(BackgroundScheduler):
                             # Update the job if it has a next execution time.
                             # Otherwise remove it from the job store.
                             job_next_run = job.trigger.get_next_fire_time(run_times[-1], now)
-                            if job_next_run:
-                                job._modify(next_run_time=job_next_run)
-                                jobstore.update_job(job)
-                            else:
-                                try:
-                                    self.update_cron_info(job.id)
-                                    self.remove_job(job.id, jobstore_alias)
-                                except Exception:
-                                    self._logger.error('Error remove job "%s" to executor "%s"',
-                                                           job, job.executor)
+                            try:
+                                if job_next_run:
+                                    job._modify(next_run_time=job_next_run)
+                                    jobstore.update_job(job)
+                                else:
+                                    if submission_failed:
+                                        from app.services.cron_service import RETIRE_REASON_EXECUTOR
+
+                                        unexecuted.append((job, RETIRE_REASON_EXECUTOR))
+                                    with replacing(job.id, generation(job)):
+                                        self.remove_job(job.id, jobstore_alias)
+                            except JobLookupError:
+                                self._logger.info('Schedule registration changed before write: %s', job.id)
+                            except Exception:
+                                self._logger.exception('Schedule advancement or removal failed: %s', job.id)
 
                     # Set a new next wakeup time if there isn't one yet or
                     # the jobstore has an even earlier one
@@ -151,6 +171,10 @@ class CuBackgroundScheduler(BackgroundScheduler):
                                                    jobstore_next_run_time < next_wakeup_time):
                         next_wakeup_time = jobstore_next_run_time.astimezone(self.timezone)
 
+            from app.services.schedule_lifecycle import record_unexecuted_schedule
+
+            for unexecuted_job, reason in unexecuted:
+                record_unexecuted_schedule(unexecuted_job, reason)
             # Dispatch collected events
             for event in events:
                 self._dispatch_event(event)

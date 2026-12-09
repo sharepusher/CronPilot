@@ -3,9 +3,9 @@
 import json
 from urllib.parse import parse_qsl, urlsplit
 
-from datas.utils.times import get_now_time
-
 from .cron_schedule_display import schedule_configured_from_normalized
+from .cron_defaults import DEFAULT_REQUEST_METHOD
+from .cron_time import normalize_schedule, parse_run_date, utc_now
 from .url_security import validate_trigger_url
 
 _WEEK_NAMES = frozenset(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'])
@@ -101,7 +101,10 @@ def _validate_part(value, label, value_range, out_of_range_msg=None):
         parts = value.split('-')
         if len(parts) != 2:
             return False, '【%s】格式有误哦' % label.strip('【】'), value
-        p1, p2 = parts[0], parts[-1]
+        p1, p2 = parts
+        p2, slash, step = p2.partition('/')
+        if slash and (not step.isdigit() or not 1 <= int(step) <= hi - lo + 1):
+            return False, '【%s】步长无效' % label.strip('【】'), value
         if not p1.isdigit() or not p2.isdigit():
             return False, '【%s】必须是整数' % label.strip('【】'), value
         if int(p1) >= int(p2):
@@ -130,24 +133,9 @@ def _validate_part(value, label, value_range, out_of_range_msg=None):
     return False, '【%s】必须是整数' % label.strip('【】'), value
 
 
-def normalize_cron_form(datas, is_dev, *, mode='add', api_mode=False):
-    """
-    校验并规范化任务表单。
-    成功返回 (None, normalized_dict, None)；失败返回 (error_message, None, field_key)。
-    field_key 供前端定位表单项（如 task_name、hour、cron_div）。
-    """
-    def _fail(msg, field=None):
+def parse_schedule_form(datas, is_dev, *, mode='add', api_mode=False):
+    def _fail(msg, field):
         return msg, None, field
-
-    task_name = (datas.get('task_name') or '').strip()
-    if not task_name:
-        return _fail('请填写任务名称', 'task_name')
-
-    task_keyword = (datas.get('task_keyword') or '').strip()
-    if not task_keyword:
-        return _fail('请填写任务说明（用途、需求链接或特殊情况）', 'task_keyword')
-    if len(task_keyword) > 500:
-        return _fail('任务说明不能超过 500 字', 'task_keyword')
 
     run_date = datas.get('run_date') or ''
     ds_ms = (datas.get('ds_ms') or '').strip()
@@ -158,7 +146,7 @@ def normalize_cron_form(datas, is_dev, *, mode='add', api_mode=False):
             # Web 表单通常必传；缺省时按是否有具体时间推断，兼容旧调用
             ds_ms = '1' if str(run_date).strip() else '2'
 
-    if mode == 'edit' and ds_ms == '2':
+    if ds_ms == '2' and (mode == 'edit' or not api_mode):
         run_date = ''
 
     day = datas.get('day') or ''
@@ -200,25 +188,45 @@ def normalize_cron_form(datas, is_dev, *, mode='add', api_mode=False):
     if api_mode:
         schedule_incomplete_msg = 'API：' + schedule_incomplete_msg
 
-    if mode == 'add':
-        if ds_ms == '1':
-            if not run_date:
-                return _fail('已选择「具体时间」，请填写下方的执行时刻', 'run_date')
-        elif not run_date:
-            if not day_of_week and not day and not hour and not minute and not second:
-                return _fail(schedule_incomplete_msg, 'cron_div')
-    else:
-        if ds_ms == '1':
-            if not run_date:
-                return _fail('已选择「具体时间」，请填写下方的执行时刻', 'run_date')
-        elif not run_date:
-            if not day_of_week and not day and not hour and not minute and not second:
-                return _fail(schedule_incomplete_msg, 'cron_div')
+    if ds_ms == '1' and not run_date:
+        return _fail('已选择「具体时间」，请填写下方的执行时刻', 'run_date')
+
+    if int(is_dev) == 1:
+        second = ''
+    schedule = dict(run_date=run_date, day=day, day_of_week=day_of_week, hour=hour, minute=minute,
+                    second=second)
+    if not schedule_configured_from_normalized(schedule, ds_ms or ('1' if run_date else '2')):
+        return _fail(schedule_incomplete_msg, 'cron_div')
+    return None, schedule, None
+
+
+def normalize_cron_form(datas, is_dev, *, mode='add', api_mode=False):
+    """
+    校验并规范化任务表单。
+    成功返回 (None, normalized_dict, None)；失败返回 (error_message, None, field_key)。
+    field_key 供前端定位表单项（如 task_name、hour、cron_div）。
+    """
+    def _fail(msg, field=None):
+        return msg, None, field
+
+    task_name = (datas.get('task_name') or '').strip()
+    if not task_name:
+        return _fail('请填写任务名称', 'task_name')
+
+    task_keyword = (datas.get('task_keyword') or '').strip()
+    if not task_keyword:
+        return _fail('请填写任务说明（用途、需求链接或特殊情况）', 'task_keyword')
+    if len(task_keyword) > 500:
+        return _fail('任务说明不能超过 500 字', 'task_keyword')
+
+    err, schedule, field = parse_schedule_form(datas, is_dev, mode=mode, api_mode=api_mode)
+    if err:
+        return _fail(err, field)
 
     req_url = (datas.get('req_url') or '').strip()
     if not req_url:
         return _fail('请填写触发 URL（到点由调度器发起 GET/POST 请求）', 'req_url')
-    req_method = (datas.get('req_method') or 'GET').upper().strip()
+    req_method = (datas.get('req_method') or DEFAULT_REQUEST_METHOD).upper().strip()
     if req_method not in ('GET', 'POST'):
         return _fail('请求方式只能为 GET 或 POST', 'req_method')
 
@@ -242,37 +250,33 @@ def normalize_cron_form(datas, is_dev, *, mode='add', api_mode=False):
         if timeout_sec < 1 or timeout_sec > 120:
             return _fail('超时（秒）须在 1～120 之间', 'timeout_sec')
 
-    if int(is_dev) == 1:
-        second = ''
-
     normalized = {
+        **schedule,
         'task_name': task_name,
         'task_keyword': task_keyword,
-        'run_date': run_date,
-        'day': day,
-        'day_of_week': day_of_week,
-        'hour': hour,
-        'minute': minute,
-        'second': second,
         'req_url': req_url,
         'req_method': req_method,
         'req_body': req_body,
         'timeout_sec': timeout_sec,
     }
-    if not schedule_configured_from_normalized(normalized, ds_ms):
-        return _fail(schedule_incomplete_msg, 'cron_div')
 
     return None, normalized, None
 
 
-def validate_cron_form(datas, is_dev, cron_config, *, mode='add', cron_id=None, api_mode=False):
+def validate_cron_form(datas, is_dev, cron_config, *, mode='add', cron_id=None, api_mode=False,
+                       check_schedule=True):
     """完整写入校验；无变化探测仅复用上面的纯解析，不执行 DNS/时效检查。"""
     err, normalized, field = normalize_cron_form(datas, is_dev, mode=mode, api_mode=api_mode)
     if err:
         return err, None, field
-    run_date = normalized['run_date']
-    if run_date and run_date < get_now_time('%Y-%m-%d %H:%M'):
-        return '具体时间已过期，请重新选择未来的执行时刻', None, 'run_date'
+    if check_schedule:
+        try:
+            normalized = normalize_schedule(normalized)
+        except ValueError as exc:
+            return str(exc), None, 'run_date' if normalized['run_date'] else 'cron_div'
+        run_date = normalized['run_date']
+        if run_date and parse_run_date(run_date) <= utc_now():
+            return '具体时间已过期，请重新选择未来的执行时刻', None, 'run_date'
     url_ok, url_msg = validate_trigger_url(normalized['req_url'], cron_config)
     if not url_ok:
         return url_msg, None, 'req_url'

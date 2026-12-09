@@ -29,6 +29,7 @@ import threading
 import time
 from contextlib import ExitStack, contextmanager
 from contextvars import ContextVar
+from html.parser import HTMLParser
 from unittest.mock import patch
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -91,6 +92,8 @@ ROUTES_POST_FORMS = [
     ('POST', '/rbac/login',     False, 'none', 'login_invalid',   (200, 302), '登录提交（无效密码）'),
     ('POST', '/rbac/register',  False, 'none', 'register',        (200, 302), '注册提交'),
     ('POST', '/cron_add',       True,  'none', 'cron_add',        (200, 302, 403), '新增任务提交'),
+    ('POST', '/cron_schedule_preview', True, 'admin', 'schedule_preview', (200,), '调度预览'),
+    ('POST', '/rbac/display-timezone', True, 'admin', 'display_timezone', (200,), '个人时区'),
     ('POST', '/rbac/tags/create', True, 'admin', 'tag_create',    (200,),     '创建标签'),
     ('POST', '/update_status',  True,  'seed', 'status_toggle',   (200,),     '切换任务状态'),
 ]
@@ -122,6 +125,17 @@ ROUTES_ERROR = [
 # POST data factories
 # ---------------------------------------------------------------------------
 
+class ScheduleContextParser(HTMLParser):
+    token = ''
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == 'input' and attrs.get('name') == 'schedule_context':
+            self.token = attrs.get('value', '')
+
+
+
+
 def _build_post_data(key, seed):
     """Build POST form data for different scenarios."""
     if key == 'login_valid':
@@ -140,7 +154,12 @@ def _build_post_data(key, seed):
             'task_name': 'smoke_new_task',
             'req_url': 'http://example.com/smoke',
             'minute': '*/10',
+            'ds_ms': '2',
         }
+    if key == 'schedule_preview':
+        return {'ds_ms': '2', 'minute': '*/10', 'scope_type': 'GLOBAL'}
+    if key == 'display_timezone':
+        return {'display_timezone': 'UTC'}
     if key == 'tag_create':
         return {'name': 'smoke-tag-test'}
     if key == 'status_toggle':
@@ -445,9 +464,20 @@ def _exercise_internal_smoke(app, db, verbose=False):
             label = f'POST {path} ({desc})'
 
             try:
+                if post_key in ('cron_add', 'schedule_preview'):
+                    parser = ScheduleContextParser()
+                    parser.feed(client.get('/cron_add').get_data(as_text=True))
+                    data['schedule_context'] = parser.token
                 resp = client.post(path, data=data, follow_redirects=False)
                 body = resp.get_data(as_text=True)
                 ok, msg = _check_result(resp.status_code, expect, body, None, label, verbose)
+                if ok and post_key in ('schedule_preview', 'display_timezone'):
+                    payload = resp.get_json() or {}
+                    result = payload.get('data') or {}
+                    expected = (result.get('preview_token') and result.get('instant')
+                                if post_key == 'schedule_preview' else payload.get('effective') == 'UTC')
+                    if payload.get('errcode') != 0 or not expected:
+                        ok, msg = False, f'FAIL {label} → unexpected operation result'
                 if ok:
                     passed += 1
                 else:

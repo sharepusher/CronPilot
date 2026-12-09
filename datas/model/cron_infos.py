@@ -30,6 +30,11 @@ class CronInfos(db.Model):
     run_date: Mapped[Optional[str]] = mapped_column(
         db.String(25), default='', doc='执行时间'
     )
+    schedule_is_utc: Mapped[Optional[bool]] = mapped_column(
+        db.Boolean, nullable=True, default=True, doc='本版本确认的 UTC 调度定义',
+    )
+    schedule_generation: Mapped[Optional[str]] = mapped_column(db.String(32), nullable=True)
+    one_shot_claim: Mapped[Optional[str]] = mapped_column(db.String(32), nullable=True)
     day_of_week: Mapped[Optional[str]] = mapped_column(
         db.String(10), default='', doc='星期几'
     )

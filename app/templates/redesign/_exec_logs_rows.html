@@ -36,7 +36,7 @@
     {% endif %}
   </td>
   {# COL 4: 执行时间 #}
-  <td><span class="el-mono">{{ log.create_time|hms_display or '—' }}</span></td>
+  <td><time class="el-mono">{{ log.create_time|ui_hms or '—' }}</time></td>
   {# COL 5: 耗时 #}
   <td><span class="el-mono">{{ log.take_time|format_duration }}</span></td>
   {# COL 6: 结果 — 复用 job_log_badge（pending→已入队，running→执行中） #}

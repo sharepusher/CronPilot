@@ -3,7 +3,7 @@
 {% set cron = cron_by_id.get(item.target_id) if item.target_id else none %}
 {% set cron_group_id = task_group_map.get(cron.id) if cron else none %}
 {% set group_name = group_name_by_id.get(cron_group_id) if cron_group_id else none %}
-{% set detail_text = format_detail_summary(item.action, item.detail_json) %}
+{% set detail_text = format_detail_summary(item.action, item.detail_json, group_name_by_id) %}
 <tr>
   <td class="cp-fw-600">{{ item.operator_name or '—' }}</td>
   <td title="{{ item.action }}"><span class="op-badge op-badge-{{ item.action.replace('_', '-') }}">{{ operation_action_label(item.action, item.detail_json) }}</span></td>
@@ -11,7 +11,7 @@
     {% if item.task_name %}<div class="pg-task-name">{{ item.task_name }}</div>{% endif %}
     <div class="pg-obj-sub">任务{% if group_name %} · {{ group_name }}{% endif %}</div>
   </td>
-  <td class="pg-detail-cell" title="{{ item.detail_json }}">
+  <td class="pg-detail-cell" title="{{ detail_text }}">
     {% if detail_text and detail_text != '—' %}{{ detail_text }}{% else %}<span class="pg-muted">—</span>{% endif %}
   </td>
   <td>

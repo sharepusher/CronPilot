@@ -5,7 +5,7 @@
 （空 minute + 有 hour → minute=0，而非 Unix crontab 的 *）。
 """
 import re
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 def _part(value):
@@ -26,7 +26,7 @@ def _normalized_from_item(item):
 def scheduler_cron_kwargs_from_item(item):
     """与 register_cron_job / reschedule 使用同一 build_scheduler_kwargs。"""
     from app.services.cron_service import build_scheduler_kwargs
-    return build_scheduler_kwargs(_normalized_from_item(item))
+    return dict(build_scheduler_kwargs(_normalized_from_item(item)), timezone='UTC')
 
 
 def cron_trigger_from_item(item):
@@ -54,38 +54,32 @@ def _to_naive_local(dt):
     return dt
 
 
-def next_fire_datetime(item, now=None):
-    """返回与 APScheduler 一致的下一次触发时间（本地 naive）。
-
-    run_date 一次性任务返回 None（由调用方单独处理）。
-    """
+def next_fire_utc(item, now=None):
     trigger = cron_trigger_from_item(item)
     if trigger is None:
         return None
-    if now is None:
-        now = datetime.now()
+    now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
     try:
-        nxt = trigger.get_next_fire_time(None, now)
+        return trigger.get_next_fire_time(None, now)
     except (TypeError, ValueError):
         return None
-    return _to_naive_local(nxt)
 
 
-def cron_fire_interval_seconds(item, now=None):
-    """用 Trigger 连续两次 next 估算调度间隔（秒）；失败返回 None。"""
-    trigger = cron_trigger_from_item(item)
+def next_fire_datetime(item, now=None):
+    """Compatibility formatter for callers that expect a local naive datetime."""
+    return _to_naive_local(next_fire_utc(item, now))
+
+
+def cron_fire_interval_seconds(item, now=None, *, trigger=None):
+    """Estimate the interval from two consecutive fire times."""
+    trigger = trigger if trigger is not None else cron_trigger_from_item(item)
     if trigger is None:
         return None
-    if now is None:
-        now = datetime.now()
+    now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
     try:
-        n1 = trigger.get_next_fire_time(None, now)
-        if n1 is None:
-            return None
-        n2 = trigger.get_next_fire_time(n1, n1)
-        if n2 is None:
-            return None
-        return (n2 - n1).total_seconds()
+        first = trigger.get_next_fire_time(None, now)
+        second = trigger.get_next_fire_time(first, first) if first is not None else None
+        return (second - first).total_seconds() if second is not None else None
     except (TypeError, ValueError):
         return None
 
@@ -165,6 +159,18 @@ def format_cron_expression(item):
     if second and second != '0' and second != '*':
         expr = '%s %s' % (second, expr)
     return expr
+
+
+def format_run_date(value, *, with_zone=False, with_offset=False):
+    from app.rbac.display_timezone import format_display_datetime
+    from app.services.cron_time import parse_run_date
+
+    try:
+        point = parse_run_date(value)
+    except ValueError:
+        return ''
+    return format_display_datetime(point, with_zone=with_zone, with_offset=with_offset)
+
 
 
 def humanize_schedule(item):

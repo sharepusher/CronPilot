@@ -97,9 +97,9 @@
     {% if health %}
     <div class="td-health-timeline">
       {% if health.health_status == 'failing' and health.last_fail_at|int > 0 %}
-      <span>首次失败 <strong class="ts-fail">{{ health.last_fail_at|hms_short or '—' }}</strong></span>
+      <span>首次失败 <strong class="ts-fail">{{ health.last_fail_at|ui_hms('%m-%d %H:%M') or '—' }}</strong></span>
       {% endif %}
-      <span>末次成功 <strong class="ts-ok">{{ health.last_success_at|hms_short or '—' }}</strong></span>
+      <span>末次成功 <strong class="ts-ok">{{ health.last_success_at|ui_hms('%m-%d %H:%M') or '—' }}</strong></span>
     </div>
     {% endif %}
   </div>
@@ -108,13 +108,10 @@
   <div class="td-card">
     <h3>调度</h3>
     <div class="td-schedule-big" data-tooltip="{{ cron_human }}">
-      <span class="expr">{{ cron_expr }}</span>
+      {% if scheduled_at %}<span class="expr">{{ scheduled_at }}</span>{% endif %}
       <span class="human">{{ cron_human }}</span>
     </div>
-    {% if next_run %}
-    <div class="td-schedule-next">下次执行: <strong>{{ next_run }}</strong></div>
-    {% endif %}
-    <div class="td-schedule-tz">时区: Asia/Shanghai (UTC+8)</div>
+    <div class="td-schedule-next">下次执行: <strong>{{ next_run or '—' }}</strong></div>
   </div>
 
   {# ─── Recent Runs Card ─── #}
@@ -125,7 +122,7 @@
       {% for run in recent_runs %}
       <li>
         <a href="{{ url_for('main.job_log_detail', id=run.id) }}" class="td-rr-link">
-          <span class="td-rr-time">{{ run.time_short }}</span>
+          <span class="td-rr-time">{{ run.create_time|ui_hms('%m-%d %H:%M:%S') or '—' }}</span>
           <span class="td-rr-status {{ 'ok' if run.status == 'success' else ('running' if run.status == 'running' else ('pending' if run.status == 'pending' else 'fail')) }}"></span>
           <span class="td-rr-code">{{ run.http_status or '—' }}</span>
           <span class="td-rr-duration">{{ run.take_time }}</span>
@@ -146,27 +143,26 @@
     <h3>配置信息</h3>
     <div class="td-config-grid">
       <span class="td-cfg-label">请求地址</span>
-      <span class="td-cfg-value">{{ cif.req_method or 'GET' }} {{ cif.req_url or '—' }}</span>
+      <span class="td-cfg-value">{{ cif.req_method or default_request_method }} {{ cif.req_url or '—' }}</span>
       <span class="td-cfg-label">超时</span>
-      <span class="td-cfg-value">{{ cif.timeout_sec or 5 }}s</span>
+      <span class="td-cfg-value">{{ cif.timeout_sec or default_timeout_sec }} 秒{% if not cif.timeout_sec %}（默认）{% endif %}</span>
       <span class="td-cfg-label">业务组</span>
       <span class="td-cfg-value">{{ group_name or '全局' }}</span>
       <span class="td-cfg-label">创建人</span>
       <span class="td-cfg-value">{{ cif.last_operator_name or '—' }}</span>
       <span class="td-cfg-label">创建时间</span>
-      <span class="td-cfg-value">{{ cif.created_at|hms_display or '—' }}</span>
+      <span class="td-cfg-value">{{ cif.created_at|ui_hms or '—' }}</span>
       <span class="td-cfg-label">最后修改</span>
-      <span class="td-cfg-value">{{ (cif.updated_at or cif.last_operated_at)|hms_display or '—' }}</span>
+      <span class="td-cfg-value">{{ (cif.updated_at or cif.last_operated_at)|ui_hms or '—' }}</span>
     </div>
   </div>
 </div>
-<div class="td-last-updated">数据加载于 <span id="td-load-time"></span></div>
+<div class="td-last-updated">页面生成于 {{ page_loaded_at or "—" }}</div>
 {% endblock %}
 
 {% block js %}
 <script src="{{ url_for('static', filename='js/cron-status.js') }}"></script>
 <script>
-document.getElementById('td-load-time').textContent = new Date().toLocaleTimeString('zh-CN', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
 function cpRunNow(taskId) {
   CpConfirm.show({
     title: '立即执行',

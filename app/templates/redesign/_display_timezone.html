@@ -1,0 +1,42 @@
+{% if display_preference %}
+{% set saved_zone, _, effective_zone, zone_source = display_preference %}
+{% set clock = display_clock() %}
+<button class="cp-topbar-icon-btn cp-display-zone" id="cp-display-zone" type="button"
+        aria-haspopup="dialog" aria-label="{{ clock.city }} · {{ clock.clock }}，切换时区"
+        data-zone="{{ effective_zone }}" data-offset-seconds="{{ clock.seconds }}" data-fallback-offset="{{ clock.offset }}">
+  <span id="cp-zone-clock">{{ clock.city }} · {{ clock.clock }}</span>
+</button>
+<dialog class="cp-display-zone-dialog" id="cp-display-zone-dialog" aria-labelledby="cp-display-zone-title"
+        data-action="{{ url_for('rbac.save_display_timezone') }}">
+  <header>
+    <h2 id="cp-display-zone-title">当前时间</h2>
+    <p id="cp-zone-current">{{ clock.clock }} · {{ effective_zone }}（{{ clock.offset }}）</p>
+  </header>
+  <div class="cp-display-zone-content">
+    <label for="cp-display-zone-search">搜索城市或时区</label>
+    <input type="search" class="f-input" id="cp-display-zone-search" autocomplete="off" aria-describedby="cp-zone-search-hint">
+    <p id="cp-zone-search-hint">支持英文城市名和 IANA 时区名，例如 New York、America/New_York。</p>
+    <fieldset>
+      <legend>可选时区 · 列表偏移按当前时间计算</legend>
+      <label data-zone-option>
+        <input type="radio" name="display_timezone" value=""{% if not saved_zone or zone_source == 'fallback' %} checked{% endif %}>
+        <span>{{ clock.default_city }}（默认）<small class="cp-zone-site">{{ clock.default_zone }} · <span data-zone-offset="{{ clock.default_zone }}">{{ clock.default_offset }}</span></small></span>
+      </label>
+      <label data-zone-option><input type="radio" name="display_timezone" value="UTC"{% if saved_zone == 'UTC' %} checked{% endif %}> UTC <small class="cp-zone-list-offset" data-zone-offset="UTC">UTC+00:00</small></label>
+      {% for name, city in display_zone_options() %}
+      <label data-zone-option>
+        <input type="radio" name="display_timezone" value="{{ name }}"{% if name == saved_zone %} checked{% endif %}>
+        <span>{{ city }} <small class="cp-zone-site">{{ name }}</small></span>
+        <small class="cp-zone-list-offset" data-zone-offset="{{ name }}"></small>
+      </label>
+      {% endfor %}
+    </fieldset>
+    <p id="cp-display-zone-empty" role="status" hidden>未找到匹配时区</p>
+    <p id="cp-display-zone-result" role="status"></p>
+  </div>
+  <footer>
+    <button class="btn-c btn-line" id="cp-display-zone-cancel" type="button">取消</button>
+    <button class="btn-c btn-accent" id="cp-display-zone-save" type="button">保存</button>
+  </footer>
+</dialog>
+{% endif %}

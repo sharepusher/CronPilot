@@ -4,7 +4,7 @@
   var key = '_cp_trace';
   var pattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
   var forms = new WeakMap();
-  var allowed = ['/cron_add', '/cron_edit', '/cron_retire', '/cron_run_now', '/job_log_detail',
+  var allowed = ['/cron_add', '/cron_edit', '/cron_schedule_preview', '/cron_retire', '/cron_run_now', '/job_log_detail',
     '/update_status', '/cron_status_check', '/cron_status_apply', '/cron_reschedule', '/task_detail',
     '/api/tags/suggest', '/cron_list', '/',
     '/rbac/users/set_active', '/rbac/users/reset_password', '/rbac/users/reset_token',
@@ -16,7 +16,7 @@
     '/rbac/users/add', '/rbac/users/edit', '/rbac/users', '/rbac/users/view',
     '/rbac/groups/add', '/rbac/groups/edit', '/rbac/groups',
     '/rbac/login', '/rbac/logout', '/rbac/register', '/rbac/password',
-    '/rbac/profile', '/rbac/complete_profile', '/rbac/forgot_password'];
+    '/rbac/profile', '/rbac/display-timezone', '/rbac/complete_profile', '/rbac/forgot_password'];
   var warned = false;
 
   function gap() {

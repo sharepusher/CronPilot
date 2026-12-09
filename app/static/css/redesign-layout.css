@@ -559,11 +559,74 @@
 }
 
 @media (max-width: 480px) {
-  .cp-topbar-username {
-    display: none;
-  }
-
+  .cp-topbar-user-info,
+  .cp-topbar-search-btn span,
   .cp-topbar-search-btn kbd {
     display: none;
   }
+
+  .cp-topbar-search {
+    flex: 0 0 auto;
+  }
+
+  .cp-topbar {
+    max-width: 100vw;
+    box-sizing: border-box;
+  }
+
+  .cp-topbar,
+  .cp-topbar-actions {
+    gap: 4px;
+  }
+}
+
+/* Display timezone in the shared topbar */
+.cp-display-zone {
+  width: auto;
+  padding: 0 8px;
+  color: var(--cp-accent-blue);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+#cp-zone-clock { overflow: hidden; text-overflow: ellipsis; }
+.cp-display-zone-dialog {
+  position: fixed;
+  inset: 59px 14px auto auto;
+  width: min(470px, calc(100vw - 28px));
+  max-height: calc(100dvh - 73px);
+  margin: 0;
+  padding: 0;
+  color: var(--cp-text);
+  background: var(--cp-surface);
+  border: 1px solid var(--cp-border);
+  border-radius: 10px;
+}
+.cp-display-zone-dialog header,
+.cp-display-zone-content,
+.cp-display-zone-dialog footer { padding: 12px 16px; }
+.cp-display-zone-dialog header { background: var(--cp-surface-3); }
+.cp-display-zone-dialog h2 { font-size: 16px; }
+.cp-display-zone-dialog fieldset {
+  border: 0;
+  max-height: min(36vh, 235px);
+  overflow: auto;
+  margin-top: 8px;
+}
+.cp-display-zone-dialog fieldset label {
+  display: flex;
+  gap: 8px;
+  padding: 5px 4px;
+  overflow-wrap: anywhere;
+}
+.cp-display-zone-dialog fieldset label[hidden] { display: none; }
+.cp-display-zone-dialog fieldset label:has(input:checked) { background: var(--cp-accent-bg); }
+.cp-display-zone-dialog fieldset small,
+#cp-zone-search-hint { color: var(--cp-text-muted); }
+#cp-zone-search-hint { margin-top: 6px; }
+.cp-zone-site { display: block; }
+.cp-zone-list-offset { margin-left: auto; white-space: nowrap; }
+.cp-display-zone-dialog footer { display: flex; justify-content: flex-end; gap: 8px; }
+@media (max-width: 720px) {
+  .cp-display-zone { font-size: 12px; max-width: 38vw; }
+  .cp-display-zone-dialog { inset: auto 14px 14px; width: auto; }
 }

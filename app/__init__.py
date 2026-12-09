@@ -15,11 +15,13 @@ db = SQLAlchemy()
 
 def register_hms_filters(app):
     """Register BIGINT timestamp Jinja2 filters. Reusable in test setups."""
-    from datas.utils.times import hms_to_date_str, hms_to_display
-    app.jinja_env.filters['hms_display'] = hms_to_display
-    app.jinja_env.filters['hms_date'] = hms_to_date_str
-    app.jinja_env.filters['hms_time'] = lambda v: hms_to_display(v, '%H:%M:%S')
-    app.jinja_env.filters['hms_short'] = lambda v: hms_to_display(v, '%m-%d %H:%M')
+    from app.rbac.display_timezone import format_display_hms
+
+    app.jinja_env.filters['hms_display'] = format_display_hms
+    app.jinja_env.filters['hms_date'] = lambda v: format_display_hms(v, '%Y-%m-%d')
+    app.jinja_env.filters['hms_time'] = lambda v: format_display_hms(v, '%H:%M:%S')
+    app.jinja_env.filters['hms_short'] = lambda v: format_display_hms(v, '%m-%d %H:%M')
+    app.jinja_env.filters['ui_hms'] = format_display_hms
 
 
 def create_app(config_name):
@@ -41,7 +43,9 @@ def create_app(config_name):
     register_request_trace_forms(app)
 
     db.init_app(app)
-    from app.services.cron_schedule_display import format_cron_expression, format_duration, humanize_schedule
+    from app.services.cron_schedule_display import (
+        format_cron_expression, format_duration, format_run_date, humanize_schedule,
+    )
     from app.services.job_log_display import (
         job_log_badge,
         job_log_content_preview,
@@ -56,6 +60,7 @@ def create_app(config_name):
     app.jinja_env.filters['humanize_schedule'] = humanize_schedule
     app.jinja_env.filters['format_cron_expression'] = format_cron_expression
     app.jinja_env.filters['format_duration'] = format_duration
+    app.jinja_env.filters['ui_run_date'] = format_run_date
 
     register_hms_filters(app)
     scheduler.app = app
@@ -63,8 +68,23 @@ def create_app(config_name):
     app.config['SCHEDULER_EXECUTORS'] = {
         'default': ContextThreadPoolExecutor(max_workers=30),
     }
+    from apscheduler.jobstores.sqlalchemy import SQLAlchemyJobStore
+    from app.services.conditional_jobstore import ConditionalJobStore
+
+    stores = app.config.get('SCHEDULER_JOBSTORES', {})
+    store = stores.get('default')
+    if type(store) is SQLAlchemyJobStore:
+        app.config['SCHEDULER_JOBSTORES'] = dict(
+            stores, default=ConditionalJobStore(
+                engine=store.engine, tablename=store.jobs_t.name,
+                tableschema=store.jobs_t.schema, pickle_protocol=store.pickle_protocol,
+            ),
+        )
+    scheduler.init_app(app)
     if app.config.get('CRONPILOT_SCHEDULER_ENABLED', True):
-        scheduler.init_app(app)
+        if str(scheduler.scheduler.timezone) != 'UTC':
+            raise RuntimeError('CronPilot scheduler requires UTC')
+        app.logger.info('Scheduler timezone: UTC')
         scheduler.start()
         from .crons import cron_check
         try:
@@ -75,9 +95,6 @@ def create_app(config_name):
                 'cron_check() failed during startup — scheduler reconciliation incomplete',
                 exc_info=True
             )
-    else:
-        # Web-only mode: scheduler not started; DB + routes still available
-        scheduler.init_app(app)
 
     from .main import main as main_blueprint
     app.register_blueprint(main_blueprint)

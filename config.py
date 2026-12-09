@@ -46,6 +46,7 @@ class Config:
     SQLALCHEMY_ENGINE_OPTIONS = {'pool_recycle': 3000}
 
     SCHEDULER_API_ENABLED = False
+    SCHEDULER_TIMEZONE = 'UTC'
 
     # OPT-P1-12 Step 1: 调度器开关（环境变量 CRONPILOT_SCHEDULER_ENABLED=false 可关闭）
     # 用途：水平扩容 Web 时关闭非主进程的调度器；或单独运行 scheduler 进程

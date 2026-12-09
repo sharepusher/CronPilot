@@ -213,11 +213,17 @@ def save_task_edit(actor_id, task_id, token, raw, is_dev, config):
                     raise TaskEditError('目标业务组不存在')
             check = dict(candidate, ds_ms='1' if candidate['run_date'] else '2',
                          timeout_sec='' if candidate['timeout_sec'] is None else str(candidate['timeout_sec']))
-            err, _normalized, field = validate_cron_form(check, is_dev, config, mode='edit', cron_id=task_id)
+            err, normalized, field = validate_cron_form(
+                check, is_dev, config, mode='edit', cron_id=task_id,
+                check_schedule='schedule' in effective or 'status' in effective,
+            )
             if err:
                 db.session.rollback()
                 return _result('failed', err, field)
             before = dict(current)
+            if 'schedule' in effective:
+                candidate.update(_unit(normalized, 'schedule'))
+                task.schedule_is_utc = True
             for name in effective:
                 for field in UNITS[name]:
                     if field not in ('group_id', 'tag_names'):
@@ -226,6 +232,11 @@ def save_task_edit(actor_id, task_id, token, raw, is_dev, config):
             from datas.utils.times import utc_now_hms
             task.updated_at = utc_now_hms()
             stamp_last_operator(task)
+            if 'schedule' in effective or 'status' in effective:
+                from uuid import uuid4
+
+                task.schedule_generation = uuid4().hex
+            plan = task.schedule_generation
             task.edit_revision += 1
             db.session.flush()  # ORM WHERE id AND old edit_revision，冲突先于关系 DML。
             applied_revision = task.edit_revision
@@ -254,16 +265,11 @@ def save_task_edit(actor_id, task_id, token, raw, is_dev, config):
         # 外部副作用发生在提交后，保持既有失败边界，不冒称跨库原子。
         if 'schedule' in effective or 'status' in effective:
             try:
-                apply_edit(task_id, applied_revision, candidate)
+                apply_edit(task_id, applied_revision, dict(candidate, schedule_generation=plan))
             except EditWriteError as exc:
                 return _result('saved_scheduler_error', str(exc))
-        from app.services.operation_log_service import record_operation
-        # 原值中可能有凭据；只记录安全字段及敏感字段已变化的事实。
-        changes = {field: {'old': before[field], 'new': candidate[field]}
-                   for name in effective for field in UNITS[name]
-                   if field not in ('req_url', 'req_body') and before[field] != candidate[field]}
-        for field in ('req_url', 'req_body'):
-            if before[field] != candidate[field]:
-                changes[field] = {'changed': True}
+        from app.services.operation_log_service import build_cron_diff, record_operation
+
+        changes = build_cron_diff(before, candidate)
         record_operation(action='update_cron', target_id=task_id, task_name=candidate['task_name'], detail=changes)
         return _result('updated', '修改成功！')

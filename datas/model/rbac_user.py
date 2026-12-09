@@ -15,6 +15,7 @@ class RbacUser(db.Model):
     username: Mapped[str] = mapped_column(
         db.String(64), nullable=False, unique=True, index=True
     )
+    display_timezone: Mapped[Optional[str]] = mapped_column(db.String(128), nullable=True)
     password_hash: Mapped[str] = mapped_column(db.String(255), nullable=False)
     role: Mapped[str] = mapped_column(db.String(20), nullable=False, default='viewer')
     is_active: Mapped[int] = mapped_column(db.SMALLINT, nullable=False, default=1)

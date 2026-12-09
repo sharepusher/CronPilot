@@ -105,19 +105,19 @@ class TestRetireButtonPermissions(unittest.TestCase):
     def test_scoped_admin_outside_denied_and_inside_retire_succeeds(self):
         client = self.client('admin')
         before = self.snapshot()
-        with patch('app.services.cron_service.scheduler') as scheduler:
+        with patch('app.services.conditional_jobstore.remove_registration') as cleanup:
             denied = client.post('/cron_retire', data={'id': self.outside_id, 'reason': 'outside',
                                                       'csrf_token': 'b3-csrf'},
                                  headers={'X-Requested-With': 'XMLHttpRequest'})
             self.assertEqual(denied.status_code, 403)
             self.assertIn('作用域', denied.json['errmsg'])
-            scheduler.remove_job.assert_not_called()
+            cleanup.assert_not_called()
             self.assertEqual(self.snapshot(), before)
             good = client.post('/cron_retire', data={'id': self.task_id, 'reason': 'isolated retirement',
                                                     'csrf_token': 'b3-csrf'})
             self.assertEqual(good.status_code, 200)
             self.assertEqual(good.json['errcode'], 0)
-            scheduler.remove_job.assert_called_once()
+            cleanup.assert_called_once()
         after = self.snapshot()
         self.assertEqual(after[0:2], (-1, 'isolated retirement'))
         self.assertIsNotNone(after[2])

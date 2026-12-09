@@ -61,7 +61,8 @@ class CronUpsertIn(Schema):
     group_name = String(
         required=False,
         load_default=None,
-        metadata={'description': '业务组名称（可选）；单组用户自动推断，多组用户必传'},
+        metadata={'description': '业务组名称。全局写权限调用方省略或留空时保存为全局；'
+                                 '单组用户自动推断所属组，多组用户必传。'},
     )
 
 

@@ -37,6 +37,9 @@
 
 | 文档 | 说明 | HTML | Markdown |
 |------|------|------|----------|
+| **CronPilot 任务调度时区、触发预览与恢复设计**（rev.8 · 已验收） | UTC 调度、页面时区换算、Dashboard 统计与性能 | [HTML](design/task-scheduling-timezone-design-2026-12-04.html) · [全页 Demo](design/task-scheduling-timezone-Demo.html) | [MD](design/task-scheduling-timezone-design-2026-12-04.md) · [Demo MD](design/task-scheduling-timezone-Demo.md) |
+| **顶栏时区与任务变更记录展示**（rev.2 · 已验收） | 城市标识、时间格式与默认值审计 | [HTML](design/task-time-and-change-log-display-design-2026-12-07.html) | [MD](design/task-time-and-change-log-display-design-2026-12-07.md) |
+| **发布与时区修复分轨方案**（rev.4 · 第二批双库专项通过） | API 业务组、恢复下线竞态与 UI 门禁 | [HTML](design/release-scope-and-schedule-repair-design-2026-12-07.html) · [完整 Demo](design/timezone-dialog-button-contract-Comparison-Demo.html) | [MD](design/release-scope-and-schedule-repair-design-2026-12-07.md) · [Demo MD](design/timezone-dialog-button-contract-Comparison-Demo.md) |
 | **v4.3.0 MySQL 断连锁与 Ubuntu 独立安装验证最小修复设计（rev.1，两项专项通过，发布仍阻塞）** | MySQL 子进程委托、Ubuntu 镜像安装检查、两版完整单测与分批复验 | [HTML](design/v4.3.0-mysql-lock-and-ubuntu-verification-repair-2026-12-01.html) | [MD](design/v4.3.0-mysql-lock-and-ubuntu-verification-repair-2026-12-01.md) |
 | **v4.3.0发布阻塞项最小收口设计（rev.2，本地验收通过，发布仍阻塞）** | Python3.10–3.11与现有依赖版本；N3统一入口拒绝；两版 Python 支持、整体功能与证据复用 | [HTML](design/v4.3.0-release-blocker-closure-design-2026-12-01.html) | [MD](design/v4.3.0-release-blocker-closure-design-2026-12-01.md) |
 | **unittest discovery最小修复与验证收敛设计（rev.1，已实施）** | 固定源码准入替代通用AST归因；保留原断言/异常图/消费/强制验收，C0–C4完成；1676项及46角色PASS；含工作方法复盘与行为/流程规范已落地§11–18 | [HTML](design/unittest-discovery-minimal-convergence-design-2026-11-25.html) | [MD](design/unittest-discovery-minimal-convergence-design-2026-11-25.md) |
@@ -247,7 +250,8 @@
 
 | 文档 | 说明 | HTML | Markdown |
 |------|------|------|----------|
-| **下一版本发布评估（2026-12-01）** | 本地代码文档已提交；建议v4.3.0，当前未发布就绪，列明兼容/验收/制品与现场边界 | [HTML](qa/next-release-assessment-2026-12-01.html) | [MD](qa/next-release-assessment-2026-12-01.md) |
+| **v4.3.0 基线补丁 · API 业务组关系** | 新旧 API、SQLite 与 MySQL 真实 HTTP 验收 | [HTML](design/v4.3-api-scope-patch-2026-12-07.html) | [MD](design/v4.3-api-scope-patch-2026-12-07.md) |
+| **下一版本发布评估（rev.10）** | v4.3.0 基线、独立补丁与时区候选的已通过验收及未解决功能问题 | [HTML](qa/next-release-assessment-2026-12-01.html) | [MD](qa/next-release-assessment-2026-12-01.md) |
 | **F1/F2实施修复独立Bugbot复审（2026-12-01）** | 无新增可行动缺陷；3.11闭包与线程证据充分，四版本整体仍阻塞；未提交 | [HTML](qa/api-gates-f1-f2-implementation-independent-bugbot-review-2026-12-01.html) | [MD](qa/api-gates-f1-f2-implementation-independent-bugbot-review-2026-12-01.md) |
 | **API门禁rev.3最小修复方案独立复评（2026-11-30）** | 无新增阻断；R1/R2设计收敛、F2三级边界一致、A4准确；未实施 | [HTML](qa/api-gates-rev3-minimal-repair-independent-review-2026-11-30.html) | [MD](qa/api-gates-rev3-minimal-repair-independent-review-2026-11-30.md) |
 | **API门禁rev.2最小修复方案独立评审（2026-11-30）** | 1项P1/1项P2：四版本前置阻塞、依赖触发路径；线程验收充分，未实施 | [HTML](qa/api-gates-rev2-minimal-repair-independent-review-2026-11-30.html) | [MD](qa/api-gates-rev2-minimal-repair-independent-review-2026-11-30.md) |

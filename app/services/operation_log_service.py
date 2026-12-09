@@ -10,6 +10,8 @@ from sqlalchemy import delete, func, select
 
 from app import db
 from app.rbac.policy import ROLE_PERMISSIONS
+from app.services.cron_defaults import DEFAULT_REQUEST_METHOD, DEFAULT_TIMEOUT_SEC
+from app.services.cron_time import CRON_FIELDS
 from datas.model.operation_log import OperationLog
 from datas.utils.times import utc_now_hms
 
@@ -50,10 +52,28 @@ CRON_SNAPSHOT_FIELDS = (
     'req_url',
     'req_method',
     'req_body',
+    'timeout_sec',
     'status',
     'scope_type',
     'group_id',
 )
+
+
+_SENSITIVE_TASK_FIELDS = {'req_url': '触发 URL', 'req_body': '请求内容'}
+_TASK_FIELD_LABELS = {
+    'task_name': '任务名称',
+    'task_keyword': '任务说明',
+    'run_date': '执行时间',
+    'req_method': '请求方法',
+    'timeout_sec': '超时时间',
+    'scope_type': '适用范围',
+    'group_id': '适用范围',
+    'tag_names': '标签',
+    'status': '运行状态',
+}
+# Older audit rows only contain raw values. These were the defaults at that time.
+_LEGACY_TASK_DEFAULTS = {'timeout_sec': 5, 'req_method': 'GET'}
+_TASK_DEFAULTS = {'timeout_sec': DEFAULT_TIMEOUT_SEC, 'req_method': DEFAULT_REQUEST_METHOD}
 
 
 @dataclass
@@ -130,12 +150,18 @@ def build_cron_diff(before, after):
     before = before or {}
     after = after or {}
     diff = {}
-    keys = set(before) | set(after)
-    for key in keys:
+    for key in sorted(set(before) | set(after)):
         old = before.get(key)
         new = after.get(key)
-        if old != new:
-            diff[key] = {'old': old, 'new': new}
+        if old == new:
+            continue
+        if key in _SENSITIVE_TASK_FIELDS:
+            diff[key] = {'changed': True}
+            continue
+        change = {'old': old, 'new': new}
+        if key in _TASK_DEFAULTS and (old in (None, '') or new in (None, '')):
+            change['default'] = _TASK_DEFAULTS[key]
+        diff[key] = change
     return diff
 
 
@@ -211,6 +237,11 @@ def record_operation(
             channel = _detect_channel()
         if client_ip is None:
             client_ip = _client_ip()
+        if action == 'create_cron' and isinstance(detail, dict):
+            detail = {key: value for key, value in detail.items() if key not in _SENSITIVE_TASK_FIELDS}
+        if action == 'retire_cron' and isinstance(detail, dict) and isinstance(detail.get('snapshot'), dict):
+            detail = dict(detail, snapshot={key: value for key, value in detail['snapshot'].items()
+                                            if key not in _SENSITIVE_TASK_FIELDS})
         row = OperationLog(
             create_time=utc_now_hms(),
             action=action or '',
@@ -263,7 +294,49 @@ def trim_operation_logs(keep_count):
     return len(ids)
 
 
-def format_detail_summary(action, detail_json):
+def _format_task_value(key, value, default, group_names):
+    if key == 'timeout_sec':
+        return f'{default} 秒（默认）' if value in (None, '') else f'{value} 秒'
+    if key == 'req_method':
+        return f'{default}（默认）' if value in (None, '') else str(value)
+    if key == 'run_date':
+        from app.services.cron_schedule_display import format_run_date
+
+        return (format_run_date(value) or '时间无法显示') if value else '未设置'
+    if key == 'scope_type':
+        return {'GLOBAL': '全局', 'GROUP': '业务组'}.get(str(value), '未设置')
+    if key == 'group_id':
+        if value in (None, ''):
+            return '全局'
+        if str(value).isdigit():
+            return group_names.get(int(value), f'业务组 #{value}')
+        return '业务组'
+    if key == 'tag_names':
+        return '、'.join(str(tag) for tag in value) if isinstance(value, list) and value else '无标签'
+    if key == 'status':
+        return STATUS_RUN_LABELS.get(_status_int(value), '未知')
+    return str(value) if value not in (None, '') else '未填写'
+
+
+def _format_task_update(detail, group_names):
+    parts = []
+    if any(field in detail for field in CRON_FIELDS):
+        parts.append('周期规则已修改')
+    for key, change in detail.items():
+        if key in _SENSITIVE_TASK_FIELDS:
+            parts.append(f'{_SENSITIVE_TASK_FIELDS[key]}已修改')
+            continue
+        if key not in _TASK_FIELD_LABELS or (key == 'scope_type' and 'group_id' in detail):
+            continue
+        if not isinstance(change, dict) or 'old' not in change or 'new' not in change:
+            continue
+        default = change.get('default', _LEGACY_TASK_DEFAULTS.get(key))
+        old = _format_task_value(key, change['old'], default, group_names)
+        new = _format_task_value(key, change['new'], default, group_names)
+        parts.append(f'{_TASK_FIELD_LABELS[key]} {old}→ {new}')
+    return '、'.join(parts) if parts else '修改'
+
+def format_detail_summary(action, detail_json, group_names=None):
     """列表「详情」短文案。"""
     if detail_json in (None, ''):
         detail = {}
@@ -271,22 +344,16 @@ def format_detail_summary(action, detail_json):
         try:
             parsed = json.loads(detail_json) if not isinstance(detail_json, dict) else detail_json
         except (TypeError, ValueError):
-            return detail_json or ''
+            return '—'
         if not isinstance(parsed, dict):
-            return str(parsed)
+            return '—'
         detail = parsed
     if action == 'create_cron':
-        parts = []
-        for key in ('hour', 'minute', 'req_url'):
-            if key in detail and detail[key] not in (None, ''):
-                parts.append('%s=%s' % (key, detail[key]))
-        return '、'.join(parts) if parts else '新建'
+        if detail.get('run_date'):
+            return '新建一次性任务 ' + _format_task_value('run_date', detail['run_date'], None, {})
+        return '新建'
     if action == 'update_cron':
-        parts = []
-        for key, change in detail.items():
-            if isinstance(change, dict) and 'old' in change and 'new' in change:
-                parts.append('%s %s→%s' % (key, change['old'], change['new']))
-        return '、'.join(parts) if parts else '修改'
+        return _format_task_update(detail, group_names or {})
     if action == 'toggle_status':
         change = detail.get('status') or {}
         if isinstance(change, dict):

@@ -38,8 +38,35 @@ class TestOperationLogHelpers(unittest.TestCase):
 
     def test_format_detail_summary_update(self):
         detail = json.dumps({'hour': {'old': '9', 'new': '10'}}, ensure_ascii=False)
-        self.assertIn('hour', format_detail_summary('update_cron', detail))
-        self.assertIn('9→10', format_detail_summary('update_cron', detail))
+        self.assertEqual(format_detail_summary('update_cron', detail), '周期规则已修改')
+
+    def test_task_change_summary_resolves_defaults_and_preserves_inheritance(self):
+        for old, new, expected in (
+            (None, 10, '5 秒（默认）→ 10 秒'),
+            (10, None, '10 秒→ 5 秒（默认）'),
+            (None, 5, '5 秒（默认）→ 5 秒'),
+        ):
+            with self.subTest(old=old, new=new):
+                detail = build_cron_diff({'timeout_sec': old}, {'timeout_sec': new})
+                self.assertEqual(detail['timeout_sec'], {'old': old, 'new': new, 'default': 5})
+                self.assertEqual(format_detail_summary('update_cron', detail), '超时时间 ' + expected)
+        legacy = {'timeout_sec': {'old': None, 'new': 10}}
+        self.assertEqual(format_detail_summary('update_cron', legacy), '超时时间 5 秒（默认）→ 10 秒')
+
+    def test_task_change_summary_uses_field_specific_meanings(self):
+        before = {'req_method': None, 'group_id': None, 'tag_names': [],
+                  'task_keyword': None, 'req_body': 'private-before', 'run_date': ''}
+        after = {'req_method': 'POST', 'group_id': 7, 'tag_names': ['巡检'],
+                 'task_keyword': '新说明', 'req_body': 'private-after', 'run_date': '2035-12-05T01:00:00Z'}
+        delta = build_cron_diff(before, after)
+        self.assertEqual(delta['req_body'], {'changed': True})
+        summary = format_detail_summary('update_cron', delta, {7: '业务组 A'})
+        for expected in ('GET（默认）→ POST', '全局→ 业务组 A', '无标签→ 巡检',
+                         '未填写→ 新说明', '请求内容已修改', '未设置→ 2035-12-05 09:00:00'):
+            self.assertIn(expected, summary)
+        self.assertNotIn('private', summary)
+        self.assertIn('业务组 #7', format_detail_summary('update_cron', delta))
+        self.assertEqual(format_detail_summary('update_cron', 'private malformed input'), '—')
 
     def test_format_detail_summary_toggle(self):
         resume = json.dumps({'status': {'old': 0, 'new': 1}}, ensure_ascii=False)
@@ -227,6 +254,29 @@ class TestOperationLogListAndWrite(unittest.TestCase):
         self.assertIn('daily', html)
         self.assertIn('admin', html)
 
+    def test_api_upsert_audits_timeout_change(self):
+        from app import db
+        from app.services.cron_service import upsert_cron_by_task_name
+        from datas.model.cron_infos import CronInfos
+        from datas.model.operation_log import OperationLog
+
+        with self.app.test_request_context('/api/cron', method='POST'):
+            cif = CronInfos(task_name='timeout-api', task_keyword='API timeout acceptance',
+                            minute='*/5', req_url='https://example.com/timeout', status=1,
+                            scope_type='GLOBAL')
+            db.session.add(cif)
+            db.session.commit()
+            original = dict(task_name=cif.task_name, task_keyword=cif.task_keyword,
+                            minute=cif.minute, req_url=cif.req_url)
+            err, task = upsert_cron_by_task_name(dict(original, timeout_sec='10'), 0,
+                                                self.app.config['CRON_CONFIG'])
+            self.assertIsNone(err)
+            self.assertEqual(task.timeout_sec, 10)
+            log = db.session.scalar(select(OperationLog).where(OperationLog.task_name == task.task_name))
+            self.assertEqual(log.channel, 'api')
+            self.assertIn('超时时间 5 秒（默认）→ 10 秒',
+                          format_detail_summary(log.action, log.detail_json))
+
     def test_web_create_writes_operation_log(self):
         from app import db
         from datas.model.operation_log import OperationLog
@@ -239,10 +289,14 @@ class TestOperationLogListAndWrite(unittest.TestCase):
                 sess['username'] = 'ops_admin'
                 sess['user_id'] = 1
                 sess['auth_version'] = 0
+            from bs4 import BeautifulSoup
+            page = self.client.get('/cron_add')
+            context = BeautifulSoup(page.data, 'html.parser').select_one('[name="schedule_context"]')['value']
             resp = self.client.post(
                 '/cron_add',
                 data={
                     'task_name': 'op-log-create',
+                    'schedule_context': context,
                     'task_keyword': '备注说明足够长',
                     'hour': '9',
                     'minute': '0',
@@ -272,8 +326,12 @@ class TestOperationLogListAndWrite(unittest.TestCase):
                 sess['username'] = 'ops_admin'
                 sess['user_id'] = 1
                 sess['auth_version'] = 0
+            from bs4 import BeautifulSoup
+            page = self.client.get('/cron_add')
+            context = BeautifulSoup(page.data, 'html.parser').select_one('[name="schedule_context"]')['value']
             data = {
                 'task_name': 'dup-name-job',
+                'schedule_context': context,
                 'task_keyword': '备注说明足够长',
                 'hour': '9',
                 'minute': '0',

@@ -2,6 +2,7 @@
 """OperationLog 列表查询。"""
 from sqlalchemy import and_, desc, or_, select
 
+from app.rbac.display_timezone import display_date_filter
 from app.repositories.base import BaseRepository
 from datas.model.cron_infos import CronInfos
 from datas.model.operation_log import OperationLog
@@ -39,12 +40,12 @@ class OperationLogRepository(BaseRepository):
                 )
         if action:
             filters.append(OperationLog.action == action)
-        if beg_time or end_time:
-            from datas.utils.times import str_to_hms
         if beg_time:
-            filters.append(OperationLog.create_time >= str_to_hms(beg_time + ' 00:00:00'))
+
+            filters.append(display_date_filter(OperationLog.create_time, beg_time))
         if end_time:
-            filters.append(OperationLog.create_time <= str_to_hms(end_time + ' 23:59:59'))
+
+            filters.append(display_date_filter(OperationLog.create_time, end_time, upper=True))
 
         if not bypass_scope:
             visible_ids = select(CronInfos.id)

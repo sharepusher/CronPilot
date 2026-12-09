@@ -11,10 +11,10 @@ from datas.model.job_log_items import JobLogItems
 
 
 class JobLogRepository(BaseRepository):
-    def paginate_for_cron(self, page_query, cron_info_id, outcome='all', content_keyword=None):
+    def paginate_for_cron(self, page_query, cron_info_id, outcome='all', content_keyword=None, *, time_filters=()):
         """单任务执行记录；cron 不存在时用 cron_info_id=-1 得空页。"""
         outcome_clause = job_log_outcome_clause(outcome)
-        stmt = select(JobLog).where(JobLog.cron_info_id == cron_info_id)
+        stmt = select(JobLog).where(JobLog.cron_info_id == cron_info_id, *time_filters)
         if outcome_clause is not None:
             stmt = stmt.where(outcome_clause)
         if content_keyword:

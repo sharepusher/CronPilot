@@ -23,7 +23,7 @@ class TestStatusApplyD2(unittest.TestCase):
     @contextmanager
     def scheduler(self):
         with tempfile.TemporaryDirectory() as directory:
-            base = BackgroundScheduler(jobstores={'default': SQLAlchemyJobStore(
+            base = BackgroundScheduler(timezone='UTC', jobstores={'default': SQLAlchemyJobStore(
                 url='sqlite:///' + str(Path(directory) / 'jobs.sqlite'))})
             api = APScheduler(scheduler=base)
             api.app = SimpleNamespace(config={})

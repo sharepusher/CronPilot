@@ -187,15 +187,16 @@ class TestJobLogDetailIntegration(unittest.TestCase):
             self.assertNotIn('Internal Server Error', html)
             self.assertEqual(templates, ['redesign/run_inspector.html'])
 
-    def test_task_detail_preserves_seconds_expression(self):
-        """任务详情页展示秒级 Cron 时不得截断为五字段。"""
+    def test_task_detail_uses_periodic_label_for_seconds_expression(self):
+        """任务详情使用周期说明，UTC 技术表达式留在调度内部。"""
         self.cif.second = '*/10'
         self.db.session.commit()
         with self.app.test_client() as c:
             self._login(c)
             r = c.get(f'/task_detail?id={self.cif.id}')
             self.assertEqual(r.status_code, 200)
-            self.assertIn('*/10 */5 * * * *', r.data.decode())
+            self.assertIn('周期调度', r.data.decode())
+            self.assertNotIn('*/10 */5 * * * *', r.data.decode())
 
     def test_execution_detail_never_renders_configured_url_credentials(self):
         for username in ('admin', 'operator', 'viewer'):

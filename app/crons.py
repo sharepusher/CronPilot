@@ -29,6 +29,7 @@ from app.metrics import (
     _ctx_enqueue_time,
     _ctx_scheduled_run_time,
 )
+from app.services.cron_defaults import DEFAULT_REQUEST_METHOD, DEFAULT_TIMEOUT_SEC
 from app.services.execution_tracer import ExecutionTracer
 from app.services.job_log_outcome import (
     STATUS_ERROR,
@@ -42,6 +43,7 @@ from app.services.job_log_outcome import (
     pre_request_outcome,
     should_alert,
 )
+from app.services.schedule_lifecycle import ExecutionDenied, acquire_execution_permission, finish_schedule
 from app.services.scheduler_db import fetch_apscheduler_job_ids
 from app.services.url_security import make_pinned_session, validate_and_resolve_url
 from configs import configs
@@ -229,7 +231,7 @@ def cron_check_db_sleep():
 定时操作
 '''
 @single_task(inherit_http=True)
-def cron_do(cron_id, trigger_source='schedule'):
+def cron_do(cron_id, trigger_source='schedule', schedule_generation=None):
     """执行定时任务触发请求。
 
     Args:
@@ -243,6 +245,7 @@ def cron_do(cron_id, trigger_source='schedule'):
         nows = utc_now_hms()
         t0 = time.time()
         task_name = None
+        one_shot = False
         _request_call_started = False
         _ctx_cron_id.set(str(cron_id))
 
@@ -293,9 +296,6 @@ def cron_do(cron_id, trigger_source='schedule'):
             db.session.commit()
             tracer.emit('task.start')
 
-            # 默认超时（秒）；per-task 值在 cif 加载后覆盖
-            _DEFAULT_TIMEOUT_SEC = 5
-
             CRON_CONFIG = current_app.config.get('CRON_CONFIG')
 
             cif = db.session.get(CronInfos, cron_id)
@@ -320,6 +320,9 @@ def cron_do(cron_id, trigger_source='schedule'):
                     extra={"event": "cron.orphan_detected", "cron_id": cron_id},
                 )
             else:
+                one_shot = trigger_source != 'manual' and bool(cif.run_date)
+                if one_shot:
+                    trigger_source = 'one_shot'
                 req_url = cif.req_url
                 task_name = cif.task_name
                 _ctx_task_name.set(task_name or '')
@@ -381,7 +384,7 @@ def cron_do(cron_id, trigger_source='schedule'):
                             )
                         else:
                             # 预检通过：记录 started_at，HTTP 结束后一次终态写入（方案 B：1-write）
-                            timeout_sec = int(cif.timeout_sec) if cif.timeout_sec else _DEFAULT_TIMEOUT_SEC
+                            timeout_sec = int(cif.timeout_sec) if cif.timeout_sec else DEFAULT_TIMEOUT_SEC
                             started_at = utc_now_hms()
                             _actual_url = None  # 提前初始化：防止 try 内赋值前抛异常时 except 引用未定义变量
                             _request_call_started = False
@@ -394,7 +397,7 @@ def cron_do(cron_id, trigger_source='schedule'):
                                     signing_params, api_key=api_key
                                 )
 
-                                req_method = (getattr(cif, 'req_method', None) or 'GET').upper()
+                                req_method = (getattr(cif, 'req_method', None) or DEFAULT_REQUEST_METHOD).upper()
 
                                 # 构建实际请求 URL（含注入的 trace_id/sign）用于链路追踪
                                 _inject_params = {'cronpilot_trace_id': trace_id, 'cronpilot_sign': cronpilot_sign}
@@ -443,6 +446,7 @@ def cron_do(cron_id, trigger_source='schedule'):
                                         post_body['cronpilot_trace_id'] = trace_id
                                     if 'cronpilot_sign' not in post_body:
                                         post_body['cronpilot_sign'] = cronpilot_sign
+                                    acquire_execution_permission(cron_id, trigger_source, schedule_generation)
                                     _request_call_started = True
                                     req = _http.post(
                                         req_url,
@@ -452,6 +456,7 @@ def cron_do(cron_id, trigger_source='schedule'):
                                         allow_redirects=False,
                                     )
                                 else:
+                                    acquire_execution_permission(cron_id, trigger_source, schedule_generation)
                                     _request_call_started = True
                                     req = _http.get(
                                         req_url,
@@ -530,6 +535,13 @@ def cron_do(cron_id, trigger_source='schedule'):
                                         "cron http trigger ok",
                                         extra={"event": "cron.http_ok", "http_status": req.status_code},
                                     )
+                            except ExecutionDenied as error:
+                                saved_jl = _save_job_log(
+                                    cron_id, str(error), nows, time.time() - t0,
+                                    trace_id=trace_id, status=STATUS_FAIL, fail_reason='execution_denied',
+                                    trigger_source=trigger_source, trigger_delay_ms=_trigger_delay_ms,
+                                )
+                                tracer.emit('http.blocked', outcome='blocked', detail={'reason': 'execution_denied'})
                             except Exception as e:
                                 err_content = "发生严重错误:%s" % str(e)
                                 fin_status = STATUS_TIMEOUT if is_timeout_exception(e) else STATUS_ERROR
@@ -648,6 +660,12 @@ def cron_do(cron_id, trigger_source='schedule'):
                     db.session.commit()
                 except Exception:
                     db.session.rollback()
+            if one_shot and saved_jl is not None and getattr(saved_jl, 'status', None) in (
+                STATUS_SUCCESS, STATUS_FAIL, STATUS_TIMEOUT, STATUS_ERROR,
+            ) and saved_jl.fail_reason != 'execution_denied':
+                from app.services.cron_service import RETIRE_REASON_ONE_SHOT
+
+                finish_schedule(cron_id, schedule_generation, RETIRE_REASON_ONE_SHOT, trace_id=trace_id)
             elapsed = time.time() - t0
             _ctx_duration_ms.set(int(elapsed * 1000))
             prom_status = 'error' if getattr(saved_jl, 'status', None) in (STATUS_ERROR, STATUS_TIMEOUT, STATUS_FAIL) else 'ok'
@@ -682,6 +700,14 @@ def cron_check():
                     if "cron_%s" % item.id not in job_ids:
                         if item.status == -1:
                             continue
+                        if item.run_date and item.schedule_is_utc:
+                            from app.services.cron_time import parse_run_date, utc_now
+
+                            try:
+                                if parse_run_date(item.run_date) <= utc_now():
+                                    continue
+                            except ValueError:
+                                pass
                         orphan_count += 1
                         orphan_id_set.add(item.id)
                         current_app.logger.warning(
@@ -725,7 +751,11 @@ def cron_check():
                         extra={"event": "cron_check.ghost", "job_id": job_id, "task_name": cif.task_name or ''},
                     )
                     try:
-                        scheduler.remove_job(job_id)
+                        from app.services.conditional_jobstore import generation, remove_registration
+
+                        current_job = scheduler.get_job(job_id)
+                        if current_job is not None:
+                            remove_registration(scheduler, job_id, generation(current_job))
                     except Exception:
                         current_app.logger.error("failed to remove ghost job %s", job_id, exc_info=True)
                 elif cif is None:

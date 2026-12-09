@@ -18,6 +18,13 @@
         action="{{ cp_trace_action(url_for('main.cron_edit', id=cif.id) if is_edit else url_for('main.cron_add')) if cp_trace_form else (url_for('main.cron_edit', id=cif.id) if is_edit else url_for('main.cron_add')) }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     {% if is_edit %}<input type="hidden" name="edit_snapshot" value="{{ edit_snapshot_token }}">{% endif %}
+    {% if schedule_form is defined %}
+    <input type="hidden" name="schedule_context" value="{{ schedule_form.token }}">
+    <input type="hidden" name="schedule_preview" value="">
+    {% set schedule_fields = schedule_form.fields %}
+    {% else %}
+    {% set schedule_fields = cif %}
+    {% endif %}
     {# ─── Basic Info ─── #}
 
       <div class="tf-field" data-field="task_name">
@@ -102,9 +109,10 @@
 
       <div class="tf-field" data-field="ds_ms">
         <label class="tf-label">定时方式 <span class="tf-required">*</span></label>
+        {% set schedule_mode = schedule_fields.ds_ms|default(cif.ds_ms if is_edit else 2)|string %}
         <select name="ds_ms" id="ds_ms" class="tf-select">
-          <option value="2" {{ 'selected' if not is_edit or cif.ds_ms == 2 }}>定时模式（Cron）</option>
-          <option value="1" {{ 'selected' if is_edit and cif.ds_ms == 1 }}>具体时间（一次性）</option>
+          <option value="2" {{ 'selected' if schedule_mode == '2' }}>定时模式（Cron）</option>
+          <option value="1" {{ 'selected' if schedule_mode == '1' }}>具体时间（一次性）</option>
         </select>
         <span class="tf-hint">定时模式按周期触发；具体时间仅执行一次</span>
       </div>
@@ -112,7 +120,7 @@
       <div class="tf-field" id="run_date" data-field="run_date" style="display:none">
         <label class="tf-label">执行时间 <span class="tf-required">*</span></label>
         <input type="text" name="run_date" id="run_date_input" class="tf-input js-datetime"
-               value="{{ cif.run_date if is_edit else '' }}">
+               value="{{ schedule_fields.run_date if is_edit else '' }}">
         <span class="tf-hint">选择「具体时间」时必填</span>
       </div>
 
@@ -122,37 +130,46 @@
         <div class="tf-field tf-cron-field">
           <label class="tf-label">日（号）</label>
           <input type="text" name="day" class="tf-input" placeholder="*"
-                 value="{{ cif.day if is_edit else '' }}">
+                 value="{{ schedule_fields.day if is_edit else '' }}">
           <span class="tf-hint">1-31</span>
         </div>
         <div class="tf-field tf-cron-field">
           <label class="tf-label">星期几</label>
           <input type="text" name="day_of_week" class="tf-input" placeholder="*"
-                 value="{{ cif.day_of_week if is_edit else '' }}">
+                 value="{{ schedule_fields.day_of_week if is_edit else '' }}">
           <span class="tf-hint">0-6 或 mon-sun</span>
         </div>
         <div class="tf-field tf-cron-field">
           <label class="tf-label">小时</label>
           <input type="text" name="hour" class="tf-input" placeholder="*"
-                 value="{{ cif.hour if is_edit else '' }}">
+                 value="{{ schedule_fields.hour if is_edit else '' }}">
           <span class="tf-hint">0-23；*/2 = 每 2 小时</span>
         </div>
         <div class="tf-field tf-cron-field">
           <label class="tf-label">分钟</label>
           <input type="text" name="minute" class="tf-input" placeholder="*"
-                 value="{{ cif.minute if is_edit else '' }}">
+                 value="{{ schedule_fields.minute if is_edit else '' }}">
           <span class="tf-hint">0-59；*/5 = 每 5 分钟</span>
         </div>
         <div class="tf-field tf-cron-field">
           <label class="tf-label">秒</label>
           <input type="text" name="second" class="tf-input" placeholder="0"
-                 value="{{ cif.second if is_edit else '' }}"
+                 value="{{ schedule_fields.second if is_edit else '' }}"
                  {% if is_dev == 1 %}disabled{% endif %}>
           <span class="tf-hint">0-59{% if is_dev == 1 %}（体验版不可用）{% endif %}</span>
         </div>
         </div>
       </div>
       <div id="cron-form-validator" class="tf-cron-preview"></div>
+      {% if schedule_form is defined %}
+      <p class="tf-hint">本次输入时区为 {{ schedule_form.zone }}。</p>
+      <p class="tf-hint">周期任务按预览时点对应的偏移保存。当地时区偏移变化后，执行时点对应的当地钟点也会变化。</p>
+      {% if schedule_form.hint %}<p class="tf-hint">{{ schedule_form.hint }}</p>{% endif %}
+      <p class="tf-hint" id="cp-schedule-preview" role="status" aria-live="polite"
+         data-url="{{ url_for('main.cron_schedule_preview') }}"
+         data-task-id="{{ cif.id if is_edit else '' }}"
+         data-display-zone="{{ schedule_form.zone }}"></p>
+      {% endif %}
 
     {# ─── Target ─── #}
 
@@ -180,8 +197,8 @@
       <div class="tf-field" data-field="timeout_sec">
         <label class="tf-label">超时（秒）</label>
         <input type="number" name="timeout_sec" class="tf-input tf-timeout-input"
-               value="{{ cif.timeout_sec if is_edit else '' }}" placeholder="5">
-        <span class="tf-hint">留空使用默认 5s；有效范围 1–120</span>
+               value="{{ cif.timeout_sec if is_edit and cif.timeout_sec is not none else '' }}" placeholder="{{ default_timeout_sec }}">
+        <span class="tf-hint">留空使用默认 {{ default_timeout_sec }} 秒；有效范围 1–120</span>
       </div>
 
     {# ─── Actions ─── #}
@@ -199,6 +216,9 @@
 {% block js %}
 <link rel="stylesheet" href="{{ url_for('static', filename='dist/cron-form-validator.css') }}">
 <script src="{{ url_for('static', filename='dist/cron-form-validator.js') }}"></script>
+{% if schedule_form is defined %}
+<script defer src="{{ url_for('static', filename='js/cron-schedule-preview.js') }}"></script>
+{% endif %}
 <script>
 /* ── Schedule Mode Toggle ── */
 function syncScheduleMode() {

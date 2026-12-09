@@ -1,14 +1,14 @@
 # -*- coding:utf-8 -*-
 """CronInfos 列表 / 指标 / 侧栏查询（业务 SQL 在此，不进 BaseRepository）。"""
-from sqlalchemy import desc, func, select
+from sqlalchemy import case, desc, func, select
 
+from app.rbac.display_timezone import display_day_bounds
 from app.repositories.base import BaseRepository
 from app.services.job_health_service import HEALTH_FAILING, get_failing_threshold
 from app.services.job_log_outcome import STATUS_ERROR, STATUS_FAIL, STATUS_SUCCESS, STATUS_TIMEOUT
 from datas.model.cron_infos import CronInfos
 from datas.model.job_health import JobHealth
 from datas.model.job_log import JobLog
-from datas.utils.times import local_today_start_hms, local_tomorrow_start_hms
 
 
 class CronRepository(BaseRepository):
@@ -33,13 +33,14 @@ class CronRepository(BaseRepository):
                 .where(JobHealth.health_status == HEALTH_FAILING)
             )
         elif health == 'today_fail':
+            start, end = display_day_bounds()
             today_fail_ids = (
                 select(JobLog.cron_info_id)
-                .where(JobLog.create_time >= local_today_start_hms(), JobLog.create_time < local_tomorrow_start_hms())
+                .where(JobLog.create_time >= start, JobLog.create_time < end)
                 .where(JobLog.status.in_([STATUS_FAIL, STATUS_ERROR, STATUS_TIMEOUT]))
                 .distinct()
             )
-            stmt = stmt.where(CronInfos.id.in_(today_fail_ids))
+            stmt = stmt.where(CronInfos.status != -1, CronInfos.id.in_(today_fail_ids))
         elif health == 'overdue' and overdue_ids is not None:
             if overdue_ids:
                 stmt = stmt.where(CronInfos.id.in_(list(overdue_ids)))
@@ -54,6 +55,14 @@ class CronRepository(BaseRepository):
             stmt = stmt.where(*filters)
         stmt = stmt.order_by(desc(CronInfos.status), desc(CronInfos.task_name))
         return self.paginate(stmt, page_query)
+
+    def visible_orphan_ids(self, orphan_ids, scope_filters):
+        if not orphan_ids:
+            return set()
+        stmt = select(CronInfos.id).where(
+            CronInfos.id.in_(orphan_ids), CronInfos.status != -1, *scope_filters,
+        )
+        return set(self.scalars_all(stmt))
 
     def metrics(self, base_filters=None, cron_config=None):
         """一次性统计 Dashboard 全部指标（含今日成功率），减少冗余查询。"""
@@ -71,36 +80,28 @@ class CronRepository(BaseRepository):
             .where(JobHealth.health_status == HEALTH_FAILING)
             .where(CronInfos.status != -1)
         )
-        today_range = [
-            JobLog.create_time >= local_today_start_hms(),
-            JobLog.create_time < local_tomorrow_start_hms(),
-        ]
-        today_base = (
-            select(func.count())
+        start, end = display_day_bounds()
+        today_stmt = (
+            select(
+                func.count(),
+                func.count(case((JobLog.status.in_([STATUS_FAIL, STATUS_ERROR, STATUS_TIMEOUT]), 1))),
+                func.count(case((JobLog.status == STATUS_SUCCESS, 1))),
+            )
             .select_from(JobLog)
             .join(CronInfos, CronInfos.id == JobLog.cron_info_id)
-            .where(*today_range)
-            .where(CronInfos.status != -1)
+            .where(JobLog.create_time >= start, JobLog.create_time < end, CronInfos.status != -1)
         )
-        today_total_stmt = today_base
-        today_fail_stmt = today_base.where(
-            JobLog.status.in_([STATUS_FAIL, STATUS_ERROR, STATUS_TIMEOUT])
-        )
-        today_success_stmt = today_base.where(JobLog.status == STATUS_SUCCESS)
+
         if base_filters:
             total_stmt = total_stmt.where(*base_filters)
             running_stmt = running_stmt.where(*base_filters)
             failing_stmt = failing_stmt.where(*base_filters)
-            today_total_stmt = today_total_stmt.where(*base_filters)
-            today_fail_stmt = today_fail_stmt.where(*base_filters)
-            today_success_stmt = today_success_stmt.where(*base_filters)
+            today_stmt = today_stmt.where(*base_filters)
 
         total = self.scalar(total_stmt) or 0
         running = self.scalar(running_stmt) or 0
         failing = self.scalar(failing_stmt) or 0
-        today_total = int(self.scalar(today_total_stmt) or 0)
-        today_fail = int(self.scalar(today_fail_stmt) or 0)
-        today_success = int(self.scalar(today_success_stmt) or 0)
+        today_total, today_fail, today_success = self.execute_all(today_stmt)[0]
         today_success_rate = round(today_success / today_total * 100, 1) if today_total > 0 else None
         return {
             'total': int(total),
@@ -197,30 +198,7 @@ class CronRepository(BaseRepository):
 
     def today_success_rate(self, base_filters=None):
         """今日成功率 = 今日成功次数 / 今日总执行次数（排除已下线任务）。"""
-        base_filters = list(base_filters or [])
-        total_stmt = (
-            select(func.count())
-            .select_from(JobLog)
-            .join(CronInfos, CronInfos.id == JobLog.cron_info_id)
-            .where(JobLog.create_time >= local_today_start_hms(), JobLog.create_time < local_tomorrow_start_hms())
-            .where(CronInfos.status != -1)
-        )
-        success_stmt = (
-            select(func.count())
-            .select_from(JobLog)
-            .join(CronInfos, CronInfos.id == JobLog.cron_info_id)
-            .where(JobLog.create_time >= local_today_start_hms(), JobLog.create_time < local_tomorrow_start_hms())
-            .where(JobLog.status == STATUS_SUCCESS)
-            .where(CronInfos.status != -1)
-        )
-        if base_filters:
-            total_stmt = total_stmt.where(*base_filters)
-            success_stmt = success_stmt.where(*base_filters)
-        total = int(self.scalar(total_stmt) or 0)
-        success = int(self.scalar(success_stmt) or 0)
-        if total == 0:
-            return None
-        return round(success / total * 100, 1)
+        return self.metrics(base_filters)['today_success_rate']
 
     def last_exec_time_by_ids(self, cron_ids):
         """每个任务最近一条 JobLog 的 create_time（不限 status）。

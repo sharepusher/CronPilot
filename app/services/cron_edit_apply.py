@@ -64,12 +64,15 @@ def job_matches_target(job, task_id, target):
     kwargs = dict(build_scheduler_kwargs(target))
     kind = kwargs.pop('trigger')
     trigger = (DateTrigger if kind == 'date' else CronTrigger)(
-        timezone=scheduler.scheduler.timezone, **kwargs)
+        timezone='UTC', **kwargs)
     defaults = scheduler.app.config.get('SCHEDULER_JOB_DEFAULTS', {})
     policy = all(getattr(job, field) == defaults.get(field, fallback) for field, fallback in (
         ('misfire_grace_time', 1), ('coalesce', True), ('max_instances', 1)))
     return (job.id == 'cron_%s' % task_id and job.func_ref == 'app.crons:cron_do'
-            and tuple(job.args) == (task_id,) and job.kwargs == {} and job.executor == 'default'
+            and tuple(job.args) == (task_id,)
+            and (not target.get('schedule_generation')
+                 or job.kwargs.get('schedule_generation') == target['schedule_generation'])
+            and job.executor == 'default'
             and policy and _same_trigger(job.trigger, trigger)
             and ((job.next_run_time is None) == (target['status'] == 0)))
 

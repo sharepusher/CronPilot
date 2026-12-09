@@ -479,6 +479,12 @@ def _ensure_cron_infos_columns(backend=''):
         )
     if 'timeout_sec' not in cols:
         alters.append('ALTER TABLE cron_infos ADD COLUMN timeout_sec INTEGER')
+    if 'schedule_is_utc' not in cols:
+        alters.append('ALTER TABLE cron_infos ADD COLUMN schedule_is_utc BOOLEAN')
+    if 'schedule_generation' not in cols:
+        alters.append('ALTER TABLE cron_infos ADD COLUMN schedule_generation VARCHAR(32)')
+    if 'one_shot_claim' not in cols:
+        alters.append('ALTER TABLE cron_infos ADD COLUMN one_shot_claim VARCHAR(32)')
     if not alters:
         return
     with db.engine.begin() as conn:
@@ -535,6 +541,8 @@ def _ensure_rbac_users_columns():
         alters.append(
             'ALTER TABLE rbac_users ADD COLUMN last_login_at BIGINT'
         )
+    if 'display_timezone' not in cols:
+        alters.append('ALTER TABLE rbac_users ADD COLUMN display_timezone VARCHAR(128)')
     if not alters:
         return
     with db.engine.begin() as conn:

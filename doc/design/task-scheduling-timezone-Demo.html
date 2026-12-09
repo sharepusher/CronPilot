@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CronPilot 任务调度时区 Demo</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #f3f6fa; color: #1a273a; font: 16px/1.55 system-ui, sans-serif; }
+header { background: #142237; color: white; padding: 14px max(20px, calc((100vw - 960px) / 2)); font-weight: 650; }
+main { max-width: 1000px; padding: 20px; margin: auto; }
+a { color: #145eaa; }
+h1 { margin: 0; font-size: 1.65rem; }
+h2 { margin: 0 0 14px; font-size: 1.15rem; }
+p { margin: 0.45em 0; }
+.toolbar, .card { border: 1px solid #d7e1ed; border-radius: 10px; padding: 16px; background: white; margin: 14px 0; }
+.options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.toolbar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+label { display: block; font-size: 0.95rem; font-weight: 600; }
+select, input, button { min-height: 42px; font: inherit; border-radius: 6px; }
+input, select { width: 100%; min-width: 0; background: white; color: inherit; margin: 5px 0 0; padding: 6px 9px; border: 1px solid #a5b5c8; }
+section + section { border-top: 1px solid #e1e7ef; margin-top: 16px; padding-top: 16px; }
+.zone { margin: 12px 0; }
+.preview { border: 1px solid #c5d9ee; border-radius: 8px; background: #f0f6fd; padding: 12px; margin: 14px 0; overflow-wrap: anywhere; }
+.error { background: #fff3ea; border-color: #c0805d; }
+button { border: 0; padding: 7px 15px; background: #185d9f; color: white; }
+button:disabled { background: #e3e9ef; color: #526176; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid #367fc5; outline-offset: 2px; }
+.muted { color: #455771; }
+.stat-sample { border: 1px solid #d7e1ed; border-radius: 8px; padding: 12px; }
+.stat-sample strong { display: block; font-size: 1.35rem; }
+[hidden] { display: none !important; }
+@media (max-width: 620px) { .options, .toolbar { grid-template-columns: 1fr; } main { padding: 14px; } }
+</style>
+</head>
+<body>
+<header>CronPilot · 任务管理</header>
+<main>
+<p><a href="task-scheduling-timezone-design-2026-12-04.html">返回完整设计</a></p>
+<h1>任务调度时区 Demo</h1>
+<p class="muted">模拟时钟为上海时间 2026 年 12 月 4 日 08:00。选择示例打开表单，再切换显示时区查看同一计划。</p>
+<div class="toolbar options">
+<label>对照版本<select id="version"><option value="after">After · rev.8</option><option value="before">Before · 现有页面示意</option></select></label>
+<label>任务示例<select id="scenario"><option value="weekly">每周巡检</option><option value="once">一次性维护</option><option value="daily">每日对账</option></select></label>
+<label>个人显示时区<select id="display-zone"><option value="Asia/Shanghai">上海（默认）</option><option value="Asia/Tokyo">东京</option><option value="America/New_York">纽约</option></select></label>
+</div>
+<form class="card" id="task-form">
+<h2 id="form-title">创建任务</h2>
+<section aria-label="任务信息" class="options">
+<label>任务名称<input id="name" value="服务巡检" required></label>
+<label>业务组<input value="测试业务组 A" readonly></label>
+</section>
+<section aria-labelledby="schedule-title">
+<h2 id="schedule-title">调度规则</h2>
+<label>调度方式<select id="kind"><option value="cron">周期</option><option value="date">一次性</option></select></label>
+<p class="zone" id="zone"></p>
+<div id="cron-fields" class="options">
+<label>频率<select id="frequency"><option value="daily">每天</option><option value="weekly">每周</option></select></label>
+<label id="weekday-label">星期<select id="weekday" aria-describedby="zone preview">
+<option value="1">周一</option><option value="2">周二</option><option value="3">周三</option><option value="4">周四</option><option value="5">周五</option><option value="6">周六</option><option value="0">周日</option>
+</select></label>
+<label>当地钟点<input type="time" id="clock" value="02:00" aria-describedby="zone preview"></label>
+</div>
+<label id="date-label" hidden>当地日期和时间<input type="datetime-local" id="date" value="2026-12-05T09:00" aria-describedby="zone preview"></label>
+<div class="preview" id="preview" aria-live="polite" aria-atomic="true"></div>
+<button id="save" type="submit">保存任务</button>
+<p id="result" role="status"></p>
+</section>
+</form>
+<section class="card" id="registered" aria-labelledby="registered-title" hidden>
+<h2 id="registered-title">已登记的计划</h2>
+<p id="registered-time" aria-live="polite"></p>
+</section>
+<small class="muted">示例支持每日、每周和一次性。保存与登记均为模拟。</small>
+<section class="card" aria-labelledby="dashboard-title" id="dashboard-demo">
+<h2 id="dashboard-title">Dashboard 统计示例</h2>
+<div class="options">
+<div class="stat-sample">
+<div>今日成功率</div>
+<strong id="stat-success-value">—</strong>
+<p class="muted" id="stat-success-note"></p>
+</div>
+<div class="stat-sample">
+<div>今日失败</div>
+<strong id="stat-failure-value">—</strong>
+<p class="muted" id="stat-failure-note"></p>
+</div>
+</div>
+<p id="stat-date" class="muted" aria-live="polite"></p>
+<p>最近失败：<span id="dashboard-failure-time"></span></p>
+<p id="stat-explanation" class="muted"></p>
+</section>
+</main>
+<script>
+const version = document.querySelector('#version');
+const scenario = document.querySelector('#scenario');
+const displayZone = document.querySelector('#display-zone');
+const kind = document.querySelector('#kind');
+const frequency = document.querySelector('#frequency');
+const weekday = document.querySelector('#weekday');
+const clock = document.querySelector('#clock');
+const date = document.querySelector('#date');
+const zone = document.querySelector('#zone');
+const preview = document.querySelector('#preview');
+const save = document.querySelector('#save');
+const result = document.querySelector('#result');
+const taskName = document.querySelector('#name');
+const registered = document.querySelector('#registered');
+const registeredTime = document.querySelector('#registered-time');
+const statSuccessNote = document.querySelector('#stat-success-note');
+const statFailureNote = document.querySelector('#stat-failure-note');
+const statSuccessValue = document.querySelector('#stat-success-value');
+const statFailureValue = document.querySelector('#stat-failure-value');
+const statDate = document.querySelector('#stat-date');
+const statExplanation = document.querySelector('#stat-explanation');
+const dashboardFailureTime = document.querySelector('#dashboard-failure-time');
+const zoneNames = { 'Asia/Shanghai': '上海', 'Asia/Tokyo': '东京', 'America/New_York': '纽约' };
+const examples = {
+  weekly: { name: '服务巡检', kind: 'cron', frequency: 'weekly', time: '02:00' },
+  once: { name: '一次性维护', kind: 'date', frequency: 'daily', time: '09:00' },
+  daily: { name: '每日对账', kind: 'cron', frequency: 'daily', time: '09:00' }
+};
+const pivot = new Date('2026-12-04T00:00:00Z');
+const statisticsNow = new Date('2026-12-04T15:45:00Z');
+const failureAt = new Date('2026-12-04T15:30:00Z');
+const successAt = new Date('2026-12-04T14:00:00Z');
+const dayMs = 24 * 60 * 60 * 1000;
+const formatters = new Map();
+let inputZone;
+let pending;
+let proposed;
+let problem;
+let saved;
+let statistics;
+
+function getFormatter(timeZone, format, locale, options) {
+  const key = timeZone + '/' + format;
+  if (!formatters.has(key)) {
+    formatters.set(key, new Intl.DateTimeFormat(locale, { timeZone, ...options }));
+  }
+  return formatters.get(key);
+}
+
+function wallTime(instant, timeZone) {
+  return getFormatter(timeZone, 'wall', 'sv-SE', {
+    dateStyle: 'short', timeStyle: 'short'
+  }).format(instant);
+}
+
+function pretty(instant, timeZone) {
+  const text = getFormatter(timeZone, 'display', 'zh-CN', {
+    dateStyle: 'full', timeStyle: 'short', hourCycle: 'h23'
+  }).format(instant);
+  return zoneNames[timeZone] + '时间 · ' + text;
+}
+
+function interpret(wall) {
+  const anchor = new Date(wall + 'Z');
+  const formatter = getFormatter(inputZone, 'offset', 'en', { timeZoneName: 'longOffset' });
+  const offsets = new Set([-1, 0, 1].map(days => formatter
+    .formatToParts(new Date(anchor.getTime() + days * dayMs))
+    .find(part => part.type === 'timeZoneName').value.replace(/^GMT$/, 'GMT+00:00').slice(3)));
+  return [...offsets].map(offset => new Date(wall + offset))
+    .filter(candidate => wallTime(candidate, inputZone) === wall.replace('T', ' '));
+}
+
+function nextCandidates() {
+  if (kind.value === 'date') return interpret(date.value);
+  const localDay = wallTime(pivot, inputZone).slice(0, 10);
+  const midnight = new Date(localDay + 'T00:00:00Z');
+  const weekly = frequency.value === 'weekly';
+  const stride = weekly ? 7 : 1;
+  const days = weekly ? (Number(weekday.value) - midnight.getUTCDay() + 7) % 7 : 0;
+  const onDay = delta => new Date(midnight.getTime() + delta * dayMs).toISOString().slice(0, 10) + 'T' + clock.value;
+  const candidates = interpret(onDay(days));
+  return candidates.length && candidates.every(candidate => candidate <= pivot)
+    ? interpret(onDay(days + stride))
+    : candidates;
+}
+
+function definitionKey() {
+  if (kind.value === 'date') return 'date:' + date.value;
+  return [frequency.value, frequency.value === 'weekly' ? weekday.value : '', clock.value].join(':');
+}
+
+function refreshStatistics() {
+  const timeZone = displayZone.value;
+  const day = wallTime(statisticsNow, timeZone).slice(0, 10);
+  const inDay = instant => wallTime(instant, timeZone).startsWith(day);
+  const failed = Number(inDay(failureAt));
+  const successes = Number(inDay(successAt));
+  const total = failed + successes;
+  const rate = total ? (100 * successes / total).toFixed(1) + '%' : '—';
+  statistics = { timeZone, day, total, failed, rate };
+}
+
+function drawStatistics(before, localText) {
+  statDate.hidden = statExplanation.hidden = before;
+  dashboardFailureTime.textContent = before ? '12 月 4 日 23:30' : localText(failureAt);
+  if (before) {
+    statSuccessValue.textContent = '50%';
+    statFailureValue.textContent = '1';
+    statSuccessNote.textContent = '今日已执行 2 次';
+    statFailureNote.textContent = '0:00 以来';
+    return;
+  }
+  const { timeZone, day, total, failed, rate } = statistics;
+  const zoneName = zoneNames[timeZone] + '时间';
+  statSuccessValue.textContent = rate;
+  statFailureValue.textContent = total ? String(failed) : '—';
+  statSuccessNote.textContent = '今日已执行 ' + total + ' 次 · ' + zoneName;
+  statFailureNote.textContent = zoneName + ' 00:00 以来';
+  const [year, month, dayOfMonth] = day.split('-');
+  statDate.textContent = '统计日期：' + year + ' 年 ' + Number(month) + ' 月 ' + Number(dayOfMonth) + ' 日（' + zoneName + '）';
+  statExplanation.textContent = '切换上方显示时区，最近失败时间和「今日」的日期范围一起更新。';
+}
+
+function draw() {
+  const before = version.value === 'before';
+  const once = kind.value === 'date';
+  const displayText = new Map();
+  const localText = instant => {
+    const key = instant.getTime();
+    if (!displayText.has(key)) displayText.set(key, pretty(instant, displayZone.value));
+    return displayText.get(key);
+  };
+  document.querySelector('#form-title').textContent = saved ? '编辑任务' : '创建任务';
+  taskName.readOnly = Boolean(saved);
+  document.querySelector('#cron-fields').hidden = once;
+  document.querySelector('#weekday-label').hidden = frequency.value !== 'weekly';
+  document.querySelector('#date-label').hidden = !once;
+  zone.hidden = preview.hidden = before;
+  zone.textContent = '本次输入按' + zoneNames[inputZone] + '时间解释。';
+  preview.classList.toggle('error', Boolean(problem));
+  const input = once ? date : clock;
+  date.removeAttribute('aria-invalid');
+  clock.removeAttribute('aria-invalid');
+  if (problem) input.setAttribute('aria-invalid', 'true');
+
+  const unchanged = saved && saved.key === definitionKey();
+  preview.textContent = proposed
+    ? (unchanged ? '当前下次执行 · ' : '预计执行 · ') + localText(proposed)
+    : problem || '正在计算执行时间…';
+  preview.dataset.instant = proposed?.toISOString() || '';
+  save.disabled = !before && !proposed;
+  registered.hidden = before || !saved;
+  if (saved) {
+    registeredTime.textContent = localText(saved.instant);
+    registeredTime.dataset.instant = saved.instant.toISOString();
+  } else {
+    registeredTime.textContent = '';
+    delete registeredTime.dataset.instant;
+  }
+  drawStatistics(before, localText);
+}
+
+function calculate() {
+  clearTimeout(pending);
+  result.textContent = '';
+  proposed = problem = null;
+  if (saved && saved.key === definitionKey()) {
+    proposed = saved.instant;
+    draw();
+    return;
+  }
+  if (!(kind.value === 'date' ? date.value : clock.value)) {
+    problem = '请填写执行时间。';
+    draw();
+    return;
+  }
+  draw();
+  pending = setTimeout(() => {
+    const times = nextCandidates();
+    if (times.length > 1) {
+      problem = '这个当地钟点出现两次，请选择其他时间。';
+    } else if (!times.length) {
+      problem = '这个当地钟点不存在，请选择其他时间。';
+    } else if (times[0] <= pivot) {
+      problem = '该时点已过，请选择未来时间。';
+    } else {
+      [proposed] = times;
+    }
+    draw();
+  }, 180);
+}
+
+function openExample() {
+  const example = examples[scenario.value];
+  inputZone = displayZone.value;
+  saved = null;
+  taskName.value = example.name;
+  kind.value = example.kind;
+  frequency.value = example.frequency;
+  weekday.value = '1';
+  clock.value = example.time;
+  date.value = '2026-12-05T09:00';
+  calculate();
+}
+
+scenario.addEventListener('change', openExample);
+displayZone.addEventListener('change', () => {
+  refreshStatistics();
+  draw();
+});
+version.addEventListener('change', draw);
+[kind, frequency, weekday].forEach(control => control.addEventListener('change', calculate));
+[clock, date].forEach(control => control.addEventListener('input', calculate));
+document.querySelector('#task-form').addEventListener('submit', event => {
+  event.preventDefault();
+  if (version.value === 'before') {
+    result.textContent = '模拟保存完成。';
+  } else if (proposed) {
+    saved = { key: definitionKey(), instant: proposed };
+    draw();
+    result.textContent = '模拟保存完成。切换显示时区可查看同一计划。';
+  }
+});
+refreshStatistics();
+openExample();
+</script>
+<footer><p><a href="task-scheduling-timezone-Demo.md">Markdown 版</a> · <a href="../index.html">文档索引</a></p></footer>
+</body>
+</html>

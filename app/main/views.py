@@ -9,6 +9,7 @@ from sqlalchemy import and_, desc, select
 
 from app import db
 from app.rbac.decorators import authorize_resource, require_permission, session_group_ids
+from app.rbac.display_timezone import display_day_bounds, display_now, display_preference, format_display_datetime, format_display_hms
 from app.rbac.policy import effective_permissions, role_bypasses_scope, user_bypasses_scope
 from app.rbac.safe_redirect import safe_next_url
 from app.rbac.scope import (
@@ -25,10 +26,14 @@ from app.repositories.operation_log_repository import OperationLogRepository
 from app.request_trace_forms import form_result_url
 from app.request_tracking_urls import business_args, business_values, trace_url
 from app.security.csrf import csrf_protect
+from app.services.cron_defaults import DEFAULT_REQUEST_METHOD, DEFAULT_TIMEOUT_SEC
 from app.services.cron_edit_concurrency import (
     TaskEditError,
     build_task_edit_snapshot,
     save_task_edit,
+)
+from app.services.cron_form_schedule import (
+    ScheduleFormError, make_schedule_form, prepare_schedule, preview_instant,
 )
 from app.services.cron_service import add_cron_web
 from app.services.job_log_filter import KNOWN_OUTCOMES, job_log_outcome_clause
@@ -246,40 +251,16 @@ def cron_list():
 
     health = (keyword.get('health') or '').strip().lower()
     repo = _cron_repo()
-    metrics = repo.metrics(
-        list(scope_filters),
-        cron_config=current_app.config.get('CRON_CONFIG'),
-    )
+    from app.services.dashboard_service import DashboardService
+    dashboard_svc = DashboardService(repo)
+    stats = dashboard_svc.compute_stats(scope_filters, cron_config=current_app.config.get('CRON_CONFIG'))
+    metrics = stats['metrics']
 
-    # Overdue cache keys:
-    # - _stats_cache_key: scope-only (for v2 stats cards, unaffected by UI filters)
-    # - _list_cache_key: scope + display filters (for list-level overdue filtering)
-    _stats_cache_key = (
-        session.get('user_id', ''),
-        scope_view,
-        scope_group_id,
-    )
-    _list_cache_key = (
-        session.get('user_id', ''),
-        scope_view,
-        scope_group_id,
-        task_name or '',
-        tag_filter,
-    )
-    _overdue_ids = None
-    _orphan_filter_ids = None
-    if health == 'overdue':
-        from app.services.dashboard_service import DashboardService
-        _svc_tmp = DashboardService(repo)
-        _overdue_ids = _svc_tmp.overdue_ids_for_list(_list_cache_key, filter_arr)
-    elif health == 'orphan':
-        from app.crons import get_orphan_cache
-        _orphan_filter_ids = get_orphan_cache()['orphan_ids']
-
+    # 分页在当前权限范围内继续应用任务名、状态和标签条件。
     page_data = repo.paginate_list(
         page_query, filters=filter_arr, health=health,
-        overdue_ids=_overdue_ids,
-        orphan_ids=_orphan_filter_ids,
+        overdue_ids=stats['overdue_ids'],
+        orphan_ids=stats['orphan_ids'],
     )
 
     health_by_id = repo.health_by_cron_ids([item.id for item in page_data.items])
@@ -332,16 +313,12 @@ def cron_list():
         visible_tags = all_tags(group_id=None)
     all_tag_names = sorted(set(t['name'] for t in visible_tags))
 
-    from app.services.dashboard_service import DashboardService
-    dashboard_svc = DashboardService(repo)
-
-    stats = dashboard_svc.compute_stats(scope_filters, cron_config=current_app.config.get('CRON_CONFIG'))
     consecutive_failing = stats['consecutive_failing']
     status_counts = stats['status_counts']
     today_success_rate = stats['today_success_rate']
     overdue_count = stats['overdue_count']
-    orphan_count = stats.get('orphan_count', 0)
-    orphan_ids = stats.get('orphan_ids', set())
+    orphan_count = stats['orphan_count']
+    orphan_ids = stats['orphan_ids']
 
     page_ctx_data = dashboard_svc.compute_page_context(page_data.items)
     last_run_map = page_ctx_data['last_run_map']
@@ -373,6 +350,7 @@ def cron_list():
                 'consecutive_failing': consecutive_failing,
                 'overdue_count': overdue_count,
                 'today_total_runs': metrics['today_total_runs'],
+                'statistics_timezone': display_preference()[2],
                 'today_fail_runs': metrics['today_fail_runs'],
                 'total': metrics['total'],
                 'running': metrics['running'],
@@ -465,44 +443,31 @@ def task_detail_v2():
         if rg:
             group_name = rg.name
 
-    # Cron expression (APScheduler-aligned effective fields)
-    from app.services.cron_schedule_display import format_cron_expression, next_fire_datetime
-    cron_expr = format_cron_expression(cif) or (cif.run_date or '—')
+    from app.services.cron_schedule_display import format_cron_expression, format_run_date
 
-    # Human-readable cron description
-    cron_human = ''
-    minute_val = cif.minute or '*'
-    hour_val = cif.hour or '*'
-    if minute_val.startswith('*/'):
-        cron_human = '每 {} 分钟执行一次'.format(minute_val[2:])
-    elif hour_val.startswith('*/'):
-        cron_human = '每 {} 小时执行一次'.format(hour_val[2:])
-    elif minute_val != '*' and hour_val != '*':
-        cron_human = '每天 {}:{} 执行'.format(hour_val, minute_val.zfill(2))
+    scheduled_at = format_run_date(cif.run_date) if cif.run_date else ''
+    cron_human = ('一次性' if cif.run_date else
+                  '周期调度' if format_cron_expression(cif) else '未配置调度')
 
-    # Next run (aligned with APScheduler CronTrigger defaults)
-    next_run = ''
-    try:
-        from datetime import datetime as _dt
-        nxt = next_fire_datetime(cif, now=_dt.now())
-        if nxt is not None:
-            next_run = nxt.strftime('%H:%M:%S')
-    except Exception:
-        pass
+    from app.services.schedule_snapshot import read_registered_jobs
+
+    job = read_registered_jobs([cif.id]).get(f'cron_{cif.id}')
+    next_run = (format_display_datetime(getattr(job, 'next_run_time', None))
+                if cif.status == 1 else '')
 
     # 24h success rate
     from sqlalchemy import func as sa_func
 
-    from datas.utils.times import local_today_start_hms, local_tomorrow_start_hms
+    today_start, today_end = display_day_bounds()
     total_today = db.session.scalar(
         select(sa_func.count()).select_from(JobLog)
         .where(JobLog.cron_info_id == cif.id)
-        .where(JobLog.create_time >= local_today_start_hms(), JobLog.create_time < local_tomorrow_start_hms())
+        .where(JobLog.create_time >= today_start, JobLog.create_time < today_end)
     ) or 0
     success_today = db.session.scalar(
         select(sa_func.count()).select_from(JobLog)
         .where(JobLog.cron_info_id == cif.id)
-        .where(JobLog.create_time >= local_today_start_hms(), JobLog.create_time < local_tomorrow_start_hms())
+        .where(JobLog.create_time >= today_start, JobLog.create_time < today_end)
         .where(JobLog.status == 'success')
     ) or 0
     success_rate = round(success_today / total_today * 100, 1) if total_today > 0 else 100.0
@@ -568,14 +533,42 @@ def task_detail_v2():
         health=health,
         tags=tags,
         group_name=group_name,
-        cron_expr=cron_expr,
+        scheduled_at=scheduled_at,
+        default_timeout_sec=DEFAULT_TIMEOUT_SEC,
+        default_request_method=DEFAULT_REQUEST_METHOD,
         cron_human=cron_human,
         next_run=next_run,
+        page_loaded_at=format_display_datetime(display_now()),
         success_rate=success_rate,
         p95_latency=p95_latency,
         recent_runs=recent_runs,
         perms=perms,
     )
+
+
+def _execution_log_time_filters(keywords):
+    from sqlalchemy import false
+
+    from app.rbac.display_timezone import display_date_filter
+    from app.services.cron_time import parse_run_date
+    from datas.utils.times import datetime_to_hms
+
+    filters = []
+    start = keywords.get('start_time') or keywords.get('beg_time')
+    zone = display_preference()[1]
+    for value, upper in ((start, False), (keywords.get('end_time'), True)):
+        if not value:
+            continue
+        if len(value) == 10 and '-' in value:
+            filters.append(display_date_filter(JobLog.create_time, value, upper=upper))
+            continue
+        try:
+            bound = datetime_to_hms(parse_run_date(value, zone))
+        except (ValueError, OverflowError):
+            filters.append(false())
+        else:
+            filters.append(JobLog.create_time < bound + 10 if upper else JobLog.create_time >= bound)
+    return filters
 
 
 @main.route('/job_log_list', methods=['GET', 'POST'])
@@ -622,7 +615,10 @@ def job_log_list():
         else:
             outcome = 'all'
     content_keyword = (request.args.get('content') or '').strip()
-    page_data = repo.paginate_for_cron(page_query, id, outcome=outcome, content_keyword=content_keyword or None)
+    page_data = repo.paginate_for_cron(
+        page_query, id, outcome=outcome, content_keyword=content_keyword or None,
+        time_filters=_execution_log_time_filters(keywords),
+    )
     if 'page' in keywords:
         del keywords['page']
     keywords['outcome'] = outcome
@@ -694,8 +690,11 @@ def job_log_detail():
     # Build schedule display (cron expression) for context
     schedule_display = ''
     if cif:
-        from app.services.cron_schedule_display import format_cron_expression, humanize_schedule
-        schedule_display = format_cron_expression(cif) or humanize_schedule(cif)
+        from app.services.cron_schedule_display import format_cron_expression, format_run_date
+        if cif.run_date:
+            schedule_display = format_run_date(cif.run_date) or '—'
+        elif format_cron_expression(cif):
+            schedule_display = '周期调度'
     # Get group name and health for context
     group_name = ''
     if cif:
@@ -715,6 +714,7 @@ def job_log_detail():
         timeline=timeline,
         business_items=items,
         viewer_role=viewer_role,
+        format_timestamp=lambda value: format_display_hms(value) or '—',
     )
     return render_template(
         "redesign/run_inspector.html",
@@ -737,10 +737,7 @@ def job_log_all_list():
     task_name = keywords.get('task_name')
     if task_name:
         filter_arr.append(CronInfos.task_name.like('%{}%'.format(task_name)))
-    beg_time = keywords.get('beg_time')
-    end_time = keywords.get('end_time')
-    if beg_time and end_time:
-        filter_arr.append(JobLog.create_time.between(beg_time,end_time))
+    filter_arr.extend(_execution_log_time_filters(keywords))
     # B1: group_id filter for execution logs
     group_id_filter = keywords.get('group_id')
     if group_id_filter:
@@ -816,9 +813,16 @@ def cron_add():
     if request.method == 'POST':
         try:
             datas = business_values().to_dict()
-            scope_err = _apply_scope_from_form(datas)
+            scope_target = dict(datas)
+            scope_err = _apply_scope_from_form(scope_target)
             if scope_err:
                 return web_api_return(code=1, msg=scope_err)
+            try:
+                schedule, _ = prepare_schedule(datas, session.get('user_id'), None, is_dev)
+            except ScheduleFormError as exc:
+                return web_api_return(code=1, msg=str(exc), data={'field': exc.field})
+            datas.update(schedule, ds_ms='1' if schedule['run_date'] else '2')
+            datas.update(scope_type=scope_target['scope_type'], group_id=scope_target['group_id'])
             # OPT-P1-11：标签
             raw_tags = request.form.get('tags', '').strip()
             datas['tag_names'] = [t.strip() for t in raw_tags.split(',') if t.strip()] if raw_tags else []
@@ -843,14 +847,70 @@ def cron_add():
 
     return render_template(
         "redesign/task_form.html",
+        default_timeout_sec=DEFAULT_TIMEOUT_SEC,
         active_nav='tasks',
         cif=None,
         is_edit=False,
         is_dev=is_dev,
         current_group_id=None,
         current_tags=[],
+        schedule_form=make_schedule_form(session.get('user_id')),
         **scope_ctx,
     )
+
+
+@main.route('/cron_schedule_preview', methods=['POST'])
+@require_permission('cron:write')
+@csrf_protect
+def cron_schedule_preview():
+    task = None
+    raw_task_id = request.form.get('id')
+    if raw_task_id:
+        task_id = request.form.get('id', type=int)
+        task = db.session.get(CronInfos, task_id) if task_id else None
+        if task is None or task.status == -1:
+            return web_api_return(code=1, msg='任务不可编辑')
+        denied = authorize_resource('cron:write', task)
+        if denied:
+            return denied
+    values = request.form.to_dict()
+    scope_target = dict(values)
+    scope_error = _apply_scope_from_form(scope_target)
+    if scope_error:
+        return web_api_return(code=1, msg=scope_error, data={'field': 'scope_type'})
+    if scope_target.get('group_id'):
+        from datas.model.resource_group import ResourceGroup
+
+        if db.session.get(ResourceGroup, scope_target['group_id']) is None:
+            return web_api_return(code=1, msg='业务组不存在', data={'field': 'group_id'})
+    try:
+        config = current_app.config['CRON_CONFIG']
+        schedule, token = prepare_schedule(values, session.get('user_id'), task, int(config['is_dev']), preview=True)
+        instant = None
+        label = '预计执行'
+        if task is not None and not token:
+            from app.services.schedule_snapshot import read_registered_jobs
+
+            job = read_registered_jobs([task.id]).get(f'cron_{task.id}')
+            instant = getattr(job, 'next_run_time', None)
+            label = '当前下次执行'
+            if task.status == 0:
+                instant = preview_instant(schedule)
+                label = '恢复后预计'
+        else:
+            instant = preview_instant(schedule)
+            from app.services.cron_time import utc_now
+
+            if instant is None or (schedule['run_date'] and instant <= utc_now()):
+                raise ScheduleFormError('该调度没有未来执行时间', 'run_date' if schedule['run_date'] else 'cron_div')
+    except ScheduleFormError as exc:
+        return web_api_return(code=1, msg=str(exc), data={'field': exc.field})
+    except ValueError:
+        return web_api_return(code=1, msg='该调度时间无法预览', data={'field': 'cron_div'})
+    return web_api_return(code=0, msg='', data={
+        'instant': instant.isoformat().replace('+00:00', 'Z') if instant else None,
+        'label': label, 'preview_token': token,
+    })
 
 
 @main.route('/cron_edit', methods=['GET', 'POST'])
@@ -869,13 +929,21 @@ def cron_edit():
     if cif.status == -1:
         return web_api_return(code=1, msg='任务已下线，不能编辑；请新建任务', url=form_result_url('/cron_list'))
     edit_message = None
+    original_task = cif
     token = request.form.get('edit_snapshot', '')
     if request.method == 'POST':
         datas = business_values().to_dict()
         # OPT-P1-11：标签
         raw_tags = request.form.get('tags', '').strip()
         datas['tag_names'] = [t.strip() for t in raw_tags.split(',') if t.strip()] if raw_tags else []
-        result = save_task_edit(session.get('user_id'), cif.id, token, datas, is_dev, CRON_CONFIG)
+        try:
+            schedule, _ = prepare_schedule(datas, session.get('user_id'), cif, is_dev)
+        except ScheduleFormError as exc:
+            result = dict(outcome='failed', msg=str(exc), field=exc.field, reload_required=False)
+        else:
+            prepared = dict(datas)
+            prepared.update(schedule, ds_ms='1' if schedule['run_date'] else '2')
+            result = save_task_edit(session.get('user_id'), cif.id, token, prepared, is_dev, CRON_CONFIG)
         outcome = result['outcome']
         if outcome in ('no_change', 'already_applied'):
             if request.headers.get('X-Requested-With') != 'XMLHttpRequest':
@@ -927,6 +995,7 @@ def cron_edit():
 
     return render_template(
         "redesign/task_form.html",
+        default_timeout_sec=DEFAULT_TIMEOUT_SEC,
         active_nav='tasks',
         cif=cif,
         is_edit=True,
@@ -935,6 +1004,7 @@ def cron_edit():
         current_tags=current_tags,
         edit_snapshot_token=token,
         edit_message=edit_message,
+        schedule_form=make_schedule_form(session.get('user_id'), original_task),
         **scope_ctx,
     )
 
@@ -1011,14 +1081,17 @@ def cron_run_now():
         return web_api_return(code=1, msg='任务未在运行中，不能立即执行')
     if not cif.req_url:
         return web_api_return(code=1, msg='未配置触发 URL，不能执行')
+    # The worker commits its log in a separate app context. End the route's
+    # preflight read transaction before opening a snapshot for the outcome.
+    db.session.rollback()
     job_log_id = cron_do(int(id), trigger_source='manual')
     if not job_log_id:
         return web_api_return(code=1, msg='任务正在执行中，请稍后再试')
-    return web_api_return(
-        code=0,
-        msg='执行完成',
-        url=url_for('main.job_log_detail', id=job_log_id),
-    )
+    outcome = db.session.get(JobLog, job_log_id)
+    url = url_for('main.job_log_detail', id=job_log_id)
+    if outcome is not None and outcome.fail_reason == 'execution_denied':
+        return web_api_return(code=1, msg=outcome.content, url=url)
+    return web_api_return(code=0, msg='执行完成', url=url)
 
 
 @main.route('/cron_retire', methods=['GET', 'POST'])

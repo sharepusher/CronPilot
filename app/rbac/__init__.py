@@ -31,6 +31,12 @@ def inject_rbac_context():
         'is_seed_admin_username': is_seed_admin_username,
         'pending_reg_count': _get_pending_reg_count() if has_perm('user:manage') else 0,
     }
+    if ctx['current_user'] and ctx['current_user']['user_id']:
+        from .display_timezone import display_clock_context, display_preference, display_zone_options
+        ctx['display_preference'] = display_preference()
+        ctx['display_zone_options'] = display_zone_options
+        ctx['display_clock'] = display_clock_context
+        ctx['statistics_timezone'] = ctx['display_preference'][2]
     ctx.update(inject_csrf_context())
     return ctx
 

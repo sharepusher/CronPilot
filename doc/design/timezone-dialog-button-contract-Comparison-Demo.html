@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CronPilot 时区弹窗完整对比 Demo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#18263b;background:#f6f8fb;font:15px/1.55 system-ui,sans-serif}
+main{max-width:1536px;margin:auto;padding:24px}h1{font-size:26px;margin:0}h2{font-size:18px}p{margin:.5em 0 1em}a{color:#175b92}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.controls button{font:inherit;background:#fff;color:#18263b;border:1px solid #cbd5e1;padding:6px 12px;border-radius:6px;cursor:pointer}.controls button[aria-pressed=true]{border-color:#285cb9;background:#e8f0ff;color:#183d7e}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.compare.single{grid-template-columns:minmax(0,1fr)}
+.panel{min-width:0}.panel[hidden]{display:none}.panel h2{margin:0 0 7px}iframe{display:block;width:100%;height:660px;border:1px solid #d6e0e9;border-radius:8px;background:#fff}.compare.narrow iframe{max-width:390px}
+.details{max-width:980px;margin-top:25px}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;background:#fff}th,td{border:1px solid #d6e0e9;padding:8px 10px;vertical-align:top;text-align:left}th{background:#edf3fa}
+footer{margin-top:24px}@media(max-width:790px){.compare{grid-template-columns:1fr}main{padding:14px}}
+</style>
+</head>
+<body>
+<main>
+<h1>CronPilot 时区弹窗对比 Demo</h1>
+<p>第三个问题 · 旧按钮类使前端静态检查失败。两侧使用同一组模拟任务和时点，可独立操作。<a href="release-scope-and-schedule-repair-design-2026-12-07.html#page-compare">返回修复方案</a></p>
+<div class="controls" role="group" aria-label="对比视图">
+  <button type="button" data-view="both" aria-pressed="true">并排对比</button>
+  <button type="button" data-view="before" aria-pressed="false">Before 全页</button>
+  <button type="button" data-view="after" aria-pressed="false">After 全页</button>
+  <button type="button" id="narrow" aria-pressed="false">390 像素窄屏</button>
+</div>
+<div class="compare" id="comparison">
+  <section class="panel" data-panel="before"><h2>Before · 现有时区弹窗</h2><iframe title="Before 现有时区弹窗"></iframe></section>
+  <section class="panel" data-panel="after"><h2>After · Redesign 按钮方案</h2><iframe title="After 拟议时区弹窗"></iframe></section>
+</div>
+<section class="details">
+<h2>怎么走查</h2>
+<ol>
+<li>点击顶栏时钟，搜索 <code>Tokyo</code> 或 <code>Asia/Tokyo</code>。选择后按 Esc 或点「取消」，再打开看原选中项。</li>
+<li>再次选择 Tokyo 并保存。顶栏和任务钟点各前进一小时。样例当前时点从 Shanghai 12 月 4 日 23:43 变成 Tokyo 12 月 5 日 00:43，「今日已执行」从 2 条变为 1 条。</li>
+<li>输入一个不存在的城市查看空态。切到暗色或 390 像素窄屏，用 Tab、Enter 和 Esc 复查焦点、按钮顺序与恢复焦点。</li>
+</ol>
+<h2>差异和边界</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>项目</th><th>Before</th><th>After</th></tr></thead>
+<tbody>
+<tr><td>取消按钮</td><td><code>btn-secondary</code>，使用弹窗局部样式</td><td><code>btn-c btn-line</code>，沿用 Redesign 次操作样式</td></tr>
+<tr><td>保存按钮</td><td><code>btn-primary</code>，被静态检查报为 <code>legacy-class</code></td><td><code>btn-c btn-accent</code>，使用 Redesign 主操作、焦点及交互样式</td></tr>
+<tr><td>页脚样式</td><td>弹窗局部规则设置按钮背景、边框及间距</td><td>弹窗保留页脚布局，按钮外观由共享样式接管，避免高优先级局部选择器覆盖主按钮</td></tr>
+<tr><td>保存与取消</td><td colspan="2">原动作和顺序。Demo 使用固定样例和页内状态，保存约 350 毫秒后刷新样例。无实际偏好接口或调度状态写入。</td></tr>
+</tbody>
+</table></div>
+</section>
+<footer><a href="timezone-dialog-button-contract-Comparison-Demo.md">Markdown 版</a> · <a href="../index.html">文档索引</a></footer>
+</main>
+<script>
+(() => {
+  const comparison = document.getElementById('comparison');
+  const viewButtons = [...document.querySelectorAll('[data-view]')];
+  const panels = [...document.querySelectorAll('[data-panel]')];
+  for (const button of viewButtons) button.addEventListener('click', () => {
+    const view = button.dataset.view;
+    for (const item of viewButtons) item.setAttribute('aria-pressed', String(item === button));
+    for (const panel of panels) panel.hidden = view !== 'both' && panel.dataset.panel !== view;
+    comparison.classList.toggle('single', view !== 'both');
+  });
+  const narrow = document.getElementById('narrow');
+  narrow.addEventListener('click', () => narrow.setAttribute('aria-pressed', String(comparison.classList.toggle('narrow'))));
+
+  function appBehavior() {
+    const zones = [
+      { zone: 'Asia/Shanghai', city: 'Shanghai', offset: 'UTC+08:00' },
+      { zone: 'UTC', city: 'UTC', offset: 'UTC+00:00' },
+      { zone: 'Asia/Tokyo', city: 'Tokyo', offset: 'UTC+09:00' },
+      { zone: 'Europe/Paris', city: 'Paris', offset: 'UTC+01:00' },
+      { zone: 'America/New_York', city: 'New York', offset: 'UTC−05:00' },
+      { zone: 'Europe/Berlin', city: 'Berlin', offset: 'UTC+01:00' },
+    ];
+    const reference = new Date('2026-12-04T15:43:00Z');
+    const logs = ['2026-12-04T14:00:00Z', '2026-12-04T15:30:00Z'].map(value => new Date(value));
+    const task = new Date('2026-12-05T01:00:00Z');
+    const byId = id => document.getElementById(id);
+    const trigger = byId('zone-button');
+    const dialog = byId('zone-dialog');
+    const search = byId('zone-search');
+    const status = byId('zone-status');
+    const save = byId('save');
+    const cancel = byId('cancel');
+    const options = new Map();
+    let active = zones[0];
+
+    function point(date, zone) {
+      const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
+        timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+      }).formatToParts(date).map(part => [part.type, part.value]));
+      return { day: parts.year + '-' + parts.month + '-' + parts.day,
+        time: parts.hour + ':' + parts.minute, seconds: parts.second };
+    }
+
+    function render() {
+      const now = point(reference, active.zone);
+      const next = point(task, active.zone);
+      const current = active.city + ' · ' + now.time;
+      trigger.textContent = current;
+      trigger.setAttribute('aria-label', current + '，切换时区');
+      byId('zone-current').textContent = current + ' · ' + active.zone + '（' + active.offset + '）';
+      byId('today-count').textContent = String(logs.filter(log => point(log, active.zone).day === now.day).length);
+      byId('today-date').textContent = now.day;
+      const when = next.day + ' ' + next.time + ':' + next.seconds;
+      byId('task-schedule').textContent = when;
+      byId('task-next').textContent = when;
+    }
+
+    function filter() {
+      const value = search.value.trim().toLowerCase();
+      let matches = 0;
+      for (const label of options.values()) {
+        label.hidden = !label.textContent.toLowerCase().includes(value);
+        if (!label.hidden) matches += 1;
+      }
+      byId('no-options').hidden = matches > 0;
+    }
+
+    for (const zone of zones) {
+      const label = document.createElement('label');
+      label.className = 'zone-option';
+      const radio = document.createElement('input');
+      radio.type = 'radio';
+      radio.name = 'display-zone';
+      radio.value = zone.zone;
+      const name = document.createElement('span');
+      name.textContent = zone.city + (zone === zones[0] ? '（默认）' : '');
+      const id = document.createElement('small');
+      id.textContent = zone.zone;
+      name.append(id);
+      const offset = document.createElement('small');
+      offset.className = 'offset';
+      offset.textContent = zone.offset;
+      label.append(radio, name, offset);
+      byId('options').append(label);
+      options.set(zone.zone, label);
+    }
+    trigger.addEventListener('click', () => {
+      options.get(active.zone).querySelector('input').checked = true;
+      search.value = '';
+      status.textContent = '';
+      filter();
+      dialog.showModal();
+      search.focus();
+    });
+    search.addEventListener('input', filter);
+    cancel.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('cancel', event => {
+      if (save.disabled) event.preventDefault();
+    });
+    dialog.addEventListener('close', () => trigger.focus());
+    save.addEventListener('click', () => {
+      const selection = dialog.querySelector('input:checked');
+      if (!selection) return;
+      save.disabled = true;
+      cancel.disabled = true;
+      status.textContent = '正在保存…';
+      setTimeout(() => {
+        active = zones.find(zone => zone.zone === selection.value);
+        render();
+        save.disabled = false;
+        cancel.disabled = false;
+        status.textContent = '';
+        dialog.close();
+        byId('feedback').textContent = '已保存显示时区';
+      }, 350);
+    });
+    byId('theme').addEventListener('click', () => {
+      const dark = document.documentElement.dataset.theme === 'dark';
+      document.documentElement.dataset.theme = dark ? 'light' : 'dark';
+      byId('theme').textContent = dark ? '暗色' : '浅色';
+    });
+    render();
+  }
+
+  const styles = `
+  :root{color-scheme:light;--bg:#f5f7fb;--surface:#fff;--tint:#f8fafc;--text:#1e293b;--muted:#526278;--border:#e2e8f0;--strong:#cbd5e1;--blue:#1d4ed8;--blue-bg:#eff6ff;--signal:#3d6fe0;--on-filled:#fff}
+  :root[data-theme=dark]{color-scheme:dark;--bg:#1b1b2a;--surface:#222233;--tint:#2a2a3c;--text:#ececf5;--muted:#b5bbd0;--border:#35354e;--strong:#3f3f5c;--blue:#60a5fa;--blue-bg:#1e293b;--signal:#4c8dff;--on-filled:#fff}
+  *{box-sizing:border-box}body{margin:0;color:var(--text);background:var(--bg);font:13px/1.5 system-ui,sans-serif}.shell{min-height:100vh;display:grid;grid-template-columns:140px minmax(0,1fr)}
+  .side{background:var(--surface);border-right:1px solid var(--border);padding:14px 12px}.brand{font-size:16px;font-weight:700;margin-bottom:23px}.nav-item{padding:7px 8px;margin:2px 0;color:var(--muted)}.nav-item.current{background:var(--blue-bg);color:var(--blue);border-radius:5px;font-weight:600}
+  .top{height:52px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 12px;gap:8px}.actions{display:flex;align-items:center;gap:5px}.top button{background:transparent;color:var(--blue);padding:4px;border:0;font:inherit;cursor:pointer;white-space:nowrap}.identity{color:var(--muted);font-size:12px}
+  .page{padding:14px 12px}h1{font-size:18px;margin:0}h2{font-size:16px;margin:0}p{margin:0}.muted{color:var(--muted)}.stats{display:flex;gap:8px;margin:14px 0}.stat{border:1px solid var(--border);background:var(--surface);border-radius:7px;padding:8px 10px;flex:1;min-width:0}.stat strong{display:block;font-size:20px}
+  table{border-collapse:collapse;width:100%;background:var(--surface)}th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--border)}th{font-size:11px;color:var(--muted)}.feedback{min-height:24px;color:var(--blue);margin-top:10px}.clock{color:var(--blue)}
+  dialog{position:fixed;inset:58px 12px auto auto;width:min(470px,calc(100vw - 24px));margin:0;padding:0;border:1px solid var(--border);border-radius:10px;color:var(--text);background:var(--surface);max-height:calc(100dvh - 72px);overflow:auto}dialog::backdrop{background:rgba(10,18,32,.28)}
+  dialog header,.content,dialog footer{padding:12px 16px}dialog header{background:var(--tint)}.content p{margin-top:5px}input[type=search]{max-width:100%;font:inherit;border:1px solid var(--strong);border-radius:5px;padding:5px 7px;background:var(--surface);color:var(--text)}fieldset{border:0;margin:8px 0 0;padding:0;max-height:min(36vh,235px);overflow:auto}legend{padding:0;margin-bottom:4px}
+  .zone-option{display:flex;gap:8px;align-items:flex-start;padding:5px 4px;overflow-wrap:anywhere}.zone-option[hidden]{display:none}.zone-option:has(input:checked){background:var(--blue-bg)}.zone-option small{display:block;color:var(--muted)}.offset{margin-left:auto;white-space:nowrap}
+  dialog footer{display:flex;justify-content:flex-end;gap:8px}.before dialog footer button{background:var(--surface);color:var(--text);border:1px solid var(--strong);border-radius:6px;padding:6px 12px;cursor:pointer}.before dialog footer .btn-primary{color:var(--surface);background:var(--blue);border-color:var(--blue)}
+  .btn-c{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:5px;border:1px solid transparent;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .12s,border-color .12s,transform .1s}.btn-accent{background:var(--signal);color:var(--on-filled)}.btn-accent:hover{opacity:.9;color:var(--on-filled)}.btn-line{border-color:var(--border);color:var(--text);background:var(--surface)}.btn-line:hover{border-color:var(--strong);background:var(--tint)}.btn-c:active{transform:scale(.96)}.btn-c:focus-visible,input[type=search]:focus-visible{outline:2px solid var(--signal);outline-offset:2px}button:disabled{opacity:.55;cursor:default}
+  @media(max-width:720px){dialog{inset:auto 14px 14px;width:auto;max-height:calc(100dvh - 28px)}}@media(max-width:480px){.shell{display:block}.side{display:none}.page{padding:10px 8px}.top{padding:0 8px}.identity{display:none}th,td{padding:6px 4px}.stat{padding:6px}}
+  `;
+
+  for (const panel of panels) {
+    const side = panel.dataset.panel;
+    const after = side === 'after';
+    const frame = panel.querySelector('iframe');
+    frame.srcdoc = `<!doctype html><html lang="zh-CN" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${styles}</style></head>
+    <body class="${side}"><div class="shell">
+      <aside class="side" aria-label="控制台示意"><div class="brand">CronPilot</div><div class="nav-item current">任务中心</div><div class="nav-item">执行日志</div><div class="nav-item">变更记录</div><div class="nav-item">账号管理</div></aside>
+      <div><header class="top"><strong>控制台</strong><div class="actions"><button type="button" id="theme">暗色</button><button type="button" id="zone-button" aria-haspopup="dialog"></button><span class="identity">验收账号</span></div></header>
+      <main class="page"><h1>任务中心</h1><p class="muted">样例数据 · 固定当前时点</p><div class="stats"><div class="stat">今日已执行<strong id="today-count"></strong></div><div class="stat">当地日期<strong id="today-date" style="font-size:13px"></strong></div></div>
+      <table><thead><tr><th>任务</th><th>调度</th><th>状态</th><th>下次执行</th></tr></thead><tbody><tr><td>一次性维护</td><td id="task-schedule"></td><td>运行中</td><td id="task-next"></td></tr></tbody></table><p class="feedback" id="feedback" role="status"></p></main></div></div>
+      <dialog id="zone-dialog" aria-labelledby="zone-caption"><header><h2 id="zone-caption">当前时间</h2><p id="zone-current"></p></header><div class="content">
+      <label for="zone-search">搜索城市或时区</label> <input type="search" id="zone-search" autocomplete="off" aria-describedby="hint"><p id="hint" class="muted">支持英文城市名和 IANA 时区名，例如 New York、America/New_York。</p>
+      <fieldset id="options"><legend>可选时区 · 列表偏移按当前样例时点计算</legend></fieldset><p id="no-options" role="status" hidden>未找到匹配时区</p><p id="zone-status" role="status"></p></div>
+      <footer><button type="button" id="cancel" class="${after ? 'btn-c btn-line' : 'btn-secondary'}">取消</button><button type="button" id="save" class="${after ? 'btn-c btn-accent' : 'btn-primary'}">保存</button></footer></dialog>
+      <script>(${appBehavior.toString()})();<\/script></body></html>`;
+  }
+})();
+</script>
+</body>
+</html>

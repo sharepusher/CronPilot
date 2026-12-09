@@ -666,6 +666,8 @@ def _apply_api_scope(datas):
     description=(
         '以 task_name 为唯一键，存在则更新，不存在则新建。\n\n'
         '**调度字段**：至少填写 hour/minute/day/day_of_week 之一（定时模式），或填写 run_date（具体时间模式）。\n\n'
+        '周期字段按 UTC 日历解释。run_date 无偏移时按 UTC 解释，也可传入显式偏移。'
+        '一次性任务保存为带 Z 的 UTC 时点。\n\n'
         '**认证**：同 /api/cron/add_log。'
     ),
     tags=['任务管理'],

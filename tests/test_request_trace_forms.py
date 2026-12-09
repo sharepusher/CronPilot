@@ -110,7 +110,9 @@ class TestRequestTraceForms(unittest.TestCase):
             bad = client.post('/cron_add?_cp_trace=' + rid, data={'csrf_token': 'b3-csrf'}, headers=headers)
             self.assertNotEqual(bad.json['errcode'], 0)
             self.assertEqual(bad.headers['X-Request-Id'], rid)
-            good = client.post('/cron_add?_cp_trace=' + rid, data=self.data('b3-unit-chain'), headers=headers)
+            context = BeautifulSoup(page.data, 'html.parser').select_one('[name="schedule_context"]')['value']
+            data = dict(self.data('b3-unit-chain'), schedule_context=context)
+            good = client.post('/cron_add?_cp_trace=' + rid, data=data, headers=headers)
             self.assertEqual(good.json['errcode'], 0, good.json)
             self.assertEqual(parse_qs(urlsplit(good.json['url']).query)['_cp_trace'], [rid])
             result = client.get(good.json['url'])
@@ -126,10 +128,12 @@ class TestRequestTraceForms(unittest.TestCase):
 
     def test_native_post_no_js_preserves_json_and_navigation_id(self):
         client = self.client()
+        page = client.get('/cron_add')
+        context = BeautifulSoup(page.data, 'html.parser').select_one('[name="schedule_context"]')['value']
         with patch('app.request_tracking.uuid') as generate, \
              patch('app.services.cron_service.register_cron_job'), \
              patch('app.services.url_security._resolve_host_ips', return_value=['93.184.216.34']):
-            response = client.post('/cron_add?_cp_trace=' + T, data=self.data('b3-unit-native'))
+            response = client.post('/cron_add?_cp_trace=' + T, data=dict(self.data('b3-unit-native'), schedule_context=context))
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.is_json)
         self.assertEqual(response.json['errcode'], 0, response.json)

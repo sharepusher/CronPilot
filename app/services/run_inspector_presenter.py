@@ -6,9 +6,10 @@ Contract gate: ``tests/test_execution_observability_contract.py``.
 Readable summary keys must stay a subset of the Tracer whitelist (R3).
 """
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
+from app.services.cron_defaults import DEFAULT_REQUEST_METHOD, DEFAULT_TIMEOUT_SEC
 from app.services.job_log_display import job_log_badge
 from datas.utils.times import hms_to_display
 
@@ -121,7 +122,9 @@ def sanitize_url_for_display(raw_url, *, strip_query=False):
 
 def _display_time(epoch_ms):
     try:
-        return datetime.fromtimestamp(int(epoch_ms) / 1000).strftime('%H:%M:%S.%f')[:-3]
+        from app.rbac.display_timezone import format_display_datetime
+        point = datetime.fromtimestamp(int(epoch_ms) / 1000, tz=timezone.utc)
+        return format_display_datetime(point, '%Y-%m-%d %H:%M:%S.%f')[:-3]
     except (TypeError, ValueError, OSError, OverflowError):
         return '—'
 
@@ -253,6 +256,7 @@ def build_run_inspector_view(
     business_items=None,
     viewer_role='viewer',
     is_admin=None,
+    format_timestamp=_display_hms,
 ):
     """Build the only data shape the Run Inspector template may consume.
 
@@ -309,8 +313,8 @@ def build_run_inspector_view(
             ),
             'duration': _duration_display(job_log.take_time),
             'is_timeout': status == 'timeout',
-            'started_at': _display_hms(job_log.started_at or job_log.create_time),
-            'finished_at': _display_hms(job_log.finished_at),
+            'started_at': format_timestamp(job_log.started_at or job_log.create_time),
+            'finished_at': format_timestamp(job_log.finished_at),
             'has_finished_at': bool(job_log.finished_at),
             'trigger_type': _TRIGGER_LABELS.get(trigger_source, trigger_source),
             'fail_reason': _FAIL_REASON_LABELS.get(job_log.fail_reason, job_log.fail_reason or ''),
@@ -322,7 +326,7 @@ def build_run_inspector_view(
             'response_received': getattr(job_log, 'response_received', None),
         },
         'request': {
-            'method': (getattr(cron_info, 'req_method', None) or 'GET').upper(),
+            'method': (getattr(cron_info, 'req_method', None) or DEFAULT_REQUEST_METHOD).upper(),
             'display_url': sanitize_url_for_display(
                 getattr(cron_info, 'req_url', None),
                 strip_query=strip_query,
@@ -354,7 +358,7 @@ def build_run_inspector_view(
             'group_name': group_name or '全局',
             'schedule_display': schedule_display,
             'trace_id': job_log.trace_id or '—',
-            'timeout_sec': job_log.timeout_sec or 5,
+            'timeout_sec': job_log.timeout_sec or DEFAULT_TIMEOUT_SEC,
             'trigger_delay_ms': job_log.trigger_delay_ms,
         },
         'timeline': timeline or [],

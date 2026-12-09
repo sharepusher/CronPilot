@@ -206,7 +206,11 @@ class TestCronEditNoop(unittest.TestCase):
             sess.update(is_login=True, username='op', role='operator', group_ids=[7], user_id=1)
         raw = dict(self.raw, tags='Alpha')
         from app.services.cron_edit_concurrency import build_task_edit_snapshot
+        from app.services.cron_form_schedule import make_schedule_form
+
         raw['edit_snapshot'] = build_task_edit_snapshot(1, self.task)
+        schedule = make_schedule_form(1, self.task)
+        raw.update(schedule['fields'], schedule_context=schedule['token'])
         raw.pop('tag_names')
         with patch('app.main.views.authorize_resource', return_value=None):
             response = self.assert_noop(lambda: client.post(

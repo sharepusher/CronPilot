@@ -11,6 +11,7 @@ from sqlalchemy.orm.exc import StaleDataError
 
 from app import db, scheduler
 from app.services.cron_edit_apply import EditWriteError, check_version, job_matches_target
+from app.services.cron_time import parse_run_date, utc_now
 from datas.model.cron_infos import CronInfos
 
 logger = logging.getLogger(__name__)
@@ -44,8 +45,7 @@ def apply_status(task_id, revision, target, *, retry=False):
         if not job_matches_target(job, task_id, dict(target, status=1-status)):
             raise EditWriteError('调度配置与目标不一致，请刷新检查，未执行启停')
     if status == 1 and target.get('run_date'):
-        from datetime import datetime
-        if target['run_date'][:16] <= datetime.now(scheduler.scheduler.timezone).strftime('%Y-%m-%d %H:%M'):
+        if parse_run_date(target['run_date']) <= utc_now():
             raise EditWriteError('一次性调度时间已过，未重新触发，请检查任务生命周期')
     try:
         job = (scheduler.scheduler.resume_job if status else scheduler.scheduler.pause_job)(
@@ -113,6 +113,15 @@ def save_status(task_id, target_status=None, *, expected_revision=None, context=
     if old == target and not retry:
         db.session.rollback()
         return True, '配置状态未变化，未执行新的调度操作', old, target
+    if target == 1 and task.run_date:
+        try:
+            expired = parse_run_date(task.run_date) <= utc_now()
+        except ValueError:
+            db.session.rollback()
+            return False, '一次性调度时间无效，请检查任务配置', old, target
+        if expired:
+            db.session.rollback()
+            return False, '一次性调度时间已过，未重新触发，请检查任务生命周期', old, target
     committing = False
     try:
         snapshot = {key: getattr(task, key) or '' for key in STATUS_CONFIG_FIELDS}

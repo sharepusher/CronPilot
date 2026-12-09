@@ -2,7 +2,7 @@ import json
 import uuid
 from urllib.parse import quote
 
-from flask import abort, current_app, jsonify, redirect, render_template, request, session
+from flask import abort, current_app, g, jsonify, redirect, render_template, request, session
 from sqlalchemy import select
 
 from app import db
@@ -473,6 +473,35 @@ def change_password():
     if result['ok']:
         return redirect(login_url)
     return render_template('redesign/change_password.html', form_msg=result['msg'], force_reset=force_reset, active_nav='password')
+
+
+@rbac.route('/display-timezone', methods=['POST'])
+@require_login
+@csrf_protect
+def save_display_timezone():
+    from sqlalchemy.exc import SQLAlchemyError
+
+    from datas.model.rbac_user import RbacUser
+    from .display_timezone import display_preference, valid_display_timezone
+
+    values = request.form.getlist('display_timezone')
+    if len(values) != 1 or not valid_display_timezone(values[0]):
+        message = '请选择有效的显示时区'
+        return jsonify(errcode=1, errmsg=message, fields={'display_timezone': message}), 400
+    user_id = session.get('user_id')
+    user = db.session.get(RbacUser, user_id) if user_id is not None else None
+    if user is None or not user.is_active:
+        return jsonify(errcode=1, errmsg='登录状态已失效，请重新登录'), 401
+    user.display_timezone = values[0] or None
+    try:
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        current_app.logger.exception('display timezone preference could not be saved')
+        return jsonify(errcode=1, errmsg='保存失败，请重试'), 503
+    g.pop('display_timezone_preference', None)
+    value, _, effective, source = display_preference()
+    return jsonify(errcode=0, display_timezone=value, effective=effective, source=source)
 
 
 @rbac.route('/profile', methods=['GET', 'POST'])

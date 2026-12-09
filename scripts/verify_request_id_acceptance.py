@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT))
 from scripts.test_preflight import inspect_environment
 
 CONTRACT = ROOT / 'tests/fixtures/request_id_coverage_contract.json'
-CONTRACT_SHA256 = '49e1292fa1f0fef009cd50efc5e87ccad8fd75bbd13718dc4d068398fac67f00'
+CONTRACT_SHA256 = 'c4857521df30b296878a1f6a462ebda260e990b58ff7ecab1883c9474b933dbb'
 # Reviewed immutable Linux proof. Updating this pin requires review of a new run.
 LOGROTATE_ARCHIVE_SHA256 = '4529949810913032b0408d91c2913176bbe6ad9c75626301b008cf41f316708b'
 PATTERNS = {

@@ -4,22 +4,17 @@
 职责：
 - 基于 scope_filters 计算全局统计（不含 UI 展示过滤）
 - 计算当前页任务的运行详情（last_run, next_run, overdue_map）
-- 管理逾期缓存生命周期
+- 计算当前请求权限范围内的逾期与调度异常
 
 设计文档：doc/design/DashboardService提取重构设计.html
 """
-import time as _time
 from collections import namedtuple
-from datetime import datetime
+from datetime import datetime, timezone
 
 from sqlalchemy import select
-from sqlalchemy.orm import load_only
 
 from datas.model.cron_infos import CronInfos
 from datas.model.job_health import JobHealth
-
-_overdue_cache = {}
-_OVERDUE_CACHE_TTL = 30
 
 
 def _format_relative_time(total_seconds):
@@ -43,8 +38,21 @@ class DashboardService:
         page_ctx = svc.compute_page_context(page_items)
     """
 
-    def __init__(self, repo):
+    def __init__(self, repo, jobs=None):
         self.repo = repo
+        self.jobs = dict(jobs or {})
+        self.loaded_job_ids = set()
+        self.load_jobs = jobs is None
+        from app.rbac.display_timezone import display_now
+        self.now = display_now()
+
+    def _load_job_snapshot(self, task_ids):
+        if not self.load_jobs:
+            return
+        from app.services.schedule_snapshot import read_registered_jobs
+        missing = set(task_ids) - self.loaded_job_ids
+        self.jobs.update(read_registered_jobs(missing))
+        self.loaded_job_ids.update(missing)
 
     def compute_stats(self, scope_filters, cron_config=None):
         """返回 Dashboard 统计卡片数据。
@@ -55,11 +63,13 @@ class DashboardService:
 
         Returns:
             dict: {metrics, consecutive_failing, status_counts,
-                   today_success_rate, overdue_count}
+                   today_success_rate, overdue_count, overdue_ids, orphan_count, orphan_ids}
         """
         metrics = self.repo.metrics(list(scope_filters), cron_config=cron_config)
         from app.crons import get_orphan_cache
-        orphan = get_orphan_cache()
+        orphan_snapshot = get_orphan_cache()['orphan_ids'].copy()
+        orphan_ids = self.repo.visible_orphan_ids(orphan_snapshot, scope_filters)
+        overdue_ids = self._overdue_ids(scope_filters)
         return {
             'metrics': metrics,
             'consecutive_failing': self.repo.count_consecutive_failing(scope_filters),
@@ -67,10 +77,10 @@ class DashboardService:
                 scope_filters, running_count=metrics['running'],
             ),
             'today_success_rate': metrics['today_success_rate'],
-            'overdue_count': self.cached_overdue_count(scope_filters),
-            'orphan_count': orphan['orphan_count'],
-            'orphan_ids': orphan['orphan_ids'],
-            'orphan_updated_at': orphan['updated_at'],
+            'overdue_count': len(overdue_ids),
+            'overdue_ids': overdue_ids,
+            'orphan_count': len(orphan_ids),
+            'orphan_ids': orphan_ids,
         }
 
     def compute_page_context(self, page_items):
@@ -83,68 +93,45 @@ class DashboardService:
             dict: {last_run_map, next_run_map, overdue_map}
         """
         task_ids = [item.id for item in page_items]
+        self._load_job_snapshot(task_ids)
+        from datas.utils.times import datetime_to_hms
+
         page_last_exec = self.repo.last_exec_time_by_ids(task_ids)
+        next_runs = {}
+        for item in page_items:
+            job = self.jobs.get(f'cron_{item.id}')
+            instant = getattr(job, 'next_run_time', None)
+            if item.status == 1 and instant is not None:
+                next_runs[item.id] = datetime_to_hms(instant)
         return {
             'last_run_map': self.repo.last_run_details_by_ids(task_ids),
-            'next_run_map': self.compute_next_runs(page_items),
+            'next_run_map': next_runs,
             'overdue_map': self.compute_overdue_map(page_items, page_last_exec),
         }
 
-    def cached_overdue_count(self, scope_filters):
-        """统计卡片用：仅返回逾期计数，缓存 key 基于 scope。"""
-        cache_key = ('__stats__',) + tuple(str(f) for f in scope_filters)
-        count, _ = self._cached_overdue_stats(cache_key, scope_filters)
-        return count
-
-    def overdue_ids_for_list(self, cache_key, filter_arr):
-        """列表过滤 health='overdue' 时获取逾期 ID 集合。"""
-        _, ids = self._cached_overdue_stats(cache_key, filter_arr)
-        return ids
-
-    # ─── 迁移自 views.py 的域逻辑 ─────────────────────────────
-
-    def _cached_overdue_stats(self, cache_key, filter_arr):
-        """进程内 TTL 缓存 overdue_count 和 overdue_ids（30s）。
-
-        P2 优化 (B+C)：
-        - B: LEFT JOIN job_health 取 last_run_at，消除 last_exec_time_by_ids() 查询
-        - C: 仅加载逾期计算所需列（id/run_date/minute/hour/day/day_of_week），
-              不实例化完整 ORM 对象
-        合并后：2 条 SQL → 1 条 SQL + Python 循环
-        """
-        now = _time.time()
-        if cache_key in _overdue_cache:
-            cached_time, cached_result = _overdue_cache[cache_key]
-            if now - cached_time < _OVERDUE_CACHE_TTL:
-                return cached_result
-
+    def _overdue_ids(self, scope_filters):
+        """一次读取本请求范围内的启用任务，供统计和列表共同使用。"""
         _OverdueRow = namedtuple(
-            '_OverdueRow', 'id status run_date minute hour day day_of_week last_run_at',
+            '_OverdueRow', 'id status run_date minute hour day day_of_week second last_run_at',
         )
         stmt = (
             select(
                 CronInfos.id, CronInfos.status, CronInfos.run_date,
                 CronInfos.minute, CronInfos.hour, CronInfos.day,
-                CronInfos.day_of_week, JobHealth.last_run_at,
+                CronInfos.day_of_week, CronInfos.second, JobHealth.last_run_at,
             )
             .outerjoin(JobHealth, JobHealth.cron_info_id == CronInfos.id)
             .where(CronInfos.status == 1)
         )
-        if filter_arr:
-            stmt = stmt.where(*filter_arr)
+        if scope_filters:
+            stmt = stmt.where(*scope_filters)
         rows = [_OverdueRow(*r) for r in self.repo.execute_all(stmt)]
         last_exec_map = {}
         for r in rows:
             val = r.last_run_at
             if val and val != '0' and val != 0:
                 last_exec_map[r.id] = val
-        overdue_map_all = self.compute_overdue_map(rows, last_exec_map)
-        result = (len(overdue_map_all), set(overdue_map_all.keys()))
-        _overdue_cache[cache_key] = (now, result)
-        stale = [k for k, (t, _) in _overdue_cache.items() if now - t > _OVERDUE_CACHE_TTL * 3]
-        for k in stale:
-            del _overdue_cache[k]
-        return result
+        return set(self.compute_overdue_map(rows, last_exec_map))
 
     def compute_next_runs(self, cron_items, now=None):
         """计算每个任务的下次执行相对时间。
@@ -153,30 +140,33 @@ class DashboardService:
         周期任务与 APScheduler CronTrigger 默认值对齐（空 minute → 0）。
         status != 1 的任务返回对应状态文案。
         """
-        from app.services.cron_schedule_display import next_fire_datetime
+        from app.services.cron_schedule_display import next_fire_utc
+        from app.services.cron_time import parse_run_date
 
         result = {}
-        now = now or datetime.now()
+        now = (now or self.now).astimezone(timezone.utc)
         for item in cron_items:
             if item.status == 0:
                 result[item.id] = '已暂停'
             elif item.status == -1:
                 result[item.id] = '已下线'
             else:
-                run_date = getattr(item, 'run_date', '') or ''
-                if run_date.strip():
+                run_date = (getattr(item, 'run_date', '') or '').strip()
+                job = self.jobs.get(f'cron_{item.id}')
+                if job is not None and hasattr(job, 'next_run_time'):
+                    next_dt = job.next_run_time
+                elif run_date:
                     try:
-                        target = datetime.strptime(run_date.strip(), '%Y-%m-%d %H:%M:%S')
-                        if target <= now:
-                            result[item.id] = '已执行'
-                        else:
-                            delta = target - now
-                            total_seconds = int(delta.total_seconds())
-                            result[item.id] = _format_relative_time(total_seconds)
-                    except (ValueError, TypeError):
-                        result[item.id] = '—'
-                    continue
-                next_dt = next_fire_datetime(item, now=now)
+                        next_dt = parse_run_date(run_date)
+                    except ValueError:
+                        next_dt = None
+                else:
+                    next_dt = next_fire_utc(item, now=now)
+                if next_dt is not None:
+                    next_dt = next_dt.astimezone(timezone.utc)
+                    if run_date and next_dt <= now:
+                        result[item.id] = '已执行'
+                        continue
                 if next_dt is None:
                     result[item.id] = '—'
                     continue
@@ -197,22 +187,35 @@ class DashboardService:
         from app.services.cron_schedule_display import cron_fire_interval_seconds
 
         result = {}
-        now = datetime.now()
+        intervals = {}
+        from apscheduler.triggers.cron import CronTrigger
+        from datas.utils.times import hms_to_datetime, str_to_hms
+
+        now = self.now
         for item in cron_items:
             if item.status != 1:
                 continue
             run_date = getattr(item, 'run_date', '') or ''
             if run_date.strip():
                 continue
-            interval_sec = cron_fire_interval_seconds(item, now=now)
-            if not interval_sec or interval_sec <= 0:
-                continue
-            threshold = max(interval_sec * 2, 600)
             last_exec_val = last_exec_map.get(item.id)
             if not last_exec_val:
                 continue
+            schedule = (item.day_of_week, item.day, item.hour, item.minute, getattr(item, 'second', None))
+            job = self.jobs.get(f'cron_{item.id}')
+            trigger = getattr(job, 'trigger', None)
+            if isinstance(trigger, CronTrigger):
+                schedule = (str(trigger), str(trigger.timezone), trigger.start_date,
+                            trigger.end_date, trigger.jitter)
+            else:
+                trigger = None
+            if schedule not in intervals:
+                intervals[schedule] = cron_fire_interval_seconds(item, now=now, trigger=trigger)
+            interval_sec = intervals[schedule]
+            if not interval_sec or interval_sec <= 0:
+                continue
+            threshold = max(interval_sec * 2, 600)
             try:
-                from datas.utils.times import hms_to_datetime, str_to_hms
                 if isinstance(last_exec_val, str):
                     last_exec = hms_to_datetime(str_to_hms(last_exec_val))
                 elif isinstance(last_exec_val, (int, float)):
@@ -221,9 +224,7 @@ class DashboardService:
                     last_exec = last_exec_val
                 if last_exec is None:
                     continue
-                if getattr(last_exec, 'tzinfo', None) is not None:
-                    last_exec = last_exec.astimezone().replace(tzinfo=None)
-                gap = (now - last_exec).total_seconds()
+                gap = (now - last_exec.astimezone(timezone.utc)).total_seconds()
             except (ValueError, TypeError):
                 continue
             if gap > threshold:

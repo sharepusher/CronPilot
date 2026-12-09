@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CronPilot rev.9 页面时区口径与性能复核</title>
+<style>
+body{font:16px/1.65 system-ui,sans-serif;margin:0;color:#1d2939;background:#f8fafc}
+main{max-width:1050px;margin:auto;padding:26px 22px}
+nav{line-height:2}table{width:100%;border-collapse:collapse}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border:1px solid #d6e0e9}
+th{background:#eaf1f7}.table-wrap{overflow-x:auto}a{color:#175b92}
+</style>
+</head>
+<body>
+<main>
+<h1>CronPilot rev.9 页面时区口径与性能复核</h1>
+<p>2026-12-04 · 对照独立冻结候选 <code>dashboard-timezone-rev9-20261204</code>。本页记录实际行为、实测结果及后续建议。发布状态以独立候选的冻结记录为准。</p>
+<nav><a href="#fields">页面字段</a> · <a href="#implementation">实现链路</a> · <a href="#performance">性能</a> · <a href="#release-checks">建议和补验</a></nav>
+<h2>版本记录</h2>
+<table><thead><tr><th>版本</th><th>说明</th></tr></thead><tbody><tr><td>rev.1</td><td>逐字段核对冻结源码，区分显示和业务时区，补测整页与局部刷新开销。</td></tr></tbody></table>
+
+<h2 id="fields">1. 页面里的时间分别用什么时区</h2>
+<p><strong>选择一项时区后，主要任务时间使用用户生效的显示时区。rev.9 仍有部分旧字段使用原来的时间口径。</strong> 同一个 UTC 时间点可以显示成不同钟点。任务实际何时触发、经过了多久、是否逾期及落在哪个站点统计日，仍由各自的业务规则决定。</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>页面与字段</th><th>实际口径</th><th>切换之后</th></tr></thead>
+<tbody>
+<tr><td>顶栏当前时间和选择器偏移</td><td>顶栏用用户生效时区，按浏览器的当前时钟计算。列表按当前时刻列出每个备选时区的偏移。</td><td>切换后钟点和偏移更新，完整 IANA 标识在展开面板中可见。站点默认项独立展示站点值。</td></tr>
+<tr><td>Dashboard 表格「最近执行」「下次执行」</td><td>用户生效时区，括号中的偏移按这条记录或下次触发的时刻计算。</td><td>整页和局部刷新都会换算。下一次运行来自已登记触发器，缺值显示「—」。排序、分页、逾期和可见任务集合保持原口径。</td></tr>
+<tr><td>Dashboard「今日」统计与连续失败面板</td><td>「今日」用服务端本地日界。连续失败面板中的「最近失败」仍用站点显示配置，缺省为服务端本地时区。</td><td>统计日界和数值不受个人选择影响。「最近失败」也不会随个人选择切换，可能与同页的任务表格采用不同钟点。</td></tr>
+<tr><td>任务详情</td><td>下次执行、失败或成功时间、最近执行、创建及修改时间用用户生效时区。调度表达式来自任务配置，「调度时区」来自可核实的有效触发器。页底「数据加载于」用浏览器本地时间。</td><td>切换会换算记录与下次执行。诸如「每天 09:00」的规则及真实 trigger 时区保持原样。页面加载时钟不会随偏好变化。</td></tr>
+<tr><td>执行日志列表与详情</td><td>列表执行时间、详情摘要的开始和结束时间用用户生效时区。详情的事件时间线仍以服务端本地时区格式化。耗时是时长，日志正文保留原文。</td><td>列表和摘要随选项切换，事件时间线可能出现不同钟点。原有日期筛选及对外接口保留各自输入契约，当前 UI 偏好没有给这些查询重新定义日界。</td></tr>
+<tr><td>其余管理页面</td><td>操作日志、审计日志、用户最后登录、注册与审批时间、Token 有效期等仍使用现有站点格式化器，缺省为服务端本地。</td><td>这些字段尚未接入个人时区。</td></tr>
+</tbody></table></div>
+<p>例子：同一条 <code>09:00Z</code> 的任务运行记录，东京用户在任务表格和执行摘要看到 <code>18:00（UTC+09:00）</code>。若服务端是 UTC，执行详情的事件时间线仍可显示 <code>09:00</code>。这是当前实现的显示覆盖缺口。调度规则本身若为每天 09:00 UTC，详情中的「调度时区」仍应显示 UTC。</p>
+<p>主要源码定位 <code>app/templates/redesign/_dashboard_rows.html</code>、<code>dashboard.html</code>、<code>task_detail.html</code>、<code>_exec_logs_rows.html</code>、<code>app/main/views.py</code> 的 <code>job_log_detail</code> 和 <code>app/services/run_inspector_presenter.py</code> 的 <code>_display_time</code>。</p>
+
+<h2 id="implementation">2. 技术上如何实现</h2>
+<ol>
+<li><strong>保存偏好。</strong>顶栏调用登录态 <code>POST /rbac/display-timezone</code>。现有会话与 CSRF 校验约束只能设置本人，数据库只更新 <code>rbac_users.display_timezone</code>。空值表示继承，显式 UTC 是一个独立选项。保存成功刷新当前 URL，保留业务组、筛选与分页。</li>
+<li><strong>每请求解析一次。</strong>先取账号有效的 IANA 值，再取可用的 <code>conf.ini</code> 站点值，最后继承进程本地时区。全局登录验证取得的账号对象随请求复用，解析结果放入 Flask <code>g</code>。个人值使用现有 <code>pytz</code> IANA 规则，站点值通过原有 <code>ZoneInfo</code> 读取路径。Jinja 的 <code>ui_hms</code> 和详情的时间格式化共用请求结果。旧 <code>hms_display</code> 仍走原站点格式化链路。整页和局部刷新都在服务端生成展示文本。</li>
+<li><strong>转换时间点。</strong>原数据按 UTC epoch 读取。已有业务时间戳通常为百毫秒，事件时间线使用毫秒。服务端先构造带时区的 UTC 时间，再按有效时区转换并计算该时点的偏移。写库、排序和比较仍使用绝对时间。业务日界以站点当地午夜转换为 UTC 后用于查询。</li>
+<li><strong>读取已登记计划。</strong>Dashboard 按当前可见 ID 从 JobStore 分批读计划，不按行进行独立查询。SQL JobStore 每批最多 900 个 ID；只读快照按持久化字节缓存最多 4,096 个解码结果。触发器或下次运行时刻发生变化时，持久化字节会改变并产生新键。请求仍要读取当前可见记录，偏好与统计结果均没有跨账号复用。</li>
+<li><strong>浏览器维护顶栏时钟。</strong>首屏由服务端输出有效时区与当前偏移。JavaScript 使用带显式 <code>timeZone</code> 的 <code>Intl.DateTimeFormat</code> 更新钟点，按分钟决定是否刷新文字。选择器展开时才刷新选项的客户端偏移。时钟无后台轮询。浏览器时区库无法识别生效标识时，顶栏退回服务器提供的固定偏移，刷新页面才会重新取得该回退值。</li>
+</ol>
+<p>因此列表选项的「现在」和某条记录的「当时」有意义上的区别。纽约冬季显示 <code>UTC−05:00</code> 的同时，夏季执行记录可以正确显示 <code>UTC−04:00</code>。浏览器和服务端的时区数据版本或浏览器时钟不一致时，顶栏与服务端渲染可能短暂分歧，需要在目标镜像和浏览器上验收。</p>
+
+<h2 id="performance">3. 性能证据与风险</h2>
+<h3>原验收能证明的范围</h3>
+<p>已冻结的 SQLite 连续局部刷新样本各测 40 次，1,007 项已注册同规则任务的暖 p95 为 <strong>44.29 ms</strong>，受限组可见 502 项混合规则任务的暖 p95 为 <strong>145.94 ms</strong>。业务库与 JobStore 合计分别 29、25 条 SQL。这些数字覆盖正常局部刷新，适用边界为该机器、样本和 SQLite。整页、首次打开选择器、浏览器 DOM 解析、生产网络及 MySQL 并发需要单独测量。</p>
+<h3>新增整页对照</h3>
+<p>同机使用冻结源码、独占 SQLite、同一受限组和小型任务夹具。每种方式交错执行一次冷请求和 30 次暖请求，下面是原验收沙箱内 Flask test client 的服务端耗时，随后另用同机普通进程复测。控制组仅替换选择器模板为空，以估算整项入口对整页响应的增量。算术探针仅在临时进程用实际 UTC 偏移秒数替换 <code>strftime('%z')</code>，保留原界面。gzip 为离线压缩示例，部署是否开启压缩须另验。</p>
+<div class="table-wrap"><table>
+<thead><tr><th>方式</th><th>暖 p50</th><th>暖 p95</th><th>响应体</th><th>gzip 示例</th></tr></thead>
+<tbody>
+<tr><td>冻结版整页，441 个选项</td><td>67.01 ms</td><td>84.52 ms</td><td>159,278 B</td><td>18,297 B</td></tr>
+<tr><td>仅替换偏移格式化的对照</td><td>24.58 ms</td><td>31.59 ms</td><td>159,278 B</td><td>18,296 B</td></tr>
+<tr><td>同页诊断控制，省略时区入口</td><td>16.59 ms</td><td>21.54 ms</td><td>30,885 B</td><td>7,663 B</td></tr>
+<tr><td>冻结版局部刷新</td><td>15.94 ms</td><td>20.04 ms</td><td>3,102 B</td><td>760 B</td></tr>
+</tbody></table></div>
+<p>同机普通进程复测沿用同样的交错顺序和 30 次暖请求。原整页暖 p50/p95 为 <strong>23.77/36.04 ms</strong>，省略入口为 <strong>15.24/19.37 ms</strong>，算术对照为 <strong>22.40/43.48 ms</strong>，局刷为 <strong>13.76/19.53 ms</strong>。算术对照在普通进程没有验证到 p95 收益。复测样本少、使用 SQLite 且未经过真实网络，适合比较同机阶段成本。</p>
+<p>整页多输出约 <strong>128 KB</strong> 原始响应，离线 gzip 后约多 <strong>10.6 KB</strong>。沙箱单次剖析中，选择器选项生成约 <strong>50 ms</strong>，其中偏移格式化累计约 <strong>41 ms</strong>。算术对照覆盖 440 个不同标识的冬夏共 880 次比较，偏移字符串完全一致，但仍输出全部选项。该对照说明沙箱开销集中在格式化。普通进程的剖析与响应样本单独保留，发布决策以目标环境为准。</p>
+<h3>风险判断</h3>
+<ul>
+<li><strong>优先关注整页和面板首次打开。</strong>整页即使从不打开时区面板，也会为所有用户输出 441 个选项。首次展开还会为选项创建浏览器格式化器。前者已测到服务端开销，后者尚无浏览器 p95。</li>
+<li><strong>任务规模仍是独立的服务端成本。</strong>大业务组需要分批读取已注册任务，触发器频繁改动会降低解码缓存命中。当前本机 SQLite 局刷已达标；需要用目标 MySQL、代表性大组和并发用户隔离确认实际生产余量。</li>
+<li><strong>顶栏时钟没有网络放大。</strong>目前每秒检查一次，跨分钟才更新显示。事件时间点渲染的成本随当前页行数增长，和 JobStore 大范围读取应分别计量。</li>
+</ul>
+
+<h2 id="release-checks">4. 建议的后续处理及验收</h2>
+<ol>
+<li><strong>先统一核心页面的可见口径。</strong>将 Dashboard「最近失败」和执行详情事件时间线接到同一请求级格式化；毫秒与百毫秒保持各自单位。「数据加载于」明确标为浏览器本地时间，或将其接入同一偏好。业务统计日界与触发规则仍独立标识。管理页是否扩展到个人偏好应另定验收范围。</li>
+<li><strong>整页先减少无用开销。</strong>建议优先让初始页面只输出当前时钟、有效时区和站点默认。完整目录在首次打开时加载或渲染，并按时区数据版本缓存。账号选择、授权和站点默认继续分离。延后工作可能让首次打开变慢，需同时测量两段。偏移改用实际秒数格式化仅作为候选手段，待目标环境证明收益后再纳入。</li>
+<li><strong>补目标验收。</strong>用两个不同个人时区的账号检查一条执行在表格、健康卡、摘要和时间线上的同一绝对时刻，覆盖夏令时和跨午夜。用目标 MySQL 和浏览器分别记录整页、局部刷新、首次打开及切换的 p50/p95、响应大小和查询数。现有局部预算 60/230 ms 保持为同口径对照，首屏及首次打开预算以目标环境的现有基线确认。</li>
+</ol>
+<p><a href="../qa/evidence/timezone-rendering-review-20261204/observations.tar.gz">测量与剖析原始证据</a>包含交错运行探针、沙箱与普通进程的响应摘要、剖析及冻结版局刷结果。本页是冻结后补充说明，产品修改需单独确认并生成新的候选标识。</p>
+<footer><a href="rev9-timezone-rendering-performance-review-2026-12-04.md">Markdown 版</a> · <a href="../index.html">文档索引</a></footer>
+</main>
+</body>
+</html>

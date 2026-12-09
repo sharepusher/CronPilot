@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CronPilot 时区 · 页面演示</title>
+<style>
+:root{font:14px/1.5 system-ui,sans-serif;color:#172b40;background:#f4f7fa;--line:#d8e0e9;--muted:#516579;--blue:#164c88;--soft:#edf4fc}
+*{box-sizing:border-box}body{margin:0}button,input{font:inherit;color:inherit}button{cursor:pointer;background:#fff;border:1px solid var(--line);border-radius:6px;padding:7px 12px}button:hover{border-color:var(--blue)}:focus-visible{outline:2px solid #2565aa;outline-offset:2px}a{color:var(--blue)}[hidden]{display:none!important}
+header{display:flex;align-items:center;gap:14px;min-height:64px;background:#fff;border-bottom:1px solid var(--line);padding:10px 26px}
+.brand{font-size:19px;letter-spacing:-.35px}.search-shell{color:var(--muted);background:#f6f8fa;border:1px solid var(--line);border-radius:6px;padding:7px 12px}.actions{margin-left:auto;display:flex;gap:12px;align-items:center}.theme,.account{color:var(--muted)}#zone-trigger{background:var(--soft);color:var(--blue);border-color:#a7c4e3;font-weight:650;white-space:nowrap;font-variant-numeric:tabular-nums}.short{display:none}
+.shell{display:grid;grid-template-columns:174px minmax(0,1fr);min-height:580px}.sidebar{background:#fff;border-right:1px solid var(--line);padding:18px 12px}.sidebar a{display:block;text-decoration:none;padding:8px 12px;margin-bottom:4px;border-radius:6px}.sidebar a[aria-current=page]{font-weight:650;background:var(--soft)}
+main{padding:26px 32px;max-width:1260px;width:100%;margin:auto auto 0;align-self:start}
+.review{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-bottom:13px;border-bottom:1px solid var(--line);margin-bottom:18px}.review strong{margin-right:5px}.review button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+h1{font-size:28px;margin:7px 0 4px;line-height:1.25}h2{font-size:18px;margin:0 0 12px}p{margin:0 0 10px}.muted,.caption,footer{color:var(--muted)}.caption{font-size:13px}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}.stat,.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:15px}.stat strong{display:block;font-size:23px}.table-shell{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;min-width:560px;text-align:left}th,td{padding:13px 15px;border-bottom:1px solid var(--line);white-space:nowrap}th{background:#f8fafc;color:var(--muted);font-weight:550}tr:last-child td{border-bottom:0}.good{color:#176345}.cards{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;margin:18px 0}.expr{display:inline-block;background:#eff3f7;padding:4px 8px;border-radius:4px;margin-right:6px}.time{font-variant-numeric:tabular-nums}.zone-tag{font-weight:650;color:var(--blue)}.detail-footer{margin-top:18px}footer{margin-top:24px;font-size:13px}
+dialog{position:fixed;inset:73px 25px auto auto;width:min(480px,calc(100vw - 24px));max-width:none;margin:0;padding:0;border:1px solid #b7c5d3;border-radius:12px;color:inherit;box-shadow:0 12px 30px #102d5233;background:#fff}dialog::backdrop{background:#15253636}
+.dialog-head,.dialog-actions{padding:16px 18px}.dialog-head{background:#f5f8fc;border-bottom:1px solid var(--line)}.dialog-head h2{margin:0 0 4px}.dialog-head p{margin:0}.dialog-content{padding:14px 18px 0}.dialog-content label[for]{display:block;font-weight:600;margin-bottom:5px}#zone-search{width:100%;padding:9px 10px;border:1px solid #b7c5d3;border-radius:6px}
+fieldset{margin:10px 0 0;border:0;padding:0;max-height:34vh;overflow:auto}legend{font-size:13px;color:var(--muted);margin-bottom:3px}.option{display:flex;gap:9px;align-items:center;padding:8px 9px;border-radius:5px;border:1px solid transparent}.option:has(input:checked){border-color:#b4cbe4;background:var(--soft);font-weight:650}.option small{color:var(--muted)}.option [data-offset]{margin-left:auto;white-space:nowrap}.search-note{margin-top:6px}.dialog-actions{display:flex;justify-content:flex-end;gap:8px}.primary{background:var(--blue);border-color:var(--blue);color:#fff}button:disabled{opacity:.55;cursor:default}#feedback{color:#176345}
+@media(max-width:720px){header{padding:9px 13px;min-height:55px}.search-shell,.theme,.sidebar,.long{display:none}.short{display:inline}.actions{gap:9px}.shell{display:block}main{padding:15px}.review strong{flex-basis:100%}h1{font-size:24px}.cards{grid-template-columns:1fr}dialog{inset:auto 12px 12px;width:auto;max-height:calc(100dvh - 24px)}.stat,.card{padding:11px}th,td{padding:9px 10px}}
+</style>
+</head>
+<body>
+<header><strong class="brand">CronPilot</strong><span class="search-shell">搜索任务或操作…</span><div class="actions"><span class="theme">浅色 / 深色</span><button id="zone-trigger" type="button" aria-haspopup="dialog"><span id="zone-clock"></span><span id="zone-abbr" class="long" aria-hidden="true"></span><span id="zone-offset"></span></button><span class="account">运维用户</span></div></header>
+<div class="shell">
+<nav class="sidebar" aria-label="应用导航"><a href="#dashboard" data-page="dashboard" aria-current="page">任务中心</a><a href="#detail" data-page="detail">任务详情</a></nav>
+<main>
+<nav class="review" aria-label="演示切换"><strong>时区页面演示</strong><button id="before" aria-pressed="false" type="button">改造前</button><button id="after" aria-pressed="true" type="button">改造后</button><a href="#dashboard" data-page="dashboard">任务中心</a><a href="#detail" data-page="detail">任务详情</a></nav>
+<p class="caption" id="instruction">点击右上角的当前时间，搜索「东京」并保存。然后打开任务详情，核对显示时间与调度时区。</p>
+<p id="feedback" role="status" hidden></p>
+<section id="dashboard">
+<h1>任务中心</h1><p class="muted">业务组 · 订单运营</p>
+<div class="stats"><div class="stat"><span id="today-label">今日执行（UTC）</span><strong>12</strong></div><div class="stat">运行中<strong>2</strong></div><div class="stat">逾期未执行<strong>0</strong></div></div>
+<div class="table-shell"><table><thead><tr><th>任务</th><th>调度</th><th>状态</th><th>上次运行</th><th>下次运行</th></tr></thead>
+<tbody><tr><td><a href="#detail" data-page="detail">同步订单履约状态</a></td><td>每天 09:00</td><td class="good">健康</td><td class="time" data-instant="2026-12-03T09:00:00Z"></td><td class="time" data-instant="2026-12-04T09:00:00Z" data-before="还有 25 分钟"></td></tr><tr><td>汇总订单异常</td><td>每天 07:00</td><td class="good">健康</td><td class="time" data-instant="2026-12-04T07:00:00Z"></td><td class="time" data-instant="2026-12-05T07:00:00Z" data-before="还有 22 小时"></td></tr></tbody></table></div>
+</section>
+<section id="detail" hidden>
+<a href="#dashboard" data-page="dashboard">任务中心</a><h1>同步订单履约状态</h1><p class="muted">order-fulfillment-sync · 订单运营 · <span class="good">运行中</span></p>
+<div class="cards"><article class="card"><h2>调度</h2><p><code class="expr">0 9 * * *</code> 每天 09:00</p><p>下次执行 <strong class="time" data-instant="2026-12-04T09:00:00Z" data-full></strong></p><p class="zone-tag" id="schedule-label">调度时区：UTC</p></article>
+<article class="card"><h2>最近执行</h2><p class="good">执行成功</p><p class="time" data-instant="2026-12-03T09:00:00Z" data-full></p></article></div>
+</section>
+<footer><a href="utc-runtime-user-display-timezone-design-2026-12-03.html#frontend">正式设计</a> · <a href="utc-display-timezone-page-Demo.md">Markdown</a> · <a href="../index.html">文档索引</a></footer>
+</main>
+</div>
+<dialog id="zone-picker" aria-labelledby="picker-title">
+<div class="dialog-head"><h2 id="picker-title">当前时间</h2><p id="current-zone" class="muted"></p></div>
+<div class="dialog-content"><label for="zone-search">搜索城市或时区</label><input id="zone-search" type="search" placeholder="例如 New York 或 America/New_York" aria-describedby="zone-search-hint" autocomplete="off"><p class="caption search-note" id="zone-search-hint">支持英文城市名和 IANA 时区名，例如 New York、America/New_York；部分城市也支持中文名。</p>
+<fieldset><legend>可选时区 · 列表偏移按当前时间计算</legend>
+<label class="option" data-search="使用站点默认 默认 utc"><input type="radio" name="zone" value=""><span>使用站点默认
+<small style="display:block" id="site-zone"></small></span></label>
+<label class="option" data-search="utc"><input type="radio" name="zone" value="UTC"><span>UTC</span><small data-offset="UTC"></small></label>
+<label class="option" data-search="asia/tokyo 东京 tokyo"><input type="radio" name="zone" value="Asia/Tokyo"><span>Asia/Tokyo
+<small style="display:block">东京</small></span><small data-offset="Asia/Tokyo"></small></label>
+<label class="option" data-search="america/new_york 纽约 new york"><input type="radio" name="zone" value="America/New_York"><span>America/New_York
+<small style="display:block">纽约</small></span><small data-offset="America/New_York"></small></label>
+<label class="option" data-search="europe/paris 巴黎 paris"><input type="radio" name="zone" value="Europe/Paris"><span>Europe/Paris
+<small style="display:block">巴黎</small></span><small data-offset="Europe/Paris"></small></label>
+</fieldset><p id="empty" role="status" hidden>未找到匹配时区</p></div>
+<div class="dialog-actions"><button id="cancel" type="button">取消</button><button class="primary" id="save" type="button">保存</button></div>
+</dialog>
+<script>
+const byId = id => document.getElementById(id);
+const picker = byId('zone-picker');
+const trigger = byId('zone-trigger');
+const search = byId('zone-search');
+const options = [...picker.querySelectorAll('[data-search]')];
+const params = new URLSearchParams(location.search);
+const siteZone = params.get('site') === 'Europe/Paris' ? 'Europe/Paris' : 'UTC';
+const simulated = params.get('season');
+const fixedReference = simulated ? new Date(simulated === 'summer'
+  ? '2026-07-04T10:24:00Z' : '2026-12-04T10:24:00Z') : null;
+function referenceTime() {
+  return fixedReference || new Date();
+}
+function utcOffset(zone, date) {
+  return new Intl.DateTimeFormat('en-GB', { timeZone: zone, timeZoneName: 'longOffset' })
+    .formatToParts(date).find(part => part.type === 'timeZoneName').value
+    .replace(/^GMT$/, 'GMT+00:00').replace('GMT', 'UTC');
+}
+function zoneLabel(zone) {
+  return zone + '（' + utcOffset(zone, referenceTime()) + '）';
+}
+let preference = '';
+let after = true;
+function filter() {
+  const query = search.value.trim().toLowerCase();
+  for (const item of options) item.hidden = !item.dataset.search.includes(query);
+  byId('empty').hidden = options.some(item => !item.hidden);
+}
+function paintClock() {
+  const date = referenceTime();
+  const zone = after && preference ? preference : siteZone;
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
+    timeZone: zone, year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+  }).formatToParts(date).map(part => [part.type, part.value]));
+  const clock = parts.year + ' ' + parts.hour + ':' + parts.minute;
+  const offset = utcOffset(zone, date);
+  const abbr = new Intl.DateTimeFormat('en-US', { timeZone: zone, timeZoneName: 'short' })
+    .formatToParts(date).find(part => part.type === 'timeZoneName').value;
+  byId('zone-clock').textContent = clock;
+  byId('zone-abbr').textContent = /^[A-Z]{2,5}$/.test(abbr) && !['UTC', 'GMT'].includes(abbr) ? ' ' + abbr : '';
+  byId('zone-offset').textContent = '（' + offset + '）';
+  trigger.setAttribute('aria-label', clock + '，' + zone + '，' + offset + '，切换时区');
+  byId('current-zone').textContent = clock + ' · ' + zone + '（' + offset + '）';
+  byId('site-zone').textContent = zoneLabel(siteZone);
+  for (const option of document.querySelectorAll('[data-offset]')) {
+    option.textContent = utcOffset(option.dataset.offset, date);
+  }
+}
+function paint() {
+  const zone = after && preference ? preference : siteZone;
+  paintClock();
+  trigger.hidden = !after;
+  byId('today-label').textContent = after ? '今日执行（UTC）' : '今日执行';
+  byId('schedule-label').textContent = after ? '调度时区：UTC' : '时区：Asia/Shanghai (UTC+8)';
+  const clock = new Intl.DateTimeFormat('sv-SE', { timeZone: zone, dateStyle: 'short', timeStyle: 'medium' });
+  for (const element of document.querySelectorAll('[data-instant]')) {
+    const date = new Date(element.dataset.instant);
+    const shift = utcOffset(zone, date);
+    const instant = clock.format(date);
+    const suffix = '（' + (zone === 'UTC' ? zone : zone + '，' + shift) + '）';
+    const notation = element.hasAttribute('data-full') ? suffix : '（' + shift + '）';
+    element.textContent = after ? instant + notation : (element.dataset.before || instant);
+    element.title = instant + suffix;
+  }
+}
+function showPage(name) {
+  for (const page of ['dashboard','detail']) byId(page).hidden = page !== name;
+  for (const link of document.querySelectorAll('.sidebar a[data-page]')) {
+    if (link.dataset.page === name) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  }
+}
+function openPicker() {
+  search.value = '';
+  for (const item of options) {
+    const choice = item.querySelector('input');
+    choice.checked = choice.value === preference;
+  }
+  filter();
+  picker.showModal();
+  search.focus();
+}
+trigger.addEventListener('click',openPicker);
+search.addEventListener('input',filter);
+byId('cancel').addEventListener('click',() => picker.close());
+picker.addEventListener('close',() => trigger.focus());
+byId('save').addEventListener('click',() => {
+  const current = picker.querySelector('input:checked');
+  preference = current.value;
+  paint();
+  picker.close();
+  byId('feedback').textContent = '预览已更新';
+  byId('feedback').hidden = false;
+});
+for (const name of ['before','after']) {
+  byId(name).addEventListener('click',() => {
+    after = name === 'after';
+    byId('after').setAttribute('aria-pressed',String(after));
+    byId('before').setAttribute('aria-pressed',String(!after));
+    byId('feedback').hidden = true;
+    byId('instruction').textContent = after
+      ? '点击右上角的当前时间，搜索「东京」并保存。然后打开任务详情，核对显示时间与调度时区。'
+      : '查看当前界面，再切回「改造后」对比时区入口和任务详情。';
+    paint();
+  });
+}
+window.addEventListener('hashchange',() => showPage(location.hash === '#detail' ? 'detail' : 'dashboard'));
+paint();
+if (!fixedReference) window.setInterval(paintClock, 1000);
+showPage(location.hash === '#detail' ? 'detail' : 'dashboard');
+if (location.hash === '#picker') openPicker();
+</script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CronPilot 任务调度时区设计与 Demo 评估</title>
+<style>
+:root{color-scheme:light dark}
+body{font:1rem/1.7 system-ui,sans-serif;margin:0}
+main{max-width:960px;margin:auto;padding:clamp(1rem,4vw,3rem)}
+h1,h2,h3{line-height:1.35}
+h2{border-top:1px solid GrayText;padding-top:1rem;margin-top:2.5rem}
+li+li{margin-top:.5rem}
+code{overflow-wrap:anywhere}
+pre{overflow:auto;padding:1rem;border:1px solid GrayText}
+nav,footer{margin-block:1.5rem}
+</style>
+</head>
+<body>
+<main>
+<h1>CronPilot 任务调度时区设计与 Demo 评估</h1>
+<p>评估 v1.5 · 2026-12-04 · 评估用户确定的统一 UTC 方案，并对照原设计 rev.1 与 Demo。代码基线为本地 HEAD <code>264ae7d</code>。</p>
+<p><a href="task-scheduling-timezone-design-2026-12-04.html">设计 HTML</a> · <a href="task-scheduling-timezone-design-2026-12-04.md">设计 Markdown</a> · <a href="task-scheduling-timezone-Demo.html">Demo HTML</a> · <a href="task-scheduling-timezone-Demo.md">Demo Markdown</a></p>
+<h3>版本记录</h3>
+<p>v1.5 · 修正 Web 输入。用户按设置任务时的界面时区选日期和钟点，服务端确定 UTC 时点或规则，浏览器预览沿用用户所选的本地时间。</p>
+<p>v1.4 · 补充专业性、准确性与合理性评估，验证固定 UTC 调度、跨日显示、一次性时间和 JobStore 持久化实例。</p>
+<p>v1.3 · 按用户确认收敛升级范围。调度方案面向新建的 UTC 任务，历史数据及旧任务的迁移、兼容和补跑不纳入本次设计或验收。</p>
+<p>v1.2 · 按用户明确的产品口径，统一使用 UTC 保存和执行任务调度，个人时区仅用于展示。地区调度案例保留为存量兼容证据。</p>
+<p>v1.1 · 补充业内做法、CronPilot 推荐的夏令时规则和调度条目缺失的具体原因。</p>
+<p>v1.0 · 交叉核对文档、实现、APScheduler 3.10.4 的行为和 Chrome 演示状态。</p>
+<nav><a href="#verdict">总体判断</a> · <a href="#recommendation">首期推荐</a> · <a href="#examples">任务示例</a> · <a href="#contract">调度与 API</a> · <a href="#recovery">恢复与一致性</a> · <a href="#preview">预览与 Demo</a> · <a href="#acceptance">修订与验收</a> · <a href="#evidence">评估证据</a></nav>
+
+<h2 id="verdict">总体判断</h2>
+<p><strong>统一 UTC 是 CronPilot 本轮专业且合理的方案，可以作为下一版设计基线。</strong>用户按设置任务时的界面时区选时间。系统在确认时换算，一次性任务保存唯一 UTC 时点，周期任务保存经确认的 UTC 规则。后续的个人时区切换只影响显示。本次验收从新建 UTC 任务开始。原 rev.1 的站点地区默认和逐任务地区规则应在设计修订稿中移除，Demo 应按新的表单和展示语义重新对照。</p>
+<ul>
+<li><strong>专业性高。</strong>明确区分绝对时点、周期规则、时长和显示偏好。相同任务可跨部署复现，计划时间、开始时间与日志时间可以直接关联。数据库复用已有合适精度，API 的时间点表示应明确附带 UTC 标记或在原有字段契约中标注 UTC。</li>
+<li><strong>语义准确，需收拢运行链路。</strong>只把时间戳存成 UTC 无法保证 cron 也是 UTC。应让创建、编辑、预览、注册、对账和恢复共享 UTC 解释。现有一次性过期判断依赖进程本地字符串，部分预估把带时区的时点降为本地无时区值，现有 API 时间序列化也可能采用站点显示配置。依据 <code>cron_validator.py::validate_cron_form</code>、<code>cron_schedule_display.py::next_fire_datetime</code>、<code>datas/utils/times.py::hms_to_str</code>。</li>
+<li><strong>范围合理，有明确产品取舍。</strong>适合固定 UTC 的任务和跨区域运维。要求随地区夏令时保持当地钟点的业务规则超出本轮范围。填写周期规则时由系统处理跨日、星期和偏移换算。显示确认结果时，使用用户熟悉的本地日期和钟点。</li>
+</ul>
+
+<h2 id="recommendation">首期推荐</h2>
+<h3>调度和落库统一使用 UTC</h3>
+<ul>
+<li><strong>周期任务。</strong>用户按界面时区填写周期规则。服务端先换算并校验整个规则，再保存 UTC 规则。预览用输入时区回显下一次触发，注册和重建直接使用已保存的 UTC 规则。上海用户选每天 <code>09:00</code>，系统内部保存每天 <code>01:00 UTC</code>。</li>
+<li><strong>一次性任务和运行记录。</strong>一次性输入用所选日期在输入时区的规则确定唯一时点，校验、保存和运行统一用 UTC。所选钟点不存在或有两个解释时，表单要求用户选一个能确定的时间。创建、修改、计划触发和实际执行等绝对时刻统一保存为 UTC 或沿用已有等价时间戳单位。持续时长独立使用时长单位。</li>
+<li><strong>显示偏好。</strong>设置任务时，个人时区用于解释本次输入及回显。已保存任务的创建时间、执行日志及下次执行可按新的个人时区显示，原始时点、UTC 规则、JobStore 内容和版本保持原值。明确改期时，以本次编辑开始时绑定的输入时区换算。无变化或只改资料时沿用已保存规则。沿用既有业务日界政策，个人显示偏好不驱动统计条件。</li>
+<li><strong>升级范围。</strong>以新建 UTC 任务为起点。上线方案无需为历史记录或旧任务建立迁移、时间重解释、兼容、回填或补跑流程。</li>
+</ul>
+<p>地区周期策略用于解释原 rev.1 的设计取舍。通用背景参见 <a href="https://docs.aws.amazon.com/scheduler/latest/UserGuide/schedule-types.html">AWS 调度类型与夏令时</a>与 <a href="https://docs.cloud.google.com/scheduler/docs/configuring/cron-job-schedules">Google Cloud Scheduler 时区</a>。</p>
+<h2 id="examples">任务示例与产品边界</h2>
+<ol>
+<li><strong>每天对账。</strong>用户在上海表单上选「每天 <code>09:00</code>」，后台保存每天 <code>01:00 UTC</code>。同一次执行在上海显示 <code>09:00</code>，在东京显示 <code>10:00</code>。切换显示时区，再提交无变化的编辑表单，UTC 规则、已登记时点和任务版本都应保持原值。可用两个账号的页面和同一条 JobStore 记录交叉验收。</li>
+<li><strong>每周任务跨天。</strong>上海用户在表单选「每周一 <code>02:00</code>」，预览仍显示上海周一 <code>02:00</code>。以 <code>2026-12-07</code> 为例，内部对应 <code>2026-12-06 周日 18:00 UTC</code>。跨日和移位后的星期由服务端处理。</li>
+<li><strong>一次性任务。</strong>用户在上海表单选 <code>2026-12-05 09:00</code>，系统保存 <code>2026-12-05T01:00:00Z</code>。上海显示 <code>12 月 5 日 09:00</code>，东京显示 <code>12 月 5 日 10:00</code>。若 API 确认接受带偏移输入，<code>2026-12-05T09:00:00+08:00</code> 应规范化为同一个时点。过期判断直接比较时点，按接口声明的精度处理临界秒。新字段可采用带 <code>Z</code> 的 RFC 3339 UTC 表示。<a href="https://www.rfc-editor.org/rfc/rfc3339.html#section-5.6">RFC 3339 时间格式</a>。</li>
+<li><strong>日志和统计。</strong>计划在 <code>01:00:00 UTC</code> 触发，实际 <code>01:00:04 UTC</code> 开始，延迟就是四秒。延迟、耗时和超时使用明确的时长单位。现行 Dashboard 的「今日」使用服务端日界，个人显示偏好仅格式化记录。例如 <code>12 月 4 日 16:30 UTC</code> 在上海已显示为 <code>12 月 5 日 00:30</code>。统计日界应在统计契约及界面标签中说明。依据 <code>app/repositories/cron_repository.py</code> 对 <code>local_today_start_hms</code> 的调用。</li>
+<li><strong>调度条目缺失。</strong>任务定义已提交、JobStore 写入失败时，用户可能看到任务但实际没有登记。若当天 <code>01:00 UTC</code> 已过，人工确认任务有效且条目缺失后，从次日 <code>01:00 UTC</code> 开始恢复。已暂停任务重建后保持暂停。正常重启且条目在库时，按原下一时点与已有迟到宽限处理。一次性任务已过期或消费状态不明时暂停恢复决策，避免重复发送请求。</li>
+</ol>
+
+<h3>正常重启与触发器缺失分别处理</h3>
+<p>任务定义在 <code>cron_infos</code>，下次执行计划由持久化 <code>apscheduler_jobs</code> 保存，分别经业务 ORM 和 JobStore 写入。正常重启读回已保存的计划。源码可确认的缺失路径是 <code>create_cron</code> 先提交任务定义，再注册触发器。若中间进程退出或注册失败，就可能只留下任务定义。配置示例还把两表对应的连接指向不同数据库，运营上若只恢复其中一边，也可能得到同样的结果。这些是故障场景，本次没有检查线上发生频率。</p>
+<p>首期复用当前 <code>cron_check</code> 检测及人工恢复入口。正常重启沿用已有计划和既有补跑政策。只有确认条目缺失且任务的规则及时区可核实时，人工确认后才从下一个未来时刻重建，保留原暂停状态。数据库读取失败时明确提示原因，待恢复读取后核实。一次性任务已过期或执行状态无法核实时交由人工判断。<code>config.py::SCHEDULER_JOBSTORES</code>、<code>app/services/cron_service.py::create_cron / reschedule_orphan_task</code>、<code>app/crons.py::cron_check</code>。</p>
+
+<h2 id="contract">调度语义与 API 兼容</h2>
+<h3>原设计对照证据 · 地区规则的行为</h3>
+<p>以下复现记录原稿 rev.1 的地区调度行为。新方案用 UTC 规则，因此夏令时相关探针只作原设计的评估证据。</p>
+<ul>
+<li>实测 APScheduler 3.10.4 中纽约 <code>2026-11-01 01:30</code>，传时区字符串得到 <code>06:30Z</code>，传 <code>ZoneInfo</code> 得到 <code>05:30Z</code>。纽约春季 <code>02:30</code> 的两个结果在本探针中都为 <code>07:30Z</code>，但字符串路径返回原墙钟与旧偏移，按 UTC 回转后当地实际钟点是 <code>03:30</code>。</li>
+<li>同一探针的 Lord Howe 半小时切换中，字符串路径把 <code>2026-10-04 02:15</code> 对应到当地 <code>02:45</code>，<code>ZoneInfo</code> 路径给出次日 <code>02:15</code>。证据范围是本地 APScheduler 3.10.4、pytz 2020.1 和本机 ZoneInfo 数据。目标依赖钉住 pytz 2026.1.post1，须用目标镜像再冻结预期。</li>
+</ul>
+<p>依据为 <code>requirements-core.txt</code>、APScheduler 3.10.4 的 <code>util.astimezone</code>、<code>CronTrigger.get_next_fire_time</code> 与本地探针。概念参考 <a href="https://apscheduler.readthedocs.io/en/3.x/modules/triggers/cron.html#daylight-saving-time-behavior">APScheduler 周期规则说明</a>、<a href="https://peps.python.org/pep-0495/">PEP 495</a>、<a href="https://docs.python.org/3.11/library/zoneinfo.html">Python 3.11 ZoneInfo</a> 与 <a href="https://www.iana.org/time-zones">IANA 时区数据库</a>。</p>
+
+<h3>高 · 本地输入与 UTC 执行的边界</h3>
+<p>表单和预览请求绑定输入时区及已确认的规范化结果。修改显示偏好后，已输入值仍按原表单的时区解释，或要求刷新预览后重新确认。已保存任务换算成任意显示时区时，资料-only 路径直接保留 UTC 规则。</p>
+<p>周期规则换算应验证全年语义。固定时刻的每日、每周规则要处理钟点、分钟和星期移位。每月 1 日凌晨在 UTC 可能落入上月最后一天，不能把它机械地换成固定的 30 日或 31 日。复杂规则要能证明 UTC 表示等价才允许保存，否则提示用户调整规则，避免日期悄然改变。若输入时区有夏令时，建议在正式设计中以用户确认的首个触发时点确定偏移并冻结等价的 UTC 规则。其后地区偏移变化只改变显示，这一行为在保存前说明。</p>
+<h3>高 · 明确新建任务的 API 输入契约</h3>
+<p><code>build_scheduler_kwargs</code> 把 <code>run_date</code> 原样交给 DateTrigger。公开 <code>CronUpsertIn</code> 说明是分钟格式，APScheduler 的日期解析还接受含秒及带偏移的日期字符串，实际 API 能走通哪些格式需要按入口验证。<code>validate_cron_form</code> 当前先用服务器本地字符串比较是否过期，<code>apply_status</code> 又按调度器时区做分钟比较。统一 UTC 调度后，两处都应改为同一个 UTC 时钟下的绝对时间比较，并定义相等时点和输入精度。</p>
+<p>应分别列出 Web 创建、<code>POST /api/cron</code>、旧 <code>/api/cron/add</code> 的 GET/POST、API 按名更新以及新建 UTC 任务的后续编辑。Web 表单按明确标注的输入时区解释。机器 API 按单独声明的 UTC 输入契约解释，避免依赖调用者的个人显示设置。带偏移的一次性输入如属兼容接受域，应先规范化到 UTC。按 UTC 解释无偏移值的行为应在公开 API 文档中明确说明。依据 <code>app/api/schemas.py::CronUpsertIn</code>、<code>app/api/views.py::crons / crons_legacy</code>、<code>cron_validator.py::validate_cron_form</code> 与 <code>cron_service.py::upsert_cron_by_task_name</code>。</p>
+<p>验收从新建任务开始。相同 UTC 输入在进程时区不同的环境中产生同一组 UTC 触发时点。</p>
+
+<p><strong>在共用触发器构造处显式指定 UTC。</strong>仅修改进程环境或调度器默认还会影响依赖默认时区的内置任务。应核对清理、对账等内置作业的预期频率和日期边界。依据 <code>config.py::Config.JOBS</code>、<code>cron_service.py::register_cron_job</code>、<code>cron_schedule_display.py::cron_trigger_from_item</code>。</p>
+
+<h2 id="recovery">恢复语义与两库一致性</h2>
+<h3>高 · 把在库重启、主动恢复和缺失重建分成三条可验证路径</h3>
+<p>已登记周期任务按 JobStore 中的 <code>next_run_time</code>、<code>misfire_grace_time</code>、<code>coalesce</code>、<code>max_instances</code> 与执行器规则处理。<code>resume_job()</code> 从当前时间调用 <code>get_next_fire_time(None, now)</code>，但 DateTrigger 在首次查询时仍可能返回已过期的原时刻。独立暂停调度器探针确认，已过期 5 秒的 DateTrigger 调用 <code>resume_job()</code> 后仍得到原绝对时间。应把显式恢复时过期拒绝与普通重启时宽限窗口内允许的迟到触发分别写清，避免恢复规则误改重启语义。现有启动直接 <code>scheduler.start()</code>，若设计要求启动前核验，需给出放行位置和失败后的启动行为。依据 <code>app/__init__.py::create_app</code>、<code>CuBackgroundScheduler.py::_process_jobs</code>、<code>CuGeventScheduler.py::_process_jobs</code> 和 <a href="https://apscheduler.readthedocs.io/en/3.x/userguide.html#missed-job-executions-and-coalescing">APScheduler 的停机补跑说明</a>。</p>
+<p>现有显式重建 <code>reschedule_orphan_task</code> 捕获 JobStore 查询异常后继续，调用 <code>replace_existing=True</code>，并未显式保留暂停态。建议把状态分为已存在、确认缺失、读取失败、不可解码和配置冲突，并给出各自允许的操作及诊断。只有确认缺失、定义完整且生命周期允许时才重建。并发期间若目标已被注册，返回冲突或复读确认，不把已有对象当成可覆盖目标。新建 UTC 任务的恢复应验证其任务标识、版本、触发规则和生命周期。恢复输入不完整时返回可诊断结果。</p>
+
+<h3>高 · 相同任务 ID 防止重复记录的能力不等于防止重复执行</h3>
+<p>业务库提交后再写 JobStore，版本复读及触发器比对可发现一部分不一致。当前 <code>job_matches_target</code> 只比较触发器、调用身份、默认政策和暂停状态，无法证明实际下一时点相同，也无法证明哪个配置版本写入或已有时点曾经发出。执行器提交、JobStore 游标更新与外部 HTTP 副作用分属不同边界。当前执行记录的随机 trace ID 用于关联，无法作为同一计划时点的去重键。</p>
+<p>rev.2 应明确区分定义匹配、调度落库、时点已提交、触发请求已发出和业务结果已确认。优先保证同一目标重复操作不覆写较新计划，业务状态在应用失败或回执丢失时可诊断，尤其覆盖当前 <code>save_status</code> 先提交状态再调用调度器的路径。调度身份或指纹要与 <code>edit_revision</code> 的职责分清，资料-only 也会推进编辑版本。JobStore 条目确认缺失后，在核实新任务规则和状态后，从未来时点恢复。依据 <code>cron_edit_apply.py::job_matches_target / apply_edit</code>、<code>cron_status_apply.py::save_status</code>、<code>datas/model/cron_infos.py::edit_revision</code> 和 <code>app/crons.py::cron_do</code>。</p>
+
+<h2 id="preview">预览契约与 Demo</h2>
+<h3>高 · 预览与实际登记需要明确共同的时间锚</h3>
+<p>同一构造器可以保证规则解释一致，仍有保存重算与实际注册之间的时钟竞态。APScheduler 3.10.4 在缺少 <code>next_run_time</code> 时于 <code>_real_add_job</code> 再取当前时间。每秒运行的任务可能在校验通过后跨过预览的时点。建议把周期预览承诺为“按此规则在指定锚点计算的预计下一时点”，正常时间流逝不拒绝保存，响应回显实际登记值。任务证据、授权或规则变化才要求重新确认。一次性以固定 UTC 时点进行校验，过期拒绝，若取舍是要冻结周期的首个登记时点，则须显式传入并定义跨界、暂停和误触发补偿。</p>
+<p>凭证只对创建或有效调度变更生效。绑定有效目标业务组、授权后的规范化 UTC 规则、任务身份和版本，保存时仍重做 Scope 与编辑单元合并。个人时区切换只改变预览文字。需说明编辑校验过期如何反馈，仅编辑资料和无变化提交如何通过，以及同时勾选恢复时按哪个状态算预览。复杂或无解周期表达式的计算需要边界。在真实 Chrome 模拟晚到、网络失败、显示时区切换、表单不丢值和秒级连续提交。</p>
+<p><strong>预览的零写入要落实到实际读取方法。</strong>APScheduler 3.10.4 SQLAlchemyJobStore 的 <code>get_all_jobs()</code> 遇到无法反序列化的记录会删除该记录，内存 SQLite 已复现。编辑预览优先使用已授权任务的只读单记录快照路径，将缺失、读错和不可解码区分。请求校验发生在查询之前，失败时保留原 JobStore 字节。依据 <code>jobstores/sqlalchemy.py::lookup_job / _get_jobs</code>，并验证组内与组外结果、请求标识以及正常和异常路径的零业务/JobStore 写入。</p>
+
+<h3>中 · Demo 能展示概念，需要补真实表单与生命周期状态</h3>
+<ul>
+<li>演示能表达创建默认 UTC、纽约编辑、东京时间换算、一次性错时提示及缺证时只保存资料。其浏览器计算使用固定时钟和 <code>Intl</code>。JavaScript 用输入正好等于 <code>09:00</code> 来判定“当前下次执行”，没有已登记时点来源。建议加入模拟快照，令当前已登记、待保存预计和暂停后预计分别取不同证据。</li>
+<li>Before/After 共用精简表单，模拟周期只有每日时分，实际 Redesign 表单另有日、周、秒等字段和本地表达式预览。可见窗口还缺少暂停、已执行、触发器读取失败、凭证过期与保存冲突，以及提交后实际登记时点。建议同一完整调度区做对照，并保留实际返回按钮和 AJAX 反馈位置。Mockup 创建和编辑原定可编辑时区，rev.1 的只读方案需要在确认稿明确标出为范围取舍。</li>
+<li>未知场景仍保留可编辑的任务名。现有 Web 并发编辑服务对名称摘要变更返回“任务名称不可修改”。设计 §4 将“仅改名称”作为零调度副作用验收，会测错入口。建议用允许修改的任务说明（<code>task_keyword</code>）作为资料-only 正控，再验证仅编辑资料时，已过期的一次性 UTC 计划不会被改写。依据 <code>app/templates/redesign/task_form.html</code>、<code>cron_edit_concurrency.py</code> 及 <code>cron_validator.py</code>。</li>
+<li>错误使用 live region 和禁用保存能表达状态。还应让输入关联具体字段错误并提供可定位的更新反馈，让屏幕阅读器知道是哪个字段阻止了保存。个人时间行可直接标明 IANA 名称，同区时可合并相同展示。增补键盘和窄屏走查时应覆盖实际页面。</li>
+</ul>
+
+<h2 id="acceptance">修订顺序与实施验收</h2>
+<ol>
+<li><strong>先冻结 UTC 时间契约。</strong>在两种进程时区下用相同 UTC 输入断言新任务得到相同的 UTC 序列。覆盖一次性输入、UTC 跨日及星期、闰日、月末、空字段与显式通配符、秒级周期及无解表达式。时区切换样本用于校验本地输入的规则换算、跨日回显、表单打开后时区变化和保存后的 UTC 调度不变。以持久化前后的 UTC 序列作断言。</li>
+<li><strong>独立合拢恢复一致性。</strong>用专用 SQLite 与 MySQL 以新建 UTC 任务实际校验运行中、暂停、过期、已执行、JobStore 丢失或不可读、并发操作和结果不确定等场景。观察业务版本、触发器定义、实际 <code>next_run_time</code>、暂停态和真实触发次数。回退应记录当前 UTC 任务的调度状态，并说明如何暂停入口和恢复服务。测试只采用受控 HTTP 接收端，区分已计划、已派发和下游已接收。</li>
+<li><strong>最后确认交互。</strong>冻结端点方法、字段、鉴权与 CSRF、错误体、日志关联、节流、无写入约束，以及 Web 的本地输入和机器 API 的 UTC 输入契约。由两个受限组在真实 Chrome 走创建、详情和编辑，断言本组正常、组外拒绝、资料-only 与无变化不触碰计划，核对 API 请求按 UTC 输入契约解释执行时间。补齐测试入口和每批失败后的回退条件，再按 rev.1 已列出的产品门禁验收。</li>
+</ol>
+
+<h2 id="evidence">本轮证据与适用边界</h2>
+<ul>
+<li>四份文件交叉核对。HTML 包含可执行的 Demo 和导航。Markdown 为生成视图，Demo Markdown 仅含静态文本与入口，动态状态以 HTML 为准。</li>
+<li>本地 APScheduler 3.10.4 在 UTC、纽约和上海三种进程时区下，显式 UTC 的每日、每周及一次性触发结果一致。跨日、上海和东京显示、冬夏固定 UTC 时点、带偏移输入等价断言均通过。</li>
+<li>在独占临时 SQLite JobStore 中登记远未来的 UTC 周期、UTC 一次性和暂停任务。关闭并重建调度器后，UTC 规则、下一时点、一次性时点及暂停态均通过复读断言。首次探针用已到期的固定时点，关闭阶段发生执行器关闭竞态，结果未用于持久化断言。复读探针覆盖持久化和恢复读取。</li>
+<li>本地纯触发器探针确认纽约和 Lord Howe 的 gap/fold 差异，独立暂停的内存调度器确认已过期 DateTrigger 可返回原时点，内存 SQLite 确认批量读取不可解码的 JobStore 行会删除该行。没有启动 CronPilot 应用、发送触发请求或连接开发及生产数据。</li>
+<li>无头 Chrome 打开原设计及评估 HTML，执行 Demo 的 Before/After、UTC 与东京换算、纽约编辑、一次性缺口、重复时刻、过期、未知时区资料保存和 390 像素视窗无横向溢出检查。全部通过，无页面 JavaScript 错误。可在 Demo 选择「编辑已有任务 · 纽约」和「一次性」，分别输入 <code>2027-03-14T02:30</code>、<code>2027-11-07T01:30</code> 核对两种不同错误。</li>
+<li>文档检查通过。<code>python scripts/html_docs_to_markdown.py --check</code> 确认生成 Markdown 一致，<code>python scripts/check_doc_completeness.py --check</code> 确认 511 份 HTML 已登记、零断链，<code>python -m unittest tests.test_check_doc_completeness -v</code> 通过四项检查，<code>bash scripts/check_pending_sync.sh</code> 通过。</li>
+<li>本轮验证覆盖评估文档、原始模拟 Demo 和隔离的 APScheduler 探针。目标镜像、实际 Web 表单权限、公开 API、MySQL、应用重启补跑及外部触发时点，仍需在获准实施后以新任务验收。</li>
+</ul>
+<h3>复现纽约重复时段的触发差异</h3>
+<p>以下命令使用本地依赖，仅构造触发器并计算时点。比较两个 UTC 输出。</p>
+<pre><code>.venv-py311/bin/python -B - &lt;&lt;'PY'
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
+from importlib.metadata import version
+from apscheduler.triggers.cron import CronTrigger
+
+print(version('APScheduler'), version('pytz'))
+now = datetime(2026, 11, 1, tzinfo=timezone.utc)
+for zone in ('America/New_York', ZoneInfo('America/New_York')):
+    trigger = CronTrigger(hour=1, minute=30, timezone=zone)
+    fire = trigger.get_next_fire_time(None, now)
+    print(type(trigger.timezone).__name__, fire.astimezone(timezone.utc))
+PY</code></pre>
+<footer><a href="task-scheduling-timezone-design-review-2026-12-04.md">Markdown 版</a> · <a href="../index.html">文档索引</a></footer>
+</main>
+</body>
+</html>

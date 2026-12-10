@@ -135,6 +135,16 @@ body{font:16px/1.65 system-ui,sans-serif;color:#1d2939;background:#f8fafc;margin
 </ol>
 <p>本地证据位于 <code>.artifacts/timezone-dialog-after-20261207/review-session/</code>，包含浏览器日志、亮色与窄屏暗色截图、服务切换日志。Chrome 通过后切换专用验收服务，沿用原验收账号与数据快照。新登录地址已确认返回 HTTP 200。</p>
 <footer><a href="release-scope-and-schedule-repair-design-2026-12-07.md">Markdown 版</a> · <a href="../index.html">文档索引</a></footer>
+<h2 id="behavior-ruff-fix-review">复盘 · HTTP 测试依赖与 Ruff</h2>
+<ol>
+<li><strong>定位。</strong><code>b8aa7cb</code> 的 HTTP 门禁在 <code>tests/test_cron_ops_integration.py::_create_test_task</code> 因缺少 <code>bs4</code> 中止立即运行和启停用例的准备。JavaScript 6 项及 Chromium 14 项均通过。Ruff 报出 13 处导入排序和 3 处 Flask <code>g</code> 命名遮蔽。</li>
+<li><strong>根因。</strong>行为任务安装 <code>requirements-core.txt</code> 和 <code>requirements-test-browser.txt</code>，测试新增的 Beautiful Soup 只在另一套 API 依赖中。时区实现新增的导入及已有局部变量同名触发了静态规则。</li>
+<li><strong>测试缺口。</strong>原本地环境已经安装 Beautiful Soup，掩盖了行为任务的依赖缺口。定向单测和 HTTP 场景也不会检查 Python 导入排序与名称遮蔽。</li>
+<li><strong>最小修复。</strong>测试复用 <code>scripts/smoke_routes.py</code> 的 <code>ScheduleContextParser</code>。按 Ruff 整理导入，Flask 请求上下文使用清晰别名。</li>
+<li><strong>防护验收。</strong>本地独立环境仅安装 CI 行为任务的两份依赖，<code>pip check</code> 通过且确认不存在 <code>bs4</code>。JavaScript 6/6、真实 HTTP 11/11、浏览器 14/14、按 CI 安装方式获取的 Ruff 0.17.6 均通过。macOS 13 无法安装 Playwright 配套的 Chromium headless shell，浏览器门禁使用 Playwright 1.62.0 和本机 Chrome 158。远端行为门禁结果待此次提交推送后的 CI。</li>
+<li><strong>同类核对。</strong>检查冒烟及行为 HTTP 的入口和 HTML 提取，新增的时区上下文提取只剩同一个标准库解析器。其他门禁的 Beautiful Soup 使用及对应依赖清单保持原约定。<code>ruff check app/</code> 覆盖全应用。</li>
+<li><strong>预防。</strong>复验 HTTP 时从空环境只装 CI 行为任务的两个依赖文件，并先确认 <code>importlib.util.find_spec('bs4') is None</code>。复现命令为 <code>python scripts/run_test_gates.py --gates js http browser --output-dir /private/tmp/cp-ci-behavior-new</code> 和 <code>ruff check app/</code>。</li>
+</ol>
 </main>
 </body>
 </html>

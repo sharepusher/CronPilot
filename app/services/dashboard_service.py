@@ -189,6 +189,7 @@ class DashboardService:
         result = {}
         intervals = {}
         from apscheduler.triggers.cron import CronTrigger
+
         from datas.utils.times import hms_to_datetime, str_to_hms
 
         now = self.now

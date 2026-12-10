@@ -1,12 +1,16 @@
 """Bind a web schedule form to its input zone and optional server preview."""
-from zoneinfo import ZoneInfo
-
 from flask import current_app
 from itsdangerous import BadData, URLSafeTimedSerializer
+from zoneinfo import ZoneInfo
 
 from app.rbac.display_timezone import display_preference
 from app.services.cron_time import (
-    SCHEDULE_FIELDS, _cron_trigger, normalize_schedule, parse_run_date, shift_cron, utc_now,
+    SCHEDULE_FIELDS,
+    _cron_trigger,
+    normalize_schedule,
+    parse_run_date,
+    shift_cron,
+    utc_now,
 )
 from app.services.cron_validator import parse_schedule_form
 

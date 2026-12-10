@@ -482,6 +482,7 @@ def save_display_timezone():
     from sqlalchemy.exc import SQLAlchemyError
 
     from datas.model.rbac_user import RbacUser
+
     from .display_timezone import display_preference, valid_display_timezone
 
     values = request.form.getlist('display_timezone')

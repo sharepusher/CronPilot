@@ -9,7 +9,13 @@ from sqlalchemy import and_, desc, select
 
 from app import db
 from app.rbac.decorators import authorize_resource, require_permission, session_group_ids
-from app.rbac.display_timezone import display_day_bounds, display_now, display_preference, format_display_datetime, format_display_hms
+from app.rbac.display_timezone import (
+    display_day_bounds,
+    display_now,
+    display_preference,
+    format_display_datetime,
+    format_display_hms,
+)
 from app.rbac.policy import effective_permissions, role_bypasses_scope, user_bypasses_scope
 from app.rbac.safe_redirect import safe_next_url
 from app.rbac.scope import (
@@ -33,7 +39,10 @@ from app.services.cron_edit_concurrency import (
     save_task_edit,
 )
 from app.services.cron_form_schedule import (
-    ScheduleFormError, make_schedule_form, prepare_schedule, preview_instant,
+    ScheduleFormError,
+    make_schedule_form,
+    prepare_schedule,
+    preview_instant,
 )
 from app.services.cron_service import add_cron_web
 from app.services.job_log_filter import KNOWN_OUTCOMES, job_log_outcome_clause

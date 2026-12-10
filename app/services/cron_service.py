@@ -15,8 +15,8 @@ from apscheduler.schedulers.base import STATE_STOPPED
 from app import db, scheduler
 from app.services.cron_edit_apply import EditWriteError, apply_edit, check_version
 from app.services.cron_edit_noop import cron_edit_is_noop
-from app.services.cron_validator import normalize_cron_form, validate_cron_form, validate_retire_reason
 from app.services.cron_time import SCHEDULE_FIELDS, build_scheduler_kwargs, normalize_schedule, parse_run_date, utc_now
+from app.services.cron_validator import normalize_cron_form, validate_cron_form, validate_retire_reason
 from datas.model.cron_infos import CronInfos
 from datas.utils.times import utc_now_hms
 
@@ -67,6 +67,7 @@ def register_cron_job(cron_id, normalized, *, paused=False, replace_existing=Tru
     if paused:
         cron_datas['next_run_time'] = None
     from contextlib import nullcontext
+
     from app.services.conditional_jobstore import ConditionalJobStore, current_store, generation, replacing
 
     job_id = 'cron_%s' % cron_id
@@ -293,13 +294,12 @@ def update_cron_with_outcome(cif, normalized, resume_after_save=False):
 def _update_cron_with_outcome(cif, normalized, resume_after_save=False):
     if cron_edit_is_noop(cif, normalized, resume_after_save):
         return cif, 'no_change'
+    from app.rbac.scope import get_task_group_id, normalize_scope_fields
     from app.services.operation_log_service import (
         build_cron_diff,
         record_operation,
         snapshot_cron,
     )
-
-    from app.rbac.scope import get_task_group_id, normalize_scope_fields
     from app.services.tag_service import get_task_tag_names, sync_task_tags
     from datas.model.resource_group import ResourceGroup
     from datas.model.task_group import TaskGroup
@@ -354,7 +354,8 @@ def _update_cron_with_outcome(cif, normalized, resume_after_save=False):
             if target_group_id is not None:
                 db.session.add(TaskGroup(task_id=cif.id, group_id=target_group_id))
         if tag_names is not None:
-            from flask import has_request_context, session as flask_session
+            from flask import has_request_context
+            from flask import session as flask_session
 
             username = flask_session.get('username', '') if has_request_context() else ''
             sync_task_tags(cif.id, tag_names,

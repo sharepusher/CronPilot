@@ -3,8 +3,8 @@
 import json
 from urllib.parse import parse_qsl, urlsplit
 
-from .cron_schedule_display import schedule_configured_from_normalized
 from .cron_defaults import DEFAULT_REQUEST_METHOD
+from .cron_schedule_display import schedule_configured_from_normalized
 from .cron_time import normalize_schedule, parse_run_date, utc_now
 from .url_security import validate_trigger_url
 

@@ -44,7 +44,10 @@ def create_app(config_name):
 
     db.init_app(app)
     from app.services.cron_schedule_display import (
-        format_cron_expression, format_duration, format_run_date, humanize_schedule,
+        format_cron_expression,
+        format_duration,
+        format_run_date,
+        humanize_schedule,
     )
     from app.services.job_log_display import (
         job_log_badge,
@@ -69,6 +72,7 @@ def create_app(config_name):
         'default': ContextThreadPoolExecutor(max_workers=30),
     }
     from apscheduler.jobstores.sqlalchemy import SQLAlchemyJobStore
+
     from app.services.conditional_jobstore import ConditionalJobStore
 
     stores = app.config.get('SCHEDULER_JOBSTORES', {})

@@ -14,7 +14,7 @@
 | **编辑与局部更新开发规范** | 意图/权限/并发/范围外保留/事务副作用；附官方依据与验收 | [HTML](arch/编辑与局部更新开发规范.html) | [MD](arch/编辑与局部更新开发规范.md) |
 | **交付状态与路线图（权威）** | 已交付 vs 待确认 vs 未开始 · 发行版 **v2.7.0** | [HTML](交付状态与路线图.html) | [MD](交付状态与路线图.md) |
 | **需求编号与缩写规范（权威）** | OPT / Tier / Phase / DEC 四轨读法 | [HTML](需求编号与缩写规范.html) | [MD](需求编号与缩写规范.md) |
-| **Release Notes** | v4.3.0 候选 · v4.2.0 已发布（面向用户 / 运维） | [HTML](RELEASE_NOTES.html) | [doc MD](RELEASE_NOTES.md) · [仓库根](../RELEASE_NOTES.md) |
+| **Release Notes** | v4.4.0 待发布 · v4.3.0 基线（面向用户 / 运维） | [HTML](RELEASE_NOTES.html) | [doc MD](RELEASE_NOTES.md) · [仓库根](../RELEASE_NOTES.md) |
 | 项目总览与技术文档 | 定位、架构图、模块导航（推荐首读） | [HTML](arch/项目总览与技术文档.html) | [MD](arch/项目总览与技术文档.md) |
 | 仓库拆分与 Git 方案 | 独立仓库与发布说明 | [HTML](arch/新建项目与分支合并方案.html) | [MD](arch/新建项目与分支合并方案.md) |
 
@@ -256,7 +256,7 @@
 | 文档 | 说明 | HTML | Markdown |
 |------|------|------|----------|
 | **v4.3.0 基线补丁 · API 业务组关系** | 新旧 API、SQLite 与 MySQL 真实 HTTP 验收 | [HTML](design/v4.3-api-scope-patch-2026-12-07.html) | [MD](design/v4.3-api-scope-patch-2026-12-07.md) |
-| **下一版本发布评估（rev.10）** | v4.3.0 基线、独立补丁与时区候选的已通过验收及未解决功能问题 | [HTML](qa/next-release-assessment-2026-12-01.html) | [MD](qa/next-release-assessment-2026-12-01.md) |
+| **下一版本发布评估（rev.11）** | v4.3.0 基线、独立补丁与时区候选的已通过验收及未解决功能问题 | [HTML](qa/next-release-assessment-2026-12-01.html) | [MD](qa/next-release-assessment-2026-12-01.md) |
 | **F1/F2实施修复独立Bugbot复审（2026-12-01）** | 无新增可行动缺陷；3.11闭包与线程证据充分，四版本整体仍阻塞；未提交 | [HTML](qa/api-gates-f1-f2-implementation-independent-bugbot-review-2026-12-01.html) | [MD](qa/api-gates-f1-f2-implementation-independent-bugbot-review-2026-12-01.md) |
 | **API门禁rev.3最小修复方案独立复评（2026-11-30）** | 无新增阻断；R1/R2设计收敛、F2三级边界一致、A4准确；未实施 | [HTML](qa/api-gates-rev3-minimal-repair-independent-review-2026-11-30.html) | [MD](qa/api-gates-rev3-minimal-repair-independent-review-2026-11-30.md) |
 | **API门禁rev.2最小修复方案独立评审（2026-11-30）** | 1项P1/1项P2：四版本前置阻塞、依赖触发路径；线程验收充分，未实施 | [HTML](qa/api-gates-rev2-minimal-repair-independent-review-2026-11-30.html) | [MD](qa/api-gates-rev2-minimal-repair-independent-review-2026-11-30.md) |

@@ -4,7 +4,7 @@
 
 # CronPilot Release Notes
 
-4.3.0 Request correlation · runtime compatibility
+4.4.0 UTC scheduling · time-zone display
  | 
 v4.0.0 2026-09-04 · V1 UI decommission · security hardening · performance · ghost-job cleanup
 
@@ -15,6 +15,34 @@ v4.0.0 2026-09-04 · V1 UI decommission · security hardening · performance · 
 ## [Unreleased]
 
 No unreleased changes.
+
+## [4.4.0] — UTC Scheduling and Time-Zone Display
+
+### What changed
+
+- Task schedules are stored and executed in UTC. The top-bar selector defaults to Shanghai and controls page timestamps and the Dashboard’s Today window.
+- Task change records show effective defaults. For example, a timeout change from the inherited value to an explicit value displays as 5 seconds (default) → 10 seconds.
+- Task scope changes keep group and tag associations consistent. Repeating an unchanged API request leaves the task untouched.
+- Manual retirement blocks requests that have yet to receive execution permission. A normal one-time task records its result before it is marked ended.
+
+### Why
+
+- Keep execution independent of display settings, make daily counts follow the date shown in the console, and prevent retired tasks from receiving new execution permission.
+
+### Validation
+
+- Focused SQLite and MySQL HTTP scenarios passed for scope changes and task retirement. On commit `a97a4e6`, GitHub Actions passed Ruff and the behavior checks for JavaScript, HTTP and Chromium.
+
+### Compatibility & Risk
+
+- ⚠️ API Breaking Change: In `GET /api/cron/detail`, the `run_date` string for new or rescheduled one-time tasks uses an ISO 8601 UTC timestamp such as `2026-12-11T01:00:00Z`. Parse it as a timestamp with a UTC offset. For new or rescheduled periodic tasks, interpret schedule fields in UTC when displaying or comparing them. The endpoint retains its existing fields.
+- Internal task writers must send periodic rules in UTC. For one-time requests, send an explicit offset such as `2026-12-11T09:00:00+08:00` or the equivalent `2026-12-11T01:00:00Z`. Inputs without an offset are interpreted as UTC.
+- Use Python 3.10 or 3.11 and the normal startup schema initialization. No data backfill or migration of old task definitions is required for this release. Before upgrading, retain the previous installation and back up the database. For rollback, restore the matching installation, configuration, and database backup.
+
+### Release assets
+
+- For production deployment, use `cronpilot-4.4.0.tar.gz` and verify it against `cronpilot-4.4.0.tar.gz.sha256`. The companion `cronpilot-4.4.0.tar.gz.build.json` records the exact source and build inputs.
+- GitHub automatic Source code archives are complete audit snapshots and are not recommended for production deployment.
 
 ## [4.3.0] — Request Correlation and Runtime Compatibility
 
@@ -499,6 +527,7 @@ HTTP 定时回调调度、Web/API 管理、基础安全与质量、技术文档�
 
 | Version | Highlights |
 | --- | --- |
+| **4.4.0** | UTC task scheduling, personal time zones, local Dashboard dates, and task lifecycle and scope fixes |
 | **4.3.0** | Request correlation, external log rotation, reserved task fields, Python 3.10–3.11 and isolated verification |
 | **4.2.0** | Editing integrity, explicit status outcomes, stable post-commit handling, and isolated verification |
 | **4.1.1** | RBAC Scope boundary hardening, database-current authorization, normalized registration-request group associations, stale-session revocation, and browser-backed verification |

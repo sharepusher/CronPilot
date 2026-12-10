@@ -2,7 +2,7 @@
 
 中心化 **HTTP 定时触发调度台**：到点向业务 `req_url` 发起 GET/POST（POST 支持 JSON Body），支持 Web 管理、REST API 动态改任务、秒级 Cron、集群双锁与执行日志。
 
-待发布 **v4.4.0** 提供 UTC 调度、个人显示时区和按所选时区统计的 Dashboard「今日」，并修复任务下线和业务组关联。安装、升级及查询接口说明见 [Release Notes](RELEASE_NOTES.md#440--utc-scheduling-and-time-zone-display)。
+**v4.4.0 已发布**，提供 UTC 调度、个人显示时区和按所选时区统计的 Dashboard「今日」，并修复任务下线和业务组关联。安装、升级及查询接口说明见 [Release Notes](RELEASE_NOTES.md#440--utc-scheduling-and-time-zone-display)。
 
 升级前在新目录准备受支持解释器，并盘点和修正任务配置中的系统保留字段。产品与工程进度见 [交付状态与路线图](doc/交付状态与路线图.html)。
 
